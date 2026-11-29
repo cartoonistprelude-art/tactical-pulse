@@ -138,20 +138,51 @@
       transform-origin: top left;
       z-index: 25;
     }
+    body.mobile-ui-active #topScoreboardWrap {
+      top: 3px;
+      gap: 2px;
+    }
     body.mobile-ui-active #topScoreboardPanel {
-      padding: 3px 10px;
-      gap: 10px;
+      padding: 2px 7px;
+      gap: 6px;
+      border-radius: 10px;
+    }
+    body.mobile-ui-active #topScoreboardPanel .team-lbl {
+      font-size: 8px;
+      line-height: 1;
     }
     body.mobile-ui-active #allyScore,
     body.mobile-ui-active #enemyScore {
-      font-size: 16px;
+      font-size: 13px;
+      line-height: 1.05;
+    }
+    body.mobile-ui-active #phaseLabel {
+      font-size: 7.5px;
+      letter-spacing: 0.03em;
+      line-height: 1.05;
     }
     body.mobile-ui-active #roundTimer {
-      font-size: 15px;
+      font-size: 12px;
+      line-height: 1.05;
     }
     body.mobile-ui-active #timerBox {
-      min-width: 56px;
+      min-width: 42px;
+      padding: 1px 5px;
+      border-radius: 7px;
+    }
+    body.mobile-ui-active #skipBuyBtn {
+      font-size: 9px;
+      padding: 1px 7px;
+    }
+    body.mobile-ui-active #buyPhaseLockBanner {
+      font-size: 8.5px;
       padding: 1px 6px;
+      border-radius: 6px;
+    }
+    body.mobile-ui-active #spectatorBanner {
+      top: 46px;
+      padding: 2px 8px;
+      font-size: 10px;
     }
     body.mobile-ui-active #roundNumberBadge,
     body.mobile-ui-active .util-btn-label,
@@ -259,24 +290,24 @@
     </div>
 
     <!-- Top-Center: Scoreboard, Timer & Buy Lockout Banner -->
-    <div class="absolute top-1.5 sm:top-2 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1">
+    <div id="topScoreboardWrap" class="absolute top-1.5 sm:top-2 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1">
       <div id="topScoreboardPanel" class="tac-panel rounded-2xl px-2.5 py-1.5 sm:px-4 sm:py-2 flex items-center gap-2 sm:gap-4">
         <div class="flex items-center gap-2">
           <div id="allyAliveIcons" class="hidden md:flex items-center gap-1"></div>
           <div class="text-center">
-            <div class="text-[9px] sm:text-[10px] font-bold text-cyan-400 tracking-wider">아군</div>
+            <div class="team-lbl text-[9px] sm:text-[10px] font-bold text-cyan-400 tracking-wider">아군</div>
             <div id="allyScore" class="text-xl sm:text-2xl font-black text-cyan-300 leading-none">0</div>
           </div>
         </div>
 
         <div id="timerBox" class="flex flex-col items-center justify-center min-w-[70px] sm:min-w-[88px] px-2 py-0.5 rounded-xl bg-slate-900/95 border border-slate-700/70">
           <div id="phaseLabel" class="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-amber-400">구매</div>
-          <div id="roundTimer" class="text-base sm:text-xl font-black tabular-nums text-white leading-tight">12</div>
+          <div id="roundTimer" class="text-base sm:text-xl font-black tabular-nums text-white leading-tight">20</div>
         </div>
 
         <div class="flex items-center gap-2">
           <div class="text-center">
-            <div class="text-[9px] sm:text-[10px] font-bold text-rose-400 tracking-wider">적군</div>
+            <div class="team-lbl text-[9px] sm:text-[10px] font-bold text-rose-400 tracking-wider">적군</div>
             <div id="enemyScore" class="text-xl sm:text-2xl font-black text-rose-400 leading-none">0</div>
           </div>
           <div id="enemyAliveIcons" class="hidden md:flex items-center gap-1"></div>
@@ -722,7 +753,7 @@
     AGENT_RADIUS: 18,
     BASE_SPEED: 255,
     WALK_MULT: 0.54,
-    BUY_TIME: 12,
+    BUY_TIME: 20,
     MOBILE_TAP_AUTOAIM: true,   // 모바일: 스틱 짧은 탭 = 오토에임 1발 (끄려면 false)
     AIM_FIRE_ON: 0.5,           // 연사 무기: 스틱을 이만큼 당기면 연사 시작
     AIM_FIRE_OFF: 0.35,         // 연사 무기: 이 아래로 줄이면 연사 중지
@@ -735,12 +766,13 @@
     WIN_TARGET: 5,
     HALF_ROUND: 4,
     START_CREDITS: 800,
-    OT_CREDITS: 3600,
+    OT_CREDITS: 4000,
     MAX_CREDITS: 9000,
     KILL_REWARD: 300,
     PLANT_REWARD: 300,
-    WIN_REWARD: 2600,
-    LOSS_REWARD: 1900,
+    WIN_REWARD: 3000,
+    LOSS_REWARD: 2500,
+    MIN_NEXT_CREDITS: 2800,
     FOOTSTEP_INTERVAL: 0.33,
     FOOTSTEP_HEAR_RANGE: 540,
     VISION_RANGE: 1020,
@@ -1305,6 +1337,15 @@
           tone('sawtooth', 420, 55, 0.55, 0.22, 0.36);
         } else if (skinId === 'aurora') {
           [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => tone('sine', f, f * 1.02, 0.48, 0.1, i * 0.055));
+        } else if (skinId === 'champions2021') {
+          // 챔피언스 2021: 스타디움 서브베이스 임팩트 + 황금 브라스/벨 팡파르 코드
+          tone('sine', 146.83, 42, 0.95, 0.34, 0);
+          tone('sawtooth', 293.66, 73.42, 0.55, 0.16, 0.01);
+          [293.66, 440, 587.33, 739.99, 880, 1174.66].forEach((f, i) => {
+            tone('triangle', f, f * 1.006, 0.95, 0.11, 0.07 + i * 0.065);
+            tone('sine', f * 2, f * 2.008, 0.55, 0.045, 0.12 + i * 0.065);
+          });
+          tone('sawtooth', 587.33, 585, 0.85, 0.08, 0.42);
         } else if (skinId === 'beta_pulse') {
           [880, 1320, 1760, 2200].forEach((f, i) => tone('triangle', f, f * 0.92, 0.24, 0.11, i * 0.045));
           tone('sine', 180, 65, 0.5, 0.2, 0.02);
@@ -1846,6 +1887,7 @@
         radius: CONFIG.AGENT_RADIUS,
         hp: 100, maxHp: 100,
         shield: 0, maxShield: 0,
+        armorId: null, armorRefund: 0, armorPrevShield: 0, armorPrevMaxShield: 0, boughtShield: 0, armorPrevBoughtShield: 0,
         alive: true,
         walking: false,
         credits: CONFIG.START_CREDITS,
@@ -2006,14 +2048,22 @@
           a.secondary = this.makeWeaponInstance('spark9');
           a.activeSlot = 'secondary';
           a.shield = 0; a.maxShield = 0;
+          a.armorId = null; a.armorRefund = 0; a.armorPrevShield = 0; a.armorPrevMaxShield = 0; a.boughtShield = 0; a.armorPrevBoughtShield = 0;
         } else if (!a.alive) {
           a.primary = null;
           a.secondary = this.makeWeaponInstance('spark9');
           a.activeSlot = 'secondary';
           a.shield = 0; a.maxShield = 0;
+          a.armorId = null; a.armorRefund = 0; a.armorPrevShield = 0; a.armorPrevMaxShield = 0; a.boughtShield = 0; a.armorPrevBoughtShield = 0;
         } else {
+          // 생존하여 다음 라운드로 넘어갈 때 보유 갑옷이 사라지지 않고 온전히 유지됨
           if (a.primary) { a.primary.mag = a.primary.def.mag; a.primary.reserve = a.primary.def.reserve; }
           a.secondary.mag = a.secondary.def.mag; a.secondary.reserve = a.secondary.def.reserve;
+          const keepShield = Math.max(a.shield || 0, a.boughtShield || 0);
+          a.shield = keepShield;
+          a.maxShield = Math.max(a.maxShield || 0, keepShield);
+          a.armorRefund = 0; a.armorPrevShield = a.shield; a.armorPrevMaxShield = a.maxShield; a.armorPrevBoughtShield = a.boughtShield || 0;
+          a.armorId = a.shield > 25 ? 'heavy' : (a.shield > 0 ? 'light' : null);
         }
 
         a.hp = a.maxHp; a.alive = true;
@@ -2063,8 +2113,9 @@
             const w = pick(sec); a.credits -= w.cost; a.secondary = this.makeWeaponInstance(w.id); a.activeSlot = 'secondary';
           }
         }
-        if (a.shield < 50 && a.credits >= 900) { a.credits -= 900; a.shield = 50; a.maxShield = 50; }
-        else if (a.shield < 25 && a.credits >= 400) { a.credits -= 400; a.shield = 25; a.maxShield = 25; }
+        const buyHeavyChance = (this.aiSkillChance == null || this.aiSkillChance >= 0.4) ? 1.0 : 0.35;
+        if (a.shield < 50 && a.credits >= 900 && Math.random() < buyHeavyChance) { a.credits -= 900; a.shield = 50; a.maxShield = 50; a.boughtShield = 50; }
+        else if (a.shield < 25 && a.credits >= 400) { a.credits -= 400; a.shield = 25; a.maxShield = 25; a.boughtShield = Math.max(a.boughtShield || 0, 25); }
       });
     },
 
@@ -2117,10 +2168,34 @@
       if (this.phase !== 'buy') return;
       const p = this.getPlayer();
       const def = DATA_ARMOR[armorId];
-      if (!p || !def || p.shield >= def.shield || p.credits < def.cost) return;
+      if (!p || !def) return;
+      // 경형/중형 중복 구매 차단: 이미 이번 라운드에 갑옷을 샀다면 먼저 판매 후 구매
+      if (p.armorRefund > 0) return;
+      if (p.shield >= def.shield || p.credits < def.cost) return;
+      p.armorPrevShield = p.shield;
+      p.armorPrevMaxShield = p.maxShield;
+      p.armorPrevBoughtShield = p.boughtShield || 0;
+      p.armorId = armorId;
+      p.armorRefund = def.cost;
       p.credits -= def.cost;
-      p.shield = def.shield; p.maxShield = def.shield;
+      p.shield = def.shield; p.maxShield = def.shield; p.boughtShield = def.shield;
       AUDIO.playUiClick(880);
+      UI.renderBuyMenu();
+      UI.updateHUD();
+    },
+
+    /* 구매 단계에서 이번에 산 갑옷은 전액 환불 */
+    sellArmor() {
+      if (this.phase !== 'buy') return;
+      const p = this.getPlayer();
+      if (!p || !(p.armorRefund > 0)) return;
+      p.credits = Math.min(CONFIG.MAX_CREDITS, p.credits + p.armorRefund);
+      p.shield = p.armorPrevShield || 0;
+      p.maxShield = p.armorPrevMaxShield || 0;
+      p.boughtShield = p.armorPrevBoughtShield || 0;
+      p.armorId = p.shield > 25 ? 'heavy' : (p.shield > 0 ? 'light' : null);
+      p.armorRefund = 0; p.armorPrevShield = 0; p.armorPrevMaxShield = 0; p.armorPrevBoughtShield = 0;
+      AUDIO.playUiClick(420);
       UI.renderBuyMenu();
       UI.updateHUD();
     },
@@ -2303,10 +2378,14 @@
       const w = this.getWeapon(shooter);
       if (w.mag <= 0) { this.startReload(shooter); return false; }
 
+      const isAiBot = !shooter.isPlayer && !shooter.remote && !shooter.isHuman;
+      const aiSpreadAdd = isAiBot ? (this.aiSpreadAdd || 0) : 0;
+      const aiFireCdMult = isAiBot ? (this.aiFireCdMult || 1) : 1;
+
       const pellets = ((isBurstAlt && w.def.burstAlt) || w.def.burstFire) ? Math.min(3, w.mag) : 1;
       w.mag -= pellets;
       const rpmMult = shooter.overclockTimer > 0 ? 1.38 : 1.0;
-      shooter.fireCooldown = (60 / (w.def.rpm * rpmMult)) * (pellets > 1 ? 2.4 : 1.0);
+      shooter.fireCooldown = (60 / (w.def.rpm * rpmMult)) * (pellets > 1 ? 2.4 : 1.0) * aiFireCdMult;
 
       const speed = Math.hypot(shooter.vx, shooter.vy);
       const moveRatio = GEOM.clamp(speed / CONFIG.BASE_SPEED, 0, 1);
@@ -2314,9 +2393,9 @@
       const flashPenalty = shooter.flashedTimer > 0 ? 0.24 : 0;
       const burstPenalty = pellets > 1 ? 0.08 : 0;
       const spread = GEOM.clamp(
-        w.def.baseSpread + moveRatio * w.def.moveSpread * walkBonus + shooter.recoil + flashPenalty + burstPenalty,
+        w.def.baseSpread + moveRatio * w.def.moveSpread * walkBonus + shooter.recoil + flashPenalty + burstPenalty + aiSpreadAdd,
         w.def.baseSpread,
-        w.def.maxSpread + flashPenalty + burstPenalty
+        w.def.maxSpread + flashPenalty + burstPenalty + aiSpreadAdd
       );
 
       shooter.recoil = Math.min(w.def.maxSpread, shooter.recoil + w.def.recoilPerShot * pellets);
@@ -2346,7 +2425,8 @@
             endDist = t;
             hitTarget = target;
             const perpDist = Math.abs((target.x - muzzleX) * (-dy) + (target.y - muzzleY) * dx);
-            isCrit = (perpDist < 6.5 && spread < 0.058) || (Math.random() < (spread < 0.028 ? 0.24 : 0.05));
+            const lowAiCrit = (isAiBot && aiSpreadAdd >= 0.09) ? 0.0 : (isAiBot && aiSpreadAdd >= 0.03 ? 0.015 : 0.05);
+            isCrit = (perpDist < 6.5 && spread < 0.058) || (Math.random() < (spread < 0.028 ? 0.24 : lowAiCrit));
           }
         }
 
@@ -2451,26 +2531,28 @@
         amber: '#fbbf24',
         void: '#a855f7',
         aurora: '#34d399',
+        champions2021: '#ffd700',
         beta_pulse: '#00ffb8'
       };
       const mainCol = palette[id] || color || '#38bdf8';
-      const dur = safe ? 0.85 : 1.8;
+      const isChamp = id === 'champions2021';
+      const dur = safe ? 0.95 : (isChamp ? 2.45 : 1.8);
       if (!safe) {
-        this.slowMoTimer = 1.65;
-        this.timeScale = 0.22;
-        this.camera.targetZoom = this.getBaseZoom() * 1.24;
-        this.camera.shake = id === 'amber' || id === 'crimson' ? 12 : 9;
+        this.slowMoTimer = isChamp ? 2.15 : 1.65;
+        this.timeScale = isChamp ? 0.18 : 0.22;
+        this.camera.targetZoom = this.getBaseZoom() * (isChamp ? 1.3 : 1.24);
+        this.camera.shake = isChamp ? 15 : (id === 'amber' || id === 'crimson' ? 12 : 9);
       }
       this.finisherWaves.push({
-        x, y, r: 8, maxR: safe ? 130 : 255,
+        x, y, r: 8, maxR: safe ? 140 : (isChamp ? 320 : 255),
         skinId: id, color: mainCol,
         life: dur, maxLife: dur,
         safe: !!safe, seed: Math.random() * 100
       });
-      this.spawnParticles(x, y, mainCol, safe ? 10 : 38, safe ? 160 : 320);
+      this.spawnParticles(x, y, mainCol, safe ? 12 : (isChamp ? 55 : 38), safe ? 160 : (isChamp ? 380 : 320));
       if (!safe) {
-        const subCol = id === 'void' ? '#e879f9' : id === 'beta_pulse' ? '#67e8f9' : '#fde047';
-        this.spawnParticles(x, y, subCol, 22, 260);
+        const subCol = isChamp ? '#ff2e4c' : id === 'void' ? '#e879f9' : id === 'beta_pulse' ? '#67e8f9' : '#fde047';
+        this.spawnParticles(x, y, subCol, isChamp ? 36 : 22, isChamp ? 300 : 260);
       }
       AUDIO.playFinisherSound(id, !!safe);
     },
@@ -2508,7 +2590,8 @@
 
       this.agents.forEach(a => {
         const won = a.team === winningTeam;
-        a.credits = Math.min(CONFIG.MAX_CREDITS, a.credits + (won ? CONFIG.WIN_REWARD : CONFIG.LOSS_REWARD));
+        const nextCredits = a.credits + (won ? CONFIG.WIN_REWARD : CONFIG.LOSS_REWARD);
+        a.credits = Math.min(CONFIG.MAX_CREDITS, Math.max(CONFIG.MIN_NEXT_CREDITS, nextCredits));
       });
 
       const me = this.getPlayer();
@@ -2536,7 +2619,7 @@
       }
       if (this.allyScore === 4 && this.enemyScore === 4 && !this.isOvertime) {
         this.isOvertime = true;
-        UI.addChatMessage('시스템', '4:4 동점! 2점 차 연장전 돌입! (매 라운드 3600 크레드)', 'system');
+        UI.addChatMessage('시스템', '4:4 동점! 2점 차 연장전 돌입! (매 라운드 4000 크레드)', 'system');
       }
       this.roundNum++;
       let swapSides = false;
@@ -2576,7 +2659,7 @@
       if (this.phase === 'buy') {
         if (this.phaseTimer <= 0) {
           this.phase = 'combat';
-          for (const ag of this.agents) { if (ag.primary) delete ag.primary.refund; if (ag.secondary) delete ag.secondary.refund; }
+          for (const ag of this.agents) { if (ag.primary) delete ag.primary.refund; if (ag.secondary) delete ag.secondary.refund; ag.armorRefund = 0; ag.armorPrevShield = ag.shield; ag.armorPrevMaxShield = ag.maxShield; }
           this.phaseTimer = CONFIG.COMBAT_TIME;
           UI.setBuyMenuVisible(false);
           UI.showRoundBanner('배리어 해제 · 교전 개시!', 'FIGHT!', 1.4);
@@ -2834,12 +2917,14 @@
           const other = this.agents[i];
           if (!other.alive || other.team === bot.team) continue;
           const d = GEOM.dist(bot.x, bot.y, other.x, other.y);
-          if (d < 880 && GEOM.hasLineOfSight(bot.x, bot.y, other.x, other.y, this.map.walls, this.smokes)) {
+          const aiDetect = GAME.aiDetectRange || 880;
+          if (d < aiDetect && GEOM.hasLineOfSight(bot.x, bot.y, other.x, other.y, this.map.walls, this.smokes)) {
             if (d < bestDist) { bestDist = d; bestEnemy = other; }
           }
         }
 
-        if (bot.skillQCd <= 0) {
+        const skillChance = GAME.aiSkillChance == null ? 1 : GAME.aiSkillChance;
+        if (bot.skillQCd <= 0 && Math.random() < skillChance) {
           if (bot.agentId === 'echo' && (bestEnemy || brain.heardPos || Math.random() < 0.008)) this.castSkillQ(bot, bot.x, bot.y);
           else if (bot.agentId === 'mist' && bestEnemy && bestDist > 280 && bestDist < 620 && Math.random() < 0.035) this.castSkillQ(bot, (bot.x + bestEnemy.x) / 2, (bot.y + bestEnemy.y) / 2);
           else if (bot.agentId === 'volt' && bestEnemy && bot.hp < 55) this.castSkillQ(bot, bot.x, bot.y);
@@ -2850,11 +2935,17 @@
           else if (bot.agentId === 'snare' && Math.random() < 0.012) this.castSkillQ(bot, bot.x, bot.y);
           else if (bot.agentId === 'scope' && (bestEnemy || brain.heardPos || Math.random() < 0.006)) this.castSkillQ(bot, bot.x, bot.y);
         }
-        if (bot.ultPoints >= bot.ultMax && bestEnemy) this.castSkillX(bot, bestEnemy.x, bestEnemy.y);
+        if (bot.ultPoints >= bot.ultMax && bestEnemy && Math.random() < skillChance) this.castSkillX(bot, bestEnemy.x, bestEnemy.y);
       }
 
       if (bestEnemy && this.phase === 'combat') {
-        const targetAng = Math.atan2(bestEnemy.y - bot.y, bestEnemy.x - bot.x);
+        const errMax = GAME.aiAimErr || 0;
+        brain.aimErrTimer = (brain.aimErrTimer || 0) - dt;
+        if (brain.aimErrTimer <= 0) {
+          brain.aimErr = errMax > 0 ? (Math.random() * 2 - 1) * errMax : 0;
+          brain.aimErrTimer = 0.45 + Math.random() * 0.55;
+        }
+        const targetAng = Math.atan2(bestEnemy.y - bot.y, bestEnemy.x - bot.x) + (brain.aimErr || 0);
         const diff = GEOM.angleDiff(bot.angle, targetAng);
         bot.angle += GEOM.clamp(diff, -8.5 * dt * (GAME.aiAimMult || 1), 8.5 * dt * (GAME.aiAimMult || 1));
 
@@ -2864,18 +2955,20 @@
         }
         brain.reactionTimer = Math.max(0, brain.reactionTimer - dt);
 
+        const strafeMult = GAME.aiStrafeMult == null ? 1 : GAME.aiStrafeMult;
         brain.strafeTimer -= dt;
         if (brain.strafeTimer <= 0) {
-          brain.strafeDir = Math.random() < 0.12 ? 0 : (Math.random() < 0.5 ? -1 : 1);
-          brain.strafeTimer = 0.35 + Math.random() * 0.45;
+          const standStillProb = strafeMult < 0.6 ? 0.42 : 0.12;
+          brain.strafeDir = Math.random() < standStillProb ? 0 : (Math.random() < 0.5 ? -1 : 1);
+          brain.strafeTimer = 0.35 + Math.random() * 0.5;
         }
 
         const w = this.getWeapon(bot);
         const spd = CONFIG.BASE_SPEED * w.def.speedMult * (bot.overclockTimer > 0 ? 1.25 : 1) * (bot.slowedTimer > 0 ? 0.65 : 1);
         const perpAng = targetAng + Math.PI / 2;
         const adv = bestDist > 480 ? 1 : (bestDist < 190 ? -0.8 : 0);   // 사거리 유지: 멀면 전진 / 너무 가까우면 후퇴
-        bot.vx = Math.cos(perpAng) * brain.strafeDir * spd * 0.6 + Math.cos(targetAng) * adv * spd * 0.55;
-        bot.vy = Math.sin(perpAng) * brain.strafeDir * spd * 0.6 + Math.sin(targetAng) * adv * spd * 0.55;
+        bot.vx = Math.cos(perpAng) * brain.strafeDir * spd * 0.6 * strafeMult + Math.cos(targetAng) * adv * spd * 0.55 * Math.max(0.55, strafeMult);
+        bot.vy = Math.sin(perpAng) * brain.strafeDir * spd * 0.6 * strafeMult + Math.sin(targetAng) * adv * spd * 0.55 * Math.max(0.55, strafeMult);
         bot.walking = brain.strafeDir === 0 && adv === 0;
 
         if (brain.reactionTimer <= 0 && Math.abs(diff) < 0.26) this.fireWeapon(bot, false);
@@ -3698,6 +3791,133 @@
           c.strokeStyle = col; c.lineWidth = (fw.safe ? 2 : 4.5 - idx) * fade;
           c.beginPath(); c.arc(0, 0, r * sc, 0, Math.PI * 2); c.stroke();
         });
+      } else if (id === 'champions2021') {
+        // 챔피언스 2021 (발로란트 챔피언스 2021 오마주): 스타디움 암전 + 황금 빛기둥 + 거대 왕관·V 트로피 홀로그램 + 황금 불꽃
+        const champFade = Math.max(0, 1 - Math.pow(p, 2.2));
+        c.globalAlpha = fw.safe ? champFade * 0.48 : champFade;
+
+        // 1) 스타디움 옵시디언-골드 암전 후광 (전체 피니셔 전용)
+        if (!fw.safe) {
+          const eclR = maxR * 1.35;
+          const bgGrad = c.createRadialGradient(0, 0, r * 0.1, 0, 0, eclR);
+          bgGrad.addColorStop(0, 'rgba(255, 215, 0, 0.30)');
+          bgGrad.addColorStop(0.32, 'rgba(180, 24, 52, 0.24)');
+          bgGrad.addColorStop(0.68, 'rgba(6, 6, 14, 0.72)');
+          bgGrad.addColorStop(1, 'rgba(6, 6, 14, 0)');
+          c.fillStyle = bgGrad;
+          c.beginPath(); c.arc(0, 0, eclR, 0, Math.PI * 2); c.fill();
+        }
+
+        // 2) 12방향 스타디움 황금 스포트라이트 빔
+        const beams = fw.safe ? 6 : 12;
+        for (let i = 0; i < beams; i++) {
+          const ang = (i / beams) * Math.PI * 2 + p * 0.65;
+          const bLen = r * (i % 2 ? 1.02 : 0.78);
+          c.save(); c.rotate(ang);
+          const lg = c.createLinearGradient(0, 0, bLen, 0);
+          lg.addColorStop(0, i % 2 ? 'rgba(255, 245, 190, 0.92)' : 'rgba(255, 46, 76, 0.78)');
+          lg.addColorStop(0.55, 'rgba(255, 200, 40, 0.45)');
+          lg.addColorStop(1, 'rgba(255, 200, 40, 0)');
+          c.fillStyle = lg;
+          const bw = (fw.safe ? 2.5 : (i % 2 ? 7 : 4.5)) * champFade;
+          c.beginPath(); c.moveTo(0, -bw * 0.4); c.lineTo(bLen, -bw); c.lineTo(bLen, bw); c.lineTo(0, bw * 0.4); c.closePath(); c.fill();
+          c.restore();
+        }
+
+        // 3) 이중 역회전 황금 토너먼트 문양 링
+        c.shadowColor = '#ffd700';
+        c.shadowBlur = fw.safe ? 8 : 26;
+        c.strokeStyle = '#ffd700';
+        c.lineWidth = (fw.safe ? 2.5 : 5.5) * champFade;
+        c.beginPath(); c.arc(0, 0, r * 0.94, 0, Math.PI * 2); c.stroke();
+
+        c.strokeStyle = '#ff2e4c';
+        c.lineWidth = (fw.safe ? 1.8 : 3.2) * champFade;
+        c.setLineDash([18, 10]);
+        c.beginPath(); c.arc(0, 0, r * 0.74, p * 2.8, p * 2.8 + Math.PI * 2); c.stroke();
+        c.setLineDash([]);
+
+        c.strokeStyle = '#fff3b0';
+        c.lineWidth = (fw.safe ? 1.4 : 2.6) * champFade;
+        c.beginPath();
+        for (let k = 0; k < 8; k++) {
+          const a = -p * 1.4 + (k * Math.PI) / 4;
+          const rad = k % 2 ? r * 0.52 : r * 0.82;
+          c[k ? 'lineTo' : 'moveTo'](Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        c.closePath(); c.stroke();
+
+        // 4) 하늘로 솟구치는 거대 황금 빛기둥 ("DIE FOR YOU" 아레나 승천 빔)
+        const beamH = (fw.safe ? maxR * 0.9 : maxR * 1.65) * Math.min(1, p * 2.8);
+        const beamW = (fw.safe ? 14 : 34) * (1 - p * 0.35);
+        const pilGrad = c.createLinearGradient(-beamW, 0, beamW, 0);
+        pilGrad.addColorStop(0, 'rgba(255, 46, 76, 0)');
+        pilGrad.addColorStop(0.22, 'rgba(255, 195, 30, 0.55)');
+        pilGrad.addColorStop(0.5, 'rgba(255, 252, 224, 0.95)');
+        pilGrad.addColorStop(0.78, 'rgba(255, 195, 30, 0.55)');
+        pilGrad.addColorStop(1, 'rgba(255, 46, 76, 0)');
+        c.fillStyle = pilGrad;
+        c.fillRect(-beamW, -beamH, beamW * 2, beamH + (fw.safe ? 8 : 16));
+
+        // 5) 상승하는 황금 왕관 + 챔피언스 V 트로피 홀로그램
+        const riseY = -(fw.safe ? 16 : 38) - p * (fw.safe ? 14 : 44);
+        const sc = (fw.safe ? 0.52 : 1.05) * (0.7 + Math.min(1, p * 3.2) * 0.35);
+        c.save();
+        c.translate(0, riseY);
+        c.scale(sc, sc);
+
+        // V자 챔피언스 윙 엠블럼
+        c.shadowColor = '#ffae00';
+        c.shadowBlur = 24;
+        const vGrad = c.createLinearGradient(0, -48, 0, 34);
+        vGrad.addColorStop(0, '#fff9db');
+        vGrad.addColorStop(0.45, '#ffd700');
+        vGrad.addColorStop(1, '#d97706');
+        c.fillStyle = vGrad;
+        c.strokeStyle = '#ff2e4c';
+        c.lineWidth = 2.4;
+        c.beginPath();
+        c.moveTo(-42, -26); c.lineTo(-22, -26); c.lineTo(0, 14); c.lineTo(22, -26); c.lineTo(42, -26);
+        c.lineTo(7, 34); c.lineTo(-7, 34);
+        c.closePath();
+        c.fill(); c.stroke();
+
+        // 상단 3봉 황금 왕관 (Champions Crown)
+        c.fillStyle = '#fff5b8';
+        c.strokeStyle = '#fbbf24';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(-26, -34); c.lineTo(-32, -56); c.lineTo(-12, -44); c.lineTo(0, -64); c.lineTo(12, -44); c.lineTo(32, -56); c.lineTo(26, -34);
+        c.closePath();
+        c.fill(); c.stroke();
+
+        // 왕관 중앙 진홍 보석
+        c.fillStyle = '#ff2e4c';
+        c.beginPath(); c.moveTo(0, -52); c.lineTo(6, -44); c.lineTo(0, -36); c.lineTo(-6, -44); c.closePath(); c.fill();
+
+        // 하단 "CHAMPIONS 2021" 문구
+        if (!fw.safe) {
+          c.font = '900 13px Inter, sans-serif';
+          c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillStyle = '#fff9db';
+          c.shadowColor = '#ffae00'; c.shadowBlur = 12;
+          c.fillText('CHAMPIONS 2021', 0, 50);
+        }
+        c.restore();
+
+        // 6) 회전 황금 다이아몬드 파편 & 상승 불꽃 스타버스트
+        const shards = fw.safe ? 8 : 18;
+        for (let i = 0; i < shards; i++) {
+          const a = (i / shards) * Math.PI * 2 + p * 2.2 + fw.seed;
+          const dist = r * (0.28 + (i % 4) * 0.2);
+          const sx = Math.cos(a) * dist;
+          const sy = Math.sin(a) * dist * 0.72 - p * (fw.safe ? 12 : 48) * ((i % 3) * 0.4 + 0.5);
+          const sz = (fw.safe ? 3.2 : 6.2) * champFade;
+          c.fillStyle = i % 3 === 0 ? '#ff2e4c' : (i % 2 ? '#fff7c2' : '#ffd700');
+          c.beginPath();
+          c.moveTo(sx, sy - sz); c.lineTo(sx + sz * 0.65, sy); c.lineTo(sx, sy + sz); c.lineTo(sx - sz * 0.65, sy);
+          c.closePath(); c.fill();
+        }
       } else if (id === 'beta_pulse') {
         // 프로토타입 β: 디지털 회로 붕괴 + 회전 대시 링 + β 홀로그램
         c.strokeStyle = '#00ffb8';
@@ -4056,7 +4276,7 @@
       const modal = document.getElementById('buyMenuModal');
       if (modal.classList.contains('hidden')) {
         if (GAME.phase !== 'buy') {
-          this.addChatMessage('시스템', '무기 상점은 구매 페이즈(라운드 시작 12초)에만 열 수 있습니다.', 'system');
+          this.addChatMessage('시스템', '무기 상점은 구매 페이즈(라운드 시작 20초)에만 열 수 있습니다.', 'system');
           return;
         }
         this.renderBuyMenu();
@@ -4122,23 +4342,35 @@
       });
 
       Object.values(DATA_ARMOR).forEach(ar => {
-        const owned = p.shield >= ar.shield;
-        const canBuy = !owned && p.credits >= ar.cost;
+        const hasBoughtThisRound = (p.armorRefund || 0) > 0;
+        const sellable = hasBoughtThisRound && p.armorId === ar.id;
+        const blockedByOther = hasBoughtThisRound && p.armorId !== ar.id;
+        const exactCarried = !hasBoughtThisRound && p.shield >= ar.shield && (ar.id === 'heavy' || p.shield <= 25);
+        const higherCarried = !hasBoughtThisRound && ar.id === 'light' && p.shield > 25;
+        const canBuy = !hasBoughtThisRound && p.shield < ar.shield && p.credits >= ar.cost;
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `tac-btn text-left p-2 sm:p-3 rounded-xl border transition-all ${
-          owned ? 'bg-sky-950/50 border-sky-400/70'
-                : canBuy ? 'bg-slate-900/90 border-slate-700 hover:border-sky-400 cursor-pointer'
-                         : 'bg-slate-950/60 border-slate-800 opacity-50 cursor-not-allowed'
+          sellable ? 'bg-rose-950/40 border-rose-400/70 hover:border-rose-300 cursor-pointer'
+          : exactCarried ? 'bg-sky-950/50 border-sky-400/70'
+          : canBuy ? 'bg-slate-900/90 border-slate-700 hover:border-sky-400 cursor-pointer'
+                   : 'bg-slate-950/60 border-slate-800 opacity-50 cursor-not-allowed'
         }`;
+        const statusTxt = sellable ? ('판매 +¤' + p.armorRefund)
+          : blockedByOther ? '판매 후 교체'
+          : exactCarried ? '장착 중'
+          : higherCarried ? '상위 보유'
+          : ('¤' + ar.cost);
+        const statusCls = sellable ? 'text-rose-300' : (exactCarried ? 'text-sky-300' : (blockedByOther || higherCarried ? 'text-slate-400' : 'text-amber-300'));
         btn.innerHTML = `
-          <div class="flex items-center justify-between mb-0.5">
+          <div class="flex items-center justify-between gap-1 mb-0.5">
             <span class="font-black text-xs sm:text-sm text-white">🛡 ${ar.name}</span>
-            <span class="text-[11px] sm:text-xs font-black ${owned ? 'text-sky-300' : 'text-amber-300'}">${owned ? '장착' : '¤' + ar.cost}</span>
+            <span class="text-[11px] sm:text-xs font-black shrink-0 ${statusCls}">${statusTxt}</span>
           </div>
           <div class="text-[10px] sm:text-[11px] text-slate-400">${ar.desc}</div>
         `;
-        if (canBuy) btn.addEventListener('click', () => GAME.buyArmor(ar.id));
+        if (sellable) btn.addEventListener('click', () => GAME.sellArmor());
+        else if (canBuy) btn.addEventListener('click', () => GAME.buyArmor(ar.id));
         armWrap.appendChild(btn);
       });
     },
@@ -4494,16 +4726,24 @@
     const { GAME, UI, AUDIO } = __TP;
     const TIERS = ['브론즈', '실버', '골드', '플래티넘', '다이아몬드', '마스터', '그랜드마스터', '챔피언'];
     const TIER_COLS = ['#d9904f', '#c9d2de', '#ffd35a', '#45e6d4', '#7fb0ff', '#c866ff', '#ff4d5e', '#fff0a0'];
-    const REACT = [1.6, 1.4, 1.2, 1.0, 0.85, 0.72, 0.6, 0.52];   // 봇 반응 속도 배율 (낮을수록 빠름)
-    const AIM = [0.6, 0.72, 0.85, 1.0, 1.15, 1.3, 1.45, 1.6];    // 봇 조준 추적 배율
+    // 8티어 AI 난이도 곡선: 브론즈~골드는 초보자 친화, 고티어로 갈수록 강해져 챔피언 = 기존 최상위 수준
+    const REACT = [4.4, 3.5, 2.6, 1.85, 1.3, 0.95, 0.72, 0.52];      // 봇 반응 지연 (높을수록 느림)
+    const AIM = [0.16, 0.24, 0.36, 0.54, 0.76, 0.98, 1.22, 1.45];    // 봇 조준 추적 속도
+    const AI_AIM_ERR = [0.24, 0.18, 0.12, 0.075, 0.04, 0.018, 0.006, 0]; // 봇 조준 흔들림 오차(rad)
+    const AI_SPREAD = [0.24, 0.18, 0.12, 0.07, 0.035, 0.015, 0.005, 0];  // 봇 추가 탄퍼짐
+    const AI_FIRE_CD = [2.8, 2.25, 1.75, 1.4, 1.18, 1.06, 1.0, 1.0]; // 봇 사격 간격 배율
+    const AI_DETECT = [460, 540, 630, 720, 800, 850, 880, 900];      // 봇 적 감지 거리
+    const AI_SKILL = [0.04, 0.10, 0.22, 0.42, 0.65, 0.85, 0.95, 1.0];// 봇 스킬 활용 빈도
+    const AI_STRAFE = [0.35, 0.45, 0.58, 0.72, 0.84, 0.92, 0.98, 1.05]; // 교전 중 회피 이동 배율
     const DATA_WEAPONS = __TP.DATA_WEAPONS;
     const SKINS = [
       { id: 'default', name: '기본 도장', rar: '일반', cost: 0, color: null, w: 1.7, sfx: null, fin: '전술 충격파 + 레티클 버스트' },
-      { id: 'neon', name: '네온 사이언', rar: '레어', cost: 300, color: '#22d3ee', w: 2.2, sfx: ['sine', 1100, 500], fin: '사이버 헥사 스캔 + 십자 레이저' },
-      { id: 'crimson', name: '크림슨 펄스', rar: '레어', cost: 300, color: '#f43f5e', w: 2.2, sfx: ['triangle', 900, 380], fin: '진홍 X-슬래시 + 이중 심박 파동' },
-      { id: 'amber', name: '앰버 서지', rar: '에픽', cost: 700, color: '#fbbf24', w: 2.8, sfx: ['sawtooth', 700, 260], fin: '상공 낙뢰 타격 + 황금 전기 아크' },
-      { id: 'void', name: '보이드 바이올렛', rar: '에픽', cost: 700, color: '#a855f7', w: 2.8, sfx: ['square', 420, 150], fin: '공허 블랙홀 흡수 → 차원 붕괴' },
-      { id: 'aurora', name: '오로라 (무지개)', rar: '레전드', cost: 1500, color: '#34d399', w: 3.4, sfx: ['sine', 1500, 300], fin: '무지개 프리즘 링 + 8방향 빛기둥' },
+      { id: 'neon', name: '네온 사이언', rar: '레어', cost: 800, color: '#22d3ee', w: 2.2, sfx: ['sine', 1100, 500], fin: '사이버 헥사 스캔 + 십자 레이저' },
+      { id: 'crimson', name: '크림슨 펄스', rar: '레어', cost: 800, color: '#f43f5e', w: 2.2, sfx: ['triangle', 900, 380], fin: '진홍 X-슬래시 + 이중 심박 파동' },
+      { id: 'amber', name: '앰버 서지', rar: '에픽', cost: 1600, color: '#fbbf24', w: 2.8, sfx: ['sawtooth', 700, 260], fin: '상공 낙뢰 타격 + 황금 전기 아크' },
+      { id: 'void', name: '보이드 바이올렛', rar: '에픽', cost: 1600, color: '#a855f7', w: 2.8, sfx: ['square', 420, 150], fin: '공허 블랙홀 흡수 → 차원 붕괴' },
+      { id: 'aurora', name: '오로라 (무지개)', rar: '레전드', cost: 3200, color: '#34d399', w: 3.4, sfx: ['sine', 1500, 300], fin: '무지개 프리즘 링 + 8방향 빛기둥' },
+      { id: 'champions2021', name: '챔피언스 2021', rar: 'MYTHIC 한정', cost: 5500, limitedOnly: true, color: '#ffd700', w: 3.8, sfx: ['triangle', 587, 293, 'sine', 1174, 880], fin: '황금 스타디움 암전 · 승천 빛기둥 · 왕관 트로피' },
       { id: 'beta_pulse', name: '프로토타입 β', rar: 'BETA 한정', cost: 0, betaOnly: true, color: '#00ffb8', w: 3.1, sfx: ['triangle', 1380, 520, 'sine', 2160, 920], fin: '회로 붕괴 + β 홀로그램 폭발' }
     ];
     Object.freeze(TIERS); Object.freeze(TIER_COLS); SKINS.forEach(k => Object.freeze(k)); Object.freeze(SKINS);
@@ -4543,11 +4783,12 @@
     const colorOfSkin = (k) => {
       if (!k || !k.color) return null;
       if (k.id === 'aurora') return `hsl(${(performance.now() / 6) % 360},90%,65%)`;
+      if (k.id === 'champions2021') return Math.sin(performance.now() / 180) > 0.55 ? '#ff2e4c' : `hsl(${43 + Math.sin(performance.now() / 120) * 8},98%,${58 + Math.sin(performance.now() / 90) * 10}%)`;
       if (k.id === 'beta_pulse') return `hsl(${164 + Math.sin(performance.now() / 160) * 16},96%,64%)`;
       return k.color;
     };
     const $ = (id) => document.getElementById(id);
-    GAME.aiReactMult = 1; GAME.aiAimMult = 1; GAME.matchMode = 'normal';
+    GAME.aiReactMult = 1; GAME.aiAimMult = 1; GAME.aiAimErr = 0; GAME.aiSpreadAdd = 0; GAME.aiFireCdMult = 1; GAME.aiDetectRange = 880; GAME.aiSkillChance = 1; GAME.aiStrafeMult = 1; GAME.matchMode = 'normal';
     GAME.getWeaponSkin = (weaponId) => skinForWeapon(weaponId);
     GAME.getSkinColor = (weaponId) => {
       const wid = weaponId || (GAME.getPlayer() && GAME.getWeapon(GAME.getPlayer()) && GAME.getWeapon(GAME.getPlayer()).id);
@@ -4579,11 +4820,21 @@
     $('modeNormalBtn').addEventListener('click', () => { S.mode = 'normal'; save(); refresh(); });
     $('modeRankedBtn').addEventListener('click', () => { S.mode = 'ranked'; save(); refresh(); });
 
-    /* 매치 시작 시 모드별 AI 난이도 적용 */
+    /* 매치 시작 시 모드·티어별 AI 난이도 적용 (일반전도 저티어는 부담 없이 플레이 가능하도록 최대 골드 수준으로 보정) */
     const _sm = GAME.startMatch;
     GAME.startMatch = function () {
       const ranked = S.mode === 'ranked', t = tier();
-      GAME.aiReactMult = ranked ? REACT[t] : 1; GAME.aiAimMult = ranked ? AIM[t] : 1; GAME.matchMode = S.mode; GAME._rewarded = false;
+      const eff = ranked ? t : Math.min(t, 2);
+      GAME.aiReactMult = REACT[eff];
+      GAME.aiAimMult = AIM[eff];
+      GAME.aiAimErr = AI_AIM_ERR[eff];
+      GAME.aiSpreadAdd = AI_SPREAD[eff];
+      GAME.aiFireCdMult = AI_FIRE_CD[eff];
+      GAME.aiDetectRange = AI_DETECT[eff];
+      GAME.aiSkillChance = AI_SKILL[eff];
+      GAME.aiStrafeMult = AI_STRAFE[eff];
+      GAME.matchMode = S.mode;
+      GAME._rewarded = false;
       return _sm.apply(GAME, arguments);
     };
 
@@ -4649,16 +4900,25 @@
       }
       save(); refresh();
     };
-    const skinBarBg = (k) => k.id === 'beta_pulse'
+    const skinBarBg = (k) => k.id === 'champions2021'
+      ? 'linear-gradient(90deg,#0b0b12,#ffd700,#ff2e4c,#ffd700,#0b0b12)'
+      : k.id === 'beta_pulse'
       ? 'linear-gradient(90deg,#00ffb8,#22d3ee,#00ffb8)'
       : k.id === 'aurora' ? 'linear-gradient(90deg,#22d3ee,#a855f7,#f43f5e,#fbbf24)' : (k.color || '#94a3b8');
+    const getLimitedInfo = (skinId) => (__TP.getLimitedSale ? __TP.getLimitedSale(skinId) : { active: false, remainMs: 0, endAt: 0 });
+    const fmtSaleLeft = (ms) => {
+      const s = Math.max(0, Math.ceil(ms / 1000));
+      const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sc = s % 60;
+      const z = (n) => String(n).padStart(2, '0');
+      return d > 0 ? `${d}일 ${z(h)}:${z(m)}:${z(sc)}` : `${z(h)}:${z(m)}:${z(sc)}`;
+    };
 
     /* ---------- 발로란트식 무기고 (12종 총기 성능 한눈에 보기 + 총별 스킨 장착 + 피니셔 미리보기) ---------- */
     const armory = document.createElement('div');
     armory.className = 'modal-scroll hidden fixed inset-0 z-50 bg-slate-950/92 flex items-center justify-center p-2 sm:p-3 overflow-y-auto';
     document.body.appendChild(armory);
     const WEAPON_ORDER = ['spark9', 'rapid', 'sting', 'hush', 'eagle50', 'vectorx', 'pump', 'bulldog', 'guardian', 'titan47', 'ghostm4', 'breaker'];
-    let armWeapon = 'titan47', armView = 'detail', armSort = 'cost', armAsc = true, prevRaf = 0, prevFw = null;
+    let armWeapon = 'titan47', armView = 'detail', armSort = 'cost', armAsc = true, armPreviewSkin = null, prevRaf = 0, prevFw = null;
     const stopPreview = () => { if (prevRaf) { cancelAnimationFrame(prevRaf); prevRaf = 0; } prevFw = null; };
     const closeArmory = () => { stopPreview(); armory.classList.add('hidden'); armory.innerHTML = ''; };
 
@@ -4680,22 +4940,31 @@
     };
 
     const drawWeaponGraphic = (w, k) => {
-      const c1 = k.id === 'aurora' ? '#22d3ee' : k.id === 'beta_pulse' ? '#00ffb8' : (k.color || '#94a3b8');
-      const c2 = k.id === 'aurora' ? '#f43f5e' : k.id === 'beta_pulse' ? '#22d3ee' : (k.color ? k.color + '88' : '#475569');
+      const isChamp = k.id === 'champions2021';
+      const c1 = isChamp ? '#ffd700' : k.id === 'aurora' ? '#22d3ee' : k.id === 'beta_pulse' ? '#00ffb8' : (k.color || '#94a3b8');
+      const c2 = isChamp ? '#ff2e4c' : k.id === 'aurora' ? '#f43f5e' : k.id === 'beta_pulse' ? '#22d3ee' : (k.color ? k.color + '88' : '#475569');
       const isPistol = w.slot === 'secondary';
       const isLmg = w.id === 'breaker', isShotgun = !!w.pellets, isSniper = w.id === 'guardian';
       const bodySvg = isPistol
-        ? `<rect x="78" y="34" width="128" height="24" rx="4" fill="url(#wg)" stroke="#e2e8f0" stroke-opacity=".35" stroke-width="1.5"/>
+        ? `<rect x="78" y="34" width="128" height="24" rx="4" fill="url(#wg)" stroke="${isChamp ? '#ffd700' : '#e2e8f0'}" stroke-opacity="${isChamp ? '.9' : '.35'}" stroke-width="${isChamp ? 2 : 1.5}"/>
            <rect x="198" y="38" width="${w.silenced ? 54 : 18}" height="12" rx="2" fill="${w.silenced ? '#1e293b' : c1}" stroke="${c1}" stroke-width="1.5"/>
-           <path d="M90 58 L118 58 L106 100 L78 96 Z" fill="#1e293b" stroke="${c1}" stroke-width="1.5"/>
-           <rect x="116" y="58" width="24" height="14" rx="4" fill="none" stroke="#94a3b8" stroke-width="2"/>`
-        : `<rect x="28" y="42" width="46" height="24" rx="4" fill="#1e293b" stroke="${c1}" stroke-width="1.5"/>
-           <rect x="72" y="36" width="${isLmg ? 136 : isSniper ? 126 : 120}" height="${isLmg ? 30 : 24}" rx="4" fill="url(#wg)" stroke="#e2e8f0" stroke-opacity=".35" stroke-width="1.5"/>
+           <path d="M90 58 L118 58 L106 100 L78 96 Z" fill="${isChamp ? '#0c0c14' : '#1e293b'}" stroke="${c1}" stroke-width="1.6"/>
+           <rect x="116" y="58" width="24" height="14" rx="4" fill="none" stroke="${isChamp ? '#ffd700' : '#94a3b8'}" stroke-width="2"/>`
+        : `<rect x="28" y="42" width="46" height="24" rx="4" fill="${isChamp ? '#0b0b12' : '#1e293b'}" stroke="${c1}" stroke-width="1.6"/>
+           <rect x="72" y="36" width="${isLmg ? 136 : isSniper ? 126 : 120}" height="${isLmg ? 30 : 24}" rx="4" fill="url(#wg)" stroke="${isChamp ? '#ffd700' : '#e2e8f0'}" stroke-opacity="${isChamp ? '.95' : '.35'}" stroke-width="${isChamp ? 2 : 1.5}"/>
            <rect x="${isLmg ? 206 : 190}" y="42" width="${w.silenced ? 66 : isSniper ? 74 : 52}" height="10" rx="2" fill="${w.silenced ? '#1e293b' : c1}" stroke="${c1}" stroke-width="1.5"/>
-           ${isLmg ? `<rect x="128" y="64" width="38" height="30" rx="5" fill="#0f172a" stroke="${c1}" stroke-width="2"/>` : isShotgun ? `<rect x="150" y="56" width="54" height="12" rx="3" fill="#0f172a" stroke="${c1}" stroke-width="1.8"/>` : `<path d="M142 60 L162 60 L154 94 L136 92 Z" fill="#0f172a" stroke="${c1}" stroke-width="1.8"/>`}
-           <path d="M84 60 L106 60 L96 92 L76 89 Z" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+           ${isLmg ? `<rect x="128" y="64" width="38" height="30" rx="5" fill="#0b0b14" stroke="${c1}" stroke-width="2"/>` : isShotgun ? `<rect x="150" y="56" width="54" height="12" rx="3" fill="#0b0b14" stroke="${c1}" stroke-width="1.8"/>` : `<path d="M142 60 L162 60 L154 94 L136 92 Z" fill="#0b0b14" stroke="${c1}" stroke-width="1.8"/>`}
+           <path d="M84 60 L106 60 L96 92 L76 89 Z" fill="${isChamp ? '#0b0b12' : '#1e293b'}" stroke="${isChamp ? '#ffd700' : '#64748b'}" stroke-width="1.5"/>
            ${isSniper || w.burstFire ? `<rect x="112" y="22" width="48" height="12" rx="4" fill="#0f172a" stroke="${c1}" stroke-width="1.6"/>` : ''}`;
-      return `<svg viewBox="0 0 290 116" class="w-full h-24 sm:h-28"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0f172a"/><stop offset="45%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>${bodySvg}</svg>`;
+      const champOverlay = isChamp
+        ? `<path d="M118 48 L134 38 L142 52 L150 38 L166 48" fill="none" stroke="#ffd700" stroke-width="2.2" stroke-linejoin="round"/>
+           <path d="M132 18 L136 10 L142 15 L148 10 L152 18 Z" fill="#ffd700" stroke="#ff2e4c" stroke-width="1"/>
+           <circle cx="142" cy="48" r="4" fill="#ff2e4c"/>`
+        : '';
+      const gradStops = isChamp
+        ? `<stop offset="0%" stop-color="#09090f"/><stop offset="35%" stop-color="#1e1912"/><stop offset="52%" stop-color="#ffd700"/><stop offset="70%" stop-color="#18121a"/><stop offset="100%" stop-color="#ff2e4c"/>`
+        : `<stop offset="0%" stop-color="#0f172a"/><stop offset="45%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/>`;
+      return `<svg viewBox="0 0 290 116" class="w-full h-24 sm:h-28"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="0">${gradStops}</linearGradient></defs>${bodySvg}${champOverlay}</svg>`;
     };
 
     function playFinisherPreview(skinId) {
@@ -4705,7 +4974,9 @@
       AUDIO.init();
       AUDIO.playFinisherSound(skinId, false);
       const col = skinById(skinId).color || '#38bdf8';
-      prevFw = { x: cv.width / 2, y: cv.height / 2, r: 6, maxR: Math.min(cv.width, cv.height) * 0.44, skinId, color: col, life: 1.75, maxLife: 1.75, safe: false, seed: Math.random() * 100 };
+      const dur = skinId === 'champions2021' ? 2.45 : 1.75;
+      const cy = skinId === 'champions2021' ? cv.height * 0.66 : cv.height / 2;
+      prevFw = { x: cv.width / 2, y: cy, r: 6, maxR: Math.min(cv.width, cv.height) * (skinId === 'champions2021' ? 0.56 : 0.44), skinId, color: col, life: dur, maxLife: dur, safe: false, seed: Math.random() * 100 };
       let prevT = performance.now();
       const tick = (now) => {
         if (!cv.isConnected || !prevFw) { stopPreview(); return; }
@@ -4731,6 +5002,8 @@
       const weapons = WEAPON_ORDER.map(id => DATA_WEAPONS[id]).filter(Boolean);
       const curW = DATA_WEAPONS[armWeapon] || weapons[0];
       const eqK = skinForWeapon(curW.id);
+      const pvK = armPreviewSkin ? skinById(armPreviewSkin) : eqK;
+      const pvOwn = S.owned.includes(pvK.id);
       const st = weaponStats(curW);
 
       const statBar = (label, valText, pct, col) =>
@@ -4783,24 +5056,44 @@
         };
 
         const skinCards = SKINS.map(k => {
-          const own = S.owned.includes(k.id), eq = eqK.id === k.id, isBetaSkin = !!k.betaOnly;
-          const can = isBetaSkin ? own : (own || S.coins >= k.cost);
-          const priceTxt = eq ? '장착 중' : own ? '이 총에 장착' : isBetaSkin ? '🔒 베타 전용' : ('¤ ' + k.cost);
-          return `<button type="button" data-eqsk="${k.id}" class="tac-btn text-left p-2 rounded-xl border-2 ${eq ? (isBetaSkin ? 'border-emerald-400 bg-emerald-950/45' : 'border-cyan-400 bg-cyan-950/40') : 'border-slate-700 bg-slate-900/85'} ${can ? 'cursor-pointer hover:border-slate-400' : 'opacity-55'}">` +
+          const own = S.owned.includes(k.id), eq = eqK.id === k.id, isPv = pvK.id === k.id, isBetaSkin = !!k.betaOnly, isLim = !!k.limitedOnly;
+          const limInfo = isLim ? getLimitedInfo(k.id) : null;
+          const limOpen = !!(limInfo && limInfo.active);
+          const priceTxt = eq ? '장착 중' : own ? '보유 · 장착 가능' : isBetaSkin ? '🔒 베타 전용 · 미리보기'
+            : isLim ? (limOpen ? `🏆 한정 ¤${k.cost} · ${fmtSaleLeft(limInfo.remainMs)}` : '🔒 한정 판매 종료 · 미리보기')
+            : ('¤ ' + k.cost + ' · 미리보기');
+          const borderCls = isPv ? 'border-fuchsia-400 bg-fuchsia-950/35 ring-1 ring-fuchsia-400/60'
+            : eq ? (isLim ? 'border-amber-300 bg-amber-950/45' : isBetaSkin ? 'border-emerald-400 bg-emerald-950/45' : 'border-cyan-400 bg-cyan-950/40')
+            : isLim ? (limOpen ? 'border-amber-400/80 bg-amber-950/25 hover:border-amber-300' : 'border-amber-700/45 bg-slate-900/85 hover:border-amber-500/60')
+            : 'border-slate-700 bg-slate-900/85 hover:border-slate-400';
+          const iconPrefix = isLim ? '🏆 ' : isBetaSkin ? '🧪 ' : '';
+          return `<button type="button" data-eqsk="${k.id}" class="tac-btn text-left p-2 rounded-xl border-2 cursor-pointer ${borderCls}">` +
             `<div class="h-1.5 rounded mb-1" style="background:${skinBarBg(k)}"></div>` +
-            `<div class="text-[11px] font-black text-white truncate">${isBetaSkin ? '🧪 ' : ''}${k.name}</div>` +
+            `<div class="flex items-center justify-between gap-1"><span class="text-[11px] font-black text-white truncate">${iconPrefix}${k.name}</span><span class="text-[9px] font-black px-1 rounded ${isLim ? 'bg-amber-500 text-slate-950' : 'bg-violet-600/80 text-white'} shrink-0">▶</span></div>` +
             `<div class="text-[9px] text-slate-400 truncate">${k.fin}</div>` +
-            `<div class="text-[10px] font-black mt-0.5 ${eq || own ? (isBetaSkin ? 'text-emerald-300' : 'text-cyan-300') : 'text-amber-300'}">${priceTxt}</div></button>`;
+            `<div class="text-[10px] font-black mt-0.5 truncate ${eq || own ? (isLim ? 'text-amber-300' : isBetaSkin ? 'text-emerald-300' : 'text-cyan-300') : (isLim && !limOpen ? 'text-rose-300' : 'text-amber-300')}">${priceTxt}</div></button>`;
         }).join('');
+
+        const pvLimInfo = pvK.limitedOnly ? getLimitedInfo(pvK.id) : null;
+        const pvLimOpen = !!(pvLimInfo && pvLimInfo.active);
+        const pvEquipAction = pvOwn
+          ? (eqK.id === pvK.id
+            ? `<button id="armApplyAllBtn" type="button" class="tac-btn px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-black cursor-pointer">✨ 모든 무기에 적용</button>`
+            : `<button id="armEquipSelBtn" type="button" class="tac-btn px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black cursor-pointer">✅ ${curW.name}에 장착</button><button id="armApplyAllBtn" type="button" class="tac-btn px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-black cursor-pointer">✨ 전체 장착</button>`)
+          : (pvK.betaOnly
+            ? `<span class="px-2 py-1 rounded-lg bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 text-[10px] font-black">🔒 베타 전용 (미리보기 중)</span>`
+            : (pvK.limitedOnly && !pvLimOpen)
+            ? `<span class="px-2 py-1 rounded-lg bg-rose-950/70 border border-rose-500/40 text-rose-300 text-[10px] font-black">🔒 한정 판매 기간 외 (미리보기 전용)</span>`
+            : `<button id="armBuySelBtn" type="button" class="tac-btn px-2.5 py-1 rounded-lg ${S.coins >= pvK.cost ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-300'} text-[11px] font-black cursor-pointer">🛒 ${pvK.limitedOnly ? '한정 구매 ' : '구매 & 장착 '}(¤${pvK.cost})</button>`);
 
         bodyHtml = `<div class="grid grid-cols-1 md:grid-cols-12 gap-3">` +
           `<div class="md:col-span-4 max-h-[62vh] overflow-y-auto pr-1">${listGroup('보조 무기 (권총)', 'secondary')}${listGroup('주무기 (SMG · 소총 · 샷건 · LMG)', 'primary')}</div>` +
           `<div class="md:col-span-8 flex flex-col gap-2.5 max-h-[62vh] overflow-y-auto pr-1">` +
             `<div class="rounded-2xl p-3 bg-slate-950/85 border border-slate-700/70 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">` +
               `<div class="sm:col-span-5 flex flex-col items-center justify-center rounded-xl bg-slate-900/80 border border-slate-800 p-2 relative">` +
-                `${drawWeaponGraphic(curW, eqK)}` +
-                `<div class="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-950/90 border border-white/15" style="color:${eqK.color || '#cbd5e1'}">장착: ${eqK.name}</div>` +
-                `<canvas id="armFinCanvas" width="220" height="120" class="hidden w-full h-24 sm:h-28 rounded-lg mt-1 border border-slate-700"></canvas>` +
+                `${drawWeaponGraphic(curW, pvK)}` +
+                `<div class="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-950/90 border border-white/15" style="color:${pvK.color || '#cbd5e1'}">${pvK.id === eqK.id ? '장착 중' : (pvOwn ? '미리보기' : '미보유 미리보기')}: ${pvK.name}</div>` +
+                `<canvas id="armFinCanvas" width="260" height="165" class="hidden w-full h-32 sm:h-36 rounded-lg mt-1 border border-slate-700"></canvas>` +
               `</div>` +
               `<div class="sm:col-span-7 flex flex-col gap-1.5">` +
                 `<div class="flex items-center justify-between gap-2"><div><div class="text-base sm:text-lg font-black text-white leading-tight">${curW.name}</div><div class="text-[11px] text-slate-400">${curW.type} · ${curW.desc}</div></div><div class="text-sm font-black text-amber-300 shrink-0">${curW.cost === 0 ? '무료' : '¤' + curW.cost}</div></div>` +
@@ -4817,10 +5110,10 @@
             `</div>` +
             `<div class="rounded-2xl p-3 bg-slate-950/75 border border-slate-700/70">` +
               `<div class="flex flex-wrap items-center justify-between gap-2 mb-2">` +
-                `<div class="text-xs font-black text-white">🎨 ${curW.name} 전용 스킨 선택 <span class="text-[10px] font-normal text-slate-400 ml-1">(총마다 다르게 장착 가능)</span></div>` +
-                `<div class="flex items-center gap-1.5">` +
-                  `<button id="armPreviewFinBtn" type="button" class="tac-btn px-2.5 py-1 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-[11px] font-black cursor-pointer">🎬 피니셔 미리보기</button>` +
-                  `<button id="armApplyAllBtn" type="button" class="tac-btn px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-black cursor-pointer">✨ 모든 무기에 적용</button>` +
+                `<div class="text-xs font-black text-white">🎨 ${curW.name} 스킨 & 피니셔 <span class="text-[10px] font-normal text-slate-400 ml-1">(미보유 스킨도 눌러서 피니셔 미리보기 가능!)</span></div>` +
+                `<div class="flex flex-wrap items-center gap-1.5">` +
+                  `<button id="armPreviewFinBtn" type="button" class="tac-btn px-2.5 py-1 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-[11px] font-black cursor-pointer">🎬 ${pvK.name} 피니셔 보기</button>` +
+                  `${pvEquipAction}` +
                 `</div>` +
               `</div>` +
               `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-1.5">${skinCards}</div>` +
@@ -4840,38 +5133,58 @@
 
       armory.querySelector('#armCloseBtn').onclick = closeArmory;
       armory.querySelector('#armToggleViewBtn').onclick = () => { AUDIO.playUiClick(640); armView = armView === 'detail' ? 'table' : 'detail'; renderArmory(); };
-      armory.querySelectorAll('[data-selw]').forEach(b => b.onclick = () => { AUDIO.playUiClick(680); armWeapon = b.dataset.selw; renderArmory(); });
-      armory.querySelectorAll('[data-pickw]').forEach(tr => tr.onclick = () => { AUDIO.playUiClick(680); armWeapon = tr.dataset.pickw; armView = 'detail'; renderArmory(); });
+      armory.querySelectorAll('[data-selw]').forEach(b => b.onclick = () => { AUDIO.playUiClick(680); armWeapon = b.dataset.selw; armPreviewSkin = null; renderArmory(); });
+      armory.querySelectorAll('[data-pickw]').forEach(tr => tr.onclick = () => { AUDIO.playUiClick(680); armWeapon = tr.dataset.pickw; armPreviewSkin = null; armView = 'detail'; renderArmory(); });
       armory.querySelectorAll('[data-sort]').forEach(th => th.onclick = () => {
         const k = th.dataset.sort;
         if (armSort === k) armAsc = !armAsc; else { armSort = k; armAsc = (k === 'cost' || k === 'reload'); }
         renderArmory();
       });
       armory.querySelectorAll('[data-eqsk]').forEach(b => b.onclick = () => {
-        const k = skinById(b.dataset.eqsk), own = S.owned.includes(k.id);
-        if (k.betaOnly && !own) { __TP.toast && __TP.toast('베타 테스터에게만 지급되는 전용 무기 스킨입니다'); return; }
-        if (!own) { if (S.coins < k.cost) { __TP.toast && __TP.toast('코인이 부족합니다'); return; } S.coins -= k.cost; S.owned.push(k.id); syncShadow(); }
-        setWeaponSkin(curW.id, k.id);
-        AUDIO.playUiClick(780);
+        const k = skinById(b.dataset.eqsk);
+        armPreviewSkin = k.id;
         renderArmory();
+        const cv = armory.querySelector('#armFinCanvas');
+        if (cv) { cv.classList.remove('hidden'); playFinisherPreview(k.id); }
       });
+      const eqSelBtn = armory.querySelector('#armEquipSelBtn');
+      if (eqSelBtn) eqSelBtn.onclick = () => {
+        setWeaponSkin(curW.id, pvK.id);
+        AUDIO.playUiClick(780);
+        __TP.toast && __TP.toast(`${curW.name}에 "${pvK.name}" 스킨을 장착했습니다`);
+        renderArmory();
+      };
+      const buySelBtn = armory.querySelector('#armBuySelBtn');
+      if (buySelBtn) buySelBtn.onclick = () => {
+        if (pvK.betaOnly && !S.owned.includes(pvK.id)) { __TP.toast && __TP.toast('베타 테스터 전용 스킨입니다'); return; }
+        if (pvK.limitedOnly && !S.owned.includes(pvK.id) && !getLimitedInfo(pvK.id).active) { __TP.toast && __TP.toast('🏆 한정 판매가 종료되었습니다 (운영자 오픈 시 구매 가능)'); renderArmory(); return; }
+        if (!S.owned.includes(pvK.id)) {
+          if (S.coins < pvK.cost) { __TP.toast && __TP.toast('코인이 부족합니다 (피니셔 미리보기는 무료!)'); return; }
+          S.coins -= pvK.cost; S.owned.push(pvK.id); syncShadow();
+        }
+        setWeaponSkin(curW.id, pvK.id);
+        AUDIO.playUiClick(820);
+        __TP.toast && __TP.toast(`"${pvK.name}" 스킨을 구매하고 장착했습니다!`);
+        renderArmory();
+      };
       const applyAllBtn = armory.querySelector('#armApplyAllBtn');
       if (applyAllBtn) applyAllBtn.onclick = () => {
-        setWeaponSkin('__all__', eqK.id);
+        setWeaponSkin('__all__', pvK.id);
         AUDIO.playUiClick(840);
-        __TP.toast && __TP.toast(`"${eqK.name}" 스킨을 12종 전체 무기에 적용했습니다`);
+        __TP.toast && __TP.toast(`"${pvK.name}" 스킨을 12종 전체 무기에 적용했습니다`);
         renderArmory();
       };
       const prevBtn = armory.querySelector('#armPreviewFinBtn');
       if (prevBtn) prevBtn.onclick = () => {
         const cv = armory.querySelector('#armFinCanvas');
-        if (cv) { cv.classList.remove('hidden'); playFinisherPreview(eqK.id); }
+        if (cv) { cv.classList.remove('hidden'); playFinisherPreview(pvK.id); }
       };
     }
 
     const openArmory = (weaponId) => {
       AUDIO.init();
       if (weaponId && DATA_WEAPONS[weaponId]) armWeapon = weaponId;
+      armPreviewSkin = null;
       renderArmory();
       armory.classList.remove('hidden');
     };
@@ -4897,20 +5210,43 @@
       grid.appendChild(targetBar);
       targetBar.querySelector('#shopTargetSel').onchange = (e) => { shopTargetWeapon = e.target.value; renderShop(); };
 
+      const champSale = getLimitedInfo('champions2021');
+      if (champSale.active) {
+        const banner = document.createElement('div');
+        banner.className = 'col-span-2 sm:col-span-3 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border border-amber-400/70 text-xs';
+        banner.style.background = 'linear-gradient(90deg, rgba(20,16,8,0.95), rgba(120,20,38,0.55), rgba(20,16,8,0.95))';
+        banner.innerHTML = '<span class="font-black text-amber-300">🏆 챔피언스 2021 한정 판매 진행 중!</span><span class="font-black text-white tabular-nums" data-lim-cd="champions2021">남은 시간 ' + fmtSaleLeft(champSale.remainMs) + '</span>';
+        grid.appendChild(banner);
+      }
+
       SKINS.forEach(k => {
-        const own = S.owned.includes(k.id), eq = eqSkin.id === k.id && own, isBetaSkin = !!k.betaOnly;
-        const can = isBetaSkin ? own : (own || S.coins >= k.cost);
+        const own = S.owned.includes(k.id), eq = eqSkin.id === k.id && own, isBetaSkin = !!k.betaOnly, isLim = !!k.limitedOnly;
+        const limInfo = isLim ? getLimitedInfo(k.id) : null;
+        const limOpen = !!(limInfo && limInfo.active);
+        const can = isBetaSkin ? own : isLim ? (own || (limOpen && S.coins >= k.cost)) : (own || S.coins >= k.cost);
         const b = document.createElement('button'); b.type = 'button';
         b.className = 'tac-btn text-left p-2 rounded-xl border-2 ' +
-          (eq ? (isBetaSkin ? 'border-emerald-400 bg-emerald-950/40' : 'border-fuchsia-400 bg-fuchsia-950/40')
+          (eq ? (isLim ? 'border-amber-300 bg-amber-950/45' : isBetaSkin ? 'border-emerald-400 bg-emerald-950/40' : 'border-fuchsia-400 bg-fuchsia-950/40')
+              : isLim ? (limOpen ? 'border-amber-400/85 bg-amber-950/25' : 'border-amber-800/45 bg-slate-900/85')
               : isBetaSkin ? 'border-emerald-500/45 bg-slate-900/90' : 'border-slate-700 bg-slate-900/80') +
-          (can ? ' cursor-pointer' : ' opacity-55');
+          (can ? ' cursor-pointer' : ' opacity-65');
         const subDesc = k.fin || (k.rar + ' · 예광탄/총성 변조');
-        const priceTxt = eq ? (targetName + ' 장착 중') : own ? (targetName + ' 장착') : isBetaSkin ? '🔒 베타 전용' : ('¤ ' + k.cost);
-        const priceCls = eq || own ? (isBetaSkin ? 'text-emerald-300' : 'text-cyan-300') : (isBetaSkin ? 'text-emerald-400/80' : 'text-amber-300');
-        b.innerHTML = '<div class="h-2 rounded mb-1.5" style="background:' + skinBarBg(k) + '"></div><div class="text-xs font-black text-white">' + (isBetaSkin ? '🧪 ' : '') + k.name + '</div><div class="text-[10px] text-slate-400 truncate">' + subDesc + '</div><div class="text-[11px] font-black ' + priceCls + '">' + priceTxt + '</div>';
+        const priceTxt = eq ? (targetName + ' 장착 중')
+          : own ? (targetName + ' 장착')
+          : isBetaSkin ? '🔒 베타 전용'
+          : isLim ? (limOpen ? ('🏆 ¤ ' + k.cost + ' · ' + fmtSaleLeft(limInfo.remainMs)) : '🔒 한정 판매 종료 (무기고 미리보기)')
+          : ('¤ ' + k.cost);
+        const priceCls = eq || own ? (isLim ? 'text-amber-300' : isBetaSkin ? 'text-emerald-300' : 'text-cyan-300')
+          : isLim ? (limOpen ? 'text-amber-300' : 'text-rose-300')
+          : (isBetaSkin ? 'text-emerald-400/80' : 'text-amber-300');
+        const iconPrefix = isLim ? '🏆 ' : isBetaSkin ? '🧪 ' : '';
+        b.innerHTML = '<div class="h-2 rounded mb-1.5" style="background:' + skinBarBg(k) + '"></div><div class="text-xs font-black text-white">' + iconPrefix + k.name + '</div><div class="text-[10px] text-slate-400 truncate">' + subDesc + '</div><div class="text-[11px] font-black truncate ' + priceCls + '"' + (isLim && limOpen && !own ? ' data-lim-card="champions2021"' : '') + '>' + priceTxt + '</div>';
         b.addEventListener('click', () => {
           if (isBetaSkin && !own) { __TP.toast && __TP.toast('베타 테스터에게만 지급되는 전용 무기 스킨입니다'); return; }
+          if (isLim && !own) {
+            if (!getLimitedInfo(k.id).active) { __TP.toast && __TP.toast('🏆 챔피언스 2021은 운영자가 설정한 한정 판매 시간에만 구매할 수 있습니다 (무기고에서 피니셔 미리보기 가능!)'); return; }
+            if (S.coins < k.cost) { __TP.toast && __TP.toast('코인이 부족합니다 (필요: ¤' + k.cost + ')'); return; }
+          }
           if (!own) { if (S.coins < k.cost) return; S.coins -= k.cost; S.owned.push(k.id); syncShadow(); }
           setWeaponSkin(shopTargetWeapon, k.id);
           AUDIO.playUiClick(780);
@@ -4928,6 +5264,34 @@
     };
     $('openSkinShopBtn').addEventListener('click', () => { AUDIO.init(); renderShop(); shop.classList.remove('hidden'); });
     refresh();
+    __TP.onLimitedSaleUpdate = () => {
+      const shopSub = document.querySelector('#openSkinShopBtn .nav-sub');
+      const info = getLimitedInfo('champions2021');
+      if (shopSub) {
+        shopSub.textContent = info.active ? ('🏆 챔피언스 2021 한정 판매 (' + fmtSaleLeft(info.remainMs) + ')') : '스킨 구매 · 배너 · 칭호';
+        shopSub.style.color = info.active ? '#fcd34d' : '';
+      }
+      if (!shop.classList.contains('hidden')) renderShop();
+      if (!armory.classList.contains('hidden') && !prevRaf) renderArmory();
+    };
+    setInterval(() => {
+      const info = getLimitedInfo('champions2021');
+      const shopSub = document.querySelector('#openSkinShopBtn .nav-sub');
+      if (shopSub) {
+        if (info.active) { shopSub.textContent = '🏆 챔피언스 2021 한정 판매 (' + fmtSaleLeft(info.remainMs) + ')'; shopSub.style.color = '#fcd34d'; }
+        else if (shopSub.style.color) { shopSub.textContent = '스킨 구매 · 배너 · 칭호'; shopSub.style.color = ''; }
+      }
+      if (!shop.classList.contains('hidden')) {
+        const cd = shop.querySelector('[data-lim-cd="champions2021"]');
+        const crd = shop.querySelector('[data-lim-card="champions2021"]');
+        if (info.active) {
+          if (cd) cd.textContent = '남은 시간 ' + fmtSaleLeft(info.remainMs);
+          if (crd) crd.textContent = '🏆 ¤ 5500 · ' + fmtSaleLeft(info.remainMs);
+        } else if (cd || crd) {
+          renderShop();
+        }
+      }
+    }, 1000);
     __TP.META = { get: () => S, TIERS, TIER_COLS, SKINS, refresh, tier, skinForWeapon, setWeaponSkin, openArmory,
       checkIntegrity: () => {
         if (typeof S.coins !== 'number' || typeof S.rp !== 'number' || !Number.isFinite(S.coins) || !Number.isFinite(S.rp)) return '재화 수치 변조';
@@ -4969,7 +5333,41 @@
     const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
     const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
     const lsDel = (k) => { try { localStorage.removeItem(k); } catch (e) {} };
-    const LK = 'tp4_local_users', LM = 'tp4_local_me', LINQ = 'tp4_local_inquiries', LLOG = 'tp4_local_aclogs';
+    const LK = 'tp4_local_users', LM = 'tp4_local_me', LINQ = 'tp4_local_inquiries', LLOG = 'tp4_local_aclogs', LLIM = 'tp4_limited_sale';
+    let limitedSales = {};
+    try { limitedSales = JSON.parse(lsGet(LLIM) || '{}') || {}; } catch (e) { limitedSales = {}; }
+    let limUnsub = null;
+    const getLimitedSale = (skinId) => {
+      const s = limitedSales && limitedSales[skinId];
+      if (!s || !s.endAt) return { active: false, startAt: 0, endAt: 0, remainMs: 0 };
+      const now = Date.now();
+      const active = now >= (s.startAt || 0) && now < s.endAt;
+      return { active, startAt: s.startAt || 0, endAt: s.endAt, remainMs: active ? (s.endAt - now) : 0 };
+    };
+    __TP.getLimitedSale = getLimitedSale;
+    function applyLimitedSales(obj) {
+      limitedSales = (obj && typeof obj === 'object') ? obj : {};
+      try { localStorage.setItem(LLIM, JSON.stringify(limitedSales)); } catch (e) {}
+      if (__TP.onLimitedSaleUpdate) __TP.onLimitedSaleUpdate();
+    }
+    function watchLimitedSale() {
+      if (!ENABLED) { try { applyLimitedSales(JSON.parse(lsGet(LLIM) || '{}')); } catch (e) {} return; }
+      if (!db || limUnsub) return;
+      limUnsub = db.collection('users').where('nameLower', '==', ADMIN_ID).limit(1).onSnapshot((snap) => {
+        if (!snap.empty) {
+          const d = snap.docs[0].data() || {};
+          applyLimitedSales(d.limitedSale || {});
+        }
+      }, () => {});
+    }
+    async function saveLimitedSale(skinId, startAt, endAt) {
+      if (!isAdminNow()) throw new Error('관리자 권한이 없습니다');
+      const next = Object.assign({}, limitedSales, { [skinId]: { startAt, endAt } });
+      if (!ENABLED) { applyLimitedSales(next); return; }
+      if (!me || !db) throw new Error('Firebase 연결이 필요합니다');
+      await withTimeout(db.collection('users').doc(me.uid).set({ limitedSale: next, isAdmin: true, name: ADMIN_ID, nameLower: ADMIN_ID }, { merge: true }), 8000);
+      applyLimitedSales(next);
+    }
     const lu = () => { try { return JSON.parse(lsGet(LK) || '{}'); } catch (e) { return {}; } };
     const lsave = (u) => { try { localStorage.setItem(LK, JSON.stringify(u)); } catch (e) {} };
     const linqLoad = () => { try { return JSON.parse(localStorage.getItem(LINQ) || '[]'); } catch (e) { return []; } };
@@ -5069,9 +5467,9 @@
     const isAdminNow = () => {
       if (isBannedSession) return false;
       if (ENABLED) {
-        return !!(me && typeof me.email === 'string' && me.email.toLowerCase() === ADMIN_EMAIL && myDoc && myDoc.isAdmin === true);
+        return !!(me && typeof me.email === 'string' && me.email.toLowerCase() === ADMIN_EMAIL);
       }
-      return !!(lme && String(lme).toLowerCase() === ADMIN_ID && myDoc && myDoc.isAdmin === true);
+      return !!(lme && String(lme).toLowerCase() === ADMIN_ID);
     };
     __TP.isLoggedIn = isLoggedIn;
     __TP.isAdminNow = isAdminNow;
@@ -5332,6 +5730,7 @@
       try { detach(false); } catch (e) {}
       unsubs.forEach((u) => { try { u(); } catch (e) {} }); unsubs = [];
       if (inqUnsub) { try { inqUnsub(); } catch (e) {} inqUnsub = null; }
+      if (limUnsub) { try { limUnsub(); } catch (e) {} limUnsub = null; }
       openInqCount = 0;
       sessionStarted = false;
       acTriggered = false;
@@ -5362,6 +5761,7 @@
       M.apply({ coins: x.coins, rp: x.rp, owned: x.owned, skin: x.skin, wins: x.wins, matches: x.matches });
       ensureBetaOwned(x, id);
       if (__TP.onAccountChange) __TP.onAccountChange(x.fx || null);
+      watchLimitedSale();
       if (isAdminNow()) watchAdminInquiries();
       renderBar(); return null;
     }
@@ -5402,6 +5802,7 @@
       if (__TP.onAccountChange) __TP.onAccountChange((myDoc && myDoc.fx) || null);
       if (__TP.refreshLeaderboard) __TP.refreshLeaderboard();
       watchFriends();
+      watchLimitedSale();
       if (isAdminNow()) watchAdminInquiries();
     }
     function bind() {
@@ -5422,10 +5823,11 @@
         }
         if (lsGet('tp4_acct') !== '1') { lsSet('tp3_guest_backup', JSON.stringify(M.get())); lsSet('tp4_acct', '1'); }
         closeAuthModal();
-        me = u; myDoc = null;
+        me = u;
         const emailLower = (u.email || '').toLowerCase();
         const name = (emailLower || 'player@game.local').split('@')[0];
         const isExactAdmin = emailLower === ADMIN_EMAIL;
+        myDoc = isExactAdmin ? { name, nameLower: name, isAdmin: true, banned: false } : null;
         const ref = db.collection('users').doc(u.uid);
         renderBar();
         try {
@@ -5446,7 +5848,7 @@
           }
           const data = s.data() || {};
           if (isExactAdmin && data.isAdmin !== true) {
-            try { await ref.update({ isAdmin: true }); data.isAdmin = true; } catch (_) {}
+            try { await ref.set({ isAdmin: true, name, nameLower: name }, { merge: true }); data.isAdmin = true; } catch (_) {}
             if (seq !== authSeq) return;
           }
           myDoc = data;
@@ -5692,7 +6094,7 @@
     let lastInqTs = 0;
     function inquiryModal(defaultCat) {
       if (!me && !lme) { toast('로그인 후 문의할 수 있습니다'); authModal(); return; }
-      if (isAdminNow() && !defaultCat) { adminModal('inquiries'); return; }
+      if (isAdminNow() && !defaultCat) { adminModal('users'); return; }
       const cats = ['버그 제보', '비인가 프로그램 신고', '제재 이의제기', '계정/스킨 문의', '기타 건의'];
       const m = modal(head('📩 운영자 1:1 문의하기') +
         '<div class="box mb-2 text-xs">' +
@@ -5842,13 +6244,17 @@
       const who = !isBannedSession ? (me ? (me.email || '').split('@')[0] : lme) : null;
       const playSub = document.querySelector('#startMatchBtn .nav-sub');
       if (playSub) playSub.textContent = who ? '3 VS 3 · 최대 30초 탐색' : '🔒 로그인 후 플레이 가능';
+      const adm = isAdminNow();
+      const inqTitle = document.querySelector('#navInquiryBtn .nav-title');
+      if (inqTitle) inqTitle.textContent = adm ? '관리자' : '문의';
       const inqSub = $('navInquirySub');
-      if (inqSub) inqSub.textContent = isAdminNow() ? (openInqCount ? '🔔 미답변 문의 ' + openInqCount + '건' : '문의함 · 보안 로그 관리') : '운영자 1:1 문의 · 신고';
+      if (inqSub) inqSub.textContent = adm ? (openInqCount ? '🔔 미답변 문의 ' + openInqCount + '건' : '유저 관리 · 문의함 · 보안 로그') : '운영자 1:1 문의 · 신고';
       if (!who) { bar.innerHTML = '<button id="aLogin" type="button" class="abtn bg-emerald-600 text-sm">🔐 로그인</button>'; $('aLogin').onclick = authModal; roomBtn.style.display = 'none'; return; }
       const pend = reqs.inn.filter((r) => r.status === 'pending').length;
-      const adm = isAdminNow();
       const badgeTotal = pend + (adm ? openInqCount : 0);
-      bar.innerHTML = '<button id="aMenu" type="button" class="abtn text-sm" style="background:#0f172a;border:1px solid ' + (adm ? '#fb7185aa;color:#fda4af' : '#34d39966;color:#6ee7b7') + '">' + (adm ? '👑 ' : '👤 ') + esc(who) + (badgeTotal ? ' <span class="px-1.5 rounded-full bg-rose-500 text-white">' + badgeTotal + '</span>' : '') + ' ▾</button>';
+      bar.innerHTML = (adm ? '<button id="aAdminDirect" type="button" class="abtn text-sm" style="background:linear-gradient(90deg,#be123c,#e11d48);border:1px solid #fda4af">🛠 관리자' + (openInqCount ? ' (' + openInqCount + ')' : '') + '</button>' : '') +
+        '<button id="aMenu" type="button" class="abtn text-sm" style="background:#0f172a;border:1px solid ' + (adm ? '#fb7185aa;color:#fda4af' : '#34d39966;color:#6ee7b7') + '">' + (adm ? '👑 ' : '👤 ') + esc(who) + (badgeTotal ? ' <span class="px-1.5 rounded-full bg-rose-500 text-white">' + badgeTotal + '</span>' : '') + ' ▾</button>';
+      if (adm && $('aAdminDirect')) $('aAdminDirect').onclick = () => adminModal('users');
       $('aMenu').onclick = acctMenu;
       const lo = document.createElement('button');
       lo.id = 'aLogout'; lo.type = 'button'; lo.className = 'abtn text-sm';
@@ -5911,14 +6317,42 @@
       box.querySelectorAll('[data-rm]').forEach((b) => b.onclick = () => db.collection('friendReqs').doc(b.dataset.rm).delete().catch((e) => toast('실패: ' + e.code)));
     }
     setInterval(() => { if (fm) drawFriends(); }, 30000);
+    setInterval(() => {
+      if (am && am.isConnected && adminTab === 'limited') {
+        const cd = am.querySelector('#admLimCd');
+        const info = getLimitedSale('champions2021');
+        if (cd && info.active) cd.textContent = fmtRemain(info.remainMs);
+        else if (cd && !info.active) { const b = am.querySelector('#mTabBody'); if (b) renderAdminLimited(b); }
+      }
+    }, 1000);
 
     /* ---------- 관리자 패널 (OWNER 전용: 유저 관리 · 기간/영구 제재 · 문의함 · 보안 로그) ---------- */
     let am = null, adminTab = 'users', inqFilter = 'open';
     async function searchUsers(q) {
       if (!isAdminNow()) return [];
-      if (!ENABLED) return Object.entries(lu()).filter(([id]) => id.startsWith(q)).slice(0, 15).map(([id, d]) => ({ id, data: d }));
-      const r = await withTimeout(db.collection('users').where('nameLower', '>=', q).where('nameLower', '<=', q + '\uf8ff').limit(15).get(), 8000);
-      return r.docs.map((d) => ({ id: d.id, data: d.data() }));
+      const kw = String(q || '').trim().toLowerCase();
+      if (!ENABLED) {
+        return Object.entries(lu())
+          .filter(([id, d]) => !kw || id.toLowerCase().includes(kw) || String((d && d.name) || '').toLowerCase().includes(kw))
+          .slice(0, 30)
+          .map(([id, d]) => ({ id, data: d }));
+      }
+      if (!kw) {
+        const r = await withTimeout(db.collection('users').limit(30).get(), 8000);
+        return r.docs.map((d) => ({ id: d.id, data: d.data() || {} }));
+      }
+      let rows = [];
+      try {
+        const r = await withTimeout(db.collection('users').where('nameLower', '>=', kw).where('nameLower', '<=', kw + '\uf8ff').limit(20).get(), 8000);
+        rows = r.docs.map((d) => ({ id: d.id, data: d.data() || {} }));
+      } catch (_) {}
+      if (!rows.length) {
+        const all = await withTimeout(db.collection('users').limit(40).get(), 8000);
+        rows = all.docs
+          .map((d) => ({ id: d.id, data: d.data() || {} }))
+          .filter((x) => String(x.data.name || x.data.nameLower || x.id).toLowerCase().includes(kw));
+      }
+      return rows;
     }
     async function getU(uid) {
       if (!isAdminNow()) return null;
@@ -5941,9 +6375,9 @@
         }
         return;
       }
-      try { await db.collection('users').doc(uid).update(p); }
+      try { await withTimeout(db.collection('users').doc(uid).set(p, { merge: true }), 8000); }
       catch (err) {
-        if (fallback) await db.collection('users').doc(uid).update(fallback);
+        if (fallback) await withTimeout(db.collection('users').doc(uid).set(fallback, { merge: true }), 8000);
         else throw err;
       }
     }
@@ -5952,8 +6386,9 @@
       if (am) am.close();
       adminTab = tab || 'users';
       am = modal(head('👑 OWNER 관리자 패널') +
-        '<div class="flex gap-1 mb-3">' +
+        '<div class="flex flex-wrap gap-1 mb-3">' +
           '<button type="button" class="atab" data-atab="users">👥 유저 관리</button>' +
+          '<button type="button" class="atab" data-atab="limited">🏆 한정 판매</button>' +
           '<button type="button" class="atab" data-atab="inquiries">📩 문의함' + (openInqCount ? ' (' + openInqCount + ')' : '') + '</button>' +
           '<button type="button" class="atab" data-atab="logs">🛡 보안 로그</button>' +
         '</div>' +
@@ -5989,12 +6424,76 @@
         };
         body.querySelector('#mS').onclick = doAdminSearch;
         body.querySelector('#mQ').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) doAdminSearch(); });
+        doAdminSearch();
         if (preselectUid) selUser(preselectUid);
+      } else if (adminTab === 'limited') {
+        renderAdminLimited(body);
       } else if (adminTab === 'inquiries') {
         renderAdminInquiries(body);
       } else if (adminTab === 'logs') {
         renderAdminLogs(body);
       }
+    }
+    function renderAdminLimited(body) {
+      if (!isAdminNow()) return;
+      const info = getLimitedSale('champions2021');
+      const statusHtml = info.active
+        ? '<b class="text-amber-300">🟢 현재 한정 판매 진행 중</b> · 남은 시간: <b id="admLimCd" class="text-white">' + esc(fmtRemain(info.remainMs)) + '</b><div class="text-[11px] text-slate-400 mt-0.5">시작: ' + esc(fmtDate(info.startAt)) + ' · 종료 예정: ' + esc(fmtDate(info.endAt)) + '</div>'
+        : '<b class="text-rose-400">🔴 현재 판매 비활성 (구매 잠금)</b><div class="text-[11px] text-slate-400 mt-0.5">아래에서 기간을 선택해 시작하면 모든 유저의 상점·무기고에 실시간 카운트다운과 함께 오픈됩니다.</div>';
+      body.innerHTML =
+        '<div class="box mb-2 text-xs" style="border-color:rgba(255,215,0,.55);background:linear-gradient(135deg,rgba(15,15,24,.95),rgba(70,18,28,.45))">' +
+          '<div class="flex items-center justify-between gap-2 mb-1.5">' +
+            '<div class="font-black text-amber-300 text-sm">🏆 챔피언스 2021 (MYTHIC 한정 · ¤5,500)</div>' +
+            '<span class="px-2 py-0.5 rounded-full text-[10px] font-black ' + (info.active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300') + '">' + (info.active ? '판매 중' : '종료됨') + '</span>' +
+          '</div>' +
+          '<div class="text-slate-200 mb-2">황금 스타디움 암전 · 승천 빛기둥 · 왕관 V-트로피 피니셔 포함</div>' +
+          '<div class="p-2 rounded-lg bg-slate-950/75 border border-slate-700/70 mb-2.5">' + statusHtml + '</div>' +
+          '<div class="font-black text-white mb-1">판매 시간 프리셋</div>' +
+          '<div class="flex flex-wrap gap-1 mb-2">' +
+            '<button type="button" data-lp="10:m" class="abtn bg-slate-700" style="padding:.25rem .55rem;min-height:28px;font-size:11px">10분</button>' +
+            '<button type="button" data-lp="30:m" class="abtn bg-slate-700" style="padding:.25rem .55rem;min-height:28px;font-size:11px">30분</button>' +
+            '<button type="button" data-lp="1:h" class="abtn bg-slate-700" style="padding:.25rem .55rem;min-height:28px;font-size:11px">1시간</button>' +
+            '<button type="button" data-lp="6:h" class="abtn bg-slate-700" style="padding:.25rem .55rem;min-height:28px;font-size:11px">6시간</button>' +
+            '<button type="button" data-lp="12:h" class="abtn bg-slate-700" style="padding:.25rem .55rem;min-height:28px;font-size:11px">12시간</button>' +
+            '<button type="button" data-lp="24:h" class="abtn bg-slate-700" style="padding:.25rem .55rem;min-height:28px;font-size:11px">24시간</button>' +
+            '<button type="button" data-lp="3:d" class="abtn bg-slate-700" style="padding:.25rem .55rem;min-height:28px;font-size:11px">3일</button>' +
+            '<button type="button" data-lp="7:d" class="abtn bg-slate-700" style="padding:.25rem .55rem;min-height:28px;font-size:11px">7일</button>' +
+          '</div>' +
+          '<div class="flex gap-1 mb-2">' +
+            '<input id="limNum" class="inp" style="margin:0;max-width:110px" type="number" min="1" value="24">' +
+            '<select id="limUnit" class="inp" style="margin:0;max-width:120px"><option value="m">분</option><option value="h" selected>시간</option><option value="d">일</option></select>' +
+          '</div>' +
+          '<div class="flex flex-wrap gap-1.5">' +
+            '<button id="limStartBtn" type="button" class="abtn bg-amber-500" style="color:#0f172a">🚀 지금부터 한정 판매 시작</button>' +
+            '<button id="limStopBtn" type="button" class="abtn bg-rose-600">⛔ 한정 판매 즉시 종료</button>' +
+          '</div>' +
+        '</div>';
+
+      body.querySelectorAll('[data-lp]').forEach((b) => {
+        b.onclick = () => {
+          const [num, unit] = b.dataset.lp.split(':');
+          body.querySelector('#limNum').value = num;
+          body.querySelector('#limUnit').value = unit;
+        };
+      });
+      body.querySelector('#limStartBtn').onclick = async () => {
+        const num = Math.max(1, parseInt(body.querySelector('#limNum').value, 10) || 1);
+        const unit = body.querySelector('#limUnit').value;
+        const mult = unit === 'd' ? 86400000 : (unit === 'h' ? 3600000 : 60000);
+        const now = Date.now();
+        try {
+          await saveLimitedSale('champions2021', now, now + num * mult);
+          toast('🏆 챔피언스 2021 한정 판매를 시작했습니다! (' + num + (unit === 'd' ? '일' : unit === 'h' ? '시간' : '분') + ')');
+          renderAdminLimited(body);
+        } catch (e) { toast('설정 실패: ' + (e.code || e.message)); }
+      };
+      body.querySelector('#limStopBtn').onclick = async () => {
+        try {
+          await saveLimitedSale('champions2021', 0, 0);
+          toast('🏆 챔피언스 2021 한정 판매를 즉시 종료했습니다');
+          renderAdminLimited(body);
+        } catch (e) { toast('종료 실패: ' + (e.code || e.message)); }
+      };
     }
     async function renderAdminInquiries(body) {
       if (!isAdminNow()) return;
@@ -6115,9 +6614,17 @@
     }
     async function selUser(uid) {
       if (!isAdminNow() || !am || !am.isConnected) return;
-      const d = await getU(uid);
-      if (!d || !am || !am.isConnected) return;
       const box = am.querySelector('#mSel'); if (!box) return;
+      box.innerHTML = '<div class="box text-xs text-slate-400">유저 정보를 불러오는 중…</div>';
+      let d = null;
+      try { d = await getU(uid); } catch (e) {
+        if (box.isConnected) box.innerHTML = '<div class="box text-xs text-rose-400">불러오기 실패: ' + esc(e.code || e.message) + '</div>';
+        return;
+      }
+      if (!d || !am || !am.isConnected) {
+        if (box.isConnected) box.innerHTML = '<div class="box text-xs text-rose-400">해당 유저 문서를 찾을 수 없습니다.</div>';
+        return;
+      }
       const coinsNow = +(d.coins || 0), rpNow = +(d.rp || 0);
       const isCh = !!(TPFX && TPFX.rank.isChamp(uid));
       const curTierIdx = isCh ? 7 : Math.min(6, Math.floor(rpNow / 100));
@@ -6132,7 +6639,7 @@
         (bs.active && bs.reason ? '<div class="text-[11px] text-rose-300 mt-0.5">제재 사유: ' + esc(bs.reason) + '</div>' : '') +
         '<div class="text-[11px] text-slate-400 mt-0.5">보유 스킨: ' + esc((d.owned || []).join(', ')) + '</div></div>' +
         '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">' +
-        '<div class="box"><div class="font-black text-white mb-1">① 스킨 지급/회수</div><select id="mSk" class="inp">' + M.SKINS.filter((k) => k.id !== 'default').map((k) => '<option value="' + k.id + '">' + k.name + (k.betaOnly ? ' [BETA]' : '') + '</option>').join('') + '</select><button data-a="give" type="button" class="abtn bg-emerald-600">지급</button> <button data-a="take" type="button" class="abtn bg-rose-600">회수</button></div>' +
+        '<div class="box"><div class="font-black text-white mb-1">① 스킨 지급/회수</div><select id="mSk" class="inp">' + M.SKINS.filter((k) => k.id !== 'default').map((k) => '<option value="' + k.id + '">' + k.name + (k.limitedOnly ? ' [한정]' : k.betaOnly ? ' [BETA]' : '') + '</option>').join('') + '</select><button data-a="give" type="button" class="abtn bg-emerald-600">지급</button> <button data-a="take" type="button" class="abtn bg-rose-600">회수</button></div>' +
         '<div class="box"><div class="font-black text-white mb-1">② 재화 (음수=차감)</div><input id="mCoin" class="inp" type="number" value="500"><button data-a="coin" type="button" class="abtn bg-amber-600">적용</button></div>' +
         '<div class="box sm:col-span-2" style="border-color:rgba(244,63,94,.45)">' +
           '<div class="font-black text-rose-300 mb-1.5">③ 계정 제재 (시간 · 일 · 영구밴)</div>' +
@@ -6166,7 +6673,8 @@
 
       let selBusy = false;
       box.onclick = async (e) => {
-        const a = e.target.dataset.a; if (!a || selBusy) return;
+        const btn = e.target.closest('[data-a]');
+        const a = btn && btn.dataset.a; if (!a || selBusy) return;
         const sk = box.querySelector('#mSk').value, own = Array.isArray(d.owned) ? d.owned : ['default']; let p = null, fbP = null;
         if (a === 'give') p = { owned: own.includes(sk) ? own : own.concat(sk) };
         if (a === 'take') p = { owned: own.filter((x) => x !== sk), skin: d.skin === sk ? 'default' : d.skin };
@@ -6556,7 +7064,7 @@
     /* ---------- 방장: 참가자 입력 처리 ---------- */
     const RPC = {
       buyWeapon: (a, id) => G.buyWeapon(String(id)), sellWeapon: (a, s) => G.sellWeapon(s === 'primary' ? 'primary' : 'secondary'),
-      buyArmor: (a, id) => G.buyArmor(String(id)), switchPlayerSlot: (a, s) => G.switchPlayerSlot(s === 'primary' ? 'primary' : 'secondary'),
+      buyArmor: (a, id) => G.buyArmor(String(id)), sellArmor: () => G.sellArmor(), switchPlayerSlot: (a, s) => G.switchPlayerSlot(s === 'primary' ? 'primary' : 'secondary'),
       reload: (a) => { if (a.alive) G.startReload(a); },
       q: (a, x, y) => { if (a.alive) G.castSkillQ(a, +x || 0, +y || 0); },
       x: (a, x, y) => { if (a.alive) G.castSkillX(a, +x || 0, +y || 0); }
@@ -6678,7 +7186,7 @@
         a.primary ? a.primary.id : 0, a.secondary.id, a.primary ? a.primary.mag : 0, a.primary ? a.primary.reserve : 0, a.secondary.mag, a.secondary.reserve,
         a.reloading ? 1 : 0, r2(a.reloadTimer), a.walking ? 1 : 0, a.credits, r1(a.skillQCd), a.ultPoints, r1(a.overclockTimer), r1(a.flashedTimer), r1(a.revealedTimer), r1(a.slowedTimer),
         a.kills, a.deaths, a.roundKills, Math.round(a.damageDealt), a.side === 'attack' ? 1 : 0, r1(a.vx), r1(a.vy), a.dashTimer > 0 ? 1 : 0,
-        a.primary && a.primary.refund || 0, a.secondary.refund || 0]);
+        a.primary && a.primary.refund || 0, a.secondary.refund || 0, a.armorRefund || 0, a.armorId || '']);
       const s = { t: 's', ph: G.phase, pt: r2(G.phaseTimer), rn: G.roundNum, as: G.allyScore, es: G.enemyScore, ps: G.playerSide, ot: G.isOvertime ? 1 : 0, st: G.state, sp: G.spike, sm: G.smokes, A, ev: EV };
       const tw = JSON.stringify(G.map.walls.filter((w) => w.temp));
       if (tw !== lastTw) { s.tw = JSON.parse(tw); lastTw = tw; }
@@ -6726,6 +7234,7 @@
         a.overclockTimer = r[21]; a.flashedTimer = r[22]; a.revealedTimer = r[23]; a.slowedTimer = r[24];
         a.kills = r[25]; a.deaths = r[26]; a.roundKills = r[27]; a.damageDealt = r[28]; a.side = r[29] ? 'attack' : 'defense';
         if (a.id !== MP.myId) { a.vx = r[30]; a.vy = r[31]; } a.dashTimer = r[32] ? 0.1 : 0;
+        a.armorRefund = r[35] || 0; a.armorId = r[36] || (a.shield > 25 ? 'heavy' : (a.shield > 0 ? 'light' : null));
         if (a.alive && r[4] < oldHp) { a.hitFlash = 0.14; if (a.id === MP.myId) G.camera.shake = Math.max(G.camera.shake, 5); }
       });
       if (prev !== 'buy' && s.ph === 'buy') {
@@ -6737,7 +7246,7 @@
       }
       if (s.ph === 'buy' && !document.getElementById('buyMenuModal').classList.contains('hidden')) {
         const me = G.getPlayer();
-        const sig = me ? `${me.credits}|${me.shield}|${me.primary ? me.primary.id + ':' + (me.primary.refund || 0) : ''}|${me.secondary ? me.secondary.id + ':' + (me.secondary.refund || 0) : ''}` : '';
+        const sig = me ? `${me.credits}|${me.shield}|${me.armorId || ''}:${me.armorRefund || 0}|${me.primary ? me.primary.id + ':' + (me.primary.refund || 0) : ''}|${me.secondary ? me.secondary.id + ':' + (me.secondary.refund || 0) : ''}` : '';
         if (sig !== MP._buySig) { MP._buySig = sig; UI.renderBuyMenu(); }
       }
       if (prev === 'buy' && s.ph !== 'buy') {
@@ -6773,7 +7282,7 @@
       } else if (e[0] === 'sy') UI.addChatMessage('시스템', e[1], 'system');
     }
     const fwd = (name) => { const o = G[name]; G[name] = function () { if (MP.role === 'guest') { send(MP.hostCh, { t: 'r', m: name, a: Array.prototype.slice.call(arguments) }); return; } return o.apply(G, arguments); }; };
-    ['buyWeapon', 'sellWeapon', 'buyArmor', 'switchPlayerSlot'].forEach(fwd);
+    ['buyWeapon', 'sellWeapon', 'buyArmor', 'sellArmor', 'switchPlayerSlot'].forEach(fwd);
     const _rl = G.triggerPlayerReload; G.triggerPlayerReload = function () { if (MP.role === 'guest') { send(MP.hostCh, { t: 'r', m: 'reload', a: [] }); return; } return _rl.apply(G, arguments); };
     const _sr = G.startReload; G.startReload = function () { if (MP.role === 'guest') return; return _sr.apply(G, arguments); };
     ['Q', 'X'].forEach((k) => {
@@ -6896,7 +7405,19 @@ const R = TP.rank = {
   tier(id) { const p = R.list.find(x => x.id === id); return R.isChamp(id) ? 'champion' : TIERS[Math.max(0, Math.min(6, Math.floor(((p && p.score) || 0) / R.step)))].id; }
 };
 try { R.list = JSON.parse(localStorage.getItem('tpfx.rank') || '[]'); } catch (e) {}
-TP.canEquip = (skin, id) => { const s = SK[skin]; if (!s) return true; if (s.beta) return !!(P && P.data.isBeta); if (s.t === 'champion') return R.isChamp(id); return true; };
+TP.canEquip = (skin, id) => {
+  const s = SK[skin];
+  if (!s) return true;
+  if (s.beta) return !!(P && P.data.isBeta);
+  if (!s.t) return true;
+  if (s.t === 'champion') return R.isChamp(id);
+  const reqIdx = tidx(s.t);
+  if (reqIdx >= 0) {
+    if (R.isChamp(id)) return true;
+    return scoreIdx(id) >= reqIdx;
+  }
+  return true;
+};
 
 const live = new Map(); let run = 0;
 function loop() {
@@ -7112,7 +7633,7 @@ function clean(d) {
   const p = blank(); d = d || {};
   ['id', 'name', 'title', 'banner'].forEach(k => { if (typeof d[k] === 'string' && d[k]) p[k] = d[k]; });
   p.isBeta = !!d.isBeta;
-  p.isOwner = !!(d.isOwner && __TP.isAdminNow && __TP.isAdminNow());
+  p.isOwner = !!(__TP.isAdminNow && __TP.isAdminNow());
   Object.keys(p.stats).forEach(k => { p.stats[k] = Math.max(0, Math.floor(+(d.stats && d.stats[k]) || 0)); });
   return p;
 }
@@ -7139,7 +7660,7 @@ try {
 TP.hasTitle = id => {
   const t = own(TITLES, id);
   if (!t) return false;
-  if (t.owner) return !!(P.data.isOwner && __TP.isAdminNow && __TP.isAdminNow());
+  if (t.owner) return !!(__TP.isAdminNow && __TP.isAdminNow());
   if (t.beta) return !!P.data.isBeta;
   if (t.tier === 'champion') return R.isChamp(P.data.id);
   if (t.tier) return scoreIdx(P.data.id) >= tidx(t.tier);
@@ -7586,7 +8107,10 @@ TP.bannerGallery = function (el, o) {
     const s = SK[id], t = TC[s.t], lock = !TP.canEquip(id, P.data.id), d = document.createElement('button');
     const col = s.beta ? '#00ffb8' : (t ? t.col : '#6b7686');
     const tag = s.beta ? 'BETA 한정' : (t ? t.n : '기본');
-    const lockTxt = s.beta ? ' · 🔒 베타 테스터 전용' : ' · 🔒 600RP+ TOP\u00a03';
+    const reqIdx = s.t ? tidx(s.t) : -1;
+    const lockTxt = s.beta ? ' · 🔒 베타 테스터 전용'
+      : s.t === 'champion' ? ' · 🔒 600RP+ TOP\u00a03'
+      : (t && reqIdx >= 0) ? (' · 🔒 ' + t.n + ' (' + (reqIdx * 100) + 'RP)') : '';
     d.type = 'button'; d.dataset.id = id; d.className = 'tpfx-card tpfx-bn' + (id === P.banner() ? ' on' : '') + (lock ? ' lock' : ''); d.style.setProperty('--tc', col);
     d.innerHTML = '<canvas></canvas><b>' + s.n + '</b><em>' + tag + (lock ? lockTxt : '') + '</em>';
     d.onclick = () => { if (!P.equipBanner(id)) { o.onLocked && o.onLocked(id); return; } pick(el, d); o.onPick && o.onPick(id); };
@@ -7732,7 +8256,6 @@ TP.closeIntro = () => { if (cur) cur.finish(false); };
     const refreshCard = () => FX.card(cardHost, previewTier ? { me: true, tier: previewTier } : { me: true }, window.innerHeight < 460 ? 104 : 132);
     tierPrevSel.onchange = () => { previewTier = tierPrevSel.value; refreshCard(); };
     refreshCard();
-    if (T.refreshLeaderboard) T.refreshLeaderboard().then(() => { if (cardHost.isConnected) refreshCard(); });
 
     const rightCol = document.createElement('div');
     rightCol.className = 'flex-1 min-w-0 flex flex-col';
@@ -7752,13 +8275,29 @@ TP.closeIntro = () => { if (cur) cur.finish(false); };
     titleGrid.id = 'tpfxTitleGrid';
     titleGrid.className = 'grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[48vh] overflow-y-auto pr-1';
 
-    FX.bannerGallery(bannerGrid, {
+    const bannerOpts = {
       onPick: () => { AUDIO.playUiClick(780); refreshCard(); },
-      onLocked: (id) => T.toast && T.toast(id === 'beta' ? '베타 테스터에게만 지급되는 전용 프로필 카드입니다' : '챔피언 배너는 600RP 이상 랭킹 TOP 3 전용입니다')
-    });
-    FX.titleList(titleGrid, {
+      onLocked: (id) => {
+        const s = FX.skins[id], tr = s && FX.tiers.find(x => x.id === s.t), idx = tr ? FX.tiers.indexOf(tr) : -1;
+        T.toast && T.toast(
+          id === 'beta' ? '베타 테스터에게만 지급되는 전용 프로필 카드입니다'
+          : id === 'champion' ? '챔피언 프로필 카드는 600RP 이상 랭킹 TOP 3 전용입니다'
+          : tr ? `${tr.n} 티어 (${idx * 100}RP) 달성 시 해금되는 경쟁 프로필 카드입니다`
+          : '해금 조건을 먼저 달성해 주세요'
+        );
+      }
+    };
+    const titleOpts = {
       onPick: () => { AUDIO.playUiClick(780); refreshCard(); },
       onLocked: (id) => T.toast && T.toast(id === 'owner' ? '👑 OWNER 칭호는 최고 관리자(admin)만 사용할 수 있습니다' : id === 'beta_tester' ? '베타 테스터에게만 지급되는 전용 칭호입니다' : '해금 조건을 먼저 달성해 주세요')
+    };
+    FX.bannerGallery(bannerGrid, bannerOpts);
+    FX.titleList(titleGrid, titleOpts);
+    if (T.refreshLeaderboard) T.refreshLeaderboard().then(() => {
+      if (!cardHost.isConnected) return;
+      FX.bannerGallery(bannerGrid, bannerOpts);
+      FX.titleList(titleGrid, titleOpts);
+      refreshCard();
     });
 
     skinGrid.before(layout);
