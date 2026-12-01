@@ -1048,7 +1048,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         <div class="w-5 h-5 sm:w-6 sm:h-6 rotate-45 rounded-[4px] bg-gradient-to-br from-cyan-400 via-sky-400 to-rose-500 shrink-0"></div>
         <div class="text-[11px] sm:text-sm font-black tracking-[0.28em] uppercase truncate">Tactical <span class="text-rose-400">Pulse</span></div>
         <span class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-black tracking-wider px-1.5 py-0.5 rounded border border-emerald-400/60 bg-emerald-500/15 text-emerald-300 shrink-0">🧪 OPEN BETA</span>
-        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.37 · 3v3</span>
+        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.38 · 3v3</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button id="tierBadge" type="button" title="경쟁 티어 & 보상 보기" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 hover:border-cyan-400/60 text-[11px] font-bold text-cyan-300 cursor-pointer transition"></button>
@@ -1093,7 +1093,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         </button>
         <span id="navPartySlot" class="contents"></span>
         <button id="navPatchNotesBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.2s">
-          <span class="nav-title" style="color:#7dd3fc">패치노트</span><span class="nav-sub">BETA v0.9.37 · 🔪 1인칭 택티컬 나이프(3번) · 눈 편안함 고해상도 개선 · AI 관전/시야 개선</span>
+          <span class="nav-title" style="color:#7dd3fc">패치노트</span><span class="nav-sub">BETA v0.9.38 · 🛠 1인칭·조준점·관전·설정 8종 버그 수정 및 안정화</span>
         </button>
         <button id="navInquiryBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.22s">
           <span class="nav-title">문의</span><span class="nav-sub" id="navInquirySub">AI 1차 응대 · 운영자 이관</span>
@@ -2694,12 +2694,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       let foundP = false;
       for (let i = 0; i < parts.length; i++) {
         const k = parts[i];
-        if (k === 'P' || k === 'p') { sec = 'P'; foundP = true; continue; }
+        if (k === 'P') { sec = 'P'; foundP = true; continue; }
         if (k === 'A' || k === 'S') { sec = k; continue; }
         if (k === '0' && i === 0) continue;
         if (i + 1 >= parts.length) break;
         const v = parts[++i];
-        if (sec !== 'P' && !(sec === 'root' && !foundP)) continue;
+        if (sec !== 'P') continue;
         const num = parseFloat(v);
         if (k === 'c') xh.colorIdx = GEOM.clamp(Math.round(num) || 0, 0, 8);
         else if (k === 'u') {
@@ -2859,6 +2859,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           return;
         }
         if (document.querySelector('.mwrap')) return;
+        const setOpenKey = !document.getElementById('settingsModal').classList.contains('hidden');
+        if (setOpenKey) return;
         if (e.code === 'Tab') {
           e.preventDefault();
           if (GAME.state === 'playing' && !GAME.introActive && document.getElementById('matchEndModal').classList.contains('hidden')) UI.setScoreboardVisible(true);
@@ -2918,12 +2920,13 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         if (this.isMobileUI || this.isPortraitBlocked) return;
         AUDIO.init();
         if (GAME.fpsMode && GAME.state === 'playing' && !GAME.introActive && !this.chatOpen) {
+          const pLock = GAME.getPlayer();
           const modalOpen = !document.getElementById('buyMenuModal').classList.contains('hidden') ||
             !document.getElementById('scoreboardModal').classList.contains('hidden') ||
             !document.getElementById('settingsModal').classList.contains('hidden') ||
             !document.getElementById('matchEndModal').classList.contains('hidden') ||
             !!document.querySelector('.mwrap');
-          if (!modalOpen && !this.pointerLocked && canvas.requestPointerLock) {
+          if (pLock && pLock.alive && !modalOpen && !this.pointerLocked && canvas.requestPointerLock) {
             try { canvas.requestPointerLock(); } catch (err) {}
             if (e.button === 0) return;
           }
@@ -3240,11 +3243,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const musicSkins = ['pulse_beat', 'prism_wave', 'neo_arcade', 'cyber_rgx', 'star_idol'];
       const hasMusic = musicSkins.includes(skId);
 
-      // 이미 음악 스킨 자세히보기 + 음악 재생 중이면 Y로 깔끔하게 종료
-      if (this.fpsInspect.active && this.fpsInspect.musicMode && AUDIO.isMusicPlaying(skId)) {
+      // 테마곡이 재생 중이면 자세히보기 종료/캔슬 여부와 무관하게 Y키로 즉시 정지!
+      if (AUDIO.isMusicPlaying()) {
         this.fpsInspect.active = false;
         AUDIO.stopSkinMusic();
-        __TP.toast && __TP.toast('🔇 스킨 테마곡 및 자세히보기 종료');
+        __TP.toast && __TP.toast('🔇 스킨 테마곡 정지');
         UI.updateHUD();
         return;
       }
@@ -3593,6 +3596,19 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       this.timeScale = 1;
       this.finisherCam = null;
       this._pendingDefuseFinisher = null;
+      this.fpsPitch = 0;
+      this.fpsRecoilKick = 0;
+      this.fpsSmoothKick = 0;
+      this.fpsMuzzleTimer = 0;
+      this.fpsHitMarker = { timer: 0, crit: false };
+      this.fpsHurtFlash = 0;
+      this.fpsEquipTimer = 0.34;
+      this.fpsPumpTimer = 0;
+      this.spectateIdx = 0;
+      this.spectateYaw = null;
+      if (this.fpsKnifeAnim) this.fpsKnifeAnim.active = false;
+      if (this.fpsInspect) this.fpsInspect.active = false;
+      if (this.fpsSkillAnim) this.fpsSkillAnim.active = false;
       const fo = document.getElementById('flashOverlay'); if (fo) fo.style.opacity = '0';
       this.camera.targetZoom = this.getBaseZoom();
       this.camera.zoom = this.getBaseZoom();
@@ -3638,7 +3654,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         a.fireCooldown = 0; a.mobileBurstLeft = 0; a.recoil = 0; a.queuedShot = 0; a.queuedAlt = 0;
         a.skillQCd = 0; a.overclockTimer = 0; a.phoenixTimer = 0; a.sovaUltShots = 0; a.sovaUltTimer = 0; a.sovaUltCd = 0; a.dashTimer = 0; a.dashLanding = null;
         a.afterimages = []; a.revealedTimer = 0; a.flashedTimer = 0; a.slowedTimer = 0;
-        a.roundKills = 0; a.hitFlash = 0;
+        a.roundKills = 0; a.hitFlash = 0; a.fpsRecoil = 0; a.fpsMuzzle = 0;
 
         a.ai.path = []; a.ai.pathGoal = null; a.ai.pathIndex = 0; a.ai.stuckTimer = 0;
         a.ai.heardPos = null; a.ai.heardTimer = 0; a.ai.roamGoal = null; a.ai.holdTimer = null; a.ai.noDirect = 0; a.ai.stuckCount = 0;
@@ -3989,6 +4005,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       a.angle = ang;
       a.sovaUltShots = Math.max(0, a.sovaUltShots - 1);
       a.sovaUltCd = 0.62;
+      a.fpsRecoil = 1.0;
       if (a.isPlayer && this.fpsMode) {
         this.fpsRecoilKick = 1.0;
         this.fpsInspect.active = false;
@@ -4793,6 +4810,18 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         }
       }
 
+      const plDecay = this.getPlayer();
+      if (this.fpsMode && (!plDecay || !plDecay.alive)) {
+        this.fpsRecoilKick = Math.max(0, (this.fpsRecoilKick || 0) - dt * 4.4);
+        this.fpsSmoothKick += (0 - (this.fpsSmoothKick || 0)) * Math.min(1, dt * 16);
+        this.fpsMuzzleTimer = Math.max(0, (this.fpsMuzzleTimer || 0) - dt);
+        this.fpsHurtFlash = Math.max(0, (this.fpsHurtFlash || 0) - dt * 2.1);
+        if (this.fpsHitMarker && this.fpsHitMarker.timer > 0) this.fpsHitMarker.timer = Math.max(0, this.fpsHitMarker.timer - dt);
+        if (this.fpsInspect) this.fpsInspect.active = false;
+        if (this.fpsKnifeAnim) this.fpsKnifeAnim.active = false;
+        if (this.fpsSkillAnim) this.fpsSkillAnim.active = false;
+      }
+
       if (this.phase === 'combat') this.updateSpikeInteraction(dt);
       this.updateEffects(dt, realDt);
       this.updateCamera(realDt);
@@ -4837,8 +4866,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         walking = !!(INPUT.keys['ShiftLeft'] || INPUT.keys['ShiftRight'] || INPUT.mobileWalkToggle);
       }
 
+      const setOpen2D = !document.getElementById('settingsModal').classList.contains('hidden');
       const isInteracting = this.spike.activeInteractorId === p.id;
-      if (isInteracting) { mx = 0; my = 0; }
+      if (isInteracting || setOpen2D) { mx = 0; my = 0; }
 
       p.walking = walking;
       const w = this.getWeapon(p);
@@ -4852,7 +4882,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
       const buyOpen = !document.getElementById('buyMenuModal').classList.contains('hidden');
 
-      const canShoot = !buyOpen && !INPUT.chatOpen && !isInteracting && this.phase === 'combat';
+      const canShoot = !buyOpen && !setOpen2D && !INPUT.chatOpen && !isInteracting && this.phase === 'combat';
       p.queuedShot = Math.max(0, (p.queuedShot || 0) - dt);
       p.queuedAlt = Math.max(0, (p.queuedAlt || 0) - dt);
 
@@ -6362,7 +6392,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
       // 2) 헌터 궁극기 활성 중 (사냥꾼의 분노): 빛나는 1인칭 에너지 활 유지!
       if (viewer.agentId === 'hunter' && viewer.sovaUltShots > 0) {
-        this.drawFpsHunterBow(w, h, sc, agCol, true, viewer.sovaUltShots, now, moveRatio);
+        this.drawFpsHunterBow(w, h, sc, agCol, true, viewer.sovaUltShots, now, moveRatio, viewer);
         return;
       }
 
@@ -7000,10 +7030,13 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     },
 
     /* ---------- 1인칭 헌터 에너지 활 (Q 정찰 화살 & X 사냥꾼의 분노 궁극기!) ---------- */
-    drawFpsHunterBow(w, h, sc, agCol, isUlt, shotsLeft, now, moveRatio) {
-      const bobX = Math.cos(GAME.fpsBobPhase) * 8 * moveRatio;
-      const bobY = Math.abs(Math.sin(GAME.fpsBobPhase)) * 8 * moveRatio;
-      const kick = (GAME.fpsRecoilKick || 0);
+    drawFpsHunterBow(w, h, sc, agCol, isUlt, shotsLeft, now, moveRatio, viewer = null) {
+      const isPl = !viewer || viewer.isPlayer;
+      const bobScale = SETTINGS.eyeComfort ? 0.45 : 1.0;
+      const bobPhase = isPl ? GAME.fpsBobPhase : (now * 7.5);
+      const bobX = Math.cos(bobPhase) * 8 * moveRatio * bobScale;
+      const bobY = Math.abs(Math.sin(bobPhase)) * 8 * moveRatio * bobScale;
+      const kick = isPl ? (GAME.fpsRecoilKick || 0) : (viewer.fpsRecoil || 0);
       const drawPull = isUlt ? (0.65 + 0.12 * Math.sin(now * 9)) : 0.85;
       ctx.save();
       ctx.translate(w * 0.56 + bobX + kick * 24, h * 0.82 + bobY + kick * 34);
@@ -9416,11 +9449,13 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
       if (GAME.fpsMode && viewer && viewer.alive) {
         const vx = viewer.x * sx, vy = viewer.y * sy;
+        const coneAng = (!viewer.isPlayer && GAME.spectateYaw != null) ? GAME.spectateYaw : viewer.angle;
+        const halfFov = (GEOM.clamp(SETTINGS.fov || 74, 60, 100) * Math.PI / 180) * 0.5;
         miniCtx.save();
         miniCtx.fillStyle = 'rgba(34, 211, 238, 0.22)';
         miniCtx.beginPath();
         miniCtx.moveTo(vx, vy);
-        miniCtx.arc(vx, vy, 30, viewer.angle - 0.62, viewer.angle + 0.62);
+        miniCtx.arc(vx, vy, 30, coneAng - halfFov, coneAng + halfFov);
         miniCtx.closePath();
         miniCtx.fill();
         miniCtx.restore();
@@ -9563,7 +9598,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (setLeaveBtn) setLeaveBtn.addEventListener('click', () => {
         this.setSettingsVisible(false);
         const lm = document.getElementById('leaveMatchBtn');
-        if (lm && !lm.classList.contains('hidden')) lm.click();
+        if (lm && GAME.state === 'playing' && !GAME.isTutorial) lm.click();
         else document.getElementById('backToLobbyBtn').click();
       });
       this.initSettingsModal();
@@ -9708,6 +9743,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (!modal) return;
       if (show) {
         INPUT.mouseDown = false; INPUT.aimStick.firing = false;
+        INPUT.keys = {};
         if (GAME.fpsMode) INPUT.exitPointerLock();
         const lv = document.getElementById('settingsLeaveMatchBtn');
         if (lv) lv.classList.toggle('hidden', GAME.state !== 'playing' || GAME.isTutorial);
@@ -10099,7 +10135,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           !document.getElementById('settingsModal').classList.contains('hidden') ||
           !document.getElementById('matchEndModal').classList.contains('hidden') ||
           !!document.querySelector('.mwrap');
-        const showHint = !!(GAME.fpsMode && GAME.state === 'playing' && !GAME.introActive && !INPUT.isMobileUI && !INPUT.pointerLocked && !INPUT.chatOpen && !anyModal);
+        const showHint = !!(GAME.fpsMode && GAME.state === 'playing' && !GAME.introActive && p.alive && !INPUT.isMobileUI && !INPUT.pointerLocked && !INPUT.chatOpen && !anyModal);
         fpsPrompt.classList.toggle('hidden', !showHint);
       }
 
@@ -10167,45 +10203,44 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         specEl.classList.add('hidden');
       }
 
+      const hudTarget = (!p.alive && GAME.phase !== 'roundEnd') ? (GAME.getSpectateTarget() || p) : p;
       const av = document.getElementById('hudAgentAvatar');
-      av.textContent = p.agentDef.badge;
-      av.style.backgroundColor = `${p.agentDef.color}28`;
-      av.style.borderColor = p.agentDef.color;
-      document.getElementById('hudAgentName').textContent = `${p.agentDef.name} (${p.agentDef.role})`;
-      document.getElementById('hudHpVal').textContent = Math.ceil(p.hp);
-      document.getElementById('hudHpBar').style.width = `${(p.hp / p.maxHp) * 100}%`;
-      document.getElementById('hudShieldVal').textContent = Math.ceil(p.shield);
-      document.getElementById('hudShieldBar').style.width = `${(p.shield / 50) * 100}%`;
-      document.getElementById('hudWalkIndicator').classList.toggle('hidden', !p.walking);
+      av.textContent = hudTarget.agentDef.badge;
+      av.style.backgroundColor = `${hudTarget.agentDef.color}28`;
+      av.style.borderColor = hudTarget.agentDef.color;
+      document.getElementById('hudAgentName').textContent = `${hudTarget.agentDef.name} (${hudTarget.agentDef.role})`;
+      document.getElementById('hudHpVal').textContent = Math.ceil(hudTarget.hp);
+      document.getElementById('hudHpBar').style.width = `${(hudTarget.hp / hudTarget.maxHp) * 100}%`;
+      document.getElementById('hudShieldVal').textContent = Math.ceil(hudTarget.shield);
+      document.getElementById('hudShieldBar').style.width = `${(hudTarget.shield / 50) * 100}%`;
+      document.getElementById('hudWalkIndicator').classList.toggle('hidden', !hudTarget.walking);
 
       const isLocked = GAME.phase === 'buy';
-      const isQLocked = isLocked && p.agentId !== 'snare';
-      const qReady = p.skillQCd <= 0 && !isQLocked;
-      document.getElementById('hudSkillQIcon').textContent = p.agentDef.skillQ.icon;
-      document.getElementById('hudSkillQName').textContent = p.agentDef.skillQ.name;
-      document.getElementById('hudSkillQStatus').textContent = isQLocked ? '🔒 대기' : (p.skillQCd <= 0 ? (isLocked && p.agentId === 'snare' ? '사전설치' : '준비됨') : `${Math.ceil(p.skillQCd)}초`);
+      const isQLocked = isLocked && hudTarget.agentId !== 'snare';
+      const qReady = hudTarget.skillQCd <= 0 && !isQLocked;
+      document.getElementById('hudSkillQIcon').textContent = hudTarget.agentDef.skillQ.icon;
+      document.getElementById('hudSkillQName').textContent = hudTarget.agentDef.skillQ.name;
+      document.getElementById('hudSkillQStatus').textContent = isQLocked ? '🔒 대기' : (hudTarget.skillQCd <= 0 ? (isLocked && hudTarget.agentId === 'snare' ? '사전설치' : '준비됨') : `${Math.ceil(hudTarget.skillQCd)}초`);
       document.getElementById('hudSkillQStatus').className = qReady ? 'text-[10px] font-black text-cyan-300' : 'text-[10px] font-bold text-slate-500';
-      document.getElementById('mSkillQIcon').textContent = p.agentDef.skillQ.icon;
-      document.getElementById('mSkillQCd').textContent = isQLocked ? '대기' : (p.skillQCd <= 0 ? '준비' : `${Math.ceil(p.skillQCd)}s`);
+      document.getElementById('mSkillQIcon').textContent = hudTarget.agentDef.skillQ.icon;
+      document.getElementById('mSkillQCd').textContent = isQLocked ? '대기' : (hudTarget.skillQCd <= 0 ? '준비' : `${Math.ceil(hudTarget.skillQCd)}s`);
 
-      const hunterFury = p.agentId === 'hunter' && p.sovaUltShots > 0 && !isLocked;
-      const ultReady = (p.ultPoints >= p.ultMax || hunterFury) && !isLocked;
-      document.getElementById('hudSkillXIcon').textContent = p.agentDef.skillX.icon;
-      document.getElementById('hudSkillXName').textContent = hunterFury ? `빔 ${p.sovaUltShots}발 (${p.sovaUltTimer.toFixed(1)}s)` : p.agentDef.skillX.name;
+      const hunterFury = hudTarget.agentId === 'hunter' && hudTarget.sovaUltShots > 0 && !isLocked;
+      const ultReady = (hudTarget.ultPoints >= hudTarget.ultMax || hunterFury) && !isLocked;
+      document.getElementById('hudSkillXIcon').textContent = hudTarget.agentDef.skillX.icon;
+      document.getElementById('hudSkillXName').textContent = hunterFury ? `빔 ${hudTarget.sovaUltShots}발 (${hudTarget.sovaUltTimer.toFixed(1)}s)` : hudTarget.agentDef.skillX.name;
       document.getElementById('hudUltPips').innerHTML = hunterFury
-        ? Array.from({ length: 3 }, (_, idx) => `<span class="w-5 h-2 rounded-sm ${idx < p.sovaUltShots ? 'bg-cyan-300 shadow' : 'bg-slate-700'}"></span>`).join('')
-        : Array.from({ length: p.ultMax }, (_, idx) =>
-            `<span class="w-2.5 h-1.5 rounded-sm ${idx < p.ultPoints ? (ultReady ? 'bg-amber-300 shadow' : 'bg-amber-500') : 'bg-slate-700'}"></span>`
+        ? Array.from({ length: 3 }, (_, idx) => `<span class="w-5 h-2 rounded-sm ${idx < hudTarget.sovaUltShots ? 'bg-cyan-300 shadow' : 'bg-slate-700'}"></span>`).join('')
+        : Array.from({ length: hudTarget.ultMax }, (_, idx) =>
+            `<span class="w-2.5 h-1.5 rounded-sm ${idx < hudTarget.ultPoints ? (ultReady ? 'bg-amber-300 shadow' : 'bg-amber-500') : 'bg-slate-700'}"></span>`
           ).join('');
-      document.getElementById('mSkillXCd').textContent = hunterFury ? `⚡${p.sovaUltShots}발` : (ultReady ? '준비!' : `${p.ultPoints}/${p.ultMax}`);
+      document.getElementById('mSkillXCd').textContent = hunterFury ? `⚡${hudTarget.sovaUltShots}발` : (ultReady ? '준비!' : `${hudTarget.ultPoints}/${hudTarget.ultMax}`);
 
-      const hasSpike = GAME.spike.state === 'carried' && GAME.spike.carrierId === p.id;
+      const hasSpike = GAME.spike.state === 'carried' && GAME.spike.carrierId === hudTarget.id;
       document.getElementById('hudSpikeSlot').classList.toggle('hidden', !hasSpike);
       document.getElementById('hudSpikeSlot').classList.toggle('flex', hasSpike);
       const mDrop = document.getElementById('mDropSpikeBtn');
-      if (mDrop) mDrop.classList.toggle('hidden', !(hasSpike && p.alive && !GAME.isTutorial && INPUT.isMobileUI));
-
-      const hudTarget = (GAME.fpsMode && !p.alive && GAME.phase !== 'roundEnd') ? (GAME.getSpectateTarget() || p) : p;
+      if (mDrop) mDrop.classList.toggle('hidden', !(GAME.spike.state === 'carried' && GAME.spike.carrierId === p.id && p.alive && !GAME.isTutorial && INPUT.isMobileUI));
       const w = GAME.getWeapon(hudTarget);
       document.getElementById('hudCredits').textContent = p.credits;
       document.getElementById('hudWeaponName').textContent = w.def.name;
@@ -10765,6 +10800,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     };
     const skinById = (id) => SKINS.find(x => x.id === id) || SKINS[0];
     const skinForWeapon = (weaponId) => {
+      if (weaponId === 'knife') return SKINS[0];
       const reqId = (weaponId && S.weaponSkins && S.weaponSkins[weaponId]) || S.skin || 'default';
       const k = SKINS.find(x => x.id === reqId);
       if (!k || (k.id !== 'default' && !S.owned.includes(k.id))) return SKINS[0];
@@ -10812,7 +10848,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       return colorOfSkin(skinForWeapon(wid));
     };
     GAME.getAgentSkinId = (agent, weaponId) => {
-      if (!agent) return 'default';
+      if (!agent || weaponId === 'knife') return 'default';
       if (agent.isPlayer) return skinForWeapon(weaponId).id;
       if (agent.isHuman) {
         const sid = (agent.fxWeaponSkins && weaponId && agent.fxWeaponSkins[weaponId]) || agent.fxSkin || 'default';
@@ -12090,7 +12126,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 @media (min-width:640px){.mdl .sm\\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.mdl .sm\\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-height:480px){.mwrap{padding:6px}.mwrap>.mdl{padding:12px;border-radius:16px}.mdl h2{font-size:16px}.mdl .abtn{min-height:32px}.mdl .menubtn{min-height:42px;padding:.45rem .9rem}.tpToast{padding:8px 14px;font-size:13px}}`;
     document.head.appendChild(st2);
-    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.37)';
+    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.38)';
     document.querySelectorAll('#startScreen div').forEach((d) => { if (d.children.length === 0 && /STAGE 3/.test(d.textContent)) d.textContent = 'STAGE 5-2 · REAL MULTIPLAYER · 가로 전용'; });
 
     function toast(t) {
@@ -17140,7 +17176,16 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     function patchNotesModal() {
       const notes = [
         {
-          ver: 'BETA v0.9.37 · 🔪 1인칭 택티컬 나이프(3번) · 눈 편안함 고해상도 · AI 시점/시야 개선', date: '2026.12', tag: 'LATEST', col: '#22d3ee',
+          ver: 'BETA v0.9.38 · 🛠 1인칭·발로란트 조준점·AI 관전·설정 8종 버그 수정', date: '2026.12', tag: 'LATEST', col: '#22d3ee',
+          items: [
+            '<b>📋 발로란트 조준점 코드 호환 수정:</b> 실제 발로란트 코드(<code>0;p;0;s;1;P;...</code>)의 소문자 <code>p;0</code>이 섹션 헤더로 오인되어 수치가 밀리던 파서 버그를 수정했습니다',
+            '<b>🎵 1인칭 음악 스킨 Y키 & 칼 스킨 분리:</b> 자세히보기 종료/캔슬 후에도 <b>Y</b> 키로 테마곡을 즉시 정지할 수 있으며, 칼(3번) 장착 시 총기 스킨/음악 UI가 오적용되지 않고 카람빗 스핀이 정상 작동합니다',
+            '<b>🎥 1인칭 사망·AI 관전 안정화:</b> 사망 후 관전 시 중앙 시점 잠금 안내창을 숨겨 클릭 한 번에 아군 전환이 가능하며, 사망 순간 피격 비네팅/히트마커 고정·관전 HUD(HP/실드/요원/스킬)·미니맵 시야각·헌터 활 관전 반동을 모두 연동했습니다',
+            '<b>⚙️ ESC 설정창 입력 차단 & 라운드 초기화:</b> 설정창이 열려 있는 동안 2D/1인칭 이동·사격·단축키 누수를 차단하고, 경기 나가기 탈주 확인 연동 및 새 라운드 시 1인칭 시선/애니메이션 완전 초기화를 적용했습니다'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.37 · 🔪 1인칭 택티컬 나이프(3번) · 눈 편안함 고해상도 · AI 시점/시야 개선', date: '2026.12', tag: 'UPDATE', col: '#38bdf8',
           items: [
             '<b>🔪 1인칭 택티컬 카람빗 나이프 추가 (3번 키 / 마우스 휠):</b> 장착 시 <b>이동속도 +14%</b> 보너스! 좌클릭 빠른 베기(50), 우클릭 강공격(75 · <b>적 등 뒤 백스탭 150 즉사!</b>), <b>Y 키 카람빗 핑거링 연속 스핀</b> 자세히보기를 지원합니다 (구매 페이즈 연습 스윙 가능)',
             '<b>👁 1인칭 눈 아픔 대폭 개선 (고해상도 안티-플리커):</b> 레이캐스팅 해상도를 약 2배(420열)로 높이고 회전 시 눈을 피로하게 하던 세로 줄무늬·지평선 흔들림·랜덤 화면 떨림·과도한 섬광/총구 번쩍임을 제거한 <b>눈 편안함 모드</b>(ESC 설정에서 전환 가능, 기본 ON)를 적용했습니다',
