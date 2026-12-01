@@ -540,10 +540,13 @@
     </div>
 
     <!-- Interactive Tutorial HUD Banner (Compact & Collapsible) -->
-    <div id="tutorialHud" class="hidden absolute top-11 sm:top-16 left-1/2 -translate-x-1/2 z-20 pointer-events-auto max-w-[78vw] w-[300px] sm:w-[340px] tac-panel rounded-xl px-2.5 py-1.5 border border-emerald-400/60 shadow-xl" style="background:rgba(10,17,32,0.78)">
+    <div id="tutorialHud" class="hidden absolute top-11 sm:top-16 left-1/2 -translate-x-1/2 z-20 pointer-events-auto max-w-[84vw] w-[320px] sm:w-[400px] tac-panel rounded-xl px-2.5 py-1.5 border border-emerald-400/60 shadow-xl" style="background:rgba(10,17,32,0.84)">
       <div class="flex items-center justify-between gap-1 mb-0.5">
         <span id="tutStepBadge" class="text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 truncate">🎓 튜토리얼 1/6</span>
         <div class="flex items-center gap-1 shrink-0">
+          <button id="tutChargeBtn" type="button" class="hidden tac-btn text-[9px] font-black px-1.5 py-0.5 rounded-md bg-amber-600 hover:bg-amber-500 text-white cursor-pointer">⚡ 충전</button>
+          <button id="tutWepBtn" type="button" class="tac-btn text-[9px] font-black px-1.5 py-0.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">📖 무기</button>
+          <button id="tutAgentBtn" type="button" class="hidden tac-btn text-[9px] font-black px-1.5 py-0.5 rounded-md bg-fuchsia-600 hover:bg-fuchsia-500 text-white cursor-pointer">🧬 요원</button>
           <button id="tutRespawnBtn" type="button" class="hidden tac-btn text-[9px] font-black px-1.5 py-0.5 rounded-md bg-cyan-600 hover:bg-cyan-500 text-white cursor-pointer">🎯 표적</button>
           <button id="tutSkipStepBtn" type="button" class="tac-btn text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">스킵</button>
           <button id="tutMinBtn" type="button" title="안내 접기/펼치기" class="tac-btn text-[9px] font-black px-1.5 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">▴</button>
@@ -551,7 +554,7 @@
         </div>
       </div>
       <div id="tutTitle" class="text-[10.5px] sm:text-xs font-black text-white leading-tight truncate"></div>
-      <div id="tutDesc" class="text-[9.5px] sm:text-[11px] text-slate-300 leading-snug mt-0.5"></div>
+      <div id="tutDesc" class="text-[9.5px] sm:text-[11px] text-slate-200 leading-snug mt-0.5"></div>
       <div id="tutDots" class="flex items-center gap-1 mt-1"></div>
     </div>
 
@@ -774,7 +777,7 @@
         <div class="w-5 h-5 sm:w-6 sm:h-6 rotate-45 rounded-[4px] bg-gradient-to-br from-cyan-400 via-sky-400 to-rose-500 shrink-0"></div>
         <div class="text-[11px] sm:text-sm font-black tracking-[0.28em] uppercase truncate">Tactical <span class="text-rose-400">Pulse</span></div>
         <span class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-black tracking-wider px-1.5 py-0.5 rounded border border-emerald-400/60 bg-emerald-500/15 text-emerald-300 shrink-0">🧪 OPEN BETA</span>
-        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.19 · 3v3</span>
+        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.22 · 3v3</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <span id="tierBadge" class="hidden sm:inline-flex px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-[11px] font-bold text-cyan-300"></span>
@@ -790,23 +793,20 @@
           <span class="nav-title">플레이</span><span class="nav-sub">3 VS 3 · 최대 30초 탐색</span>
         </button>
         <button id="navTutorialBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.07s">
-          <span class="nav-title" style="color:#6ee7b7">튜토리얼</span><span class="nav-sub">이동 · 사격 · 스킬 · 설치 연습</span>
+          <span class="nav-title" style="color:#6ee7b7">튜토리얼</span><span class="nav-sub">기본 전술 · 요원별 스킬 · 메뉴 안내</span>
         </button>
         <button id="navAgentBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.1s">
           <span class="nav-title">요원</span><span class="nav-sub" id="navAgentSub">볼트</span>
         </button>
         <button id="openArmoryBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.13s">
-          <span class="nav-title">무기고</span><span class="nav-sub">총기 성능 · 총별 스킨</span>
-        </button>
-        <button id="openSkinShopBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.15s">
-          <span class="nav-title">상점</span><span class="nav-sub">스킨 구매 · 배너 · 칭호</span>
+          <span class="nav-title">무기고</span><span class="nav-sub">총기 성능 · 스킨 · 배너 · 칭호</span>
         </button>
         <button id="navBattlePassBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.17s">
           <span class="nav-title" style="color:#fcd34d">배틀패스</span><span class="nav-sub" id="navBpSub">BETA 프리시즌 · 스킨 · 배너 · 칭호</span>
         </button>
         <span id="navPartySlot" class="contents"></span>
         <button id="navPatchNotesBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.2s">
-          <span class="nav-title" style="color:#7dd3fc">패치노트</span><span class="nav-sub">BETA v0.9.19 · 어드민 완전 면역·최종 통합 점검 및 버그 8건 픽스</span>
+          <span class="nav-title" style="color:#7dd3fc">패치노트</span><span class="nav-sub">BETA v0.9.22 · 신규 맵 3종·신규 요원 3명·요원 튜토리얼·스킨 가격 인하</span>
         </button>
         <button id="navInquiryBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.22s">
           <span class="nav-title">문의</span><span class="nav-sub" id="navInquirySub">AI 1차 응대 · 운영자 이관</span>
@@ -873,7 +873,7 @@
           <button type="button" data-close class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/15 hover:bg-white/10 text-xs font-bold cursor-pointer">닫기 ✕</button>
         </div>
         <div class="px-4 sm:px-8 pb-5">
-          <div id="agentCardsGrid" class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2"></div>
+          <div id="agentCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2"></div>
           <div id="agentDetail" class="mt-2 text-[11px] sm:text-xs text-slate-300 bg-black/40 border border-white/10 rounded-xl px-3 py-2 leading-relaxed min-h-[2.5rem]"></div>
         </div>
       </div>
@@ -1040,40 +1040,61 @@
   const DATA_AGENTS = {
     volt: {
       id: 'volt', name: '볼트', role: '타격대', color: '#38bdf8', badge: '⚡',
-      skillQ: { name: '순간 대시', icon: '⚡', cd: 10, desc: '이동/조준 방향으로 빠르게 돌진합니다.' },
-      skillX: { name: '오버클럭', icon: '🔥', cost: 5, duration: 7.0, desc: '이동·연사·장전 속도 극대화 (킬 시 연장)' }
+      tip: '선두 진입과 빠른 이탈에 특화! Q 대시로 각을 벌리고 X 오버클럭으로 연속 킬을 노리세요.',
+      skillQ: { name: '순간 대시', icon: '⚡', cd: 10, desc: '쿨타임 10초 · 현재 이동 방향(정지 시 조준 방향)으로 고속 돌진해 빠르게 진입하거나 적 사선에서 탈출합니다.' },
+      skillX: { name: '오버클럭', icon: '🔥', cost: 5, duration: 7.0, desc: '궁극기 5pt · 7초간 이동속도 +28%, 연사속도 +38%, 장전속도 +35% 대폭 상승! 적 처치 시 지속시간 +2.5초 연장.' }
     },
     mist: {
       id: 'mist', name: '미스트', role: '전략가', color: '#a855f7', badge: '🌫',
-      skillQ: { name: '암흑 연막', icon: '🌫', cd: 13, duration: 9.5, radius: 132, desc: '조준 지점에 시야를 완벽 차단하는 연막 전개' },
-      skillX: { name: '안개 장막', icon: '🌀', cost: 5, duration: 9.0, radius: 240, desc: '대형 전술 장막 전개 + 내부 적 둔화' }
+      tip: '적 저격수나 사이트 입구에 연막을 깔아 시야를 끊고, 스파이크 설치·해체를 안전하게 보호하세요.',
+      skillQ: { name: '암흑 연막', icon: '🌫', cd: 13, duration: 9.5, radius: 132, desc: '쿨타임 13초 · 조준 지점(최대 거리 560)에 반경 132 연막을 9.5초간 전개해 양 팀의 시야와 사선을 완벽히 차단합니다.' },
+      skillX: { name: '안개 장막', icon: '🌀', cost: 5, duration: 9.0, radius: 240, desc: '궁극기 5pt · 조준 지점에 반경 240 초대형 장막을 9초간 전개! 시야 차단과 동시에 안개 속 적의 이동속도를 35% 둔화시킵니다.' }
     },
     echo: {
       id: 'echo', name: '에코', role: '척후대', color: '#10b981', badge: '📡',
-      skillQ: { name: '소나 펄스', icon: '📡', cd: 14, radius: 680, revealDur: 4.0, desc: '벽을 투과하는 음파로 범위 내 적 위치 탐지' },
-      skillX: { name: '섬광 폭풍', icon: '💥', cost: 6, radius: 660, revealDur: 4.5, flashDur: 2.0, desc: '광역 탐지 + 시야 교란(섬광) 및 둔화' }
+      tip: '교전 전 Q 소나로 벽 뒤 매복을 먼저 확인하고, 사이트 진입 직전 X 섬광 폭풍으로 적을 무력화하세요.',
+      skillQ: { name: '소나 펄스', icon: '📡', cd: 14, radius: 680, revealDur: 4.0, desc: '쿨타임 14초 · 자신 중심으로 반경 680 벽 투과 음파를 방출해 숨어 있는 적의 위치를 4초간 투시(📡 탐지됨)합니다.' },
+      skillX: { name: '섬광 폭풍', icon: '💥', cost: 6, radius: 660, revealDur: 4.5, flashDur: 2.0, desc: '궁극기 6pt · 반경 660 광역 펄스로 적 위치를 4.5초 노출하고 2초 실명(탄퍼짐 증가) + 2.5초 이동 둔화를 동시에 겁니다.' }
     }
   };
 
   Object.assign(DATA_AGENTS, {
     rift: { id: 'rift', name: '리프트', role: '타격대', color: '#f472b6', badge: '🌀',
-      skillQ: { name: '블링크', icon: '🌀', cd: 13, desc: '이동/조준 방향으로 순간이동 (벽 앞에서 정지)' },
-      skillX: { name: '위상 폭주', icon: '⚡', cost: 6, duration: 5.5, desc: '블링크 즉시 재충전 + 이동·연사 가속' } },
+      tip: '볼트보다 순간 이동 거리가 즉발이라 적의 조준을 완전히 끊어내기 좋습니다. X로 Q를 바로 초기화해 2연속 블링크를 써보세요!',
+      skillQ: { name: '블링크', icon: '🌀', cd: 13, desc: '쿨타임 13초 · 이동 방향(정지 시 조준 방향)으로 최대 275 거리를 즉시 순간이동합니다. 경로에 벽이 있으면 벽 바로 앞에 안전하게 정지합니다.' },
+      skillX: { name: '위상 폭주', icon: '⚡', cost: 6, duration: 5.5, desc: '궁극기 6pt · 블링크(Q) 쿨타임을 즉시 0초로 초기화하고 5.5초간 이동·연사·장전 속도를 극대화(킬 시 +2.5초 연장)합니다.' } },
     nova: { id: 'nova', name: '노바', role: '개척자', color: '#fde047', badge: '✨',
-      skillQ: { name: '섬광탄', icon: '✨', cd: 13, radius: 260, flashDur: 1.7, desc: '조준 지점이 터져 시야 내 적의 눈을 멀게 함' },
-      skillX: { name: '연쇄 섬광', icon: '💫', cost: 6, radius: 420, flashDur: 2.4, desc: '광역 섬광 + 적 둔화' } },
+      tip: '좁은 입구나 사이트 코너에 조준해 Q 섬광탄을 터뜨리면 적이 앞을 못 보고 총알이 크게 빗나가 유리하게 진입할 수 있습니다.',
+      skillQ: { name: '섬광탄', icon: '✨', cd: 13, radius: 260, flashDur: 1.7, desc: '쿨타임 13초 · 조준 지점(최대 거리 520)에 섬광을 터뜨려 반경 260 시야 내 적을 1.7초간 실명시키고 사격 정확도를 크게 떨어뜨립니다.' },
+      skillX: { name: '연쇄 섬광', icon: '💫', cost: 6, radius: 420, flashDur: 2.4, desc: '궁극기 6pt · 조준 지점 반경 420 광역 섬광 폭발로 시야 내 적을 2.4초간 강력하게 실명시키고 2.5초 이동 둔화를 적용합니다.' } },
     aegis: { id: 'aegis', name: '이지스', role: '수호자', color: '#60a5fa', badge: '🛡',
-      skillQ: { name: '에너지 장벽', icon: '🧱', cd: 15, len: 185, duration: 7.0, desc: '탄과 시야를 막는 장벽 설치 (7초)' },
-      skillX: { name: '강철 요새', icon: '🏰', cost: 6, len: 320, duration: 9.5, desc: '초대형 장벽 + 자신 방어구 +50' } },
+      tip: '스파이크를 설치하거나 해체할 때 내 앞에 장벽을 세워 적의 총알을 막아내세요! X는 방어구 50까지 공짜로 채워줍니다.',
+      skillQ: { name: '에너지 장벽', icon: '🧱', cd: 15, len: 185, duration: 7.0, desc: '쿨타임 15초 · 조준 방향 앞에 총알·시야·이동을 모두 막는 길이 185 전술 장벽을 7초간 세워 통로를 차단하거나 엄폐합니다.' },
+      skillX: { name: '강철 요새', icon: '🏰', cost: 6, len: 320, duration: 9.5, desc: '궁극기 6pt · 길이 320 초대형 방벽을 9.5초간 설치하고, 동시에 자신의 방어구(실드)를 즉시 50까지 완충합니다.' } },
     medic: { id: 'medic', name: '리브', role: '지원가', color: '#4ade80', badge: '✚',
-      skillQ: { name: '치유 파동', icon: '✚', cd: 14, radius: 280, heal: 40, desc: '주변 아군(자신 포함) 체력 +40' },
-      skillX: { name: '재생 구역', icon: '💚', cost: 6, radius: 360, desc: '범위 내 아군 체력 완전 회복 + 방어구 25' } },
+      tip: '교전 직후 피가 깎인 아군 옆에서 Q로 즉시 회복시켜 주고, 라운드 후반 클러치 상황에서 X로 팀 전체 체력+방어구를 뒤집으세요.',
+      skillQ: { name: '치유 파동', icon: '✚', cd: 14, radius: 280, heal: 40, desc: '쿨타임 14초 · 자신과 반경 280 이내 아군의 체력을 즉시 +40 회복합니다. (최대 체력 100 초과 불가)' },
+      skillX: { name: '재생 구역', icon: '💚', cost: 6, radius: 360, desc: '궁극기 6pt · 자신과 반경 360 이내 모든 생존 아군의 체력을 100% 완전 회복시키고 방어구(실드) 25를 추가로 채워줍니다.' } },
     snare: { id: 'snare', name: '스네어', role: '함정가', color: '#fb923c', badge: '🕸',
-      skillQ: { name: '신호 덫', icon: '🕸', cd: 12, desc: '덫 설치: 밟은 적을 둔화·탐지·피해(26)' },
-      skillX: { name: '덫 지대', icon: '☠', cost: 5, desc: '조준 방향으로 덫 4개 일렬 전개' } },
+      tip: '뒤치기 통로나 스파이크 주변에 덫을 미리 깔아두세요. 덫은 아군에게만 보이고 적이 밟으면 피해+둔화+위치 노출이 동시에 터집니다!',
+      skillQ: { name: '신호 덫', icon: '🕸', cd: 12, desc: '쿨타임 12초 · 발밑에 40초간 유지되는 은신 덫(아군만 표시) 설치. 적이 밟으면 피해 26 + 2.6초 이동 둔화 + 4초 위치 탐지!' },
+      skillX: { name: '덫 지대', icon: '☠', cost: 5, desc: '궁극기 5pt · 바라보는 방향으로 신호 덫 4개를 일렬로 한 번에 깔아 적의 진입로나 도주로를 완벽히 봉쇄합니다.' } },
     scope: { id: 'scope', name: '스코프', role: '정찰가', color: '#2dd4bf', badge: '🎯',
-      skillQ: { name: '정밀 스캔', icon: '🎯', cd: 13, radius: 780, revealDur: 5.5, desc: '넓은 반경 적 위치를 길게 탐지' },
-      skillX: { name: '위성 포착', icon: '🛰', cost: 6, radius: 3400, revealDur: 5, desc: '맵 전체 적 위치 5초 노출' } }
+      tip: '적이 어디로 러시하는지 모를 때 X 위성 포착을 켜면 맵 전체 적 위치가 5초간 실시간 공개되어 팀 전체가 완벽히 대응할 수 있습니다.',
+      skillQ: { name: '정밀 스캔', icon: '🎯', cd: 13, radius: 780, revealDur: 5.5, desc: '쿨타임 13초 · 반경 780 넓은 벽 투과 정찰 파동을 발사해 범위 내 모든 적의 위치를 5.5초 동안 길게 투시합니다.' },
+      skillX: { name: '위성 포착', icon: '🛰', cost: 6, radius: 3400, revealDur: 5, desc: '궁극기 6pt · 맵 전체(반경 3,400)를 초고속 스캔해 모든 생존 적의 실시간 위치를 5초 동안 벽 너머로 노출합니다.' } },
+    blaze: { id: 'blaze', name: '블레이즈', role: '타격대', color: '#fb7185', badge: '🔥',
+      tip: '좁은 통로나 설치된 스파이크 위에 Q 화염 장판을 깔아 접근을 원천 봉쇄하고, 엄폐물 뒤 적은 X 메테오 폭격으로 제압하세요.',
+      skillQ: { name: '소이 수류탄', icon: '🔥', cd: 13, radius: 145, duration: 5.5, desc: '쿨타임 13초 · 조준 지점(최대 거리 540)에 5.5초간 불타는 화염 지대를 생성해 범위 내 적에게 초당 28 지속 피해와 이동 둔화를 줍니다.' },
+      skillX: { name: '메테오 폭격', icon: '☄', cost: 6, radius: 260, desc: '궁극기 6pt · 조준 지점(반경 260)에 초대형 화염 폭격을 낙하시켜 범위 내 모든 적에게 85 광역 피해와 2.5초 둔화를 입힙니다.' } },
+    warden: { id: 'warden', name: '워든', role: '수호자', color: '#818cf8', badge: '🧲',
+      tip: '적 러시 타이밍에 Q 중력 역장으로 발을 묶고, 한타 직전 X EMP 파동으로 적의 스킬 사용과 방어구를 동시에 무력화하세요.',
+      skillQ: { name: '중력 역장', icon: '🧲', cd: 14, radius: 195, duration: 4.5, desc: '쿨타임 14초 · 조준 지점(최대 거리 520)에 4.5초간 중력장을 전개해 반경 195 내 적을 중심으로 끌어당기며 강하게 둔화시킵니다.' },
+      skillX: { name: 'EMP 파동', icon: '💠', cost: 6, radius: 620, desc: '궁극기 6pt · 반경 620 전자기 충격파를 방출해 범위 내 적의 스킬 쿨타임을 +6초 침묵시키고 방어구 35 파괴 + 3초 위치 노출을 겁니다.' } },
+    valkyrie: { id: 'valkyrie', name: '발키리', role: '타격대', color: '#facc15', badge: '🪽',
+      tip: 'Q 질풍 도약으로 적 코앞에 붙어 충격파로 둔화시킨 뒤, X 불사조 각성을 켜고 킬마다 체력·방어구를 흡수하며 연쇄 돌파하세요!',
+      skillQ: { name: '질풍 도약', icon: '🪽', cd: 11, desc: '쿨타임 11초 · 이동/조준 방향으로 초고속 돌진한 뒤 착지 충격파(반경 135)로 주변 적에게 22 피해와 1.5초 이동 둔화를 입힙니다.' },
+      skillX: { name: '불사조 각성', icon: '🦅', cost: 6, duration: 7.5, desc: '궁극기 6pt · 7.5초간 체력을 즉시 +35 회복하고 이동·연사 속도가 +25% 상승하며, 적 처치 시 체력 +40 & 방어구 +25를 흡수합니다.' } }
   });
 
   /* Spacious 2600x1800 Map: '네오 아크 (Neo Arc)'
@@ -1142,30 +1163,7 @@
         { x: 2315, y: 285, w: 120, h: 52, type: 'crate', height: 16 },
         { x: 2010, y: 980, w: 70, h: 70, type: 'crate', height: 16 }
       ],
-      waypoints: [
-        { id: 0,  name: 'ATK_SPAWN',   x: 1300, y: 1580, links: [1, 2, 18, 19] },
-        { id: 1,  name: 'ATK_LEFT',    x: 520,  y: 1520, links: [0, 3, 18] },
-        { id: 2,  name: 'ATK_RIGHT',   x: 2080, y: 1520, links: [0, 13, 19] },
-        { id: 3,  name: 'A_MAIN',      x: 420,  y: 1140, links: [1, 4, 6] },
-        { id: 4,  name: 'A_SITE_S',    x: 540,  y: 740,  links: [3, 5, 6, 14] },
-        { id: 5,  name: 'A_SITE_N',    x: 540,  y: 440,  links: [4, 7] },
-        { id: 6,  name: 'A_SITE_W',    x: 240,  y: 720,  links: [3, 4] },
-        { id: 7,  name: 'A_DEF_ROT',   x: 540,  y: 165,  links: [5, 8] },
-        { id: 8,  name: 'DEF_SPAWN',   x: 1300, y: 165,  links: [7, 9, 16, 17] },
-        { id: 9,  name: 'B_DEF_ROT',   x: 2060, y: 165,  links: [8, 10] },
-        { id: 10, name: 'B_SITE_N',    x: 2060, y: 440,  links: [9, 12] },
-        { id: 11, name: 'B_SITE_E',    x: 2360, y: 720,  links: [12, 13] },
-        { id: 12, name: 'B_SITE_S',    x: 2060, y: 740,  links: [10, 11, 13, 15] },
-        { id: 13, name: 'B_MAIN',      x: 2180, y: 1140, links: [2, 11, 12] },
-        { id: 14, name: 'MID_CONN_A',  x: 890,  y: 725,  links: [4, 16, 20, 18] },
-        { id: 15, name: 'MID_CONN_B',  x: 1710, y: 725,  links: [12, 17, 20, 19] },
-        { id: 16, name: 'MID_TOP_L',   x: 920,  y: 450,  links: [8, 14, 20] },
-        { id: 17, name: 'MID_TOP_R',   x: 1680, y: 450,  links: [8, 15, 20] },
-        { id: 18, name: 'MID_BOT_L',   x: 890,  y: 1200, links: [0, 1, 14, 21] },
-        { id: 19, name: 'MID_BOT_R',   x: 1710, y: 1200, links: [0, 2, 15, 21] },
-        { id: 20, name: 'MID_NORTH',   x: 1300, y: 615,  links: [14, 15, 16, 17] },
-        { id: 21, name: 'MID_SOUTH',   x: 1300, y: 1180, links: [18, 19] }
-      ]
+      waypoints: null
     }
   };
 
@@ -1175,12 +1173,12 @@
 
   const buildGridNav = (walls, S = 100) => {
     const wp = [], at = {};
-    const blocked = (x, y) => walls.some(w => x > w.x - 30 && x < w.x + w.w + 30 && y > w.y - 30 && y < w.y + w.h + 30);
+    const blocked = (x, y) => walls.some(w => x > w.x - 28 && x < w.x + w.w + 28 && y > w.y - 28 && y < w.y + w.h + 28);
     for (let y = 50; y < 1800; y += S) for (let x = 50; x < 2600; x += S) {
       if (!blocked(x, y)) { at[x + ',' + y] = wp.length; wp.push({ id: wp.length, name: 'G' + x + '_' + y, x, y, links: [] }); }
     }
     const open = (a, b) => {
-      const L = Math.hypot(b.x - a.x, b.y - a.y), nx = -(b.y - a.y) / L * 15, ny = (b.x - a.x) / L * 15;
+      const L = Math.hypot(b.x - a.x, b.y - a.y), nx = -(b.y - a.y) / L * 18, ny = (b.x - a.x) / L * 18;
       return [0, 1, -1].every(k => GEOM.hasLineOfSight(a.x + nx * k, a.y + ny * k, b.x + nx * k, b.y + ny * k, walls));
     };
     wp.forEach(a => {
@@ -1221,6 +1219,31 @@
      [800, 1130, 90, 90, 'crate'], [800, 560, 90, 90, 'crate'], [250, 1420, 140, 70, 'crate']],
     [[1000, 520, 600, 240], [1000, 1040, 600, 240], [1260, 860, 80, 80, 'crate'], [1120, 330, 360, 50], [1120, 1420, 360, 50]],
     { x: 330, y: 760 }, { defA: { x: 470, y: 640 }, defM: { x: 1300, y: 440 }, atkA: { x: 470, y: 1400 } }, 'IRON GATE', 815);
+
+  /* 스카이 브릿지: 쌍둥이 고가 브릿지 + 교차 사선 & 3단 통로 */
+  MAPS.skyBridge = mkMap('skyBridge', '스카이 브릿지', '쌍둥이 브릿지 · 교차 사선 & 양측 우회로',
+    [[680, 260, 60, 320], [680, 760, 60, 360], [680, 1280, 60, 260],
+     [940, 460, 220, 55], [940, 1240, 220, 55],
+     [1040, 740, 90, 90, 'crate'], [1040, 980, 90, 90, 'crate'],
+     [330, 560, 100, 90, 'crate'], [170, 310, 120, 55, 'crate'], [480, 960, 80, 80, 'crate'], [240, 1140, 180, 55]],
+    [[1255, 620, 90, 90, 'crate'], [1255, 1090, 90, 90, 'crate']],
+    { x: 310, y: 720 }, { defA: { x: 490, y: 660 }, defM: { x: 1300, y: 480 }, atkA: { x: 500, y: 1380 } }, 'SKY BRIDGE', 895);
+
+  /* 네온 하버: 컨테이너 항만 야드 · 근접 엄폐 & 긴 항만 레인 */
+  MAPS.neonHarbor = mkMap('neonHarbor', '네온 하버', '컨테이너 야드 · 근접 엄폐물 & 긴 항만 레인',
+    [[650, 240, 65, 420], [650, 860, 65, 640],
+     [920, 380, 170, 75, 'crate'], [960, 720, 80, 160, 'crate'], [920, 1280, 170, 75, 'crate'],
+     [320, 540, 110, 90, 'crate'], [170, 680, 100, 65, 'crate'], [460, 360, 85, 70, 'crate'], [220, 1060, 210, 55]],
+    [[1220, 520, 160, 65, 'crate'], [1240, 860, 120, 80, 'crate'], [1220, 1215, 160, 65, 'crate']],
+    { x: 300, y: 740 }, { defA: { x: 480, y: 650 }, defM: { x: 1300, y: 660 }, atkA: { x: 490, y: 1380 } }, 'NEON HARBOR', 760);
+
+  /* 프로스트 시타델: 중앙 성채 안뜰 · 쌍둥이 보루 & 빠른 후방 로테이션 */
+  MAPS.frostCitadel = mkMap('frostCitadel', '프로스트 시타델', '중앙 성채 안뜰 · 요새 보루 & 빠른 로테이션',
+    [[620, 310, 65, 360], [620, 850, 65, 420], [360, 1120, 260, 60],
+     [940, 540, 110, 110], [940, 1130, 110, 110], [820, 790, 75, 75, 'crate'], [460, 1380, 110, 70, 'crate'],
+     [310, 560, 105, 95, 'crate'], [160, 310, 130, 55, 'crate'], [490, 440, 70, 70, 'crate']],
+    [[1235, 340, 130, 50], [1240, 840, 120, 120, 'crate'], [1235, 1410, 130, 50]],
+    { x: 315, y: 725 }, { defA: { x: 480, y: 660 }, defM: { x: 1300, y: 520 }, atkA: { x: 480, y: 1500 } }, 'FROST CITADEL', 735);
 
   /* ============================================================================
    * 3. PROCEDURAL WEB AUDIO ENGINE
@@ -2042,6 +2065,15 @@
         }
       }
       return true;
+    },
+
+    hasClearPath(ax, ay, bx, by, walls, pad = 16) {
+      const L = Math.hypot(bx - ax, by - ay);
+      if (L < 1) return true;
+      const nx = -(by - ay) / L * pad, ny = (bx - ax) / L * pad;
+      return this.hasLineOfSight(ax, ay, bx, by, walls) &&
+        this.hasLineOfSight(ax + nx, ay + ny, bx + nx, by + ny, walls) &&
+        this.hasLineOfSight(ax - nx, ay - ny, bx - nx, by - ny, walls);
     }
   };
 
@@ -2059,6 +2091,24 @@
         const x1 = w.x, y1 = w.y, x2 = w.x + w.w, y2 = w.y + w.h;
         segs.push([x1, y1, x2, y1], [x2, y1, x2, y2], [x2, y2, x1, y2], [x1, y2, x1, y1]);
         points.push([x1, y1], [x2, y1], [x2, y2], [x1, y2]);
+      }
+
+      // 구매 페이즈 중에는 준비 장벽이 양 팀의 시야를 완벽히 차단 (시작 전 적 위치 노출 방지)
+      if (GAME.phase === 'buy' && GAME.map) {
+        const m = GAME.map;
+        const addBarrierSeg = (by) => {
+          if (by < by1 || by > by2) return;
+          segs.push([bx1, by, bx2, by]);
+          points.push([bx1, by], [bx2, by]);
+          for (let i = 0; i < walls.length; i++) {
+            const w = walls[i];
+            if (w.x <= bx2 && w.x + w.w >= bx1 && w.y <= by && w.y + w.h >= by) {
+              points.push([w.x, by], [w.x + w.w, by]);
+            }
+          }
+        };
+        if (oy <= m.defenderBarrierY) addBarrierSeg(m.defenderBarrierY);
+        if (oy >= m.attackerBarrierY) addBarrierSeg(m.attackerBarrierY);
       }
 
       let insideSmoke = false;
@@ -2119,7 +2169,7 @@
       }
       return best;
     },
-    findPath(startId, goalId, waypoints) {
+    findPath(startId, goalId, waypoints, allowNode = null) {
       if (startId === goalId) return [waypoints[goalId]];
       const queue = [[startId]];
       const visited = new Set([startId]);
@@ -2129,7 +2179,7 @@
         for (let i = 0; i < wp.links.length; i++) {
           const nxt = wp.links[i];
           if (nxt === goalId) return [...path, nxt].map(id => waypoints[id]);
-          if (!visited.has(nxt)) {
+          if (!visited.has(nxt) && (!allowNode || allowNode(waypoints[nxt]))) {
             visited.add(nxt);
             queue.push([...path, nxt]);
           }
@@ -2421,6 +2471,8 @@
     floatingTexts: [],
     finisherWaves: [],
     traps: [],
+    hazards: [],
+    gravFields: [],
 
     roundNum: 1,
     allyScore: 0,
@@ -2617,7 +2669,7 @@
       this.smokes = [];
       this.sonarWaves = [];
       this.floatingTexts = [];
-      this.finisherWaves = []; this.traps = []; this.map.walls = this.map.walls.filter(w => !w.temp);
+      this.finisherWaves = []; this.traps = []; this.hazards = []; this.gravFields = []; this.map.walls = this.map.walls.filter(w => !w.temp);
       this.slowMoTimer = 0;
       this.timeScale = 1;
       this.finisherCam = null;
@@ -2665,11 +2717,11 @@
         a.hp = a.maxHp; a.alive = true;
         a.reloading = false; a.reloadTimer = 0;
         a.fireCooldown = 0; a.mobileBurstLeft = 0; a.recoil = 0; a.queuedShot = 0; a.queuedAlt = 0;
-        a.skillQCd = 0; a.overclockTimer = 0; a.dashTimer = 0;
+        a.skillQCd = 0; a.overclockTimer = 0; a.phoenixTimer = 0; a.dashTimer = 0; a.dashLanding = null;
         a.afterimages = []; a.revealedTimer = 0; a.flashedTimer = 0; a.slowedTimer = 0;
         a.roundKills = 0; a.hitFlash = 0;
 
-        a.ai.path = []; a.ai.pathIndex = 0; a.ai.stuckTimer = 0;
+        a.ai.path = []; a.ai.pathGoal = null; a.ai.pathIndex = 0; a.ai.stuckTimer = 0;
         a.ai.heardPos = null; a.ai.heardTimer = 0; a.ai.roamGoal = null; a.ai.holdTimer = null; a.ai.noDirect = 0; a.ai.stuckCount = 0;
         a.ai.goalSite = a.side === 'attack' ? roundAttackSite : (defIdx === 1 ? 'A' : (defIdx === 2 ? 'B' : 'MID'));
       });
@@ -2988,6 +3040,66 @@
       } else if (id === 'scope') {
         this.sonarWaves.push({ x: a.x, y: a.y, radius: 10, maxRadius: d.radius, speed: slot === 'Q' ? 900 : 2600, team: a.team, revealDur: d.revealDur, isUlt: false, hitIds: new Set() });
         AUDIO.playSkill('sonar');
+      } else if (id === 'blaze') {
+        const p = aim(540);
+        if (slot === 'Q') {
+          this.hazards.push({ x: p.x, y: p.y, radius: d.radius, timer: d.duration, maxTimer: d.duration, tickAccum: 0, team: a.team, owner: a.id });
+          this.spawnParticles(p.x, p.y, '#fb7185', 22, 180);
+          AUDIO.playSkill('smoke');
+        } else {
+          this.finisherWaves.push({ x: p.x, y: p.y, r: 10, maxR: d.radius, color: '#f97316', life: 0.9, maxLife: 0.9, safe: true, seed: Math.random() * 10 });
+          this.spawnParticles(p.x, p.y, '#f97316', 44, 310);
+          this.spawnParticles(p.x, p.y, '#fde047', 24, 220);
+          AUDIO.playExplosion();
+          this.camera.shake = Math.max(this.camera.shake, 10);
+          if (!(__TP.MP && __TP.MP.role === 'guest')) {
+            this.agents.forEach((e) => {
+              if (!e.alive || e.team === a.team) return;
+              if (GEOM.dist(p.x, p.y, e.x, e.y) <= d.radius) {
+                e.slowedTimer = Math.max(e.slowedTimer, 2.5);
+                this.applyDamage(a, e, 85, false, e.x, e.y, '메테오 폭격');
+              }
+            });
+          }
+        }
+      } else if (id === 'warden') {
+        if (slot === 'Q') {
+          const p = aim(520);
+          this.gravFields.push({ x: p.x, y: p.y, radius: d.radius, timer: d.duration, maxTimer: d.duration, team: a.team, owner: a.id });
+          this.spawnParticles(p.x, p.y, '#818cf8', 22, 170);
+          AUDIO.playSkill('sonar');
+        } else {
+          this.sonarWaves.push({ x: a.x, y: a.y, radius: 10, maxRadius: d.radius, speed: 1200, team: a.team, revealDur: 3.0, isUlt: false, hitIds: new Set() });
+          this.spawnParticles(a.x, a.y, '#818cf8', 36, 280);
+          AUDIO.playSkill('flash');
+          if (!(__TP.MP && __TP.MP.role === 'guest')) {
+            this.agents.forEach((e) => {
+              if (!e.alive || e.team === a.team) return;
+              if (GEOM.dist(a.x, a.y, e.x, e.y) <= d.radius) {
+                e.skillQCd = Math.max(e.skillQCd, 6.0);
+                e.shield = Math.max(0, e.shield - 35);
+                e.slowedTimer = Math.max(e.slowedTimer, 2.0);
+                this.spawnParticles(e.x, e.y, '#a5b4fc', 14, 160);
+              }
+            });
+          }
+        }
+      } else if (id === 'valkyrie') {
+        if (slot === 'Q') {
+          let dirAng = a.angle;
+          if (Math.hypot(a.vx, a.vy) > 25) dirAng = Math.atan2(a.vy, a.vx);
+          a.dashTimer = 0.24;
+          a.dashVx = Math.cos(dirAng) * 1020;
+          a.dashVy = Math.sin(dirAng) * 1020;
+          a.dashLanding = { radius: 135, dmg: 22 };
+          AUDIO.playSkill('dash');
+          this.spawnParticles(a.x, a.y, '#facc15', 18, 200);
+        } else {
+          a.phoenixTimer = d.duration;
+          a.hp = Math.min(a.maxHp, a.hp + 35);
+          AUDIO.playSkill('overclock');
+          this.spawnParticles(a.x, a.y, '#facc15', 30, 250);
+        }
       }
     },
 
@@ -3021,7 +3133,7 @@
 
       const pellets = ((isBurstAlt && w.def.burstAlt) || w.def.burstFire) ? Math.min(3, w.mag) : 1;
       w.mag -= pellets;
-      const rpmMult = shooter.overclockTimer > 0 ? 1.38 : 1.0;
+      const rpmMult = shooter.overclockTimer > 0 ? 1.38 : (shooter.phoenixTimer > 0 ? 1.25 : 1.0);
       shooter.fireCooldown = (60 / (w.def.rpm * rpmMult)) * (pellets > 1 ? 2.4 : 1.0) * aiFireCdMult;
 
       const speed = Math.hypot(shooter.vx, shooter.vy);
@@ -3128,6 +3240,7 @@
         attacker.ultPoints = Math.min(attacker.ultMax, attacker.ultPoints + 1);
         victim.ultPoints = Math.min(victim.ultMax, victim.ultPoints + 1);
         if (attacker.overclockTimer > 0) attacker.overclockTimer = Math.min(8, attacker.overclockTimer + 2.5);
+        if (attacker.phoenixTimer > 0) { attacker.hp = Math.min(attacker.maxHp, attacker.hp + 40); attacker.shield = Math.min(50, attacker.shield + 25); attacker.maxShield = Math.max(attacker.maxShield, attacker.shield); this.spawnParticles(attacker.x, attacker.y, '#facc15', 16, 180); }
 
         if (this.spike.state === 'carried' && this.spike.carrierId === victim.id) {
           this.spike.state = 'dropped';
@@ -3241,6 +3354,7 @@
 
     emitSoundAlert(x, y, team, range, drawRipple = true) {
       if (drawRipple) this.ripples.push({ x, y, r: 8, maxR: 68, team, life: 0.72, maxLife: 0.72 });
+      if (this.phase === 'buy') return;
       for (let i = 0; i < this.agents.length; i++) {
         const a = this.agents[i];
         if (!a.alive || a.isPlayer || a.remote || a.team === team) continue;
@@ -3352,7 +3466,12 @@
       if (this.phase === 'buy') {
         if (this.phaseTimer <= 0) {
           this.phase = 'combat';
-          for (const ag of this.agents) { if (ag.primary) { delete ag.primary.refund; delete ag.primary.prevWeaponId; } if (ag.secondary) { delete ag.secondary.refund; delete ag.secondary.prevWeaponId; } ag.armorRefund = 0; ag.armorPrevShield = ag.shield; ag.armorPrevMaxShield = ag.maxShield; }
+          for (const ag of this.agents) {
+            if (ag.primary) { delete ag.primary.refund; delete ag.primary.prevWeaponId; }
+            if (ag.secondary) { delete ag.secondary.refund; delete ag.secondary.prevWeaponId; }
+            ag.armorRefund = 0; ag.armorPrevShield = ag.shield; ag.armorPrevMaxShield = ag.maxShield;
+            if (ag.ai) { ag.ai.path = []; ag.ai.pathGoal = null; ag.ai.repathTimer = 0; ag.ai.roamGoal = null; }
+          }
           this.phaseTimer = CONFIG.COMBAT_TIME;
           UI.setBuyMenuVisible(false);
           UI.showRoundBanner('배리어 해제 · 교전 개시!', 'FIGHT!', 1.4);
@@ -3375,6 +3494,7 @@
         if (a.fireCooldown > 0) a.fireCooldown -= dt;
         if (a.skillQCd > 0) a.skillQCd = Math.max(0, a.skillQCd - dt);
         if (a.overclockTimer > 0) a.overclockTimer = Math.max(0, a.overclockTimer - dt);
+        if (a.phoenixTimer > 0) a.phoenixTimer = Math.max(0, a.phoenixTimer - dt);
         if (a.revealedTimer > 0) a.revealedTimer = Math.max(0, a.revealedTimer - dt);
         if (a.flashedTimer > 0) a.flashedTimer = Math.max(0, a.flashedTimer - dt);
         if (a.slowedTimer > 0) a.slowedTimer = Math.max(0, a.slowedTimer - dt);
@@ -3415,6 +3535,19 @@
             GEOM.resolveCircleWalls(a, this.map.walls, barrierY, a.side);
           }
           a.afterimages.push({ x: a.x, y: a.y, life: 0.22 });
+          if (a.dashTimer <= 0 && a.dashLanding) {
+            const ld = a.dashLanding; a.dashLanding = null;
+            this.spawnParticles(a.x, a.y, '#facc15', 22, 220);
+            if (!(__TP.MP && __TP.MP.role === 'guest')) {
+              this.agents.forEach((e) => {
+                if (!e.alive || e.team === a.team) return;
+                if (GEOM.dist(a.x, a.y, e.x, e.y) <= ld.radius) {
+                  e.slowedTimer = Math.max(e.slowedTimer, 1.5);
+                  this.applyDamage(a, e, ld.dmg, false, e.x, e.y, '질풍 도약');
+                }
+              });
+            }
+          }
         } else {
           a.x += a.vx * dt;
           a.y += a.vy * dt;
@@ -3445,7 +3578,7 @@
             a.stepAccum = 0;
             this.emitSoundAlert(a.x, a.y, a.team, CONFIG.FOOTSTEP_HEAR_RANGE, true);
             const p = this.getPlayer();
-            if (p) {
+            if (p && (this.phase !== 'buy' || a.team === p.team)) {
               const d = GEOM.dist(a.x, a.y, p.x, p.y);
               if (d < CONFIG.FOOTSTEP_HEAR_RANGE) {
                 const pan = a.isPlayer ? 0 : GEOM.clamp((a.x - p.x) / 480, -0.82, 0.82);
@@ -3514,6 +3647,7 @@
       let spd = CONFIG.BASE_SPEED * w.def.speedMult;
       if (walking) spd *= CONFIG.WALK_MULT;
       if (p.overclockTimer > 0) spd *= 1.28;
+      if (p.phoenixTimer > 0) spd *= 1.25;
       if (p.slowedTimer > 0) spd *= 0.65;
 
       p.vx = mx * spd; p.vy = my * spd;
@@ -3595,10 +3729,17 @@
       return { x: w.x, y: w.y };
     },
 
-    nearVisWp(x, y) {
-      const wps = this.map.waypoints; let best = null, bd = Infinity;
-      for (const w of wps) { const d = GEOM.dist(x, y, w.x, w.y); if (d < bd && GEOM.hasLineOfSight(x, y, w.x, w.y, this.map.walls)) { bd = d; best = w; } }
-      return best || AI_NAV.nearestWaypoint(x, y, wps);
+    nearVisWp(x, y, allowNode = null) {
+      const wps = this.map.waypoints || [];
+      let best = null, bd = Infinity, fb = null, fbd = Infinity;
+      for (let i = 0; i < wps.length; i++) {
+        const w = wps[i];
+        if (allowNode && !allowNode(w)) continue;
+        const d = GEOM.dist(x, y, w.x, w.y);
+        if (d < bd && GEOM.hasClearPath(x, y, w.x, w.y, this.map.walls, 14)) { bd = d; best = w; }
+        else if (d < fbd && GEOM.hasLineOfSight(x, y, w.x, w.y, this.map.walls)) { fbd = d; fb = w; }
+      }
+      return best || fb || AI_NAV.nearestWaypoint(x, y, wps);
     },
 
     updateAIBot(bot, dt) {
@@ -3633,11 +3774,21 @@
           else if (bot.agentId === 'medic' && bot.hp < 60) this.castSkillQ(bot, bot.x, bot.y);
           else if (bot.agentId === 'snare' && Math.random() < 0.012) this.castSkillQ(bot, bot.x, bot.y);
           else if (bot.agentId === 'scope' && (bestEnemy || brain.heardPos || Math.random() < 0.006)) this.castSkillQ(bot, bot.x, bot.y);
+          else if (bot.agentId === 'blaze' && bestEnemy && bestDist < 540 && Math.random() < 0.04) this.castSkillQ(bot, bestEnemy.x, bestEnemy.y);
+          else if (bot.agentId === 'warden' && bestEnemy && bestDist < 520 && Math.random() < 0.04) this.castSkillQ(bot, bestEnemy.x, bestEnemy.y);
+          else if (bot.agentId === 'valkyrie' && bestEnemy && bestDist < 320 && Math.random() < 0.04) this.castSkillQ(bot, bestEnemy.x, bestEnemy.y);
         }
         if (bot.ultPoints >= bot.ultMax && bestEnemy && Math.random() < skillChance) this.castSkillX(bot, bestEnemy.x, bestEnemy.y);
       }
 
-      if (bestEnemy && this.phase === 'combat') {
+      const urgentDefuse = (
+        this.phase === 'combat' &&
+        this.spike.state === 'planted' &&
+        bot.side === 'defense' &&
+        this.spike.timer <= (this.spike.defuseHalfReached ? 3.2 : 5.2) &&
+        GEOM.dist(bot.x, bot.y, this.spike.x, this.spike.y) <= 150
+      );
+      if (bestEnemy && this.phase === 'combat' && !urgentDefuse) {
         // 적 발견 시 팀원에게 위치 콜아웃 (1.2초 간격)
         brain._callCd = (brain._callCd || 0) - dt;
         if (brain._callCd <= 0 && this.broadcastTeamAlert) {
@@ -3775,14 +3926,25 @@
       }
 
       brain.repathTimer -= dt; if (brain.noDirect > 0) brain.noDirect -= dt;
-      if (brain.repathTimer <= 0 || brain.path.length === 0) {
-        brain.repathTimer = 1.1;
-        if (!(brain.noDirect > 0) && GEOM.hasLineOfSight(bot.x, bot.y, goalPos.x, goalPos.y, this.map.walls)) {
+      const goalMoved = !brain.pathGoal || GEOM.dist(brain.pathGoal.x, brain.pathGoal.y, goalPos.x, goalPos.y) > 95;
+      const needRepath = brain.path.length === 0 || goalMoved || (brain.repathTimer <= 0 && (brain.pathIndex >= brain.path.length - 1 || (brain.stuckCount || 0) > 0));
+      if (needRepath) {
+        brain.repathTimer = 1.5;
+        brain.pathGoal = { x: goalPos.x, y: goalPos.y };
+        if (!(brain.noDirect > 0) && GEOM.hasClearPath(bot.x, bot.y, goalPos.x, goalPos.y, this.map.walls, 16)) {
           brain.path = [goalPos]; brain.pathIndex = 0;
         } else {
-          const startWp = this.nearVisWp(bot.x, bot.y);
-          const endWp = this.nearVisWp(goalPos.x, goalPos.y);
-          brain.path = [...AI_NAV.findPath(startWp.id, endWp.id, this.map.waypoints), goalPos];
+          const allowBuyWp = this.phase === 'buy'
+            ? (w) => (bot.side === 'attack' ? w.y >= this.map.attackerBarrierY + 12 : w.y <= this.map.defenderBarrierY - 12)
+            : null;
+          const startWp = this.nearVisWp(bot.x, bot.y, allowBuyWp);
+          const endWp = this.nearVisWp(goalPos.x, goalPos.y, allowBuyWp);
+          const pNodes = [...AI_NAV.findPath(startWp.id, endWp.id, this.map.waypoints, allowBuyWp), goalPos];
+          // 뒤쪽 시작 웨이포인트로 역주행(무한 왕복)하는 현상 원천 차단
+          while (pNodes.length >= 2 && (GEOM.dist(bot.x, bot.y, pNodes[0].x, pNodes[0].y) < 46 || GEOM.hasClearPath(bot.x, bot.y, pNodes[1].x, pNodes[1].y, this.map.walls, 15))) {
+            pNodes.shift();
+          }
+          brain.path = pNodes;
           brain.pathIndex = 0;
         }
       }
@@ -3843,6 +4005,12 @@
             this.spike.defuseProgress = 0; this.spike.defuseHalfReached = false;
             carrier.credits = Math.min(CONFIG.MAX_CREDITS, carrier.credits + CONFIG.PLANT_REWARD);
             carrier.ultPoints = Math.min(carrier.ultMax, carrier.ultPoints + 1);
+            // 수비팀 AI가 즉시 기존 경로를 버리고 설치된 스파이크로 최단 경로 이동하도록 초기화
+            this.agents.forEach((b) => {
+              if (b.alive && b.side === 'defense' && !b.isPlayer && !b.remote && b.ai) {
+                b.ai.path = []; b.ai.pathGoal = null; b.ai.roamGoal = null; b.ai.heardPos = null; b.ai.repathTimer = 0;
+              }
+            });
             UI.showRoundBanner(`${inSite.name}에 스파이크 설치됨!`, 'SPIKE PLANTED', 2.0);
             UI.addChatMessage('시스템', `${inSite.name}에 스파이크가 설치되었습니다! (35초 후 폭파)`, 'system');
             AUDIO.playSpikeBeep(1040, 0.25, 0.25);
@@ -3859,9 +4027,10 @@
         for (let i = 0; i < defenders.length; i++) {
           const d = defenders[i];
           if (GEOM.dist(d.x, d.y, this.spike.x, this.spike.y) <= 68) {
+            const mustStick = this.spike.timer <= (this.spike.defuseHalfReached ? 2.8 : 4.8);
             const wantsDefuse = d.remote ? !!(d.rin && d.rin.e) : d.isPlayer
               ? (INPUT.keys['Digit4'] || INPUT.keys['KeyE'] || INPUT.mobileSpikeHeld)
-              : !this.agents.some(e => e.alive && e.team !== d.team && GEOM.dist(d.x, d.y, e.x, e.y) < 340 && GEOM.hasLineOfSight(d.x, d.y, e.x, e.y, this.map.walls, this.smokes));
+              : (mustStick || !this.agents.some(e => e.alive && e.team !== d.team && GEOM.dist(d.x, d.y, e.x, e.y) < 340 && GEOM.hasLineOfSight(d.x, d.y, e.x, e.y, this.map.walls, this.smokes)));
             if (wantsDefuse) { defuser = d; break; }
           }
         }
@@ -3918,6 +4087,48 @@
 
     updateEffects(dt, realDt) {
       this.updateTraps(dt);
+      const isGuestEf = !!(__TP.MP && __TP.MP.role === 'guest');
+      for (let i = this.hazards.length - 1; i >= 0; i--) {
+        const hz = this.hazards[i];
+        hz.timer -= dt;
+        hz.tickAccum = (hz.tickAccum || 0) + dt;
+        if (Math.random() < 0.45) {
+          const a = Math.random() * Math.PI * 2, rr = Math.random() * hz.radius * 0.85;
+          this.particles.push({ x: hz.x + Math.cos(a) * rr, y: hz.y + Math.sin(a) * rr, vx: 0, vy: -35 - Math.random() * 35, r: 2.5 + Math.random() * 2.5, color: Math.random() < 0.5 ? '#fb7185' : '#fbbf24', life: 0.35, maxLife: 0.35 });
+        }
+        if (hz.tickAccum >= 0.25) {
+          hz.tickAccum = 0;
+          if (!isGuestEf && this.phase === 'combat') {
+            const owner = this.agents.find((o) => o.id === hz.owner) || this.agents.find((o) => o.team === hz.team);
+            this.agents.forEach((e) => {
+              if (!e.alive || e.team === hz.team) return;
+              if (GEOM.dist(hz.x, hz.y, e.x, e.y) <= hz.radius) {
+                e.slowedTimer = Math.max(e.slowedTimer, 0.45);
+                this.applyDamage(owner || e, e, 7, false, e.x, e.y, '소이 수류탄');
+              }
+            });
+          }
+        }
+        if (hz.timer <= 0) this.hazards.splice(i, 1);
+      }
+      for (let i = this.gravFields.length - 1; i >= 0; i--) {
+        const gf = this.gravFields[i];
+        gf.timer -= dt;
+        if (!isGuestEf && this.phase === 'combat') {
+          this.agents.forEach((e) => {
+            if (!e.alive || e.team === gf.team) return;
+            const d = GEOM.dist(gf.x, gf.y, e.x, e.y);
+            if (d <= gf.radius && d > 16) {
+              e.slowedTimer = Math.max(e.slowedTimer, 0.3);
+              const pullAng = Math.atan2(gf.y - e.y, gf.x - e.x);
+              e.x += Math.cos(pullAng) * 145 * dt;
+              e.y += Math.sin(pullAng) * 145 * dt;
+              GEOM.resolveCircleWalls(e, this.map.walls);
+            }
+          });
+        }
+        if (gf.timer <= 0) this.gravFields.splice(i, 1);
+      }
       for (let i = this.map.walls.length - 1; i >= 0; i--) { const w = this.map.walls[i]; if (w.temp && (w.expire -= dt) <= 0) this.map.walls.splice(i, 1); }
       for (let i = this.tracers.length - 1; i >= 0; i--) {
         this.tracers[i].life -= dt;
@@ -4022,6 +4233,7 @@
 
     isEnemyVisibleToViewer(viewer, enemy) {
       if (!viewer || enemy.team === viewer.team) return true;
+      if (GAME.phase === 'buy') return false;
       if (GEOM.dist(viewer.x, viewer.y, enemy.x, enemy.y) > CONFIG.VISION_RANGE) return false;
       return GEOM.hasLineOfSight(viewer.x, viewer.y, enemy.x, enemy.y, GAME.map.walls, GAME.smokes);
     },
@@ -4291,6 +4503,32 @@
 
     drawTraps() {
       const tm = performance.now() * 0.005;
+      GAME.hazards.forEach((hz) => {
+        ctx.save(); ctx.translate(hz.x, hz.y);
+        const pulse = 0.88 + 0.12 * Math.sin(tm * 2.4 + hz.x);
+        const grad = ctx.createRadialGradient(0, 0, 8, 0, 0, hz.radius * pulse);
+        grad.addColorStop(0, 'rgba(251, 191, 36, 0.42)');
+        grad.addColorStop(0.55, 'rgba(244, 63, 94, 0.34)');
+        grad.addColorStop(1, 'rgba(244, 63, 94, 0.04)');
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(0, 0, hz.radius * pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 113, 133, 0.78)'; ctx.lineWidth = 2.5;
+        ctx.setLineDash([12, 8]); ctx.lineDashOffset = -tm * 24; ctx.stroke(); ctx.setLineDash([]);
+        ctx.restore();
+      });
+      GAME.gravFields.forEach((gf) => {
+        ctx.save(); ctx.translate(gf.x, gf.y);
+        const grad = ctx.createRadialGradient(0, 0, 6, 0, 0, gf.radius);
+        grad.addColorStop(0, 'rgba(129, 140, 248, 0.46)');
+        grad.addColorStop(0.6, 'rgba(79, 70, 229, 0.22)');
+        grad.addColorStop(1, 'rgba(79, 70, 229, 0.02)');
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(0, 0, gf.radius, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(165, 180, 252, 0.8)'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(0, 0, gf.radius, tm * 1.5, tm * 1.5 + Math.PI * 1.5); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, gf.radius * 0.55, -tm * 2.2, -tm * 2.2 + Math.PI * 1.5); ctx.stroke();
+        ctx.restore();
+      });
       const me = GAME.getPlayer(), myTeam = me ? me.team : 'ally';
       GAME.traps.forEach(t => {
         if (t.team !== myTeam) return;
@@ -4416,6 +4654,10 @@
           ctx.beginPath(); ctx.arc(0, 0, a.radius + 7, 0, Math.PI * 2);
           ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.stroke();
         }
+        if (a.phoenixTimer > 0) {
+          ctx.beginPath(); ctx.arc(0, 0, a.radius + 8, 0, Math.PI * 2);
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.8; ctx.stroke();
+        }
         if (a.flashedTimer > 0) {
           ctx.beginPath(); ctx.arc(0, 0, a.radius + 5, 0, Math.PI * 2);
           ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3; ctx.stroke();
@@ -4532,6 +4774,7 @@
       if (!viewer) return;
       for (let i = 0; i < GAME.ripples.length; i++) {
         const rp = GAME.ripples[i];
+        if (GAME.phase === 'buy' && rp.team !== viewer.team) continue;
         if (rp.team !== 'spike' && GEOM.dist(viewer.x, viewer.y, rp.x, rp.y) > CONFIG.FOOTSTEP_HEAR_RANGE) continue;
         const alpha = (rp.life / rp.maxLife) * 0.85;
         ctx.save();
@@ -6027,7 +6270,7 @@
         miniCtx.beginPath(); miniCtx.arc(GAME.spike.x * sx, GAME.spike.y * sy, 3.8, 0, Math.PI * 2); miniCtx.fill();
       }
 
-      if (viewer) {
+      if (viewer && GAME.phase !== 'buy') {
         GAME.ripples.forEach(rp => {
           if (rp.team !== 'spike' && rp.team !== viewer.team && GEOM.dist(viewer.x, viewer.y, rp.x, rp.y) <= CONFIG.FOOTSTEP_HEAR_RANGE) {
             miniCtx.strokeStyle = 'rgba(251, 113, 133, 0.75)';
@@ -6040,6 +6283,7 @@
       GAME.agents.forEach(a => {
         if (!a.alive) return;
         const isAlly = !viewer || a.team === viewer.team;
+        if (GAME.phase === 'buy' && !isAlly) return;
         const visible = isAlly || this.isEnemyVisibleToViewer(viewer, a) || a.revealedTimer > 0;
         if (!visible) return;
         miniCtx.fillStyle = a.isPlayer ? '#ffffff' : (isAlly ? '#22d3ee' : '#f43f5e');
@@ -6204,12 +6448,12 @@
           </div>
           <div class="space-y-1 text-[10px] sm:text-[11px] text-slate-300">
             <div class="bg-slate-950/60 rounded-lg p-1.5 sm:p-2">
-              <span class="font-black text-cyan-300">[Q] ${ag.skillQ.name}</span>
-              <p class="text-slate-400 mt-0.5 leading-snug line-clamp-2">${ag.skillQ.desc}</p>
+              <div class="flex items-center justify-between gap-1"><span class="font-black text-cyan-300">[Q] ${ag.skillQ.name}</span><span class="text-[9px] font-bold text-cyan-200/80">${ag.skillQ.cd}초</span></div>
+              <p class="text-slate-300 mt-0.5 leading-snug">${ag.skillQ.desc}</p>
             </div>
             <div class="bg-slate-950/60 rounded-lg p-1.5 sm:p-2">
-              <span class="font-black text-amber-300">[X] ${ag.skillX.name}</span>
-              <p class="text-slate-400 mt-0.5 leading-snug line-clamp-2">${ag.skillX.desc}</p>
+              <div class="flex items-center justify-between gap-1"><span class="font-black text-amber-300">[X] ${ag.skillX.name}</span><span class="text-[9px] font-bold text-amber-200/80">${ag.skillX.cost}pt</span></div>
+              <p class="text-slate-300 mt-0.5 leading-snug">${ag.skillX.desc}</p>
             </div>
           </div>
         `;
@@ -6610,7 +6854,7 @@
       const mvp = [...GAME.agents].sort((a, b) => (b.kills * 120 + b.damageDealt) - (a.kills * 120 + a.damageDealt))[0];
       document.getElementById('matchEndMvp').textContent = mvp ? `🏆 매치 MVP: ${mvp.name} (${mvp.agentDef.name}) · ${mvp.kills}킬 / 피해량 ${mvp.damageDealt}` : '';
       this.renderScoreboard(document.getElementById('matchEndTable'));
-      if (__TP && __TP.REC && (!__TP.MP || __TP.MP.role !== 'guest')) __TP.REC.upload(false);
+      if (__TP && __TP.REC && __TP.REC.hasReport && __TP.REC.hasReport() && (!__TP.MP || __TP.MP.role !== 'guest')) __TP.REC.upload(false, true);
     },
 
     toggleChatInput() {
@@ -6730,36 +6974,36 @@
     const DATA_WEAPONS = __TP.DATA_WEAPONS;
     const SKINS = [
       { id: 'default', name: '기본 도장', rar: '일반', cost: 0, color: null, w: 1.7, sfx: null, fin: '전술 충격파 + 레티클 버스트' },
-      { id: 'neon', name: '네온 사이언', rar: '레어', cost: 800, color: '#22d3ee', w: 2.2, sfx: ['sine', 1100, 500], fin: '사이버 헥사 스캔 + 십자 레이저' },
-      { id: 'crimson', name: '크림슨 펄스', rar: '레어', cost: 800, color: '#f43f5e', w: 2.2, sfx: ['triangle', 900, 380], fin: '진홍 X-슬래시 + 이중 심박 파동' },
-      { id: 'amber', name: '앰버 서지', rar: '에픽', cost: 1600, color: '#fbbf24', w: 2.8, sfx: ['sawtooth', 700, 260], fin: '상공 낙뢰 타격 + 황금 전기 아크' },
-      { id: 'void', name: '보이드 바이올렛', rar: '에픽', cost: 1600, color: '#a855f7', w: 2.8, sfx: ['square', 420, 150], fin: '공허 블랙홀 흡수 → 차원 붕괴' },
-      { id: 'aurora', name: '오로라 (무지개)', rar: '레전드', cost: 3200, color: '#34d399', w: 3.4, sfx: ['sine', 1500, 300], fin: '무지개 프리즘 링 + 8방향 빛기둥' },
-      { id: 'serveropen2026', name: '서버오픈 2026', rar: 'OPEN 2026 한정', cost: 5500, limitedOnly: true, color: '#ffd84d', w: 3.8, sfx: ['triangle', 523, 261, 'sine', 1046, 784], fin: '2026 런칭 궤도 암전 · 승천 빛기둥 · 펄스 엠블럼' },
+      { id: 'neon', name: '네온 사이언', rar: '레어', cost: 450, color: '#22d3ee', w: 2.2, sfx: ['sine', 1100, 500], fin: '사이버 헥사 스캔 + 십자 레이저' },
+      { id: 'crimson', name: '크림슨 펄스', rar: '레어', cost: 450, color: '#f43f5e', w: 2.2, sfx: ['triangle', 900, 380], fin: '진홍 X-슬래시 + 이중 심박 파동' },
+      { id: 'amber', name: '앰버 서지', rar: '에픽', cost: 900, color: '#fbbf24', w: 2.8, sfx: ['sawtooth', 700, 260], fin: '상공 낙뢰 타격 + 황금 전기 아크' },
+      { id: 'void', name: '보이드 바이올렛', rar: '에픽', cost: 900, color: '#a855f7', w: 2.8, sfx: ['square', 420, 150], fin: '공허 블랙홀 흡수 → 차원 붕괴' },
+      { id: 'aurora', name: '오로라 (무지개)', rar: '레전드', cost: 1800, color: '#34d399', w: 3.4, sfx: ['sine', 1500, 300], fin: '무지개 프리즘 링 + 8방향 빛기둥' },
+      { id: 'serveropen2026', name: '서버오픈 2026', rar: 'OPEN 2026 한정', cost: 3200, limitedOnly: true, color: '#ffd84d', w: 3.8, sfx: ['triangle', 523, 261, 'sine', 1046, 784], fin: '2026 런칭 궤도 암전 · 승천 빛기둥 · 펄스 엠블럼' },
       { id: 'dev_fist', name: '펄스 피스트', rar: '운영자 선물', cost: 0, devGiftOnly: true, color: '#ff3b5c', w: 3.3, sfx: ['triangle', 620, 180, 'sine', 1240, 880], fin: '👊 황금-진홍 주먹인사 임팩트 · DEV SALUTE' },
-      { id: 'prism_wave', name: '프리즘 웨이브', rar: '레전드', cost: 3800, hasMusic: true, musicName: 'Spectrum EDM', color: '#38bdf8', w: 3.5, sfx: ['sawtooth', 1420, 480, 'sine', 2100, 960], fin: '🎵 24밴드 RGB 이퀄라이저 링 · 레이브 레이저 돔' },
-      { id: 'pulse_beat', name: '펄스 비트', rar: '신화', cost: 4200, hasMusic: true, musicName: 'Pulse Pop Beat', color: '#f472b6', w: 3.6, sfx: ['triangle', 880, 1320, 'sine', 1760, 1108], fin: '🎵 신스팝 테마곡 재생 · 네온 콘서트 스테이지 & 음표 폭발' },
-      { id: 'neo_arcade', name: '네오 아케이드 88', rar: '신화', cost: 4500, hasMusic: true, musicName: '8-Bit Arcade', color: '#facc15', w: 3.7, sfx: ['square', 1320, 330, 'square', 880, 220], fin: '🕹 8비트 칩튠 사운드 · 레트로 CRT ★ K.O.! ★ 픽셀 폭발' },
-      { id: 'hyper_nova', name: '하이퍼노바', rar: '전설', cost: 3600, color: '#fb923c', w: 3.5, sfx: ['sawtooth', 540, 130, 'triangle', 1560, 620], fin: '✦ 초신성 코어 붕괴 · 쌍룡 에너지 궤도 폭발' },
-      { id: 'storm_blade', name: '스톰 닌자', rar: '신화', cost: 4400, color: '#38bdf8', w: 3.6, sfx: ['sine', 1680, 420, 'sawtooth', 980, 240], fin: '⚡ 워터 스피어 소용돌이 · 뇌우 번개 직격' },
-      { id: 'soul_reaver', name: '소울 리퍼', rar: '전설', cost: 3700, color: '#a855f7', w: 3.5, sfx: ['triangle', 440, 210, 'sine', 880, 440], fin: '☠ 5방향 영혼의 손길 · 고딕 성당 종소리' },
-      { id: 'dragon_flame', name: '인페르노 드래곤', rar: '신화', cost: 4600, color: '#f97316', w: 3.7, sfx: ['sawtooth', 320, 75, 'triangle', 680, 180], fin: '🔥 용암 마법진 · 상공 화염 브레스 직격' },
-      { id: 'sakura_oni', name: '벚꽃 도깨비', rar: '전설', cost: 3500, color: '#fb7185', w: 3.4, sfx: ['sine', 1180, 520, 'triangle', 780, 390], fin: '🌸 도깨비 가면(👹) 봉인 · 벚꽃잎 폭풍' },
-      { id: 'cyber_rgx', name: '오버드라이브 RGB', rar: '신화', cost: 4300, hasMusic: true, musicName: 'Cyber Synthwave', color: '#22c55e', w: 3.6, sfx: ['sawtooth', 1260, 480, 'sine', 1920, 860], fin: '🎵 킬 반응 RGB LED · 360° 사이버 매트릭스 폭발' },
-      { id: 'gaia_bloom', name: '크리스탈 블룸', rar: '에픽', cost: 2800, color: '#f43f5e', w: 3.3, sfx: ['sine', 1960, 1318, 'triangle', 2637, 1760], fin: '❖ 순백 신수 개화 · 진홍 수정 결정 폭발' },
-      { id: 'prime_gold', name: '프라임 골드', rar: '전설', cost: 3400, color: '#fbbf24', w: 3.4, sfx: ['sine', 1760, 620, 'triangle', 1320, 440], fin: '👑 황금 왕관 레이저 기둥 · 보라-황금 8각 링' },
-      { id: 'araxys_bio', name: '아락시스 코어', rar: '신화', cost: 4500, color: '#a855f7', w: 3.7, sfx: ['sawtooth', 620, 190, 'sine', 1240, 420], fin: '🛸 외계 바이오 플라즈마 빔 · 3중 육각 실드' },
-      { id: 'glitch_pop', name: '글리치 팝', rar: '전설', cost: 3800, color: '#f472b6', w: 3.5, sfx: ['square', 1560, 480, 'triangle', 980, 320], fin: '⚡ RGB 색수차 글리치 폭발 · 사이버 스캔라인' },
-      { id: 'frost_king', name: '프로스트 킹', rar: '에픽', cost: 2900, color: '#38bdf8', w: 3.3, sfx: ['sine', 2100, 1180, 'triangle', 1650, 880], fin: '❄ 6각 눈꽃 빙결 마법진 · 절대영도 수정 폭발' },
-      { id: 'imperial_jade', name: '임페리얼 제이드', rar: '전설', cost: 3600, color: '#10b981', w: 3.5, sfx: ['triangle', 587, 392, 'sine', 1174, 784], fin: '🐉 비취 에메랄드 쌍룡 승천 · 황금 옥새 파동' },
-      { id: 'star_idol', name: '스타라이트 아이돌', rar: '신화', cost: 4400, hasMusic: true, musicName: 'Starlight Pop', color: '#f472b6', w: 3.6, sfx: ['triangle', 1046, 1568, 'sine', 2093, 1318], fin: '🌟 별빛 콘서트 무대 · 5색 하트/별 폭죽 · 🎵테마곡' },
-      { id: 'fin_singularity', name: '블랙홀 특이점', rar: '전설', cost: 3900, color: '#a855f7', w: 3.6, sfx: ['sine', 420, 110, 'triangle', 1280, 480], fin: '🌌 우주 암전 · 중력 렌즈 별빛 흡수 → 초중력 대폭발' },
-      { id: 'fin_mystbloom', name: '만개하는 정원', rar: '전설', cost: 4000, color: '#f472b6', w: 3.5, sfx: ['sine', 1568, 1046, 'triangle', 2093, 1318], fin: '🌸 핑크빛 정원 암전 · 12겹 연꽃 만다라 & 꽃잎 승천' },
-      { id: 'fin_timewarp', name: '크로노스 시간정지', rar: '전설', cost: 4100, color: '#fbbf24', w: 3.6, sfx: ['square', 1320, 660, 'triangle', 980, 440], fin: '⏳ 황금 고대 시계판 전개 · 시곗바늘 역회전 → 정오 폭발' },
-      { id: 'fin_chaos', name: '카오스 차원문', rar: '신화', cost: 4400, color: '#ef4444', w: 3.7, sfx: ['sawtooth', 540, 120, 'square', 980, 260], fin: '⛓ 6줄기 붉은 번개 사슬 속박 · 지옥 포털 빛기둥 분출' },
-      { id: 'fin_evori', name: '은하수 성좌', rar: '신화', cost: 4500, color: '#38bdf8', w: 3.6, sfx: ['sine', 1760, 1174, 'triangle', 2349, 1568], fin: '⭐ 밤하늘 은하수 변환 · 오각별 성좌 점등 & 5정령 별폭발' },
-      { id: 'fin_nocturnum', name: '칠흑의 심연', rar: '신화', cost: 4600, color: '#e11d48', w: 3.7, sfx: ['sawtooth', 360, 88, 'triangle', 1420, 310], fin: '👁 칠흑 암전 · 거대 심연의 붉은 눈 개안 → 붉은 낫 절단' },
-      { id: 'fin_primordium', name: '지옥의 용암지대', rar: '신화', cost: 4700, color: '#f97316', w: 3.8, sfx: ['sawtooth', 260, 64, 'square', 620, 140], fin: '🌋 마그마 지반 균열 · 화산 분화구 & 용암 파편 대분출' },
+      { id: 'prism_wave', name: '프리즘 웨이브', rar: '레전드', cost: 2200, hasMusic: true, musicName: 'Spectrum EDM', color: '#38bdf8', w: 3.5, sfx: ['sawtooth', 1420, 480, 'sine', 2100, 960], fin: '🎵 24밴드 RGB 이퀄라이저 링 · 레이브 레이저 돔' },
+      { id: 'pulse_beat', name: '펄스 비트', rar: '신화', cost: 2500, hasMusic: true, musicName: 'Pulse Pop Beat', color: '#f472b6', w: 3.6, sfx: ['triangle', 880, 1320, 'sine', 1760, 1108], fin: '🎵 신스팝 테마곡 재생 · 네온 콘서트 스테이지 & 음표 폭발' },
+      { id: 'neo_arcade', name: '네오 아케이드 88', rar: '신화', cost: 2700, hasMusic: true, musicName: '8-Bit Arcade', color: '#facc15', w: 3.7, sfx: ['square', 1320, 330, 'square', 880, 220], fin: '🕹 8비트 칩튠 사운드 · 레트로 CRT ★ K.O.! ★ 픽셀 폭발' },
+      { id: 'hyper_nova', name: '하이퍼노바', rar: '전설', cost: 2100, color: '#fb923c', w: 3.5, sfx: ['sawtooth', 540, 130, 'triangle', 1560, 620], fin: '✦ 초신성 코어 붕괴 · 쌍룡 에너지 궤도 폭발' },
+      { id: 'storm_blade', name: '스톰 닌자', rar: '신화', cost: 2600, color: '#38bdf8', w: 3.6, sfx: ['sine', 1680, 420, 'sawtooth', 980, 240], fin: '⚡ 워터 스피어 소용돌이 · 뇌우 번개 직격' },
+      { id: 'soul_reaver', name: '소울 리퍼', rar: '전설', cost: 2150, color: '#a855f7', w: 3.5, sfx: ['triangle', 440, 210, 'sine', 880, 440], fin: '☠ 5방향 영혼의 손길 · 고딕 성당 종소리' },
+      { id: 'dragon_flame', name: '인페르노 드래곤', rar: '신화', cost: 2800, color: '#f97316', w: 3.7, sfx: ['sawtooth', 320, 75, 'triangle', 680, 180], fin: '🔥 용암 마법진 · 상공 화염 브레스 직격' },
+      { id: 'sakura_oni', name: '벚꽃 도깨비', rar: '전설', cost: 2000, color: '#fb7185', w: 3.4, sfx: ['sine', 1180, 520, 'triangle', 780, 390], fin: '🌸 도깨비 가면(👹) 봉인 · 벚꽃잎 폭풍' },
+      { id: 'cyber_rgx', name: '오버드라이브 RGB', rar: '신화', cost: 2550, hasMusic: true, musicName: 'Cyber Synthwave', color: '#22c55e', w: 3.6, sfx: ['sawtooth', 1260, 480, 'sine', 1920, 860], fin: '🎵 킬 반응 RGB LED · 360° 사이버 매트릭스 폭발' },
+      { id: 'gaia_bloom', name: '크리스탈 블룸', rar: '에픽', cost: 1600, color: '#f43f5e', w: 3.3, sfx: ['sine', 1960, 1318, 'triangle', 2637, 1760], fin: '❖ 순백 신수 개화 · 진홍 수정 결정 폭발' },
+      { id: 'prime_gold', name: '프라임 골드', rar: '전설', cost: 1950, color: '#fbbf24', w: 3.4, sfx: ['sine', 1760, 620, 'triangle', 1320, 440], fin: '👑 황금 왕관 레이저 기둥 · 보라-황금 8각 링' },
+      { id: 'araxys_bio', name: '아락시스 코어', rar: '신화', cost: 2700, color: '#a855f7', w: 3.7, sfx: ['sawtooth', 620, 190, 'sine', 1240, 420], fin: '🛸 외계 바이오 플라즈마 빔 · 3중 육각 실드' },
+      { id: 'glitch_pop', name: '글리치 팝', rar: '전설', cost: 2200, color: '#f472b6', w: 3.5, sfx: ['square', 1560, 480, 'triangle', 980, 320], fin: '⚡ RGB 색수차 글리치 폭발 · 사이버 스캔라인' },
+      { id: 'frost_king', name: '프로스트 킹', rar: '에픽', cost: 1650, color: '#38bdf8', w: 3.3, sfx: ['sine', 2100, 1180, 'triangle', 1650, 880], fin: '❄ 6각 눈꽃 빙결 마법진 · 절대영도 수정 폭발' },
+      { id: 'imperial_jade', name: '임페리얼 제이드', rar: '전설', cost: 2100, color: '#10b981', w: 3.5, sfx: ['triangle', 587, 392, 'sine', 1174, 784], fin: '🐉 비취 에메랄드 쌍룡 승천 · 황금 옥새 파동' },
+      { id: 'star_idol', name: '스타라이트 아이돌', rar: '신화', cost: 2600, hasMusic: true, musicName: 'Starlight Pop', color: '#f472b6', w: 3.6, sfx: ['triangle', 1046, 1568, 'sine', 2093, 1318], fin: '🌟 별빛 콘서트 무대 · 5색 하트/별 폭죽 · 🎵테마곡' },
+      { id: 'fin_singularity', name: '블랙홀 특이점', rar: '전설', cost: 2300, color: '#a855f7', w: 3.6, sfx: ['sine', 420, 110, 'triangle', 1280, 480], fin: '🌌 우주 암전 · 중력 렌즈 별빛 흡수 → 초중력 대폭발' },
+      { id: 'fin_mystbloom', name: '만개하는 정원', rar: '전설', cost: 2350, color: '#f472b6', w: 3.5, sfx: ['sine', 1568, 1046, 'triangle', 2093, 1318], fin: '🌸 핑크빛 정원 암전 · 12겹 연꽃 만다라 & 꽃잎 승천' },
+      { id: 'fin_timewarp', name: '크로노스 시간정지', rar: '전설', cost: 2400, color: '#fbbf24', w: 3.6, sfx: ['square', 1320, 660, 'triangle', 980, 440], fin: '⏳ 황금 고대 시계판 전개 · 시곗바늘 역회전 → 정오 폭발' },
+      { id: 'fin_chaos', name: '카오스 차원문', rar: '신화', cost: 2600, color: '#ef4444', w: 3.7, sfx: ['sawtooth', 540, 120, 'square', 980, 260], fin: '⛓ 6줄기 붉은 번개 사슬 속박 · 지옥 포털 빛기둥 분출' },
+      { id: 'fin_evori', name: '은하수 성좌', rar: '신화', cost: 2700, color: '#38bdf8', w: 3.6, sfx: ['sine', 1760, 1174, 'triangle', 2349, 1568], fin: '⭐ 밤하늘 은하수 변환 · 오각별 성좌 점등 & 5정령 별폭발' },
+      { id: 'fin_nocturnum', name: '칠흑의 심연', rar: '신화', cost: 2800, color: '#e11d48', w: 3.7, sfx: ['sawtooth', 360, 88, 'triangle', 1420, 310], fin: '👁 칠흑 암전 · 거대 심연의 붉은 눈 개안 → 붉은 낫 절단' },
+      { id: 'fin_primordium', name: '지옥의 용암지대', rar: '신화', cost: 2900, color: '#f97316', w: 3.8, sfx: ['sawtooth', 260, 64, 'square', 620, 140], fin: '🌋 마그마 지반 균열 · 화산 분화구 & 용암 파편 대분출' },
       { id: 'bp_cyber', name: '사이버 펄스', rar: 'BP 티어 10', cost: 0, bpOnly: true, bpTier: 10, color: '#38bdf8', w: 2.9, sfx: ['sine', 1240, 540, 'triangle', 1860, 820], fin: '마젠타-시안 디지털 스캔 파동' },
       { id: 'bp_phantom', name: '팬텀 크롬', rar: 'BP 티어 20', cost: 0, bpOnly: true, bpTier: 20, color: '#cbd5e1', w: 3.2, sfx: ['triangle', 1480, 740, 'sine', 2217, 1108], fin: '은빛 소닉 충격파 · 6방향 크롬 블레이드' },
       { id: 'bp_eclipse', name: '이클립스 제로', rar: 'BP 티어 30', cost: 0, bpOnly: true, bpTier: 30, color: '#fbbf24', w: 3.6, sfx: ['sawtooth', 420, 140, 'triangle', 1046, 523], fin: '검은 일식 코어 · 황금-진홍 코로나 폭발' },
@@ -7500,6 +7744,7 @@
       prevRaf = requestAnimationFrame(tick);
     }
 
+    let shopTargetWeapon = '__all__';
     function renderArmory() {
       stopPreview();
       const weapons = WEAPON_ORDER.map(id => DATA_WEAPONS[id]).filter(Boolean);
@@ -7508,13 +7753,34 @@
       const pvK = armPreviewSkin ? skinById(armPreviewSkin) : eqK;
       const pvOwn = S.owned.includes(pvK.id);
       const st = weaponStats(curW);
+      const champSale = getLimitedInfo('serveropen2026');
 
       const statBar = (label, valText, pct, col) =>
         `<div><div class="flex justify-between text-[11px] mb-0.5"><span class="text-slate-400 font-bold">${label}</span><span class="font-black text-white tabular-nums">${valText}</span></div>` +
         `<div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full" style="width:${Math.max(4, Math.min(100, pct))}%;background:${col}"></div></div></div>`;
 
+      const limBannerHtml = champSale.active
+        ? `<div class="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border border-amber-400/70 text-xs" style="background:linear-gradient(90deg,rgba(7,16,34,0.96),rgba(14,74,110,0.6),rgba(120,84,12,0.45),rgba(7,16,34,0.96))">` +
+            `<span class="font-black text-amber-300">🏆 SERVER OPEN 2026 한정 판매 진행 중! (스킨 목록에서 바로 구매 가능)</span>` +
+            `<span class="font-black text-white tabular-nums" data-lim-cd="serveropen2026">남은 시간 ${fmtSaleLeft(champSale.remainMs)}</span>` +
+          `</div>`
+        : '';
+
       let bodyHtml = '';
-      if (armView === 'table') {
+      if (armView === 'banner' || armView === 'title') {
+        bodyHtml =
+          `<div class="flex flex-col sm:flex-row gap-3 items-stretch">` +
+            `<div class="flex flex-col items-center justify-center gap-2 p-3 rounded-2xl bg-slate-950/80 border border-slate-700/70 shrink-0 sm:w-52">` +
+              `<div class="text-[11px] font-black text-cyan-300">내 프로필 카드 미리보기</div>` +
+              `<div id="armProfileCardHost"></div>` +
+              `<select id="armTierPrevSel" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-200 outline-none cursor-pointer w-full"></select>` +
+            `</div>` +
+            `<div class="flex-1 min-w-0 rounded-2xl p-3 bg-slate-950/75 border border-slate-700/70">` +
+              `<div class="text-xs font-black text-white mb-2">${armView === 'banner' ? '🛡 프로필 배너 장착 (경쟁 티어 · 배틀패스 · 베타 해금)' : '🏷 칭호 장착 (도전 달성 · 배틀패스 · 특별 권한 해금)'}</div>` +
+              `<div id="${armView === 'banner' ? 'armBannerGrid' : 'armTitleGrid'}" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[54vh] overflow-y-auto pr-1"></div>` +
+            `</div>` +
+          `</div>`;
+      } else if (armView === 'table') {
         const sorted = weapons.slice().sort((a, b) => {
           const sa = weaponStats(a), sb = weaponStats(b);
           const val = (w, s) => armSort === 'cost' ? w.cost : armSort === 'body' ? s.body : armSort === 'head' ? s.head : armSort === 'rpm' ? w.rpm : armSort === 'reload' ? w.reloadTime : armSort === 'mob' ? s.mob : armSort === 'range' ? w.range : s.acc;
@@ -7522,7 +7788,7 @@
         });
         const th = (k, lbl) => `<th data-sort="${k}" class="px-2 py-2 text-left cursor-pointer hover:text-cyan-300 whitespace-nowrap">${lbl}${armSort === k ? (armAsc ? ' ▲' : ' ▼') : ''}</th>`;
         bodyHtml = `<div class="text-[11px] text-slate-400 mb-2">열 제목을 눌러 정렬하고, 무기를 클릭하면 해당 무기의 상세 스펙 및 스킨 장착 화면으로 이동합니다.</div>` +
-          `<div class="overflow-x-auto max-h-[62vh] overflow-y-auto rounded-xl border border-slate-700/70 bg-slate-950/75">` +
+          `<div class="overflow-x-auto max-h-[60vh] overflow-y-auto rounded-xl border border-slate-700/70 bg-slate-950/75">` +
           `<table class="w-full text-[11px] sm:text-xs border-collapse"><thead class="sticky top-0 bg-slate-900 text-slate-300 border-b border-slate-700"><tr>` +
           `<th class="px-2.5 py-2 text-left whitespace-nowrap">무기</th><th class="px-2 py-2 text-left whitespace-nowrap">분류</th>` +
           th('cost', '가격') + th('body', '몸통') + th('head', '헤드') + th('rpm', '연사(RPM)') +
@@ -7578,7 +7844,7 @@
             `<div class="h-1.5 rounded mb-1" style="background:${skinBarBg(k)}"></div>` +
             `<div class="flex items-center justify-between gap-1"><span class="text-[11px] font-black text-white truncate">${iconPrefix}${k.name}</span><span class="text-[9px] font-black px-1 rounded ${isLim ? 'bg-amber-500 text-slate-950' : 'bg-violet-600/80 text-white'} shrink-0">▶</span></div>` +
             `<div class="text-[9px] text-slate-400 truncate">${k.fin}</div>` +
-            `<div class="text-[10px] font-black mt-0.5 truncate ${eq || own ? (isLim ? 'text-amber-300' : isBetaSkin ? 'text-emerald-300' : 'text-cyan-300') : (isLim && !limOpen ? 'text-rose-300' : 'text-amber-300')}">${priceTxt}</div></button>`;
+            `<div class="text-[10px] font-black mt-0.5 truncate ${eq || own ? (isLim ? 'text-amber-300' : isBetaSkin ? 'text-emerald-300' : 'text-cyan-300') : (isLim && !limOpen ? 'text-rose-300' : 'text-amber-300')}"${isLim && limOpen && !own ? ' data-lim-card="serveropen2026"' : ''}>${priceTxt}</div></button>`;
         }).join('');
 
         const pvLimInfo = pvK.limitedOnly ? getLimitedInfo(pvK.id) : null;
@@ -7588,7 +7854,7 @@
             ? `<button id="armApplyAllBtn" type="button" class="tac-btn px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-black cursor-pointer">✨ 모든 무기에 적용</button>`
             : `<button id="armEquipSelBtn" type="button" class="tac-btn px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black cursor-pointer">✅ ${curW.name}에 장착</button><button id="armApplyAllBtn" type="button" class="tac-btn px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-black cursor-pointer">✨ 전체 장착</button>`)
           : (pvK.devGiftOnly
-            ? `<span class="px-2 py-1 rounded-lg bg-rose-950/70 border border-rose-400/50 text-rose-200 text-[10px] font-black">👊 운영자(OWNER) 특별 선물 전용</span>`
+            ? `<span class="px-2 py-1 rounded-lg bg-rose-950/70 border border-rose-400/50 text-rose-200 text-[10px] font-black">👊 관리자(OWNER) 특별 선물 전용</span>`
             : pvK.betaOnly
             ? `<span class="px-2 py-1 rounded-lg bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 text-[10px] font-black">🔒 베타 전용 (미리보기 중)</span>`
             : pvK.bpOnly
@@ -7597,9 +7863,9 @@
             ? `<span class="px-2 py-1 rounded-lg bg-rose-950/70 border border-rose-500/40 text-rose-300 text-[10px] font-black">🔒 한정 판매 기간 외 (미리보기 전용)</span>`
             : `<button id="armBuySelBtn" type="button" class="tac-btn px-2.5 py-1 rounded-lg ${S.coins >= pvK.cost ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-300'} text-[11px] font-black cursor-pointer">🛒 ${pvK.limitedOnly ? '한정 구매 ' : '구매 & 장착 '}(¤${pvK.cost})</button>`);
 
-        bodyHtml = `<div class="grid grid-cols-1 md:grid-cols-12 gap-3">` +
-          `<div class="md:col-span-4 max-h-[62vh] overflow-y-auto pr-1">${listGroup('보조 무기 (권총)', 'secondary')}${listGroup('주무기 (SMG · 소총 · 샷건 · LMG)', 'primary')}</div>` +
-          `<div class="md:col-span-8 flex flex-col gap-2.5 max-h-[62vh] overflow-y-auto pr-1">` +
+        bodyHtml = limBannerHtml + `<div class="grid grid-cols-1 md:grid-cols-12 gap-3">` +
+          `<div class="md:col-span-4 max-h-[58vh] overflow-y-auto pr-1">${listGroup('보조 무기 (권총)', 'secondary')}${listGroup('주무기 (SMG · 소총 · 샷건 · LMG)', 'primary')}</div>` +
+          `<div class="md:col-span-8 flex flex-col gap-2.5 max-h-[58vh] overflow-y-auto pr-1">` +
             `<div class="rounded-2xl p-3 bg-slate-950/85 border border-slate-700/70 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">` +
               `<div class="sm:col-span-5 flex flex-col items-center justify-center rounded-xl bg-slate-900/80 border border-slate-800 p-2 relative">` +
                 `${drawWeaponGraphic(curW, pvK)}` +
@@ -7614,14 +7880,14 @@
                   statBar('헤드 치명타', `${st.head} (×${curW.critMult})`, (st.head / 185) * 100, '#fbbf24') +
                   statBar('연사 속도', `${curW.rpm} RPM`, (curW.rpm / 860) * 100, '#f43f5e') +
                   statBar('정지 정밀도', `${st.acc} / 100`, st.acc, '#34d399') +
-                  statBar('유효 사거리', `${curW.range}`, (curW.range / 1100) * 100, '#a855f7') +
-                  statBar('이동 기동성', `${st.mob}%`, ((st.mob - 75) / 25) * 100, '#60a5fa') +
+                  statBar('이동 사격 안정성', `${st.moveAcc} / 100`, st.moveAcc, '#fb923c') +
+                  statBar('사거리 · 기동성', `${curW.range} · ${st.mob}%`, (curW.range / 1100) * 100, '#a855f7') +
                 `</div>` +
               `</div>` +
             `</div>` +
             `<div class="rounded-2xl p-3 bg-slate-950/75 border border-slate-700/70">` +
               `<div class="flex flex-wrap items-center justify-between gap-2 mb-2">` +
-                `<div class="text-xs font-black text-white">🎨 ${curW.name} 스킨 & 피니셔 <span class="text-[10px] font-normal text-slate-400 ml-1">(미보유 스킨도 눌러서 피니셔 미리보기 가능!)</span></div>` +
+                `<div class="text-xs font-black text-white">🎨 ${curW.name} 스킨 구매 & 피니셔 <span class="text-[10px] font-normal text-slate-400 ml-1">(미보유 스킨도 눌러서 피니셔 무료 미리보기!)</span></div>` +
                 `<div class="flex flex-wrap items-center gap-1.5">` +
                   (pvK.hasMusic ? `<button id="armPreviewMusicBtn" type="button" class="tac-btn px-2.5 py-1 rounded-lg ${AUDIO.isMusicPlaying(pvK.id) ? 'bg-pink-600' : 'bg-fuchsia-600 hover:bg-fuchsia-500'} text-white text-[11px] font-black cursor-pointer">${AUDIO.isMusicPlaying(pvK.id) ? '⏹ 테마곡 정지' : '🎵 테마곡 듣기 (' + pvK.musicName + ')'}</button>` : '') +
                   `<button id="armPreviewFinBtn" type="button" class="tac-btn px-2.5 py-1 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-[11px] font-black cursor-pointer">🎬 ${pvK.name} 피니셔 보기</button>` +
@@ -7634,17 +7900,23 @@
         `</div>`;
       }
 
+      const tabBtn = (id, label, activeCol) =>
+        `<button type="button" data-armtab="${id}" class="tac-btn px-2.5 py-1 rounded-lg text-xs font-black cursor-pointer ${armView === id ? activeCol + ' text-white shadow' : 'bg-slate-800/90 text-slate-300 border border-slate-700 hover:border-slate-500'}">${label}</button>`;
+
       armory.innerHTML = `<div class="tac-panel rounded-2xl w-full max-w-5xl p-3 sm:p-4 border-cyan-400/50 my-auto">` +
         `<div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-700/80">` +
-          `<div class="flex items-center gap-2"><h2 class="text-base sm:text-lg font-black text-white">🔫 무기고 · 총기 성능 & 스킨</h2><span class="font-black text-xs sm:text-sm text-amber-300">¤ ${S.coins}</span></div>` +
-          `<div class="flex items-center gap-1.5">` +
-            `<button id="armToggleViewBtn" type="button" class="tac-btn px-3 py-1 rounded-lg ${armView === 'table' ? 'bg-cyan-600 text-white' : 'bg-slate-800 text-cyan-300 border border-cyan-400/40'} text-xs font-black cursor-pointer">${armView === 'table' ? '🎯 총기 상세 · 스킨 장착' : '📊 전체 성능 비교표'}</button>` +
+          `<div class="flex items-center gap-2"><h2 class="text-base sm:text-lg font-black text-white">🔫 무기고 · 스킨 · 배너 · 칭호</h2><span class="font-black text-xs sm:text-sm text-amber-300">¤ ${S.coins.toLocaleString()}</span></div>` +
+          `<div class="flex flex-wrap items-center gap-1.5">` +
+            tabBtn('detail', '🔫 총기 · 스킨', 'bg-cyan-600') +
+            tabBtn('table', '📊 성능 비교표', 'bg-sky-600') +
+            tabBtn('banner', '🛡 배너', 'bg-fuchsia-600') +
+            tabBtn('title', '🏷 칭호', 'bg-amber-600') +
             `<button id="armCloseBtn" type="button" class="tac-btn px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-black cursor-pointer">닫기 ✕</button>` +
           `</div>` +
         `</div>${bodyHtml}</div>`;
 
       armory.querySelector('#armCloseBtn').onclick = closeArmory;
-      armory.querySelector('#armToggleViewBtn').onclick = () => { AUDIO.playUiClick(640); armView = armView === 'detail' ? 'table' : 'detail'; renderArmory(); };
+      armory.querySelectorAll('[data-armtab]').forEach(b => b.onclick = () => { AUDIO.playUiClick(640); armView = b.dataset.armtab; renderArmory(); });
       armory.querySelectorAll('[data-selw]').forEach(b => b.onclick = () => { AUDIO.playUiClick(680); armWeapon = b.dataset.selw; armPreviewSkin = null; renderArmory(); });
       armory.querySelectorAll('[data-pickw]').forEach(tr => tr.onclick = () => { AUDIO.playUiClick(680); armWeapon = tr.dataset.pickw; armPreviewSkin = null; armView = 'detail'; renderArmory(); });
       armory.querySelectorAll('[data-sort]').forEach(th => th.onclick = () => {
@@ -7669,10 +7941,10 @@
       };
       const buySelBtn = armory.querySelector('#armBuySelBtn');
       if (buySelBtn) buySelBtn.onclick = () => {
-        if (pvK.devGiftOnly && !S.owned.includes(pvK.id)) { __TP.toast && __TP.toast('👊 운영자(OWNER)가 직접 선물해주는 특별 주먹인사 스킨입니다'); return; }
+        if (pvK.devGiftOnly && !S.owned.includes(pvK.id)) { __TP.toast && __TP.toast('👊 관리자(OWNER)가 직접 선물해주는 특별 주먹인사 스킨입니다'); return; }
         if (pvK.betaOnly && !S.owned.includes(pvK.id)) { __TP.toast && __TP.toast('베타 테스터 전용 스킨입니다'); return; }
         if (pvK.bpOnly && !S.owned.includes(pvK.id)) { __TP.toast && __TP.toast('🎖 배틀패스 티어 ' + pvK.bpTier + ' 보상 스킨입니다'); return; }
-        if (pvK.limitedOnly && !S.owned.includes(pvK.id) && !getLimitedInfo(pvK.id).active) { __TP.toast && __TP.toast('🏆 한정 판매가 종료되었습니다 (운영자 오픈 시 구매 가능)'); renderArmory(); return; }
+        if (pvK.limitedOnly && !S.owned.includes(pvK.id) && !getLimitedInfo(pvK.id).active) { __TP.toast && __TP.toast('🏆 한정 판매가 종료되었습니다 (관리자 오픈 시 구매 가능)'); renderArmory(); return; }
         if (S.owned.includes(pvK.id)) {
           setWeaponSkin(curW.id, pvK.id); AUDIO.playUiClick(820); renderArmory(); return;
         }
@@ -7704,17 +7976,23 @@
         else AUDIO.startSkinMusic(pvK.id, 0.78);
         renderArmory();
       };
+      if ((armView === 'banner' || armView === 'title') && __TP.onArmoryCosmeticRender) {
+        __TP.onArmoryCosmeticRender(armory, armView);
+      }
     }
 
-    const openArmory = (weaponId) => {
+    const openArmory = (weaponId, tab) => {
       AUDIO.init();
       if (weaponId && DATA_WEAPONS[weaponId]) armWeapon = weaponId;
+      if (tab && ['detail', 'table', 'banner', 'title'].includes(tab)) armView = tab;
+      else if (!tab && !['detail', 'table', 'banner', 'title'].includes(armView)) armView = 'detail';
       armPreviewSkin = null;
       renderArmory();
       armory.classList.remove('hidden');
     };
+    __TP.openArmory = openArmory;
     const armBtn = $('openArmoryBtn');
-    if (armBtn) armBtn.addEventListener('click', () => openArmory());
+    if (armBtn) armBtn.addEventListener('click', () => openArmory(null, 'detail'));
 
     /* ---------- 스킨 구매 확인 팝업 (딸깍 오클릭 방지) ---------- */
     let buyConfEl = null;
@@ -7723,7 +8001,7 @@
       closeBuyConfirm();
       const canAfford = S.coins >= k.cost;
       const afterCoins = S.coins - k.cost;
-      const prevWep = (shopTargetWeapon && DATA_WEAPONS[shopTargetWeapon]) ? DATA_WEAPONS[shopTargetWeapon] : (DATA_WEAPONS[armWeapon] || DATA_WEAPONS.titan47);
+      const prevWep = (DATA_WEAPONS[armWeapon] || DATA_WEAPONS.titan47);
       const ov = document.createElement('div');
       ov.className = 'modal-scroll fixed inset-0 z-[92] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-3 overflow-y-auto';
       ov.innerHTML =
@@ -7746,7 +8024,6 @@
                 '<div class="flex justify-between"><span class="text-slate-400">보유 코인</span><b class="text-white">¤ ' + S.coins.toLocaleString() + '</b></div>' +
                 '<div class="flex justify-between border-t border-slate-800 pt-1"><span class="text-slate-400">구매 후 잔액</span><b class="' + (canAfford ? 'text-emerald-300' : 'text-rose-400') + '">' + (canAfford ? ('¤ ' + afterCoins.toLocaleString()) : ('부족 (-¤' + Math.abs(afterCoins).toLocaleString() + ')')) + '</b></div>' +
               '</div>' +
-              (previewInArmoryFn ? '<button id="bcPreview" type="button" class="tac-btn w-full py-1.5 rounded-xl bg-violet-700 hover:bg-violet-600 text-white text-[11px] sm:text-xs font-black cursor-pointer">🎬 무기고에서 피니셔 먼저 미리보기</button>' : '') +
               '<div class="flex gap-2">' +
                 '<button id="bcCancel" type="button" class="tac-btn flex-1 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-black cursor-pointer">취소</button>' +
                 '<button id="bcOk" type="button" class="tac-btn flex-1 py-2 rounded-xl text-xs font-black ' + (canAfford ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed') + '"' + (canAfford ? '' : ' disabled') + '>🛒 ¤' + k.cost.toLocaleString() + ' 구매 확정</button>' +
@@ -7757,8 +8034,6 @@
       ov.addEventListener('click', (e) => { if (e.target === ov) closeBuyConfirm(); });
       ov.querySelector('#bcClose').onclick = closeBuyConfirm;
       ov.querySelector('#bcCancel').onclick = closeBuyConfirm;
-      const pvBtn = ov.querySelector('#bcPreview');
-      if (pvBtn && previewInArmoryFn) pvBtn.onclick = () => { closeBuyConfirm(); previewInArmoryFn(); };
       const okBtn = ov.querySelector('#bcOk');
       if (okBtn && canAfford) okBtn.onclick = () => { closeBuyConfirm(); onConfirm(); };
       document.body.appendChild(ov);
@@ -7766,131 +8041,35 @@
       AUDIO.playUiClick(640);
     }
 
-    /* 스킨 상점 (총기별 적용 선택기 연동) */
-    const shop = document.createElement('div');
-    shop.className = 'modal-scroll hidden fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-3 overflow-y-auto';
-    document.body.appendChild(shop);
-    let shopTargetWeapon = '__all__';
-    function renderShop() {
-      const targetName = shopTargetWeapon === '__all__' ? '전체 무기' : (DATA_WEAPONS[shopTargetWeapon]?.name || '전체 무기');
-      const eqSkin = shopTargetWeapon === '__all__' ? skinById(S.skin) : skinForWeapon(shopTargetWeapon);
-      shop.innerHTML = '<div class="tac-panel rounded-2xl w-full max-w-2xl p-4 border-fuchsia-400/50 my-auto"><div class="flex items-center justify-between gap-2 mb-3"><h2 class="text-lg font-black text-white">🎨 스킨 상점</h2><span class="font-black text-amber-300">¤ ' + S.coins + '</span><div class="flex items-center gap-1.5"><button id="shopGoArmoryBtn" type="button" class="px-2.5 py-1 rounded-lg bg-cyan-600 text-white text-xs font-black cursor-pointer">🔫 무기고</button><button id="skinCloseBtn" type="button" class="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-black cursor-pointer">닫기 ✕</button></div></div><div id="skinGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[52vh] overflow-y-auto pr-1"></div></div>';
-      const grid = shop.querySelector('#skinGrid');
-      const targetBar = document.createElement('div');
-      targetBar.className = 'col-span-2 sm:col-span-3 flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700/70 text-[11px]';
-      targetBar.innerHTML = '<span class="font-bold text-slate-300">🎯 장착 대상 무기:</span><select id="shopTargetSel" class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-xs font-bold text-cyan-300 outline-none cursor-pointer">' +
-        '<option value="__all__"' + (shopTargetWeapon === '__all__' ? ' selected' : '') + '>✨ 전체 무기 일괄 적용</option>' +
-        WEAPON_ORDER.map(id => { const w = DATA_WEAPONS[id]; const cur = skinForWeapon(id); return '<option value="' + id + '"' + (shopTargetWeapon === id ? ' selected' : '') + '>' + w.name + ' (' + cur.name + ')</option>'; }).join('') +
-        '</select>';
-      grid.appendChild(targetBar);
-      targetBar.querySelector('#shopTargetSel').onchange = (e) => { shopTargetWeapon = e.target.value; renderShop(); };
-
-      const champSale = getLimitedInfo('serveropen2026');
-      if (champSale.active) {
-        const banner = document.createElement('div');
-        banner.className = 'col-span-2 sm:col-span-3 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border border-cyan-400/70 text-xs';
-        banner.style.background = 'linear-gradient(90deg, rgba(7,16,34,0.96), rgba(14,74,110,0.6), rgba(120,84,12,0.45), rgba(7,16,34,0.96))';
-        banner.innerHTML = '<span class="font-black text-amber-300">🏆 SERVER OPEN 2026 한정 판매 진행 중!</span><span class="font-black text-white tabular-nums" data-lim-cd="serveropen2026">남은 시간 ' + fmtSaleLeft(champSale.remainMs) + '</span>';
-        grid.appendChild(banner);
-      }
-
-      SKINS.forEach(k => {
-        const own = S.owned.includes(k.id), eq = eqSkin.id === k.id && own, isBetaSkin = !!k.betaOnly, isDevGift = !!k.devGiftOnly, isLim = !!k.limitedOnly, isBp = !!k.bpOnly;
-        const limInfo = isLim ? getLimitedInfo(k.id) : null;
-        const limOpen = !!(limInfo && limInfo.active);
-        const can = (isBetaSkin || isDevGift || isBp) ? own : isLim ? (own || (limOpen && S.coins >= k.cost)) : (own || S.coins >= k.cost);
-        const b = document.createElement('button'); b.type = 'button';
-        b.className = 'tac-btn text-left p-2 rounded-xl border-2 ' +
-          (eq ? (isLim ? 'border-amber-300 bg-amber-950/45' : isDevGift ? 'border-rose-400 bg-rose-950/45' : isBetaSkin ? 'border-emerald-400 bg-emerald-950/40' : 'border-fuchsia-400 bg-fuchsia-950/40')
-              : isLim ? (limOpen ? 'border-amber-400/85 bg-amber-950/25' : 'border-amber-800/45 bg-slate-900/85')
-              : isDevGift ? 'border-rose-500/50 bg-rose-950/20'
-              : isBetaSkin ? 'border-emerald-500/45 bg-slate-900/90' : 'border-slate-700 bg-slate-900/80') +
-          (can ? ' cursor-pointer' : ' opacity-65');
-        const subDesc = k.fin || (k.rar + ' · 예광탄/총성 변조');
-        const priceTxt = eq ? (targetName + ' 장착 중')
-          : own ? (targetName + ' 장착')
-          : isDevGift ? '👊 운영자 선물 전용'
-          : isBetaSkin ? '🔒 베타 전용'
-          : isBp ? ('🎖 배틀패스 T' + k.bpTier + ' 보상')
-          : isLim ? (limOpen ? ('🏆 ¤ ' + k.cost + ' · ' + fmtSaleLeft(limInfo.remainMs)) : '🔒 한정 판매 종료 (무기고 미리보기)')
-          : ('¤ ' + k.cost + (k.hasMusic ? ' · 🎵테마곡' : ''));
-        const priceCls = eq || own ? (isLim ? 'text-amber-300' : isDevGift ? 'text-rose-300' : isBetaSkin ? 'text-emerald-300' : 'text-cyan-300')
-          : isLim ? (limOpen ? 'text-amber-300' : 'text-rose-300')
-          : isDevGift ? 'text-rose-300'
-          : (isBetaSkin ? 'text-emerald-400/80' : 'text-amber-300');
-        const iconPrefix = isLim ? '🏆 ' : isDevGift ? '👊 ' : isBetaSkin ? '🧪 ' : k.hasMusic ? '🎵 ' : '';
-        b.innerHTML = '<div class="h-2 rounded mb-1.5" style="background:' + skinBarBg(k) + '"></div><div class="text-xs font-black text-white">' + iconPrefix + k.name + '</div><div class="text-[10px] text-slate-400 truncate">' + subDesc + '</div><div class="text-[11px] font-black truncate ' + priceCls + '"' + (isLim && limOpen && !own ? ' data-lim-card="serveropen2026"' : '') + '>' + priceTxt + '</div>';
-        b.addEventListener('click', () => {
-          if (isDevGift && !own) { __TP.toast && __TP.toast('👊 펄스 피스트는 운영자(OWNER)가 직접 선물해주는 특별 스킨입니다 (무기고에서 무료 미리보기 가능!)'); return; }
-          if (isBetaSkin && !own) { __TP.toast && __TP.toast('베타 테스터에게만 지급되는 전용 무기 스킨입니다'); return; }
-          if (isBp && !own) { __TP.toast && __TP.toast('🎖 배틀패스 티어 ' + k.bpTier + ' 달성 후 보상을 수령해 해금할 수 있습니다'); return; }
-          if (isLim && !own) {
-            if (!getLimitedInfo(k.id).active) { __TP.toast && __TP.toast('🏆 서버오픈 2026은 운영자가 설정한 한정 판매 시간에만 구매할 수 있습니다 (무기고에서 피니셔 미리보기 가능!)'); return; }
-            if (S.coins < k.cost) { __TP.toast && __TP.toast('코인이 부족합니다 (필요: ¤' + k.cost + ')'); return; }
-          }
-          if (!own) {
-            openBuyConfirmModal(k, targetName, () => {
-              if (isLim && !getLimitedInfo(k.id).active) { __TP.toast && __TP.toast('🏆 한정 판매가 종료되었습니다'); renderShop(); return; }
-              if (S.coins < k.cost) { __TP.toast && __TP.toast('코인이 부족합니다 (필요: ¤' + k.cost + ')'); return; }
-              S.coins -= k.cost; S.owned.push(k.id); syncShadow();
-              setWeaponSkin(shopTargetWeapon, k.id);
-              AUDIO.playKillChime(2);
-              __TP.toast && __TP.toast('🎉 "' + k.name + '" 스킨을 구매하고 장착했습니다!');
-              renderShop(); shop.classList.remove('hidden');
-            }, () => {
-              if (__TP.stopShopPreview) __TP.stopShopPreview();
-              shop.classList.add('hidden'); shop.innerHTML = '';
-              armWeapon = (shopTargetWeapon !== '__all__' && DATA_WEAPONS[shopTargetWeapon]) ? shopTargetWeapon : 'titan47';
-              armPreviewSkin = k.id;
-              renderArmory();
-              armory.classList.remove('hidden');
-              const cv = armory.querySelector('#armFinCanvas');
-              if (cv) { cv.classList.remove('hidden'); playFinisherPreview(k.id); }
-            });
-            return;
-          }
-          setWeaponSkin(shopTargetWeapon, k.id);
-          AUDIO.playUiClick(780);
-          renderShop(); shop.classList.remove('hidden');
-        });
-        grid.appendChild(b);
-      });
-      shop.querySelector('#skinCloseBtn').addEventListener('click', () => { if (__TP.stopShopPreview) __TP.stopShopPreview(); shop.classList.add('hidden'); shop.innerHTML = ''; });
-      shop.querySelector('#shopGoArmoryBtn').addEventListener('click', () => { if (__TP.stopShopPreview) __TP.stopShopPreview(); shop.classList.add('hidden'); shop.innerHTML = ''; openArmory(); });
-      if (__TP.onShopRender) __TP.onShopRender(shop);
-    }
     __TP.closeOverlays = () => {
       closeBuyConfirm();
       if (!armory.classList.contains('hidden')) closeArmory();
-      if (!shop.classList.contains('hidden')) { if (__TP.stopShopPreview) __TP.stopShopPreview(); shop.classList.add('hidden'); shop.innerHTML = ''; }
     };
-    $('openSkinShopBtn').addEventListener('click', () => { AUDIO.init(); renderShop(); shop.classList.remove('hidden'); });
     refresh();
     __TP.onLimitedSaleUpdate = () => {
-      const shopSub = document.querySelector('#openSkinShopBtn .nav-sub');
+      const armSub = document.querySelector('#openArmoryBtn .nav-sub');
       const info = getLimitedInfo('serveropen2026');
-      if (shopSub) {
-        shopSub.textContent = info.active ? ('🏆 서버오픈 2026 한정 판매 (' + fmtSaleLeft(info.remainMs) + ')') : '스킨 구매 · 배너 · 칭호';
-        shopSub.style.color = info.active ? '#fcd34d' : '';
+      if (armSub) {
+        armSub.textContent = info.active ? ('🏆 서버오픈 2026 한정 판매 (' + fmtSaleLeft(info.remainMs) + ')') : '총기 성능 · 스킨 · 배너 · 칭호';
+        armSub.style.color = info.active ? '#fcd34d' : '';
       }
-      if (!shop.classList.contains('hidden')) renderShop();
-      if (!armory.classList.contains('hidden') && !prevRaf) renderArmory();
+      if (!armory.classList.contains('hidden') && !prevRaf && armView === 'detail') renderArmory();
     };
     setInterval(() => {
       const info = getLimitedInfo('serveropen2026');
-      const shopSub = document.querySelector('#openSkinShopBtn .nav-sub');
-      if (shopSub) {
-        if (info.active) { shopSub.textContent = '🏆 서버오픈 2026 한정 판매 (' + fmtSaleLeft(info.remainMs) + ')'; shopSub.style.color = '#fcd34d'; }
-        else if (shopSub.style.color) { shopSub.textContent = '스킨 구매 · 배너 · 칭호'; shopSub.style.color = ''; }
+      const armSub = document.querySelector('#openArmoryBtn .nav-sub');
+      if (armSub) {
+        if (info.active) { armSub.textContent = '🏆 서버오픈 2026 한정 판매 (' + fmtSaleLeft(info.remainMs) + ')'; armSub.style.color = '#fcd34d'; }
+        else if (armSub.style.color) { armSub.textContent = '총기 성능 · 스킨 · 배너 · 칭호'; armSub.style.color = ''; }
       }
-      if (!shop.classList.contains('hidden')) {
-        const cd = shop.querySelector('[data-lim-cd="serveropen2026"]');
-        const crd = shop.querySelector('[data-lim-card="serveropen2026"]');
+      if (!armory.classList.contains('hidden') && armView === 'detail') {
+        const cd = armory.querySelector('[data-lim-cd="serveropen2026"]');
+        const crd = armory.querySelector('[data-lim-card="serveropen2026"]');
         if (info.active) {
           if (cd) cd.textContent = '남은 시간 ' + fmtSaleLeft(info.remainMs);
-          if (crd) crd.textContent = '🏆 ¤ 5500 · ' + fmtSaleLeft(info.remainMs);
+          if (crd) crd.textContent = '🏆 한정 ¤3200 · ' + fmtSaleLeft(info.remainMs);
         } else if (cd || crd) {
-          renderShop();
+          renderArmory();
         }
       }
     }, 1000);
@@ -8112,7 +8291,7 @@
 @media (min-width:640px){.mdl .sm\\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.mdl .sm\\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-height:480px){.mwrap{padding:6px}.mwrap>.mdl{padding:12px;border-radius:16px}.mdl h2{font-size:16px}.mdl .abtn{min-height:32px}.mdl .menubtn{min-height:42px;padding:.45rem .9rem}.tpToast{padding:8px 14px;font-size:13px}}`;
     document.head.appendChild(st2);
-    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.19)';
+    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.22)';
     document.querySelectorAll('#startScreen div').forEach((d) => { if (d.children.length === 0 && /STAGE 3/.test(d.textContent)) d.textContent = 'STAGE 5-2 · REAL MULTIPLAYER · 가로 전용'; });
 
     function toast(t) {
@@ -8601,6 +8780,12 @@
       m.querySelectorAll('input').forEach((i) => { if (i.type !== 'checkbox') i.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) go(); }); });
     }
     __TP.openAuth = authModal;
+    __TP.openInquiry = () => inquiryModal();
+    __TP.openRoom = () => roomModal();
+    __TP.openFriends = () => friendsModal();
+    __TP.openBattlePass = () => openBattlePassModal();
+    __TP.openPatchNotes = () => patchNotesModal();
+    __TP.openAcctMenu = () => acctMenu();
     __TP.closeModals = () => { document.querySelectorAll('.mwrap').forEach((w) => w.remove()); activeAuthModal = null; rm = null; fm = null; am = null; };
 
     /* ---------- 세션 · 제재 화면 · 클라우드 동기화 ---------- */
@@ -9242,7 +9427,7 @@
       ).join('') + '</div>';
     };
 
-    /* ---------- 1차 AI 자동 답변 + 불만족 시 GM · ADMIN 이관 문의 시스템 ---------- */
+    /* ---------- 1차 AI 자동 답변 + 불만족 시 GM · 관리자 이관 문의 시스템 ---------- */
     const LIQ_ST = 'tp4_iq_state_v1';
     const liqStLoad = () => { try { return JSON.parse(localStorage.getItem(LIQ_ST) || '{"res":{},"esc":{}}'); } catch (e) { return { res: {}, esc: {} }; } };
     const liqStSave = (o) => { try { localStorage.setItem(LIQ_ST, JSON.stringify(o)); } catch (e) {} };
@@ -9266,7 +9451,7 @@
             '• 현재 복구 이메일 상태: ' + (hasRec ? ('등록됨 (' + me.email + ')') : '미등록 (아이디 전용 계정)') + '\n' +
             '• 비밀번호 변경: 로비 우측 상단 [내 닉네임 ▾] → [🔑 비밀번호 변경]에서 즉시 변경할 수 있습니다.\n' +
             '• 복구 이메일 등록: [내 닉네임 ▾] → [📧 복구 이메일]에 실제 이메일을 등록하면 [비밀번호 찾기]로 재설정 메일을 받을 수 있습니다.\n' +
-            '• 로그인이 안 되거나 아이디 분실 등 직접 계정 조치가 필요하면 아래 [🙋 GM/ADMIN에게 넘기기]를 눌러주세요.'
+            '• 로그인이 안 되거나 아이디 분실 등 직접 계정 조치가 필요하면 아래 [🙋 GM/관리자에게 넘기기]를 눌러주세요.'
         },
         {
           id: 'ban',
@@ -9278,7 +9463,7 @@
               ? ('• 현재 계정 제재 상태: ' + (bs.permanent ? '영구 정지' : ('기간 정지 (' + fmtRemain(bs.remainMs) + ' 남음)')) + (bs.reason ? ('\n• 기록된 사유: ' + bs.reason) : '') + '\n')
               : '• 현재 계정은 정상(미제재) 상태로 확인됩니다.\n') +
             '• 제재 해제는 AI가 임의로 처리할 수 없으며, GM 또는 최고 관리자(OWNER)가 경기 리플레이와 채팅 로그를 직접 검토한 뒤 결정합니다.\n' +
-            '• 정식 이의제기 심사를 원하시면 아래 [🙋 GM/ADMIN에게 넘기기] 버튼을 눌러 운영진에게 바로 전달해 주세요.'
+            '• 정식 이의제기 심사를 원하시면 아래 [🙋 GM/관리자에게 넘기기] 버튼을 눌러 운영진에게 바로 전달해 주세요.'
         },
         {
           id: 'cheat',
@@ -9288,7 +9473,7 @@
             '🚨 [비인가 프로그램 · 비매너 신고 안내]\n' +
             '• 가장 빠른 처리 방법: 경기 중 우측 상단 [🚨 신고] 또는 [Tab 현황판 → 유저 옆 🚨 신고] 버튼을 누르면 해당 경기의 리플레이와 전체 채팅 기록이 운영진에게 자동 첨부됩니다.\n' +
             (imgCount > 0 ? ('• 첨부해 주신 증거 사진(' + imgCount + '장)이 정상 확인되었습니다.\n') : '• 의심 유저의 정확한 닉네임과 발생 시간/상황을 함께 남겨주시면 신속히 조사됩니다.\n') +
-            '• 실제 제재(기간/영구 정지)는 GM·OWNER 검토가 필요하므로, 아래 [🙋 GM/ADMIN에게 넘기기]를 눌러 즉시 신고를 접수해 주세요.'
+            '• 실제 제재(기간/영구 정지)는 GM·OWNER 검토가 필요하므로, 아래 [🙋 GM/관리자에게 넘기기]를 눌러 즉시 신고를 접수해 주세요.'
         },
         {
           id: 'skin',
@@ -9300,7 +9485,7 @@
             '• 총기별 장착 & 피니셔 무료 미리보기: [무기고]에서 12종 총기마다 원하는 스킨을 따로 장착하고 구매 전 피니셔를 무료로 볼 수 있습니다.\n' +
             '• 피니셔 7종(블랙홀 특이점 등)은 정식 무기 스킨(총 35종)으로 통합되었으며, 음악 지원 스킨은 인게임 [Y] 키로 테마곡을 켜고 끌 수 있습니다.\n' +
             '• 서버오픈 2026은 운영자 오픈 기간 한정 판매, 펄스 피스트는 운영자 선물 전용입니다.\n' +
-            '• 오구매 환불이나 누락 복구처럼 관리자 수동 조치가 필요하면 아래 [🙋 GM/ADMIN에게 넘기기]를 눌러주세요.'
+            '• 오구매 환불이나 누락 복구처럼 관리자 수동 조치가 필요하면 아래 [🙋 GM/관리자에게 넘기기]를 눌러주세요.'
         },
         {
           id: 'bp',
@@ -9311,7 +9496,7 @@
             '• 현재 배틀패스 진행도: T' + curBpT + ' / 30 (' + (st.bpXp || 0) + ' BP · ' + (st.bpPremium ? '프리미엄 활성화됨' : '무료 트랙') + ')\n' +
             '• 경험치 획득: 승리 +100 BP / 패배 +60 BP / 킬당 +10 BP / MVP +25 BP / 도전 과제 최대 +2,200 BP\n' +
             '• 프리미엄 업그레이드(¤1,500)와 티어 스킵(1티어당 ¤900)은 모두 현질 없이 인게임 코인으로 이용할 수 있습니다.\n' +
-            '• 보상 수령 오류나 누락이 있다면 아래 [🙋 GM/ADMIN에게 넘기기]로 운영진 확인을 요청해 주세요.'
+            '• 보상 수령 오류나 누락이 있다면 아래 [🙋 GM/관리자에게 넘기기]로 운영진 확인을 요청해 주세요.'
         },
         {
           id: 'role',
@@ -9319,9 +9504,9 @@
           catBoost: 0,
           ans: () =>
             '🤝 [파트너 · GM · 베타 · 칭호/배너 안내]\n' +
-            '• 칭호/배너 변경: 로비 [상점] → [🛡 배너] / [🏷 칭호] 탭에서 해금된 항목을 클릭해 바로 장착할 수 있습니다.\n' +
+            '• 칭호/배너 변경: 로비 [무기고] → [🛡 배너] / [🏷 칭호] 탭에서 해금된 항목을 클릭해 바로 장착할 수 있습니다.\n' +
             '• 공식 파트너(🤝 PARTNER), 게임 매니저(🛡 GM), 베타 테스터 세트는 최고 관리자(OWNER)가 직접 승인 후 지급하는 특별 권한/보상입니다.\n' +
-            '• 파트너·GM 지원 또는 지급 요청이라면 아래 [🙋 GM/ADMIN에게 넘기기]를 눌러 활동 채널/내용을 함께 전달해 주세요.'
+            '• 파트너·GM 지원 또는 지급 요청이라면 아래 [🙋 GM/관리자에게 넘기기]를 눌러 활동 채널/내용을 함께 전달해 주세요.'
         },
         {
           id: 'data',
@@ -9332,7 +9517,7 @@
             '• 현재 계정 상태: ¤' + (st.coins || 0).toLocaleString() + ' 코인 · ' + tierNm + ' (' + (st.rp || 0) + 'RP) · ' + (st.wins || 0) + '승/' + (st.matches || 0) + '판\n' +
             '• 클라우드(Firebase) 로그인 계정은 모든 코인·스킨·티어·배틀패스가 서버 DB에 안전하게 보관되므로 게임이 업데이트되어도 사라지지 않습니다.\n' +
             '• 경쟁전 승리 시 +25RP / 패배 시 -15RP이며, 600RP 이상 랭킹 TOP 3에게 챔피언 등급이 부여됩니다.\n' +
-            '• 실제 재화/스킨 누락이 발생했다면 아래 [🙋 GM/ADMIN에게 넘기기]를 눌러 복구를 요청해 주세요.'
+            '• 실제 재화/스킨 누락이 발생했다면 아래 [🙋 GM/관리자에게 넘기기]를 눌러 복구를 요청해 주세요.'
         },
         {
           id: 'mp',
@@ -9342,7 +9527,7 @@
             '🌐 [멀티플레이 · 매칭 · 탈주 페널티 안내]\n' +
             '• 매칭은 최대 30초간 유저를 탐색하며 6명이 모이면 즉시 시작, 부족한 인원은 AI로 자동 채워집니다.\n' +
             '• 경기 중 새로고침·네트워크 끊김이 발생해도 5분 내에 같은 계정으로 재접속하면 기존 방으로 자동 복귀되며 탈주 페널티(-¤150, -120 BP)가 면제됩니다.\n' +
-            '• 지속적인 멀티 연결 오류가 발생하면 사용 기기·브라우저와 함께 아래 [🙋 GM/ADMIN에게 넘기기]로 전달해 주세요.'
+            '• 지속적인 멀티 연결 오류가 발생하면 사용 기기·브라우저와 함께 아래 [🙋 GM/관리자에게 넘기기]로 전달해 주세요.'
         },
         {
           id: 'mobile',
@@ -9352,7 +9537,7 @@
             '📱 [모바일 조작 · 화면 · 사운드 안내]\n' +
             '• 모바일 우측 스틱: 짧은 탭 = 오토에임 1발 / 드래그 후 떼기 = 정밀 조준사격 / 연사 무기 끝까지 밀어 유지 = 자동 연사\n' +
             '• 화면이 세로로 잠겨 있으면 기기 자동 회전을 켠 뒤 가로로 돌려주세요. 인게임 우측 상단 [📱 터치 UI] 버튼으로 PC/모바일 UI를 수동 전환할 수 있습니다.\n' +
-            '• 특정 기기에서 UI 잘림이나 렉이 계속된다면 스크린샷과 함께 아래 [🙋 GM/ADMIN에게 넘기기]로 제보해 주세요.'
+            '• 특정 기기에서 UI 잘림이나 렉이 계속된다면 스크린샷과 함께 아래 [🙋 GM/관리자에게 넘기기]로 제보해 주세요.'
         },
         {
           id: 'gameplay',
@@ -9362,7 +9547,7 @@
             '⚔ [게임 규칙 · 스파이크 · AI 안내]\n' +
             '• 스파이크 설치/해체: 사이트 안에서 [4] 또는 [E] 키(모바일은 중앙 버튼)를 꾹 누르세요. 해체는 50% 체크포인트가 저장되며, [G] 키로 아군에게 스파이크를 내려놓을 수 있습니다.\n' +
             '• 튜토리얼 6단계를 첫 클리어하면 ¤300 코인 + 100 BP 보상이 자동 지급됩니다.\n' +
-            '• 무기 밸런스나 게임플레이 개선 제안이시라면 아래 [🙋 GM/ADMIN에게 넘기기]를 눌러 운영진에게 직접 전달해 주세요!'
+            '• 무기 밸런스나 게임플레이 개선 제안이시라면 아래 [🙋 GM/관리자에게 넘기기]를 눌러 운영진에게 직접 전달해 주세요!'
         }
       ];
 
@@ -9373,34 +9558,34 @@
         if (sc > bestScore) { bestScore = sc; best = tp; }
       });
 
-      const footer = '\n\n— 위 AI 1차 답변으로 해결되었다면 [👍 해결됐어요]를, 운영진의 직접 확인·처리가 필요하다면 [🙋 GM/ADMIN에게 넘기기]를 눌러주세요.';
+      const footer = '\n\n— 위 AI 1차 답변으로 해결되었다면 [👍 해결됐어요]를, 운영진의 직접 확인·처리가 필요하다면 [🙋 GM/관리자에게 넘기기]를 눌러주세요.';
       if (best && bestScore >= 2) return best.ans() + footer;
 
       if (category === '버그 제보') {
         return '🐛 [버그 제보 1차 접수 안내]\n' +
           '• 소중한 버그 제보 감사합니다! 먼저 브라우저 새로고침(Ctrl+F5) 또는 재로그인 후에도 동일하게 발생하는지 확인해 보세요.\n' +
           (imgCount > 0 ? ('• 첨부해 주신 스크린샷(' + imgCount + '장)이 함께 기록되었습니다.\n') : '• 발생 화면 스크린샷을 첨부해 주시면 수정에 큰 도움이 됩니다.\n') +
-          '• 실제 코드 수정이나 개발자 확인이 필요한 버그라면 아래 [🙋 GM/ADMIN에게 넘기기]를 눌러 운영진에게 바로 전달해 주세요.' + footer;
+          '• 실제 코드 수정이나 개발자 확인이 필요한 버그라면 아래 [🙋 GM/관리자에게 넘기기]를 눌러 운영진에게 바로 전달해 주세요.' + footer;
       }
       return '🤖 [Tactical Pulse AI 1차 안내]\n' +
         '• "' + title + '" 문의가 정상적으로 확인되었습니다.\n' +
         '• 현재 계정 상태: ¤' + (st.coins || 0).toLocaleString() + ' 코인 · ' + tierNm + ' (' + (st.rp || 0) + 'RP) · 배틀패스 T' + curBpT + '\n' +
         '• 일반적인 조작·규칙·스킨·배틀패스 정보는 로비의 [튜토리얼], [조작 안내], [패치노트]에서도 바로 확인하실 수 있습니다.\n' +
-        '• GM 또는 최고 관리자(OWNER)의 직접 답변이 필요한 문의라면 아래 [🙋 GM/ADMIN에게 넘기기] 버튼을 눌러 즉시 이관해 주세요.' + footer;
+        '• GM 또는 최고 관리자(OWNER)의 직접 답변이 필요한 문의라면 아래 [🙋 GM/관리자에게 넘기기] 버튼을 눌러 즉시 이관해 주세요.' + footer;
     }
 
     let lastInqTs = 0;
     function inquiryModal(defaultCat) {
       if (!me && !lme) { toast('로그인 후 문의할 수 있습니다'); authModal(); return; }
       if (isStaffNow() && !defaultCat) { adminModal(isAdminNow() ? 'users' : 'inquiries'); return; }
-      const cats = ['버그 제보', '비인가 프로그램 신고', '제재 이의제기', '계정/스킨 문의', '건의사항 (어드민 직통)'];
-      const isDirectCat = (c) => c === '건의사항 (어드민 직통)' || c === '건의사항' || c === '기타 건의';
+      const cats = ['버그 제보', '비인가 프로그램 신고', '제재 이의제기', '계정/스킨 문의', '건의사항 (관리자 직통)'];
+      const isDirectCat = (c) => c === '건의사항 (관리자 직통)' || c === '건의사항 (관리자 직통)' || c === '건의사항' || c === '기타 건의';
       let attachedImgs = [];
       const m = modal(head('📩 AI 1차 응대 · 운영자 문의하기') +
         '<div class="box mb-2 text-xs" style="border-color:rgba(167,139,250,.45)">' +
           '<div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">' +
             '<span class="font-black text-cyan-300">새 문의 작성</span>' +
-            '<span id="iqModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/40">🤖 AI 1차 즉시 답변 → 불만족 시 GM/ADMIN 이관</span>' +
+            '<span id="iqModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/40">🤖 AI 1차 즉시 답변 → 불만족 시 GM/관리자 이관</span>' +
           '</div>' +
           '<select id="iqCat" class="inp">' + cats.map((c) => '<option value="' + c + '"' + (c === defaultCat ? ' selected' : '') + '>' + c + '</option>').join('') + '</select>' +
           '<input id="iqTitle" class="inp" maxlength="40" placeholder="제목 (최대 40자)">' +
@@ -9477,7 +9662,7 @@
               : isRes ? 'bg-cyan-500/20 text-cyan-300'
               : 'bg-violet-500/20 text-violet-200';
             const badgeTxt = isAns ? '✅ 운영자 답변 완료'
-              : isOpen ? (x.directAdmin ? '👑 어드민 직접 접수됨' : x.escalated ? '🙋 GM/ADMIN 확인 대기' : '⏳ 운영자 답변 대기')
+              : isOpen ? (x.directAdmin ? '👑 관리자 직접 접수됨' : x.escalated ? '🙋 GM/관리자 확인 대기' : '⏳ 운영자 답변 대기')
               : isRes ? '👍 AI 답변으로 해결됨'
               : '🤖 AI 1차 답변 완료';
             return '<div class="box">' +
@@ -9492,10 +9677,10 @@
                 '<div class="font-black text-violet-300 mb-0.5">🤖 Tactical Pulse AI 1차 답변 · ' + esc(fmtDate(x.aiAt || x.ts)) + '</div>' +
                 '<div class="text-slate-100 whitespace-pre-wrap break-words leading-relaxed">' + esc(x.aiReply) + '</div>' +
                 (isAi ? '<div class="mt-2 pt-2 border-t border-violet-500/30 space-y-1.5">' +
-                  '<input class="inp" style="margin:0;font-size:12px;padding:6px 8px" data-esc-note="' + esc(x.id) + '" maxlength="150" placeholder="불만족 시 GM/ADMIN에게 추가로 남길 말 (선택)">' +
+                  '<input class="inp" style="margin:0;font-size:12px;padding:6px 8px" data-esc-note="' + esc(x.id) + '" maxlength="150" placeholder="불만족 시 GM/관리자에게 추가로 남길 말 (선택)">' +
                   '<div class="flex flex-wrap gap-1.5">' +
                     '<button type="button" data-ai-ok="' + esc(x.id) + '" class="abtn flex-1 bg-emerald-700" style="min-height:30px;padding:.3rem .6rem;font-size:11px">👍 해결됐어요 (종료)</button>' +
-                    '<button type="button" data-ai-esc="' + esc(x.id) + '" class="abtn flex-1" style="background:linear-gradient(90deg,#d97706,#e11d48);min-height:30px;padding:.3rem .6rem;font-size:11px">🙋 불만족 · GM/ADMIN에게 넘기기</button>' +
+                    '<button type="button" data-ai-esc="' + esc(x.id) + '" class="abtn flex-1" style="background:linear-gradient(90deg,#d97706,#e11d48);min-height:30px;padding:.3rem .6rem;font-size:11px">🙋 불만족 · GM/관리자에게 넘기기</button>' +
                   '</div>' +
                 '</div>' : '') +
               '</div>' : '') +
@@ -9532,7 +9717,7 @@
                   try {
                     await withTimeout(db.collection('inquiries').doc(id).update({ status: 'open', escalated: true, escalatedAt: now, escalateNote: note }), 8000);
                   } catch (updErr) {
-                    // Firestore 보안 규칙상 일반 유저 update가 막혀 있어도 새 이관 문서 생성으로 GM/ADMIN에게 100% 전달!
+                    // Firestore 보안 규칙상 일반 유저 update가 막혀 있어도 새 이관 문서 생성으로 GM/관리자에게 100% 전달!
                     const newDoc = {
                       uid: orig.uid || me.uid, name: orig.name || getMyName(),
                       category: orig.category || '문의', title: orig.title || '', body: orig.body || '',
@@ -9548,11 +9733,11 @@
                   if (it) { it.status = 'open'; it.escalated = true; it.escalatedAt = now; it.escalateNote = note; linqSave(arr); }
                 }
                 lst.esc[id] = { ts: now, note }; liqStSave(lst);
-                toast('🙋 GM 및 최고 관리자(ADMIN) 문의함으로 즉시 넘겨드렸습니다!');
+                toast('🙋 GM 및 최고 관리자 문의함으로 즉시 넘겨드렸습니다!');
                 loadMine();
               } catch (e) {
                 toast('이관 실패: ' + (e.code || e.message));
-                if (b.isConnected) { b.disabled = false; b.textContent = '🙋 불만족 · GM/ADMIN에게 넘기기'; }
+                if (b.isConnected) { b.disabled = false; b.textContent = '🙋 불만족 · GM/관리자에게 넘기기'; }
               }
             };
           });
@@ -9565,13 +9750,13 @@
       const syncCatUi = () => {
         const direct = isDirectCat(catSel.value);
         if (modeBadge) {
-          modeBadge.textContent = direct ? '👑 건의사항은 AI 없이 어드민(OWNER)에게 직접 전달됩니다' : '🤖 AI 1차 즉시 답변 → 불만족 시 GM/ADMIN 이관';
+          modeBadge.textContent = direct ? '👑 건의사항은 AI 없이 관리자(OWNER)에게 직접 전달됩니다' : '🤖 AI 1차 즉시 답변 → 불만족 시 GM/관리자 이관';
           modeBadge.className = direct
             ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/50'
             : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/40';
         }
         if (sendBtn && !sendBtn.disabled) {
-          sendBtn.textContent = direct ? '👑 어드민에게 직접 건의 보내기 (AI 생략)' : '🤖 문의 보내기 (AI 1차 즉시 답변)';
+          sendBtn.textContent = direct ? '👑 관리자에게 직접 건의 보내기 (AI 생략)' : '🤖 문의 보내기 (AI 1차 즉시 답변)';
           sendBtn.style.background = direct ? 'linear-gradient(90deg,#d97706,#e11d48)' : 'linear-gradient(90deg,#0284c7,#7c3aed)';
         }
       };
@@ -9588,7 +9773,7 @@
         if (body.length < 5) { err.textContent = '내용을 5자 이상 입력해 주세요'; return; }
         if (Date.now() - lastInqTs < 10000) { err.textContent = '도배 방지를 위해 10초 후 다시 접수해 주세요'; return; }
         err.textContent = '';
-        sendBtn.disabled = true; sendBtn.textContent = direct ? '👑 어드민에게 전송 중…' : '🤖 AI 답변 생성 중…';
+        sendBtn.disabled = true; sendBtn.textContent = direct ? '👑 관리자에게 전송 중…' : '🤖 AI 답변 생성 중…';
         const uname = getMyName();
         const now = Date.now();
         const aiReply = direct ? '' : generateInquiryAiReply(category, title, body, attachedImgs.length);
@@ -9615,7 +9800,7 @@
           m.querySelector('#iqTitle').value = ''; m.querySelector('#iqBody').value = '';
           attachedImgs = []; drawAttached();
           __TP.AUDIO.playUiClick(820);
-          toast(direct ? '👑 건의사항이 최고 관리자(ADMIN)에게 직접 접수되었습니다!' : '🤖 AI 1차 답변이 도착했습니다! 만족스럽지 않으면 GM/ADMIN에게 넘겨주세요.');
+          toast(direct ? '👑 건의사항이 최고 관리자에게 직접 접수되었습니다!' : '🤖 AI 1차 답변이 도착했습니다! 만족스럽지 않으면 GM/관리자에게 넘겨주세요.');
           loadMine();
         } catch (e) {
           err.textContent = '접수 실패: ' + (e.code || e.message);
@@ -9635,7 +9820,9 @@
     __TP.UI.renderAgentCards = function () {
       _rac.apply(__TP.UI, arguments);
       const ag = __TP.DATA_AGENTS[__TP.GAME.selectedAgentId], d = $('agentDetail'); if (!ag || !d) return;
-      d.innerHTML = '<b style="color:' + ag.color + '">' + esc(ag.name) + ' · ' + esc(ag.role) + '</b> &nbsp;<span class="text-cyan-300 font-black">[Q] ' + esc(ag.skillQ.name) + '</span> ' + esc(ag.skillQ.desc) + ' &nbsp;<span class="text-amber-300 font-black">[X] ' + esc(ag.skillX.name) + '</span> ' + esc(ag.skillX.desc);
+      d.innerHTML = '<div class="mb-1"><b style="color:' + ag.color + '">' + esc(ag.badge + ' ' + ag.name) + ' (' + esc(ag.role) + ')</b>' + (ag.tip ? ' <span class="text-emerald-300 font-bold ml-1.5">💡 ' + esc(ag.tip) + '</span>' : '') + '</div>' +
+        '<div><span class="text-cyan-300 font-black">[Q] ' + esc(ag.skillQ.name) + ':</span> ' + esc(ag.skillQ.desc) + '</div>' +
+        '<div><span class="text-amber-300 font-black">[X] ' + esc(ag.skillX.name) + ':</span> ' + esc(ag.skillX.desc) + '</div>';
     };
     __TP.UI.renderAgentCards();
     function pwModal() {
@@ -10110,7 +10297,7 @@
           const stTxt = isAns ? '✅ 답변 완료'
             : isRes ? '👍 AI 해결완료'
             : isAi ? '🤖 AI 1차응대'
-            : isDirect ? '👑 어드민 직접 건의'
+            : isDirect ? '👑 관리자 직접 건의'
             : (x.escalated ? '🙋 AI 불만족 이관' : '미답변');
           const cardBorder = (x.status === 'open' && isDirect) ? 'border-color:rgba(251,146,60,.75);background:rgba(48,22,8,.35)'
             : (x.status === 'open' && x.escalated) ? 'border-color:rgba(251,191,36,.6)'
@@ -10202,6 +10389,7 @@
         frames: [],
         chats: [],
         kills: [],
+        hasReport: false,
         uploaded: false,
         savedDocId: ''
       };
@@ -10263,7 +10451,7 @@
         c: isCrit ? 1 : 0
       });
     }
-    function buildReplayPayload(isPartial) {
+    function buildReplayPayload(isPartial, isReported) {
       if (!curRec) return null;
       snapshotAgentsMeta();
       const g = __TP.GAME;
@@ -10279,6 +10467,7 @@
         matchId: curRec.matchId,
         ts: Date.now(),
         partial: !!isPartial,
+        reported: !!(isReported || curRec.hasReport),
         mapId: curRec.mapId,
         mapName: curRec.mapName,
         mode: curRec.mode,
@@ -10291,22 +10480,34 @@
         kills: curRec.kills
       };
     }
-    async function uploadReplaySnapshot(isPartial) {
+    async function uploadReplaySnapshot(isPartial, isReported = false) {
       if (__TP.GAME && __TP.GAME.isTutorial) return '';
       if (!curRec || (!me && !lme)) return '';
+      if (isReported) curRec.hasReport = true;
+      if (!curRec.hasReport) return '';
       if (!curRec.frames.length) recordReplayFrame(99);
       if (!curRec.frames.length) return '';
       if (!isPartial && curRec.uploaded) return curRec.savedDocId;
-      const payload = buildReplayPayload(isPartial);
+      const payload = buildReplayPayload(isPartial, true);
       if (!payload) return '';
       if (!isPartial) curRec.uploaded = true;
       try {
         if (me && db) {
+          if (curRec.savedDocId) {
+            try {
+              await withTimeout(db.collection('anticheatLogs').doc(curRec.savedDocId).update(payload), 9000);
+              return curRec.savedDocId;
+            } catch (_) {}
+          }
           const docRef = await withTimeout(db.collection('anticheatLogs').add(payload), 10000);
           curRec.savedDocId = docRef.id;
           return docRef.id;
         } else {
           const arr = lrepLoad();
+          if (curRec.savedDocId) {
+            const idx = arr.findIndex((z) => z.id === curRec.savedDocId);
+            if (idx >= 0) { arr[idx] = Object.assign({ id: curRec.savedDocId }, payload); lrepSave(arr); return curRec.savedDocId; }
+          }
           const lid = 'rep_' + Date.now();
           arr.unshift(Object.assign({ id: lid }, payload));
           lrepSave(arr);
@@ -10318,7 +10519,7 @@
         return '';
       }
     }
-    __TP.REC = { start: startMatchRecording, tick: recordReplayFrame, chat: recordReplayChat, kill: recordReplayKill, upload: uploadReplaySnapshot, syncAgents: snapshotAgentsMeta };
+    __TP.REC = { start: startMatchRecording, tick: recordReplayFrame, chat: recordReplayChat, kill: recordReplayKill, upload: uploadReplaySnapshot, hasReport: () => !!(curRec && curRec.hasReport), syncAgents: snapshotAgentsMeta };
 
     /* ---------- 인게임 신고 모달 ---------- */
     function openReportModal(preselectAgentId) {
@@ -10352,7 +10553,7 @@
         err.textContent = '';
         btn.disabled = true; btn.textContent = '리플레이·채팅 첨부 및 전송 중…';
         try {
-          const replayDocId = await uploadReplaySnapshot(g.state !== 'matchEnd');
+          const replayDocId = await uploadReplaySnapshot(g.state !== 'matchEnd', true);
           const uname = getMyName();
           const rpDoc = {
             kind: 'report',
@@ -10555,7 +10756,7 @@
       body.innerHTML = '<div class="flex items-center justify-between gap-1 mb-2 flex-wrap">' +
         '<div class="flex gap-1">' +
           '<button type="button" data-rsf="reports" class="abtn ' + (repSubTab === 'reports' ? 'bg-rose-600' : 'bg-slate-700') + '">🚨 인게임 신고</button>' +
-          '<button type="button" data-rsf="replays" class="abtn ' + (repSubTab === 'replays' ? 'bg-cyan-600' : 'bg-slate-700') + '">🎬 경기 리플레이</button>' +
+          '<button type="button" data-rsf="replays" class="abtn ' + (repSubTab === 'replays' ? 'bg-cyan-600' : 'bg-slate-700') + '">🎬 신고된 경기 리플레이</button>' +
         '</div>' +
         '<button id="rpRef" type="button" class="abtn bg-slate-700">🔄 새로고침</button>' +
       '</div><div id="rpAdminList" class="max-h-[55vh] overflow-y-auto space-y-2 text-xs"><div class="text-slate-400">불러오는 중…</div></div>';
@@ -10571,7 +10772,10 @@
           allDocs = lrptLoad().concat(lrepLoad()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
         }
         const reports = allDocs.filter((x) => x.kind === 'report');
-        const replays = allDocs.filter((x) => x.kind === 'replay');
+        const reportedIds = new Set(reports.map((x) => x.replayId).filter(Boolean));
+        const reportedMatchIds = new Set(reports.map((x) => x.matchId).filter(Boolean));
+        const allReplays = allDocs.filter((x) => x.kind === 'replay');
+        const replays = allReplays.filter((r) => r.reported === true || reportedIds.has(r.id) || (r.matchId && reportedMatchIds.has(r.matchId)));
         const repMap = {}; replays.forEach((r) => { repMap[r.id] = r; if (r.matchId && !repMap[r.matchId]) repMap[r.matchId] = r; });
         if (!listEl.isConnected) return;
 
@@ -10603,7 +10807,7 @@
             };
           });
         } else {
-          if (!replays.length) { listEl.innerHTML = '<div class="box text-slate-400">저장된 경기 리플레이가 없습니다. (매치 종료 시 자동 저장)</div>'; return; }
+          if (!replays.length) { listEl.innerHTML = '<div class="box text-slate-400">신고가 접수된 경기 리플레이가 없습니다. (신고된 판만 저장·열람됩니다)</div>'; return; }
           listEl.innerHTML = replays.map((r) => {
             const humans = (r.agents || []).filter((a) => a.isHuman).map((a) => a.name).join(', ') || r.name;
             const cCnt = Array.isArray(r.chats) ? r.chats.length : 0;
@@ -10804,7 +11008,7 @@
       const pwResetBoxHtml = (adm && !isTargetOwner)
         ? '<div class="box sm:col-span-2" style="border-color:rgba(250,204,21,.55);background:rgba(42,30,6,.42)">' +
             '<div class="flex items-center justify-between gap-2 flex-wrap mb-1">' +
-              '<div class="font-black text-amber-300">⑨ 🔑 비밀번호 000000 초기화 (어드민 전용)</div>' +
+              '<div class="font-black text-amber-300">⑨ 🔑 비밀번호 000000 초기화 (관리자 전용)</div>' +
               '<div class="text-[11px]">' + pwStatusTxt + '</div>' +
             '</div>' +
             '<div class="text-[11px] text-slate-300 mb-2">' + (ENABLED
@@ -11434,34 +11638,58 @@
     function patchNotesModal() {
       const notes = [
         {
-          ver: 'BETA v0.9.19 · 최고 관리자(OWNER) 전 제재 완전 면역 · 최종 통합 점검 버그 8건 픽스', date: '2026.12', tag: 'LATEST', col: '#34d399',
+          ver: 'BETA v0.9.22 · 신규 맵 3종 · 신규 요원 3명(총 12명) · 스킨 가격 대폭 인하', date: '2026.12', tag: 'LATEST', col: '#38bdf8',
           items: [
-            '<b>👑 어드민(OWNER) 모든 제재 완전 면역:</b> 계정 정지·소프트밴(채팅금지/경쟁전금지/AI격리)·경고·안티치트·멀티플레이 채팅음소거·테스트 중 탈주 페널티까지 최고 관리자(admin)에게는 절대 적용되지 않도록 전 계층 면역 및 로그인 시 자동 정리를 적용했습니다',
-            '<b>🌐 멀티플레이 칭호·음소거 동기화 레이스 컨디션 해결:</b> 게스트 접속 시 권한·소프트밴 검증(roleVerified)이 완료된 뒤 매치가 시작되도록 개선해 OWNER/GM/PARTNER 칭호 유실과 채팅금지 우회를 원천 차단했습니다',
-            '<b>🛠 최종 통합 점검 버그 8건 픽스:</b> 로컬 로그인 어드민 보호, ESC 키 모달·드로어 닫기 지원, 튜토리얼 진입 시 잔류 모달·상점·피니셔 카메라 정리 및 친구 폴링 누수 차단, 게스트 시작 시 탐색창 잔류 방지 및 구매창 시그니처 초기화, 탈주 게스트 AI 전환 시 현황판 [AI] 정확 표시를 모두 반영했습니다'
+            '<b>🗺 신규 전술 맵 3종 추가 (총 6종 랜덤 로테이션):</b> 쌍둥이 고가 브릿지와 교차 사선이 특징인 <b>[스카이 브릿지]</b>, 컨테이너 근접 엄폐물과 긴 레인이 어우러진 <b>[네온 하버]</b>, 중앙 성채 보루와 빠른 후방 로테이션의 <b>[프로스트 시타델]</b>이 추가되었습니다',
+            '<b>🧬 신규 요원 3명 합류 & 요원별 튜토리얼 지원 (총 12명):</b> 화염 장판과 메테오 폭격의 <b>[🔥 블레이즈]</b>, 중력 역장과 EMP 파동으로 전장을 통제하는 <b>[🧲 워든]</b>, 질풍 도약과 처치 시 체력·방어구 흡수(불사조 각성)의 <b>[🪽 발키리]</b>가 추가되었으며, <b>[튜토리얼 → 요원별 스킬 튜토리얼]</b>에서 12명 전원을 직접 체험할 수 있습니다',
+            '<b>🏷 전체 무기 스킨 가격 대폭 인하:</b> 레어 ¤800→<b>¤450</b>, 에픽 ¤1,600→<b>¤900</b>, 전설·신화 스킨 ¤3,200~4,700→<b>¤1,800~2,900</b>, 서버오픈 2026 한정 ¤5,500→<b>¤3,200</b>으로 전반적인 가격을 약 40% 낮췄습니다'
           ]
         },
         {
-          ver: 'BETA v0.9.18 · 소프트밴 · 경고 시스템 · 건의사항 어드민 직통 · AI 답변 전체 열람 · 버그 7건 픽스', date: '2026.12', tag: 'UPDATE', col: '#a855f7',
+          ver: 'BETA v0.9.21 · 무기고 통합 · 비밀번호 방 · 신고 리플레이 전용 · 요원/메뉴 튜토리얼 개편', date: '2026.12', tag: 'UPDATE', col: '#34d399',
           items: [
-            '<b>👑 건의사항 어드민 직통 & AI 응대 전문 열람:</b> <b>[건의사항 (어드민 직통)]</b> 카테고리는 AI를 거치지 않고 최고 관리자(OWNER)에게 즉시 전달되며, 관리자 문의함에서는 <b>AI가 이미 답변한 문의를 포함해 모든 유저 질문 원문과 AI 1차 답변 전문을 펼친 상태로 바로 열람</b>하고 필요 시 추가 답변할 수 있습니다',
-            '<b>🔇 소프트밴 시스템 (어드민 · GM 공통):</b> 계정 접속은 허용하되 <b>💬 채팅 금지 / 🏆 경쟁전 금지 / 🤖 AI 봇전 격리</b>를 원하는 조합·기간(시간/일/영구)으로 선택 적용·해제할 수 있으며 만료 시 자동 해제됩니다',
-            '<b>⚠️ 경고 시스템 & 3회 누적 자동 제재 (어드민 · GM 공통):</b> 사유와 함께 경고를 부여하면 유저에게 실시간 공식 경고 팝업이 뜨고 이력이 기록됩니다. <b>3회 누적 시 24시간 소프트밴 또는 24시간 정지 자동 연동</b>, 1회 차감/초기화, 유저 본인 <b>[내 경고·제재 현황]</b> 조회를 지원합니다',
+            '<b>🔒 비밀번호 잠금 방 만들기:</b> 파티 방 생성 시 원하는 비밀번호를 설정해 잠긴 방을 만들 수 있으며, 코드 입장 시 비밀번호 검증(미입력 시 비밀번호 입력 팝업 자동 표시), 대기 중 방장 비밀번호 설정/해제, 친구 초대 시 자동 통과를 지원합니다',
+            '<b>🎬 신고된 판 전용 경기 리플레이:</b> 일반 매치 종료 시 리플레이를 자동 저장하지 않고, <b>신고가 접수된 판만 리플레이와 채팅 기록을 저장·열람</b>하도록 개편했습니다 (경기 중 신고 후 종료 시 전체 판으로 자동 갱신)',
+            '<b>🔫 상점 제거 & 무기고 완전 통합:</b> 중복되던 로비 [상점] 메뉴를 없애고 <b>[무기고]</b>에서 <b>총기 성능(이동 사격 안정성 추가) · 무기 스킨 구매/장착/피니셔 · 🛡 배너 · 🏷 칭호</b>를 한 번에 관리할 수 있게 통합했습니다',
+            '<b>🎓 튜토리얼 센터 & 요원 9명 스킬 설명 대폭 보강:</b> <b>[기본 전술(총기별 특징 + 이동 중 탄퍼짐 코칭)]</b>, <b>[🧬 요원별 스킬 튜토리얼(9명 개별 체험 + ⚡무한 충전)]</b>, <b>[🧭 로비 메뉴 안내(바로 열기)]</b> 3개 탭을 신설하고, 모든 요원의 Q/X 스킬 수치·효과 설명과 전체 문구(어드민 → 관리자)를 깔끔하게 정리했습니다'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.20 · AI 스파이크 해체 길찾기 완전 수정 · 구매 페이즈 시야 차단', date: '2026.12', tag: 'UPDATE', col: '#38bdf8',
+          items: [
+            '<b>🤖 수비 AI 스파이크 해체 안 가는 버그 완전 해결:</b> 네오 아크 맵의 760px 간격 구형 웨이포인트와 1.1초 재탐색 주기가 맞물려 AI가 수비 스폰에서 무한 왕복하던 원인을 찾아내어, 네오 아크에도 100px 3중 레이 정밀 격자 길찾기(328노드 100% 연결)를 적용하고 역주행 방지 경로 트리밍 및 스파이크 설치 즉시 해체 로테이션·막판 강제 해체 로직을 반영했습니다',
+            '<b>🔒 구매 페이즈 시작 전 상대 팀 노출 차단:</b> 구매 단계에서 준비 장벽이 시야(Fog of War)를 완전히 가리도록 레이캐스터 장벽 세그먼트를 추가하고, 구매 단계 동안 적 요원·미니맵 점·적 발소리 파동/사운드가 양 팀 모두에게 전혀 보이지 않도록 수정했습니다'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.19 · 최고 관리자(OWNER) 전 제재 완전 면역 · 최종 통합 점검 버그 8건 픽스', date: '2026.12', tag: 'UPDATE', col: '#34d399',
+          items: [
+            '<b>👑 관리자(OWNER) 모든 제재 완전 면역:</b> 계정 정지·소프트밴(채팅금지/경쟁전금지/AI격리)·경고·안티치트·멀티플레이 채팅음소거·테스트 중 탈주 페널티까지 최고 관리자(admin)에게는 절대 적용되지 않도록 전 계층 면역 및 로그인 시 자동 정리를 적용했습니다',
+            '<b>🌐 멀티플레이 칭호·음소거 동기화 레이스 컨디션 해결:</b> 게스트 접속 시 권한·소프트밴 검증(roleVerified)이 완료된 뒤 매치가 시작되도록 개선해 OWNER/GM/PARTNER 칭호 유실과 채팅금지 우회를 원천 차단했습니다',
+            '<b>🛠 최종 통합 점검 버그 8건 픽스:</b> 로컬 로그인 관리자 보호, ESC 키 모달·드로어 닫기 지원, 튜토리얼 진입 시 잔류 모달·상점·피니셔 카메라 정리 및 친구 폴링 누수 차단, 게스트 시작 시 탐색창 잔류 방지 및 구매창 시그니처 초기화, 탈주 게스트 AI 전환 시 현황판 [AI] 정확 표시를 모두 반영했습니다'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.18 · 소프트밴 · 경고 시스템 · 건의사항 관리자 직통 · AI 답변 전체 열람 · 버그 7건 픽스', date: '2026.12', tag: 'UPDATE', col: '#a855f7',
+          items: [
+            '<b>👑 건의사항 관리자 직통 & AI 응대 전문 열람:</b> <b>[건의사항 (관리자 직통)]</b> 카테고리는 AI를 거치지 않고 최고 관리자(OWNER)에게 즉시 전달되며, 관리자 문의함에서는 <b>AI가 이미 답변한 문의를 포함해 모든 유저 질문 원문과 AI 1차 답변 전문을 펼친 상태로 바로 열람</b>하고 필요 시 추가 답변할 수 있습니다',
+            '<b>🔇 소프트밴 시스템 (관리자 · GM 공통):</b> 계정 접속은 허용하되 <b>💬 채팅 금지 / 🏆 경쟁전 금지 / 🤖 AI 봇전 격리</b>를 원하는 조합·기간(시간/일/영구)으로 선택 적용·해제할 수 있으며 만료 시 자동 해제됩니다',
+            '<b>⚠️ 경고 시스템 & 3회 누적 자동 제재 (관리자 · GM 공통):</b> 사유와 함께 경고를 부여하면 유저에게 실시간 공식 경고 팝업이 뜨고 이력이 기록됩니다. <b>3회 누적 시 24시간 소프트밴 또는 24시간 정지 자동 연동</b>, 1회 차감/초기화, 유저 본인 <b>[내 경고·제재 현황]</b> 조회를 지원합니다',
             '<b>🛠 버그 7건 추가 픽스:</b> 재접속 시 AI 난이도 초기화 누락 및 리플레이 에이전트 메타 누락 수정, 멀티플레이 게스트 새 라운드 섬광·트랩·스파이크 버튼 잔류 픽스, 게스트 채팅 도배·채팅금지 호스트 이중 차단, updU 저장 계층 최고관리자·GM 보호 강화, 모바일 채팅 Enter 전송 보강, 관리자 목록 빈 닉네임 안전 표시를 적용했습니다'
           ]
         },
         {
           ver: 'BETA v0.9.17 · 비밀번호 000000 초기화 · 부적절 닉네임 랜덤 변경 · 보안/동기화 버그 6건 픽스', date: '2026.12', tag: 'UPDATE', col: '#fb923c',
           items: [
-            '<b>🔑 어드민(OWNER) 전용 비밀번호 000000 초기화:</b> 관리자 패널에서 특정 유저의 비밀번호를 <b>000000</b>으로 초기화(접속 중 유저 즉시 적용 + 새 비번 변경 안내, 복구 이메일 등록 유저는 재설정 메일 바로 발송)할 수 있습니다',
-            '<b>🎲 어드민 · GM 공통 부적절 닉네임 랜덤 변경:</b> 욕설·사칭 등 부적절한 닉네임을 클릭 한 번으로 <b>Player_1234</b> 형식의 랜덤 닉네임으로 강제 변경하며, 변경 전 이력이 남고 유저의 로그인·재화·스킨은 유지됩니다',
+            '<b>🔑 관리자(OWNER) 전용 비밀번호 000000 초기화:</b> 관리자 패널에서 특정 유저의 비밀번호를 <b>000000</b>으로 초기화(접속 중 유저 즉시 적용 + 새 비번 변경 안내, 복구 이메일 등록 유저는 재설정 메일 바로 발송)할 수 있습니다',
+            '<b>🎲 관리자 · GM 공통 부적절 닉네임 랜덤 변경:</b> 욕설·사칭 등 부적절한 닉네임을 클릭 한 번으로 <b>Player_1234</b> 형식의 랜덤 닉네임으로 강제 변경하며, 변경 전 이력이 남고 유저의 로그인·재화·스킨은 유지됩니다',
             '<b>🛠 보안 · 동기화 버그 6건 픽스:</b> 실시간 닉네임 강제 변경 즉시 반영(로비·인게임·리더보드), 멀티플레이 GM/파트너 칭호 사칭 차단, 최고 관리자 판별 보강, GM 처리자 닉네임 통일, 로컬 계정 nameLower 누락 수정, 관리자 유저 목록 실시간 새로고침을 적용했습니다'
           ]
         },
         {
-          ver: 'BETA v0.9.16 · AI 1차 문의 응대 & GM/ADMIN 이관 · 스파이크 AI 버그 픽스 · AI 적극 교전 개편', date: '2026.12', tag: 'UPDATE', col: '#a855f7',
+          ver: 'BETA v0.9.16 · AI 1차 문의 응대 & GM/관리자 이관 · 스파이크 AI 버그 픽스 · AI 적극 교전 개편', date: '2026.12', tag: 'UPDATE', col: '#a855f7',
           items: [
-            '<b>🤖 문의하기 AI 1차 자동 답변 → 불만족 시 GM·ADMIN 이관:</b> 문의를 보내면 게임 전담 AI가 계정 상태와 질문 내용을 분석해 즉시 1차 답변을 제공하며, 해결되지 않을 경우 <b>[🙋 불만족 · GM/ADMIN에게 넘기기]</b> 버튼으로 운영진 문의함에 바로 이관됩니다 (AI가 해결한 문의는 운영진 미답변 알림에 쌓이지 않음)',
+            '<b>🤖 문의하기 AI 1차 자동 답변 → 불만족 시 GM·관리자 이관:</b> 문의를 보내면 게임 전담 AI가 계정 상태와 질문 내용을 분석해 즉시 1차 답변을 제공하며, 해결되지 않을 경우 <b>[🙋 불만족 · GM/관리자에게 넘기기]</b> 버튼으로 운영진 문의함에 바로 이관됩니다 (AI가 해결한 문의는 운영진 미답변 알림에 쌓이지 않음)',
             '<b>💣 스파이크 드롭/회수 시 AI 고장 버그 완벽 픽스:</b> 스파이크 줍기 거리(48px)와 AI 정지 거리(10px) 충돌로 떨어진 스파이크 앞에서 AI가 굳어버리던 버그를 해결하고, 벽 끼임 방지 및 구매 페이즈 드롭 즉시 회수를 적용했습니다',
             '<b>⚔ AI 세이브(존버) 방지 & 적극 교전·로테이션 개편:</b> 팀원 교전/피격 시 위치 공유(콜아웃)로 수비 AI가 즉각 백업 로테이션하며, 저티어 AI도 에임 난이도는 유지하면서 시야·반응·이동·무기 업그레이드를 활발하게 조정해 지루한 세이브 상황을 없앴습니다'
           ]
@@ -11748,7 +11976,7 @@
       try { snap = JSON.parse(localStorage.getItem(activeMatchKey()) || 'null'); } catch (e) {}
       if (!snap || !snap.ts) return;
       const age = Date.now() - snap.ts;
-      // 5분 초과 시 자동 탈주 확정 및 페널티 적용 (어드민 테스트 계정 면제)
+      // 5분 초과 시 자동 탈주 확정 및 페널티 적용 (관리자 테스트 계정 면제)
       if (age > 300000) {
         clearActiveMatchState();
         if (isAdminNow()) return;
@@ -11931,21 +12159,26 @@
         } catch (e) { console.warn('WebRTC signal err:', e); }
       }), () => {}));
     }
-    async function createRoom(isPublicMatch = true) {
+    async function createRoom(isPublicMatch = true, password = '') {
       if (!me) throw new Error('로그인이 필요합니다');
       if (room) return room.code;
       let code; for (let i = 0; i < 5; i++) { code = genCode(); if (!(await db.collection('rooms').doc(code).get()).exists) break; }
       const now = serverNow();
       const myT = M.tier(), myRp = M.get().rp || 0;
+      const cleanPw = (!isPublicMatch && password) ? String(password).trim().slice(0, 12) : '';
       await db.collection('rooms').doc(code).set({
         host: me.uid, hostName: myName(),
         members: [{ uid: me.uid, name: myName(), tier: myT }],
         mode: M.get().mode || 'normal',
         tier: myT, rp: myRp,
         status: 'waiting', open: !!isPublicMatch,
+        locked: !!cleanPw,
+        pwHash: cleanPw ? hash('room_' + cleanPw) : '',
         createdAt: now, hostPing: now, hostPingTs: FV().serverTimestamp(), startedAt: 0
       });
-      attach(code); return code;
+      attach(code);
+      if (room && cleanPw) room.plainPw = cleanPw;
+      return code;
     }
     async function cleanupMyStaleRooms() {
       if (!me || !db) return;
@@ -11955,7 +12188,25 @@
         snap.docs.forEach((doc) => { if (doc.id !== curCode) doc.ref.delete().catch(() => {}); });
       } catch (_) {}
     }
-    async function joinRoom(code, requireOpen = false) {
+    function promptRoomPasswordModal(code) {
+      return new Promise((resolve) => {
+        const pm = modal(head('🔒 비밀번호 방 입장') +
+          '<div class="text-xs text-slate-300 mb-2">방 <b class="text-amber-300">' + esc(code) + '</b> 은(는) 비밀번호로 잠겨 있습니다.</div>' +
+          '<input id="rpPwInp" class="inp" type="password" maxlength="12" placeholder="방 비밀번호 입력">' +
+          '<div class="flex gap-2">' +
+            '<button data-x type="button" class="abtn bg-slate-700 flex-1 py-2">취소</button>' +
+            '<button id="rpPwOk" type="button" class="abtn bg-cyan-600 flex-1 py-2">🔓 입장</button>' +
+          '</div>');
+        let done = false;
+        const fin = (val) => { if (done) return; done = true; pm.close(); resolve(val); };
+        const inp = pm.querySelector('#rpPwInp');
+        pm.querySelector('#rpPwOk').onclick = () => fin(inp.value.trim());
+        pm.querySelectorAll('[data-x]').forEach((b) => { b.onclick = () => fin(null); });
+        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) fin(inp.value.trim()); });
+        setTimeout(() => inp && inp.focus(), 40);
+      });
+    }
+    async function joinRoom(code, requireOpen = false, password = '', invitePwHash = '') {
       if (!me) return false;
       const sb = getMySoftBan();
       if (sb.active && sb.aiOnly) {
@@ -11969,9 +12220,24 @@
       if (!s.exists) { if (!requireOpen) toast('없는 방 코드예요'); return false; }
       const d = s.data();
       if (d.status && d.status !== 'waiting') { if (!requireOpen) toast('이미 게임이 시작된 방이에요'); return false; }
-      if (requireOpen && d.open === false) return false;
+      if (requireOpen && (d.open === false || d.locked || d.pwHash)) return false;
       if (!Array.isArray(d.members)) d.members = [];
-      if (!d.members.some((m) => m.uid === me.uid)) {
+      const alreadyIn = d.members.some((m) => m.uid === me.uid) || d.host === me.uid;
+      if (!alreadyIn && (d.locked || d.pwHash)) {
+        const expected = String(d.pwHash || '');
+        let okPw = !!(invitePwHash && invitePwHash === expected);
+        let tryPw = String(password || '').trim();
+        if (!okPw && !tryPw && !requireOpen) {
+          const entered = await promptRoomPasswordModal(code);
+          if (entered === null) return false;
+          tryPw = entered;
+        }
+        if (!okPw && (!tryPw || hash('room_' + tryPw) !== expected)) {
+          if (!requireOpen) toast('🔒 방 비밀번호가 일치하지 않습니다');
+          return false;
+        }
+      }
+      if (!alreadyIn) {
         if (d.members.length >= 6) { if (!requireOpen) toast('방이 가득 찼어요 (최대 6명)'); return false; }
         const entry = { uid: me.uid, name: myName(), tier: M.tier() };
         try { await withTimeout(ref.update({ members: FV().arrayUnion(entry) }), 8000); }
@@ -12071,7 +12337,7 @@
       const maxTierDiff = myMode === 'ranked' ? getRankedTierBand(elapsedMs) : 99;
       const valid = docs.filter((doc) => {
         const x = doc.data();
-        if (!x || x.open === false || x.status !== 'waiting') return false;
+        if (!x || x.open === false || x.locked || x.pwHash || x.status !== 'waiting') return false;
         if (x.mode && myMode && x.mode !== myMode) return false;
         const mems = Array.isArray(x.members) ? x.members : [];
         if (mems.length >= SEATS || mems.some((m) => m.uid === me.uid)) return false;
@@ -12226,16 +12492,23 @@
     async function inviteFriend(uid) {
       const sb = getMySoftBan();
       if (sb.active && sb.aiOnly) { toast('🤖 AI 봇전 격리(소프트밴) 상태에서는 친구를 초대할 수 없습니다'); return; }
-      try { const code = await createRoom(false); await db.collection('invites').add({ from: me.uid, fromName: myName(), to: uid, code, ts: Date.now() }); toast('초대를 보냈어요 (방 ' + code + ')'); roomModal(); }
+      try {
+        const code = await createRoom(false);
+        const locked = !!(room && room.data && (room.data.locked || room.data.pwHash));
+        const pwHash = (room && room.data && room.data.pwHash) || (room && room.plainPw ? hash('room_' + room.plainPw) : '');
+        await db.collection('invites').add({ from: me.uid, fromName: myName(), to: uid, code, locked, pwHash, ts: Date.now() });
+        toast('초대를 보냈어요 (방 ' + code + (locked ? ' 🔒' : '') + ')');
+        roomModal();
+      }
       catch (e) { toast('초대 실패: ' + (e.code || e.message)); }
     }
     function inviteToast(id, d) {
       const o = document.createElement('div');
       o.className = 'tpToast tpInv';
-      o.innerHTML = '<span><b>' + esc(d.fromName) + '</b> 님의 방 초대</span><button data-y type="button" class="abtn bg-emerald-600">수락</button><button data-n type="button" class="abtn bg-slate-600">거절</button>';
+      o.innerHTML = '<span><b>' + esc(d.fromName) + '</b> 님의 ' + (d.locked ? '🔒 비밀방 ' : '방 ') + '초대</span><button data-y type="button" class="abtn bg-emerald-600">수락</button><button data-n type="button" class="abtn bg-slate-600">거절</button>';
       document.body.appendChild(o);
       const done = () => { o.remove(); db.collection('invites').doc(id).delete().catch(() => {}); };
-      o.querySelector('[data-y]').onclick = async () => { done(); if (await joinRoom(d.code)) roomModal(); };
+      o.querySelector('[data-y]').onclick = async () => { done(); if (await joinRoom(d.code, false, '', d.pwHash || '')) roomModal(); };
       o.querySelector('[data-n]').onclick = done; setTimeout(() => o.remove(), 30000);
     }
     const pushChat = (text, ch, team) => { if (room && me) room.ref.collection('chat').add({ uid: me.uid, name: myName(), text: clean(text).slice(0, 60), ch, team: team || '', ts: serverNow() }).catch(() => {}); };
@@ -12262,20 +12535,74 @@
       if (!rm || !me) return; const b = rm.querySelector('#rBody'); if (!b) return;
       if (!room) {
         b.innerHTML = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">' +
-          '<div class="box"><div class="font-black text-white mb-1">방 만들기</div><button id="rNew" type="button" class="abtn bg-emerald-600 w-full py-2">➕ 새 방</button></div>' +
-          '<div class="box"><div class="font-black text-white mb-1">코드로 입장</div><input id="rCode" class="inp" maxlength="5" placeholder="코드 5자리" style="text-transform:uppercase"><button id="rJoin" type="button" class="abtn bg-cyan-600 w-full py-2">입장</button></div></div>';
-        b.querySelector('#rNew').onclick = async () => { try { await createRoom(false); drawRoom(); } catch (e) { toast('실패: ' + (e.code || e.message)); } };
-        const doJoin = async () => { const c = b.querySelector('#rCode').value; if (c.trim().length === 5 && (await joinRoom(c))) drawRoom(); };
+          '<div class="box">' +
+            '<div class="font-black text-white mb-1">방 만들기</div>' +
+            '<input id="rNewPw" class="inp" type="password" maxlength="12" placeholder="🔒 방 비밀번호 (선택 · 비우면 잠금 없음)">' +
+            '<button id="rNew" type="button" class="abtn bg-emerald-600 w-full py-2">➕ 새 방 만들기</button>' +
+          '</div>' +
+          '<div class="box">' +
+            '<div class="font-black text-white mb-1">코드로 입장</div>' +
+            '<input id="rCode" class="inp" maxlength="5" placeholder="방 코드 5자리" style="text-transform:uppercase">' +
+            '<input id="rJoinPw" class="inp" type="password" maxlength="12" placeholder="🔒 비밀번호 (잠긴 방일 경우)">' +
+            '<button id="rJoin" type="button" class="abtn bg-cyan-600 w-full py-2">입장</button>' +
+          '</div></div>';
+        const newPwInp = b.querySelector('#rNewPw'), newBtn = b.querySelector('#rNew');
+        newPwInp.addEventListener('input', () => {
+          newBtn.textContent = newPwInp.value.trim() ? '🔒 비밀번호 방 만들기' : '➕ 새 방 만들기';
+        });
+        const doCreate = async () => {
+          try {
+            const pw = newPwInp.value.trim();
+            await createRoom(false, pw);
+            if (pw) toast('🔒 비밀번호로 잠긴 방이 생성되었습니다!');
+            drawRoom();
+          } catch (e) { toast('실패: ' + (e.code || e.message)); }
+        };
+        newBtn.onclick = doCreate;
+        newPwInp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) doCreate(); });
+        const doJoin = async () => {
+          const c = b.querySelector('#rCode').value;
+          const pw = b.querySelector('#rJoinPw').value;
+          if (c.trim().length !== 5) { toast('방 코드 5자리를 입력해 주세요'); return; }
+          if (await joinRoom(c, false, pw)) drawRoom();
+        };
         b.querySelector('#rJoin').onclick = doJoin;
         b.querySelector('#rCode').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) doJoin(); });
+        b.querySelector('#rJoinPw').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) doJoin(); });
         return;
       }
       if (!b.querySelector('#rRoom')) {
-        b.innerHTML = '<div id="rRoom"><div class="flex items-center justify-between mb-2"><div class="text-xs text-slate-400">방 코드 <span style="font-size:11px">(눌러 복사)</span> <b id="rCodeLbl" class="text-2xl text-amber-300 tracking-widest"></b></div><button id="rLeave" type="button" class="abtn bg-rose-600">나가기</button></div>' +
+        b.innerHTML = '<div id="rRoom"><div class="flex items-center justify-between gap-2 flex-wrap mb-2">' +
+            '<div class="text-xs text-slate-400 flex items-center gap-1.5 flex-wrap">방 코드 <span style="font-size:11px">(눌러 복사)</span> <b id="rCodeLbl" class="text-2xl text-amber-300 tracking-widest"></b> <span id="rLockBadge" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200"></span></div>' +
+            '<div class="flex items-center gap-1"><button id="rLockBtn" type="button" class="hidden abtn bg-slate-700" style="font-size:11px">🔒 비번 설정</button><button id="rLeave" type="button" class="abtn bg-rose-600">나가기</button></div>' +
+          '</div>' +
           '<div id="rMem" class="mb-2 flex flex-wrap gap-1"></div><div id="rLog" class="box h-28 overflow-y-auto text-xs mb-1"></div>' +
           '<div class="flex gap-1 mb-2"><input id="rMsg" class="inp" style="margin:0" maxlength="60" placeholder="채팅 (Enter)"><button id="rSend" type="button" class="abtn bg-cyan-600">전송</button></div>' +
           '<button id="rStart" type="button" class="abtn w-full py-2.5 text-sm" style="background:linear-gradient(90deg,#06b6d4,#f43f5e)"></button></div>';
         b.querySelector('#rLeave').onclick = () => leaveRoom();
+        b.querySelector('#rLockBtn').onclick = () => {
+          if (!room || !room.data || room.data.host !== me.uid) return;
+          const isLocked = !!(room.data.locked || room.data.pwHash);
+          const lm = modal(head('🔒 방 비밀번호 설정 · 해제') +
+            '<div class="text-xs text-slate-300 mb-2">현재 상태: ' + (isLocked ? '<b class="text-amber-300">🔒 비밀번호 잠김</b>' : '<b class="text-emerald-300">🔓 잠금 없음</b>') + '</div>' +
+            '<input id="rSetPwIn" class="inp" type="password" maxlength="12" placeholder="새 비밀번호 (비우면 잠금 해제)" value="' + esc(room.plainPw || '') + '">' +
+            '<div class="flex gap-2">' +
+              (isLocked ? '<button id="rUnlockDo" type="button" class="abtn bg-slate-700 flex-1 py-2">🔓 잠금 해제</button>' : '') +
+              '<button id="rLockSave" type="button" class="abtn bg-amber-600 flex-1 py-2">🔒 비밀번호 저장</button>' +
+            '</div>');
+          const applyPw = async (pwStr) => {
+            const p = String(pwStr || '').trim().slice(0, 12);
+            try {
+              await room.ref.update({ locked: !!p, pwHash: p ? hash('room_' + p) : '' });
+              room.plainPw = p;
+              lm.close();
+              toast(p ? '🔒 방 비밀번호가 설정되었습니다' : '🔓 방 비밀번호 잠금이 해제되었습니다');
+              drawRoom();
+            } catch (e) { toast('변경 실패: ' + (e.code || e.message)); }
+          };
+          lm.querySelector('#rLockSave').onclick = () => applyPw(lm.querySelector('#rSetPwIn').value);
+          const ub = lm.querySelector('#rUnlockDo'); if (ub) ub.onclick = () => applyPw('');
+        };
         const send = () => {
           const sb = getMySoftBan();
           if (sb.active && sb.chat) { toast('🔇 채팅 금지(소프트밴) 상태입니다 (' + sb.remainText + ')'); return; }
@@ -12287,9 +12614,22 @@
         b.querySelector('#rSend').onclick = send; b.querySelector('#rMsg').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) send(); });
         b.querySelector('#rStart').onclick = hostStart;
       }
-      const d = room.data || { members: [], host: '' }, isHost = d.host === me.uid;
+      const d = room.data || { members: [], host: '' }, isHost = d.host === me.uid, isLocked = !!(d.locked || d.pwHash);
       const cl = b.querySelector('#rCodeLbl'); cl.textContent = room.code; cl.style.cursor = 'pointer'; cl.title = '눌러서 복사';
-      cl.onclick = () => { try { navigator.clipboard.writeText(room.code); toast('방 코드 ' + room.code + ' 를 복사했어요'); } catch (e) { toast('방 코드: ' + room.code); } };
+      cl.onclick = () => {
+        const copyTxt = (isHost && isLocked && room.plainPw) ? (room.code + ' (비번: ' + room.plainPw + ')') : room.code;
+        try { navigator.clipboard.writeText(copyTxt); toast('복사 완료: ' + copyTxt); } catch (e) { toast('방 코드: ' + copyTxt); }
+      };
+      const lb = b.querySelector('#rLockBadge');
+      if (lb) {
+        lb.classList.toggle('hidden', !isLocked);
+        lb.textContent = isLocked ? (isHost && room.plainPw ? ('🔒 비번: ' + room.plainPw) : '🔒 비밀방') : '';
+      }
+      const lbtn = b.querySelector('#rLockBtn');
+      if (lbtn) {
+        lbtn.classList.toggle('hidden', !isHost);
+        lbtn.textContent = isLocked ? '🔑 비번 변경' : '🔒 비번 잠금';
+      }
       b.querySelector('#rMem').innerHTML = d.members.map((m) => '<span class="abtn bg-slate-700">' + (m.uid === d.host ? '👑 ' : '') + esc(m.name) + '</span>').join('') + '<span class="abtn bg-slate-900">🤖 AI</span>'.repeat(Math.max(0, 6 - d.members.length));
       const log = b.querySelector('#rLog'); log.innerHTML = chatLog.map((m) => '<div><b class="text-white">' + esc(m.name) + ':</b> ' + esc(clean(m.text)) + '</div>').join(''); log.scrollTop = log.scrollHeight;
       const st = b.querySelector('#rStart'); st.textContent = isHost ? '▶ 매치 시작 (빈자리 AI ' + Math.max(0, 6 - d.members.length) + '명)' : '호스트가 시작하길 기다리는 중…'; st.disabled = !isHost; st.style.opacity = isHost ? 1 : 0.5;
@@ -12872,8 +13212,8 @@
     if (!ag) return;
     const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
     const c = ag.color || '#38bdf8';
-    const stats = ['[Q] 쿨타임 ' + ag.skillQ.cd + '초'];
-    if (ag.skillX.duration) stats.push('[X] 지속 ' + ag.skillX.duration + '초');
+    const stats = ['[Q] 쿨타임 ' + ag.skillQ.cd + '초', '[X] 궁극기 ' + ag.skillX.cost + 'pt'];
+    if (ag.skillX.duration) stats.push('지속 ' + ag.skillX.duration + '초');
     set('heroName', ag.name); set('heroRole', ag.role); set('heroBadge', ag.badge);
     set('heroWatermark', ag.name); set('navAgentSub', ag.name); set('heroStats', stats.join(' · '));
     set('heroSkillQName', ag.skillQ.name); set('heroSkillQDesc', ag.skillQ.desc);
@@ -12890,36 +13230,81 @@
   renderHero();
 })();
 
-/* ===================== INTERACTIVE PLAYABLE TUTORIAL MODULE ===================== */
+/* ===================== INTERACTIVE PLAYABLE TUTORIAL & AGENT TRAINING CENTER ===================== */
 (function () {
-  const { GAME: G, UI, AUDIO, INPUT, GEOM, MAPS } = __TP;
+  const { GAME: G, UI, AUDIO, INPUT, GEOM, MAPS, DATA_AGENTS, DATA_WEAPONS } = __TP;
   const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const WEAPON_GUIDE_GROUPS = [
+    {
+      title: '🔫 보조 무기 (권총) · 초반/이코 라운드 & 비상 무장',
+      col: '#38bdf8',
+      items: [
+        { id: 'spark9', tip: '무료 기본 권총. 근접에서 PC 우클릭 3점사로 순간 화력을 낼 수 있고 기동성이 최고입니다.' },
+        { id: 'rapid',  tip: '¤400 연사 권총. 반동이 부드럽고 이동 중에도 탄퍼짐이 적어 근거리 난전에 강합니다.' },
+        { id: 'sting',  tip: '¤500 초근접 6발 산탄 권총. 코너 대기·좁은 통로 기습에 강력하지만 중거리부터는 약합니다.' },
+        { id: 'hush',   tip: '¤500 소음 정밀 권총. 총소리가 작고 정지 정밀도가 높아 중거리 헤드샷 견제에 좋습니다.' },
+        { id: 'eagle50',tip: '¤800 고화력 단발 권총. 멈춰서 헤드를 맞추면 풀갑바도 한 방! 대신 움직이며 쏘면 크게 빗나갑니다.' }
+      ]
+    },
+    {
+      title: '⚡ SMG · 샷건 · 근중거리 돌파 & 기동전',
+      col: '#fb923c',
+      items: [
+        { id: 'vectorx', tip: '¤1,500 고속 SMG. 810 RPM 연사력에 이동 사격 안정성이 좋아 빠르게 돌진하며 싸우기 유리합니다.' },
+        { id: 'pump',    tip: '¤1,650 9발 샷건. 근거리에서 한 방 화력이 압도적이며 사이트 수비·코너 매복에 최강입니다.' }
+      ]
+    },
+    {
+      title: '🎯 주력 소총 · 경기관총 (LMG) · 풀바이 핵심 화력',
+      col: '#f43f5e',
+      items: [
+        { id: 'bulldog',  tip: '¤2,050 3점사 소총. 저렴한 가격에 중거리 점사 명중률이 높아 가성비 풀바이로 추천합니다.' },
+        { id: 'guardian', tip: '¤2,400 단발 정밀 소총. 반동이 크고 이동 탄퍼짐이 심하지만 정지 헤드샷(158) 한 방 즉사가 가능합니다.' },
+        { id: 'titan47',  tip: '¤2,600 고화력 돌격소총. 헤드샷 119로 압도적 파괴력! 대신 반동과 이동 탄퍼짐이 커 멈춰서 2~3발 끊어 쏘세요.' },
+        { id: 'ghostm4',  tip: '¤2,600 소음 돌격소총. 타이탄보다 단발은 약하지만 연사가 빠르고 반동·이동 탄퍼짐이 훨씬 부드러워 입문자에게 최고입니다.' },
+        { id: 'breaker',  tip: '¤3,200 100발 경기관총. 연막·통로 제압 사격에 압도적이지만 이동속도와 장전이 매우 느립니다.' }
+      ]
+    }
+  ];
+
+  const MENU_GUIDE_ITEMS = [
+    { icon: '▶', title: '플레이 & 게임 모드 (일반전 / 경쟁전)', col: '#22d3ee', desc: '오른쪽 패널에서 [일반전] 또는 [경쟁전]을 고른 뒤 [플레이]를 누르면 최대 30초간 유저를 탐색해 3v3 매치를 시작합니다. 6명이 모이면 즉시 시작되며 빈자리는 AI가 채웁니다.', actionLabel: '닫고 바로 플레이', action: 'close' },
+    { icon: '🧬', title: '요원 선택', col: '#a855f7', desc: '12명의 요원 중 원하는 역할을 선택합니다. 각 요원은 [Q] 전술 스킬(쿨타임)과 [X] 궁극기(킬·사망·설치·해체로 포인트 충전)를 보유하며, 요원별 튜토리얼에서 미리 써볼 수 있습니다.', actionLabel: '요원 창 열기', action: 'agent' },
+    { icon: '🔫', title: '무기고 (총기 성능 · 스킨 구매/장착 · 배너 · 칭호)', col: '#fbbf24', desc: '상점이 무기고로 통합되었습니다! 12종 총기의 피해·정밀도·이동 탄퍼짐을 비교하고, 35종 스킨 구매·피니셔 무료 미리보기·테마곡 듣기, 프로필 [🛡 배너]와 [🏷 칭호] 장착까지 한곳에서 모두 할 수 있습니다.', actionLabel: '무기고 열기', action: 'armory' },
+    { icon: '🎖', title: '배틀패스 (BETA 프리시즌)', col: '#f59e0b', desc: '매치와 도전 과제로 BP를 모아 30티어까지 코인·전용 스킨·배너·칭호를 해금합니다. 프리미엄 업그레이드와 티어 스킵도 현질 없이 인게임 코인으로 이용 가능합니다.', actionLabel: '배틀패스 열기', action: 'bp' },
+    { icon: '🏠', title: '파티 · 비밀번호 방 & 친구', col: '#34d399', desc: '친구와 같은 방에서 플레이하거나 5자리 방 코드로 초대할 수 있습니다. [🔒 방 비밀번호]를 입력해 비밀방을 만들고 원치 않는 입장을 막을 수 있습니다.', actionLabel: '파티 창 열기', action: 'room' },
+    { icon: '📩', title: '문의 (AI 1차 응대 & 관리자 직통 건의)', col: '#60a5fa', desc: '일반 문의는 AI가 즉시 1차 답변해 주며 해결되지 않으면 GM/관리자에게 이관됩니다. [건의사항 (관리자 직통)]을 선택하면 AI를 거치지 않고 관리자에게 직접 전달됩니다.', actionLabel: '문의 창 열기', action: 'inquiry' },
+    { icon: '👤', title: '우측 상단 계정 메뉴 & 조작 안내', col: '#f472b6', desc: '우측 상단 내 닉네임을 누르면 [🎯 자동발사 ON/OFF], [📧 복구 이메일 등록], [🔑 비밀번호 변경], [⚠️ 내 경고·제재 현황]을 확인할 수 있습니다.', actionLabel: '계정 메뉴 열기', action: 'acct' }
+  ];
+
   const TOTAL_STEPS = 6;
   const STEPS = [
     {
       title: '1단계 · 이동과 은신 걷기',
-      pc: 'WASD로 이동하고 Shift를 누르면 발소리가 사라집니다. 전방 초록색 훈련 구역으로 이동하세요!',
-      mob: '왼쪽 스틱으로 이동하세요 (살짝 밀거나 👣 걷기로 은신). 전방 초록색 훈련 구역으로 이동하세요!',
+      pc: 'WASD로 이동하세요! 뛰면 적에게 발소리 파동이 들리고, [Shift]를 누르면 은신 걷기로 발소리가 사라집니다. 전방 초록 구역으로 이동하세요!',
+      mob: '왼쪽 스틱으로 이동하세요! 살짝 밀거나 [👣 걷기]를 켜면 발소리가 사라집니다. 전방 초록 구역으로 이동하세요!',
       zone: { x: 1300, y: 1210, r: 85, color: '#34d399', colorBg: 'rgba(52, 211, 153, 0.16)', colorText: '#6ee7b7', label: '▼ 여기로 이동하세요!' }
     },
     {
-      title: '2단계 · 무기 상점 구매 & 환불',
-      pc: '[B] 키 또는 우측 상단 🛒 상점에서 주무기(소총/SMG)나 방어구(갑옷)를 구매해 보세요! (구매 단계 재클릭 시 환불 가능)',
-      mob: '하단 또는 우측 상단 🛒 상점 버튼을 눌러 주무기나 방어구(갑옷)를 구매해 보세요!'
+      title: '2단계 · 총기 특성 이해 & 무기 상점 구매',
+      pc: '[B] 키 또는 🛒 상점을 열어 주무기나 방어구를 사 보세요! 고스트-M4는 소음·저반동 입문용, 타이탄-47은 고화력(반동 큼), 벡터-X는 기동 SMG, 가디언-R은 단발 헤드 즉사입니다. (상단 [📖 무기]로 전체 설명 확인)',
+      mob: '🛒 상점을 열어 주무기나 방어구를 사 보세요! 고스트-M4(부드러운 소음 소총) · 타이탄-47(고화력) · 벡터-X(근거리 SMG) 등 총기별 특징을 [📖 무기]에서 볼 수 있어요!'
     },
     {
-      title: '3단계 · 정지 정밀 사격 & 2D 헤드샷 연습',
-      pc: '멈춰 서거나 Shift 걷기 상태에서 표적 정중앙 노란 원(헤드샷 코어)을 조준해 2기를 처치하세요! ([R] 장전 · [T] 자동발사)',
-      mob: '잠시 멈춘 뒤 오른쪽 스틱으로 표적 정중앙 노란 원(헤드샷 코어)을 조준해 2기를 처치하세요!'
+      title: '3단계 · 이동 탄퍼짐 주의! 정지 정밀 사격 & 헤드샷',
+      pc: '⚠️ 달리면서 쏘면 탄퍼짐이 매우 심해 빗나갑니다! 반드시 멈춰 서거나 [Shift] 걷기로 크로스헤어가 작아졌을 때 표적 중앙 노란 원(헤드샷)을 조준해 2기를 처치하세요! ([R] 장전 · [T] 자동발사)',
+      mob: '⚠️ 움직이며 쏘면 탄퍼짐이 심해 빗나갑니다! 잠시 멈춘 뒤 오른쪽 스틱으로 표적 중앙 노란 원(헤드샷)을 조준해 2기를 처치하세요!'
     },
     {
       title: '4단계 · 전술 스킬 [Q] & 궁극기 [X]',
-      pc: '먼저 [Q] 전술 스킬을 쓰고, 충전된 [X] 궁극기까지 직접 사용해 보세요! (스킨 테마곡은 [Y] 키)',
-      mob: '우측 하단 [Q 스킬]과 충전된 [X궁] 버튼을 모두 눌러 스킬을 체험해 보세요!'
+      pc: '먼저 [Q] 전술 스킬을 쓰고, 충전된 [X] 궁극기까지 직접 사용해 보세요! (다른 요원 9명의 스킬도 [🧬 요원] 버튼으로 바로 체험할 수 있습니다)',
+      mob: '우측 하단 [Q 스킬]과 충전된 [X궁] 버튼을 모두 눌러 스킬을 체험해 보세요! (상단 [🧬 요원]으로 9명 모두 체험 가능)'
     },
     {
       title: '5단계 · 공격: A 사이트에 스파이크 설치',
-      pc: '왼쪽 A 사이트(노란 구역)로 이동해 [4] 또는 [E] 키를 꾹 눌러 스파이크를 설치하세요! (실전에서는 [G]로 버리기 가능)',
+      pc: '왼쪽 A 사이트(노란 구역)로 이동해 [4] 또는 [E] 키를 꾹 눌러 스파이크를 설치하세요! (실전에서는 [G]로 아군에게 버리기 가능)',
       mob: '왼쪽 A 사이트(노란 구역)로 이동해 [💣 꾹 눌러 설치] 버튼을 꾹 눌러 스파이크를 설치하세요!',
       zone: { x: 340, y: 630, r: 190, color: '#fbbf24', colorBg: 'rgba(251, 191, 36, 0.14)', colorText: '#fde047', label: '▼ A 사이트 (스파이크 설치)' }
     },
@@ -12929,31 +13314,268 @@
       mob: '수비팀으로 전환되었습니다! 설치된 스파이크 옆에서 [🔧 꾹 눌러 해체] 버튼을 꾹 눌러 해체해 보세요!'
     },
     {
-      title: '🎉 튜토리얼 완료! · 자유 사격장 모드',
-      pc: '모든 전술을 마스터했습니다! [🎯 표적 소환]으로 에임·피니셔·테마곡([Y])을 연습하거나 [🚪 나가기]로 실전에 참가하세요.',
-      mob: '모든 전술을 마스터했습니다! [🎯 표적 소환]으로 자유롭게 연습하거나 [🚪 나가기]로 실전에 참가하세요.'
+      title: '🎉 기본 튜토리얼 완료! · 자유 사격장 모드',
+      pc: '모든 전술을 마스터했습니다! [📖 무기]로 총기 특성을 보거나 [🧬 요원]으로 요원별 스킬 연습, [🎯 표적] 소환 후 자유롭게 연습해 보세요.',
+      mob: '모든 전술을 마스터했습니다! [📖 무기], [🧬 요원], [🎯 표적]으로 자유롭게 연습하거나 [나가기]로 실전에 참가하세요.'
     }
   ];
 
-  let tutStep = 0, lastHudKey = '', usedQ = false, usedX = false;
+  let tutMode = 'basic'; // 'basic' | 'agent'
+  let tutStep = 0, lastHudKey = '', usedQ = false, usedX = false, lastMoveWarnTs = 0;
+  let tutCenterEl = null, tutWepEl = null, tutCenterTab = 'basic';
 
-  function spawnTutorialDummies(bannerTxt) {
+  function closeTutorialPopups() {
+    if (tutCenterEl) { tutCenterEl.remove(); tutCenterEl = null; }
+    if (tutWepEl) { tutWepEl.remove(); tutWepEl = null; }
+  }
+
+  function openWeaponGuideModal() {
+    if (tutWepEl) { tutWepEl.remove(); tutWepEl = null; return; }
+    AUDIO.init(); AUDIO.playUiClick(660);
+    const ov = document.createElement('div');
+    ov.className = 'modal-scroll fixed inset-0 z-[88] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto';
+    ov.innerHTML =
+      '<div class="tac-panel rounded-2xl w-full max-w-3xl p-3 sm:p-5 border-indigo-400/60 max-h-[90dvh] overflow-y-auto my-auto">' +
+        '<div class="flex items-center justify-between gap-2 pb-2 mb-3 border-b border-slate-700/80">' +
+          '<h3 class="text-sm sm:text-lg font-black text-white">📖 총기별 특징 & 사격 탄퍼짐 가이드</h3>' +
+          '<button id="twClose" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-black cursor-pointer">닫기 ✕</button>' +
+        '</div>' +
+        '<div class="p-2.5 rounded-xl bg-amber-950/45 border border-amber-400/50 text-[11px] sm:text-xs text-amber-100 mb-3 leading-relaxed">' +
+          '<b class="text-amber-300">🎯 핵심 사격 원리 (이동 탄퍼짐):</b> ' +
+          '달리면서 사격하면 총알이 조준점 밖으로 크게 튑니다! 특히 <b>타이탄-47 · 가디언-R · 이글-50 · 브레이커</b>는 이동 중 탄퍼짐이 매우 크므로 <b>반드시 멈춰 서거나 [Shift] 걷기</b> 상태에서 2~3발씩 끊어 쏘세요. 반대로 <b>벡터-X(SMG) · 래피드-7 · 스팅</b>은 이동 사격 안정성이 높아 근거리 기동전에 유리합니다.' +
+        '</div>' +
+        '<div class="space-y-3">' +
+          WEAPON_GUIDE_GROUPS.map((grp) =>
+            '<div>' +
+              '<div class="text-xs font-black mb-1.5" style="color:' + grp.col + '">' + grp.title + '</div>' +
+              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">' +
+                grp.items.map((it) => {
+                  const w = DATA_WEAPONS[it.id];
+                  if (!w) return '';
+                  const head = Math.round(w.dmg * w.critMult);
+                  const moveTag = w.moveSpread >= 0.15 ? '<span class="text-rose-300">이동탄퍼짐 매우큼</span>' : w.moveSpread >= 0.09 ? '<span class="text-amber-300">이동탄퍼짐 보통</span>' : '<span class="text-emerald-300">이동사격 우수</span>';
+                  return '<div class="p-2 rounded-xl bg-slate-900/90 border border-slate-700/70 text-[11px]">' +
+                    '<div class="flex items-center justify-between gap-1 mb-0.5">' +
+                      '<span class="font-black text-white">' + esc(w.name) + ' <span class="text-[10px] text-slate-400 font-bold">(' + esc(w.type) + ')</span></span>' +
+                      '<span class="text-amber-300 font-black">' + (w.cost ? '¤' + w.cost : '무료') + '</span>' +
+                    '</div>' +
+                    '<div class="text-[10px] text-slate-300 mb-1">몸통 ' + w.dmg + (w.pellets ? '×' + w.pellets : '') + ' · <b class="text-amber-200">헤드 ' + head + (w.pellets ? '×' + w.pellets : '') + '</b> · ' + moveTag + '</div>' +
+                    '<div class="text-slate-200 leading-snug">' + esc(it.tip) + '</div>' +
+                  '</div>';
+                }).join('') +
+              '</div>' +
+            '</div>'
+          ).join('') +
+        '</div>' +
+      '</div>';
+    ov.addEventListener('click', (e) => { if (e.target === ov) { ov.remove(); tutWepEl = null; } });
+    ov.querySelector('#twClose').onclick = () => { ov.remove(); tutWepEl = null; };
+    document.body.appendChild(ov);
+    tutWepEl = ov;
+  }
+
+  function openTutorialCenterModal(initialTab) {
+    closeTutorialPopups();
+    if (initialTab) tutCenterTab = initialTab;
+    AUDIO.init(); AUDIO.playUiClick(640);
+    const ov = document.createElement('div');
+    ov.className = 'modal-scroll fixed inset-0 z-[86] bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto';
+
+    const drawCenter = () => {
+      const doneReward = __TP.META && __TP.META.get && __TP.META.get().tutDone;
+      const tabCls = (t, activeCol) => 'tac-btn px-3 py-1.5 rounded-xl text-xs font-black cursor-pointer ' + (tutCenterTab === t ? activeCol + ' text-white shadow' : 'bg-slate-800/90 text-slate-300 border border-slate-700 hover:border-slate-500');
+
+      let content = '';
+      if (tutCenterTab === 'basic') {
+        content =
+          '<div class="grid grid-cols-1 md:grid-cols-12 gap-3">' +
+            '<div class="md:col-span-7 space-y-2">' +
+              '<div class="p-3 rounded-2xl bg-emerald-950/40 border border-emerald-400/50">' +
+                '<div class="flex items-center justify-between gap-2 mb-1">' +
+                  '<div class="text-sm font-black text-emerald-300">⚔ 6단계 실전 기본 튜토리얼</div>' +
+                  '<span class="text-[10px] font-black px-2 py-0.5 rounded-full ' + (doneReward ? 'bg-slate-800 text-slate-300' : 'bg-amber-500/20 text-amber-300 border border-amber-400/50') + '">' + (doneReward ? '✅ 첫 클리어 보상 수령 완료' : '🎁 첫 클리어 ¤300 + 100 BP') + '</span>' +
+                '</div>' +
+                '<div class="text-xs text-slate-200 leading-relaxed mb-2.5">이동·은신 걷기 → 총기 특성 & 상점 구매 → <b>이동 중 탄퍼짐 주의 & 정지 헤드샷</b> → Q/X 스킬 → 스파이크 설치 → 수비 해체까지 직접 플레이하며 배웁니다.</div>' +
+                '<div class="flex flex-wrap gap-2">' +
+                  '<button id="tcStartBasic" type="button" class="tac-btn flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-black text-xs sm:text-sm cursor-pointer">▶ 기본 전술 튜토리얼 시작</button>' +
+                  '<button id="tcOpenWepGuide" type="button" class="tac-btn py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs cursor-pointer">📖 총기별 설명 보기</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="p-3 rounded-2xl bg-slate-900/85 border border-slate-700/70 text-xs space-y-1.5">' +
+                '<div class="font-black text-amber-300">💡 초보자가 꼭 알아야 할 핵심 3가지</div>' +
+                '<div class="text-slate-200"><b>1. 움직이면서 쏘면 탄퍼짐이 심합니다!</b> 교전 시 잠시 멈추거나 <b>[Shift] 걷기</b>로 크로스헤어를 모은 뒤 2~3발씩 끊어 쏘세요.</div>' +
+                '<div class="text-slate-200"><b>2. 총기마다 용도가 다릅니다:</b> 고스트-M4(부드러운 소음 소총), 타이탄-47(고화력·반동 큼), 벡터-X(이동 사격 좋은 SMG), 가디언-R(단발 헤드 즉사), 펌프-12(초근접 샷건).</div>' +
+                '<div class="text-slate-200"><b>3. 구매 단계(20초) 환불 가능:</b> 라운드 시작 구매 단계에 잘못 산 무기·갑옷은 다시 클릭하면 100% 전액 환불됩니다.</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="md:col-span-5 p-3 rounded-2xl bg-slate-950/80 border border-slate-700/70 text-xs space-y-1.5">' +
+              '<div class="font-black text-cyan-300 mb-1">📋 훈련 단계 미리보기</div>' +
+              STEPS.slice(0, 6).map((s) => '<div class="p-1.5 rounded-lg bg-slate-900/80 border border-slate-800 text-[11px] text-slate-200"><b>' + esc(s.title) + '</b></div>').join('') +
+            '</div>' +
+          '</div>';
+      } else if (tutCenterTab === 'agents') {
+        content =
+          '<div class="text-xs text-slate-300 mb-2">원하는 요원의 <b>[▶ 스킬 체험]</b>을 누르면 해당 요원으로 훈련장에 바로 입장해 <b>[Q] 스킬과 [X] 궁극기</b>를 무한 충전하며 직접 사용해 볼 수 있습니다!</div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[56vh] overflow-y-auto pr-1">' +
+            Object.values(DATA_AGENTS).map((ag) =>
+              '<div class="p-2.5 rounded-2xl bg-slate-900/90 border border-slate-700/80 flex flex-col justify-between gap-2">' +
+                '<div>' +
+                  '<div class="flex items-center justify-between gap-2 mb-1.5">' +
+                    '<div class="flex items-center gap-2">' +
+                      '<div class="w-8 h-8 rounded-xl flex items-center justify-center text-base font-black border border-white/20" style="background:' + ag.color + '33;color:' + ag.color + '">' + ag.badge + '</div>' +
+                      '<div><div class="text-sm font-black text-white leading-tight">' + esc(ag.name) + '</div><div class="text-[10px] font-bold" style="color:' + ag.color + '">' + esc(ag.role) + '</div></div>' +
+                    '</div>' +
+                    '<button type="button" data-try-ag="' + esc(ag.id) + '" class="tac-btn px-2.5 py-1 rounded-lg text-[11px] font-black text-slate-950 cursor-pointer" style="background:' + ag.color + '">▶ 스킬 체험</button>' +
+                  '</div>' +
+                  '<div class="space-y-1 text-[10.5px]">' +
+                    '<div class="p-1.5 rounded-lg bg-slate-950/75 border border-slate-800"><div class="font-black text-cyan-300">[Q] ' + esc(ag.skillQ.name) + ' <span class="text-slate-400 font-normal">(' + ag.skillQ.cd + '초)</span></div><div class="text-slate-200 leading-snug mt-0.5">' + esc(ag.skillQ.desc) + '</div></div>' +
+                    '<div class="p-1.5 rounded-lg bg-slate-950/75 border border-slate-800"><div class="font-black text-amber-300">[X] ' + esc(ag.skillX.name) + ' <span class="text-slate-400 font-normal">(' + ag.skillX.cost + 'pt)</span></div><div class="text-slate-200 leading-snug mt-0.5">' + esc(ag.skillX.desc) + '</div></div>' +
+                  '</div>' +
+                '</div>' +
+                (ag.tip ? '<div class="text-[10px] text-emerald-300/95 leading-snug pt-1 border-t border-slate-800">💡 ' + esc(ag.tip) + '</div>' : '') +
+              '</div>'
+            ).join('') +
+          '</div>';
+      } else {
+        content =
+          '<div class="text-xs text-slate-300 mb-2">메인 로비의 각 메뉴 창에서 무엇을 할 수 있는지 한눈에 정리했습니다. <b>[바로 열기]</b>를 누르면 해당 창으로 바로 이동합니다.</div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[56vh] overflow-y-auto pr-1">' +
+            MENU_GUIDE_ITEMS.map((item) =>
+              '<div class="p-2.5 rounded-2xl bg-slate-900/90 border border-slate-700/75 flex flex-col justify-between gap-2">' +
+                '<div>' +
+                  '<div class="text-xs sm:text-sm font-black mb-1" style="color:' + item.col + '">' + item.icon + ' ' + esc(item.title) + '</div>' +
+                  '<div class="text-[11px] text-slate-200 leading-relaxed">' + esc(item.desc) + '</div>' +
+                '</div>' +
+                '<button type="button" data-go-menu="' + item.action + '" class="tac-btn self-end px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-black text-cyan-300 cursor-pointer">' + esc(item.actionLabel) + ' →</button>' +
+              '</div>'
+            ).join('') +
+          '</div>';
+      }
+
+      ov.innerHTML =
+        '<div class="tac-panel rounded-2xl w-full max-w-4xl p-3 sm:p-5 border-emerald-400/60 max-h-[92dvh] overflow-y-auto my-auto">' +
+          '<div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-700/80">' +
+            '<div><h2 class="text-base sm:text-xl font-black text-white">🎓 튜토리얼 & 가이드 센터</h2><div class="text-[11px] text-slate-400">기본 사격·탄퍼짐 훈련, 요원 ' + Object.keys(DATA_AGENTS).length + '명 개별 스킬 체험, 로비 메뉴 안내</div></div>' +
+            '<button id="tcClose" type="button" class="tac-btn px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-black cursor-pointer">닫기 ✕</button>' +
+          '</div>' +
+          '<div class="flex flex-wrap gap-1.5 mb-3">' +
+            '<button type="button" data-tctab="basic" class="' + tabCls('basic', 'bg-emerald-600') + '">⚔ 기본 전술 튜토리얼</button>' +
+            '<button type="button" data-tctab="agents" class="' + tabCls('agents', 'bg-fuchsia-600') + '">🧬 요원별 스킬 튜토리얼 (' + Object.keys(DATA_AGENTS).length + '명)</button>' +
+            '<button type="button" data-tctab="menus" class="' + tabCls('menus', 'bg-cyan-600') + '">🧭 로비 메뉴 안내</button>' +
+          '</div>' +
+          content +
+        '</div>';
+
+      ov.querySelector('#tcClose').onclick = closeTutorialPopups;
+      ov.querySelectorAll('[data-tctab]').forEach((b) => { b.onclick = () => { AUDIO.playUiClick(620); tutCenterTab = b.dataset.tctab; drawCenter(); }; });
+      const sb = ov.querySelector('#tcStartBasic'); if (sb) sb.onclick = () => { closeTutorialPopups(); startTutorial('basic'); };
+      const wg = ov.querySelector('#tcOpenWepGuide'); if (wg) wg.onclick = () => openWeaponGuideModal();
+      ov.querySelectorAll('[data-try-ag]').forEach((b) => {
+        b.onclick = () => { closeTutorialPopups(); startTutorial('agent', b.dataset.tryAg); };
+      });
+      ov.querySelectorAll('[data-go-menu]').forEach((b) => {
+        b.onclick = () => {
+          const act = b.dataset.goMenu;
+          closeTutorialPopups();
+          if (G.isTutorial) exitTutorial();
+          if (act === 'agent') { const el = $('navAgentBtn'); if (el) el.click(); }
+          else if (act === 'armory' && __TP.openArmory) __TP.openArmory(null, 'detail');
+          else if (act === 'bp' && __TP.openBattlePass) __TP.openBattlePass();
+          else if (act === 'room' && __TP.openRoom) __TP.openRoom();
+          else if (act === 'inquiry' && __TP.openInquiry) __TP.openInquiry();
+          else if (act === 'acct' && __TP.openAcctMenu) __TP.openAcctMenu();
+        };
+      });
+    };
+
+    ov.addEventListener('click', (e) => { if (e.target === ov) closeTutorialPopups(); });
+    drawCenter();
+    document.body.appendChild(ov);
+    tutCenterEl = ov;
+  }
+
+  function spawnTutorialDummies(bannerTxt, agentModeId) {
     G.agents = G.agents.filter((a) => a.isPlayer);
-    const t1 = G.createAgent({ id: 'tut1', name: '훈련 표적 A', isPlayer: false, team: 'enemy', side: 'defense', agentId: 'volt', x: 1120, y: 920 });
-    const t2 = G.createAgent({ id: 'tut2', name: '훈련 표적 B', isPlayer: false, team: 'enemy', side: 'defense', agentId: 'echo', x: 1480, y: 920 });
-    t1.isDummy = true; t2.isDummy = true; t1.hp = 100; t1.maxHp = 100; t2.hp = 100; t2.maxHp = 100;
-    G.agents.push(t1, t2);
-    if (bannerTxt) UI.showRoundBanner('표적 정중앙 노란 원 = 확정 헤드샷!', bannerTxt, 2.2);
+    const p = G.getPlayer();
+    if (agentModeId === 'medic') {
+      const ally = G.createAgent({ id: 'tut_ally', name: '부상 아군 (회복 대상)', isPlayer: false, team: 'ally', side: 'attack', agentId: 'volt', x: 1300, y: 1090 });
+      ally.isDummy = true; ally.isMedicDummy = true; ally.hp = 40; ally.maxHp = 100; ally.shield = 0;
+      const e1 = G.createAgent({ id: 'tut1', name: '훈련 표적 A', isPlayer: false, team: 'enemy', side: 'defense', agentId: 'echo', x: 1120, y: 860 });
+      e1.isDummy = true;
+      G.agents.push(ally, e1);
+      if (p) { p.hp = 55; p.shield = 0; }
+    } else if (agentModeId === 'echo' || agentModeId === 'scope') {
+      // 벽 뒤에 숨겨진 표적 배치 -> 소나/위성 스캔 투시 효과 즉시 확인
+      const t1 = G.createAgent({ id: 'tut1', name: '벽 뒤 표적 A', isPlayer: false, team: 'enemy', side: 'defense', agentId: 'volt', x: 1300, y: 720 });
+      const t2 = G.createAgent({ id: 'tut2', name: '우측 은폐 표적 B', isPlayer: false, team: 'enemy', side: 'defense', agentId: 'mist', x: 1680, y: 500 });
+      t1.isDummy = true; t2.isDummy = true;
+      G.agents.push(t1, t2);
+    } else if (agentModeId === 'snare') {
+      const t1 = G.createAgent({ id: 'tut1', name: '접근 표적 A', isPlayer: false, team: 'enemy', side: 'defense', agentId: 'volt', x: 1210, y: 970 });
+      const t2 = G.createAgent({ id: 'tut2', name: '접근 표적 B', isPlayer: false, team: 'enemy', side: 'defense', agentId: 'echo', x: 1390, y: 970 });
+      t1.isDummy = true; t2.isDummy = true; t1.isSnareDummy = true; t2.isSnareDummy = true;
+      G.agents.push(t1, t2);
+    } else if (agentModeId === 'warden') {
+      // 워든: 밀집 표적 3기 배치 -> 중력 역장 끌어당김 + EMP 실드 35 파괴 즉시 확인
+      const pts = [[1210, 910, '집결 표적 A'], [1300, 880, '집결 표적 B'], [1390, 910, '집결 표적 C']];
+      pts.forEach(([px, py, nm], idx) => {
+        const d = G.createAgent({ id: 'tut' + (idx + 1), name: nm, isPlayer: false, team: 'enemy', side: 'defense', agentId: 'volt', x: px, y: py });
+        d.isDummy = true; d.shield = 50; d.maxShield = 50;
+        G.agents.push(d);
+      });
+    } else if (agentModeId === 'blaze' || agentModeId === 'valkyrie') {
+      const t1 = G.createAgent({ id: 'tut1', name: '화력 표적 A', isPlayer: false, team: 'enemy', side: 'defense', agentId: 'aegis', x: 1180, y: 920 });
+      const t2 = G.createAgent({ id: 'tut2', name: '화력 표적 B', isPlayer: false, team: 'enemy', side: 'defense', agentId: 'volt', x: 1420, y: 920 });
+      t1.isDummy = true; t2.isDummy = true; t1.hp = 100; t1.maxHp = 100; t2.hp = 100; t2.maxHp = 100;
+      G.agents.push(t1, t2);
+      if (agentModeId === 'valkyrie' && p) { p.hp = 50; p.shield = 0; }
+    } else {
+      const t1 = G.createAgent({ id: 'tut1', name: '훈련 표적 A', isPlayer: false, team: 'enemy', side: 'defense', agentId: 'volt', x: 1120, y: 920 });
+      const t2 = G.createAgent({ id: 'tut2', name: '훈련 표적 B', isPlayer: false, team: 'enemy', side: 'defense', agentId: 'echo', x: 1480, y: 920 });
+      t1.isDummy = true; t2.isDummy = true; t1.hp = 100; t1.maxHp = 100; t2.hp = 100; t2.maxHp = 100;
+      G.agents.push(t1, t2);
+    }
+    if (bannerTxt) UI.showRoundBanner(agentModeId ? '스킬 & 궁극기를 직접 사용해 보세요!' : '표적 정중앙 노란 원 = 확정 헤드샷!', bannerTxt, 2.2);
   }
 
   function renderTutorialHud(force = false) {
     const box = $('tutorialHud');
     if (!box) return;
     if (!G.isTutorial || G.state !== 'playing') { box.classList.add('hidden'); G.tutZone = null; lastHudKey = ''; return; }
-    const key = tutStep + '|' + (INPUT.isMobileUI ? 1 : 0) + '|' + (usedQ ? 1 : 0) + '|' + (usedX ? 1 : 0);
+    const p = G.getPlayer();
+    const agId = (p && p.agentId) || G.selectedAgentId || 'volt';
+    const ag = DATA_AGENTS[agId] || DATA_AGENTS.volt;
+    const key = tutMode + '|' + agId + '|' + tutStep + '|' + (INPUT.isMobileUI ? 1 : 0) + '|' + (usedQ ? 1 : 0) + '|' + (usedX ? 1 : 0);
     if (!force && lastHudKey === key) return;
     lastHudKey = key;
     box.classList.remove('hidden');
+
+    const chargeBtn = $('tutChargeBtn'), agBtn = $('tutAgentBtn'), respBtn = $('tutRespawnBtn'), skipBtn = $('tutSkipStepBtn');
+    if (tutMode === 'agent') {
+      G.tutZone = null;
+      G._tutBuyPrompt = false;
+      const doneBoth = usedQ && usedX;
+      $('tutStepBadge').textContent = doneBoth ? ('✅ ' + ag.name + ' 마스터!') : ('🧬 ' + ag.name + ' (' + ag.role + ') 체험');
+      $('tutTitle').textContent = !usedQ
+        ? ('1/2 · [Q] ' + ag.skillQ.name + ' 사용해 보기')
+        : !usedX
+        ? ('2/2 · [X] ' + ag.skillX.name + ' 궁극기 사용해 보기')
+        : ('🎉 ' + ag.badge + ' ' + ag.name + ' 스킬 체험 완료! (자유 실습)');
+      $('tutDesc').textContent = !usedQ
+        ? (ag.skillQ.desc + (INPUT.isMobileUI ? ' → 우측 하단 [Q] 버튼 터치!' : ' → 키보드 [Q]를 눌러 사용해 보세요!'))
+        : !usedX
+        ? (ag.skillX.desc + (INPUT.isMobileUI ? ' → 우측 하단 [X궁] 버튼 터치!' : ' → 키보드 [X]를 눌러 사용해 보세요!'))
+        : ('💡 실전 팁: ' + (ag.tip || '') + ' ([⚡ 충전]으로 무한 연습 · [🧬 요원]으로 다른 요원 체험)');
+      if (chargeBtn) chargeBtn.classList.remove('hidden');
+      if (agBtn) agBtn.classList.remove('hidden');
+      if (respBtn) respBtn.classList.remove('hidden');
+      if (skipBtn) skipBtn.classList.add('hidden');
+      $('tutDots').innerHTML = [usedQ, usedX].map((ok) =>
+        `<span class="h-1.5 flex-1 rounded-full ${ok ? 'bg-emerald-400' : 'bg-fuchsia-400 animate-pulse'}"></span>`
+      ).join('');
+      return;
+    }
+
     const st = STEPS[Math.min(tutStep, STEPS.length - 1)];
     G.tutZone = st.zone || null;
     G._tutBuyPrompt = (tutStep === 1);
@@ -12961,11 +13583,12 @@
     $('tutTitle').textContent = st.title;
     let desc = INPUT.isMobileUI ? st.mob : st.pc;
     if (tutStep === 3) {
-      desc += ` (Q: ${usedQ ? '✅' : '대기'} · X궁: ${usedX ? '✅' : '대기'})`;
+      desc = `[Q] ${ag.skillQ.name}: ${ag.skillQ.desc} / [X] ${ag.skillX.name}: ${ag.skillX.desc} (Q: ${usedQ ? '✅' : '대기'} · X궁: ${usedX ? '✅' : '대기'})`;
     }
     $('tutDesc').textContent = desc;
-    $('tutSkipStepBtn').classList.toggle('hidden', tutStep >= TOTAL_STEPS);
-    const respBtn = $('tutRespawnBtn');
+    if (chargeBtn) chargeBtn.classList.toggle('hidden', tutStep !== 3 && tutStep < TOTAL_STEPS);
+    if (agBtn) agBtn.classList.toggle('hidden', tutStep < 3);
+    if (skipBtn) skipBtn.classList.toggle('hidden', tutStep >= TOTAL_STEPS);
     if (respBtn) respBtn.classList.toggle('hidden', tutStep < TOTAL_STEPS);
     $('tutDots').innerHTML = [0, 1, 2, 3, 4, 5].map((i) =>
       `<span class="h-1.5 flex-1 rounded-full ${i < tutStep ? 'bg-emerald-400' : i === tutStep ? 'bg-cyan-400 animate-pulse' : 'bg-slate-700'}"></span>`
@@ -12973,12 +13596,13 @@
   }
 
   function advanceTutorial() {
-    if (tutStep >= TOTAL_STEPS) return;
+    if (tutMode !== 'basic' || tutStep >= TOTAL_STEPS) return;
     tutStep++;
     AUDIO.playKillChime(tutStep >= TOTAL_STEPS ? 3 : 1);
     const p = G.getPlayer();
     if (tutStep === 2) {
-      spawnTutorialDummies('미드 광장에 표적 2기 출현!');
+      spawnTutorialDummies('미드 광장에 표적 2기 출현! (멈춰서 사격하세요)');
+      UI.addChatMessage('시스템', '⚠️ 사격 핵심: 달리며 쏘면 탄퍼짐이 매우 큽니다! 멈추거나 [Shift] 걷기로 크로스헤어가 작아졌을 때 노란 중앙(헤드)을 노리세요.', 'system');
     } else if (tutStep === 3) {
       usedQ = false; usedX = false;
       if (p) { p.skillQCd = 0; p.ultPoints = p.ultMax; }
@@ -13010,9 +13634,10 @@
     renderTutorialHud(true);
   }
 
-  function startTutorial() {
+  function startTutorial(mode = 'basic', agentIdOverride = null) {
     AUDIO.init();
     AUDIO.stopSkinMusic();
+    closeTutorialPopups();
     if (__TP.MP && __TP.MP.role) __TP.MP.stop();
     if (__TP.hideSearch) __TP.hideSearch();
     if (__TP.closeOverlays) __TP.closeOverlays();
@@ -13026,13 +13651,17 @@
     UI.setScoreboardVisible(false);
     UI.closeChatInput();
     G.isTutorial = true;
-    tutStep = 0; lastHudKey = ''; usedQ = false; usedX = false;
+    tutMode = mode === 'agent' ? 'agent' : 'basic';
+    tutStep = 0; lastHudKey = ''; usedQ = false; usedX = false; lastMoveWarnTs = 0;
     const tb0 = $('tutorialHud'); if (tb0) tb0.classList.remove('tut-min');
     const mb0 = $('tutMinBtn'); if (mb0) mb0.textContent = '▴';
 
+    const useAgId = (agentIdOverride && DATA_AGENTS[agentIdOverride]) ? agentIdOverride : (G.selectedAgentId || 'volt');
+    const ag = DATA_AGENTS[useAgId] || DATA_AGENTS.volt;
+
     G.map = MAPS.neoArc;
     G.map.walls = G.map.walls.filter((w) => !w.temp);
-    const hm = $('hudMapName'); if (hm) hm.textContent = '훈련장 (네오 아크)';
+    const hm = $('hudMapName'); if (hm) hm.textContent = tutMode === 'agent' ? ('요원 훈련장 · ' + ag.name) : '훈련장 (네오 아크)';
     G.state = 'playing';
     G.roundNum = 1; G.allyScore = 0; G.enemyScore = 0; G.playerSide = 'attack'; G.isOvertime = false;
     G.phase = 'combat'; G.phaseTimer = 999;
@@ -13040,8 +13669,15 @@
     G.slowMoTimer = 0; G.timeScale = 1;
     G.camera.targetZoom = G.getBaseZoom(); G.camera.zoom = G.getBaseZoom();
 
-    const p = G.createAgent({ id: 'p1', name: '훈련생 (나)', isPlayer: true, team: 'ally', side: 'attack', agentId: G.selectedAgentId || 'volt', x: 1300, y: 1580 });
+    const spawnX = 1300, spawnY = tutMode === 'agent' ? 1160 : 1580;
+    const p = G.createAgent({ id: 'p1', name: '훈련생 (나)', isPlayer: true, team: 'ally', side: 'attack', agentId: useAgId, x: spawnX, y: spawnY });
     p.credits = 6000;
+    if (tutMode === 'agent') {
+      p.primary = G.makeWeaponInstance('ghostm4');
+      p.activeSlot = 'primary';
+      p.skillQCd = 0;
+      p.ultPoints = p.ultMax;
+    }
     G.agents = [p];
     G.spike = { state: 'none', carrierId: null, x: p.x, y: p.y, siteId: null, timer: 99, beepAccum: 0, plantProgress: 0, defuseProgress: 0, defuseHalfReached: false, activeInteractorId: null };
     G.camera.x = p.x; G.camera.y = p.y;
@@ -13049,14 +13685,21 @@
     UI.hideStartScreen();
     UI.hideMatchEnd();
     UI.clearChat();
-    UI.addChatMessage('시스템', '🎓 6단계 튜토리얼 훈련장에 입장했습니다! (이동·상점·헤드샷·Q/X스킬·설치·해체)', 'system');
-    UI.showRoundBanner('이동 · 상점 · 헤드샷 · 스킬 · 설치 · 해체', '🎓 튜토리얼 시작!', 2.0);
+    if (tutMode === 'agent') {
+      spawnTutorialDummies(ag.badge + ' ' + ag.name + ' (' + ag.role + ') 스킬 체험', useAgId);
+      UI.addChatMessage('시스템', `🧬 [${ag.name}] [Q] ${ag.skillQ.name}: ${ag.skillQ.desc}`, 'system');
+      UI.addChatMessage('시스템', `🧬 [${ag.name}] [X] ${ag.skillX.name}: ${ag.skillX.desc}`, 'system');
+    } else {
+      UI.addChatMessage('시스템', '🎓 6단계 기본 전술 튜토리얼 입장! (이동 · 총기특성 · 이동탄퍼짐/헤드샷 · Q/X스킬 · 설치 · 해체)', 'system');
+      UI.showRoundBanner('이동 · 총기특성 · 탄퍼짐 · 스킬 · 설치 · 해체', '🎓 튜토리얼 시작!', 2.0);
+    }
     renderTutorialHud(true);
     UI.updateHUD();
   }
 
   function exitTutorial() {
     AUDIO.stopSkinMusic();
+    closeTutorialPopups();
     G.isTutorial = false;
     G.tutZone = null;
     G._tutBuyPrompt = false;
@@ -13073,7 +13716,7 @@
   }
 
   const navTut = $('navTutorialBtn');
-  if (navTut) navTut.addEventListener('click', () => startTutorial());
+  if (navTut) navTut.addEventListener('click', () => openTutorialCenterModal('basic'));
   const tutMinBtn = $('tutMinBtn');
   if (tutMinBtn) tutMinBtn.addEventListener('click', () => {
     const box = $('tutorialHud'); if (!box) return;
@@ -13085,26 +13728,75 @@
   if (exitBtn) exitBtn.addEventListener('click', () => exitTutorial());
   const skipBtn = $('tutSkipStepBtn');
   if (skipBtn) skipBtn.addEventListener('click', () => { AUDIO.playUiClick(680); advanceTutorial(); });
+  const wepBtn = $('tutWepBtn');
+  if (wepBtn) wepBtn.addEventListener('click', () => openWeaponGuideModal());
+  const agBtn = $('tutAgentBtn');
+  if (agBtn) agBtn.addEventListener('click', () => openTutorialCenterModal('agents'));
+  const chargeBtn = $('tutChargeBtn');
+  if (chargeBtn) chargeBtn.addEventListener('click', () => {
+    if (!G.isTutorial) return;
+    const p = G.getPlayer();
+    if (p) {
+      p.skillQCd = 0; p.ultPoints = p.ultMax;
+      if (tutMode === 'agent' && p.agentId === 'medic') {
+        p.hp = 55; p.shield = 0;
+        const al = G.agents.find((a) => a.isMedicDummy);
+        if (al) { al.hp = 40; al.shield = 0; }
+      } else if (tutMode === 'agent' && p.agentId === 'valkyrie') {
+        p.hp = 50; p.shield = 0;
+      }
+    }
+    AUDIO.playSkill('overclock');
+    if (__TP.toast) __TP.toast('⚡ [Q] 스킬 쿨타임 초기화 & [X] 궁극기 100% 충전!');
+  });
   const respBtn = $('tutRespawnBtn');
   if (respBtn) respBtn.addEventListener('click', () => {
     if (!G.isTutorial) return;
     AUDIO.playUiClick(740);
     G.finisherCam = null; G.slowMoTimer = 0; G.timeScale = 1;
     const p = G.getPlayer(); if (p) { p.skillQCd = 0; p.ultPoints = p.ultMax; p.credits = 9000; }
-    spawnTutorialDummies('자유 연습 표적 2기 소환!');
+    spawnTutorialDummies('표적 재배치 완료!', tutMode === 'agent' && p ? p.agentId : null);
   });
 
   const _tutAi = G.updateAIBot;
   G.updateAIBot = function (bot, dt) {
     if (G.isTutorial && bot.isDummy) {
       bot._t = (bot._t || 0) + dt;
-      bot.vx = Math.sin(bot._t * 1.4 + (bot.id === 'tut1' ? 0 : 2)) * 55;
-      bot.vy = 0;
       const p = G.getPlayer();
+      if (bot.isMedicDummy) {
+        bot.vx = 0; bot.vy = 0;
+      } else if (bot.isSnareDummy && p) {
+        // 스네어 덫 체험: 덫이나 플레이어 쪽으로 천천히 접근
+        const tr = G.traps && G.traps[0];
+        const tx = tr ? tr.x : p.x, ty = tr ? tr.y : (p.y - 120);
+        const d = GEOM.dist(bot.x, bot.y, tx, ty);
+        if (d > 18) {
+          const ang = Math.atan2(ty - bot.y, tx - bot.x);
+          const sp = bot.slowedTimer > 0 ? 45 : 85;
+          bot.vx = Math.cos(ang) * sp; bot.vy = Math.sin(ang) * sp;
+        } else { bot.vx = 0; bot.vy = 0; }
+      } else {
+        bot.vx = Math.sin(bot._t * 1.4 + (bot.id === 'tut1' ? 0 : 2)) * 55;
+        bot.vy = 0;
+      }
       if (p) bot.angle = Math.atan2(p.y - bot.y, p.x - bot.x);
       return;
     }
     return _tutAi.apply(G, arguments);
+  };
+
+  // 이동 중 사격 시 실시간 탄퍼짐 코칭 알림
+  const _tutFire = G.fireWeapon;
+  G.fireWeapon = function (shooter) {
+    const ok = _tutFire.apply(G, arguments);
+    if (ok && G.isTutorial && tutMode === 'basic' && tutStep === 2 && shooter && shooter.isPlayer) {
+      const spd = Math.hypot(shooter.vx, shooter.vy);
+      if (spd > 130 && !shooter.walking && Date.now() - lastMoveWarnTs > 3200) {
+        lastMoveWarnTs = Date.now();
+        if (__TP.toast) __TP.toast('⚠️ 이동 중 사격은 탄퍼짐이 심합니다! 멈추거나 [Shift] 걷기 후 쏴 보세요');
+      }
+    }
+    return ok;
   };
 
   const _tbm = UI.toggleBuyMenu;
@@ -13127,7 +13819,7 @@
       const afterSig = p ? `${p.credits}|${p.primary ? p.primary.id : ''}|${p.secondary ? p.secondary.id : ''}|${p.shield}` : '';
       if (p && p.credits < 4000) p.credits = 6000;
       if ((fn === 'buyWeapon' || fn === 'buyArmor') && beforeSig !== afterSig) {
-        if (tutStep === 1) { UI.setBuyMenuVisible(false); advanceTutorial(); }
+        if (tutMode === 'basic' && tutStep === 1) { UI.setBuyMenuVisible(false); advanceTutorial(); }
       }
     };
   });
@@ -13136,10 +13828,18 @@
   G.castSkillQ = function (agent) {
     const wasReady = !!(agent && agent.skillQCd <= 0);
     const r = _cq.apply(G, arguments);
-    if (G.isTutorial && agent && agent.isPlayer && tutStep === 3 && wasReady && agent.skillQCd > 0) {
-      usedQ = true;
-      if (usedQ && usedX) advanceTutorial();
-      else renderTutorialHud(true);
+    if (G.isTutorial && agent && agent.isPlayer && wasReady && agent.skillQCd > 0) {
+      if (tutMode === 'agent' || tutStep === 3) {
+        usedQ = true;
+        if (tutMode === 'basic' && usedQ && usedX) advanceTutorial();
+        else {
+          if (tutMode === 'agent' && usedQ && usedX) {
+            AUDIO.playKillChime(3);
+            UI.showRoundBanner('Q 스킬 · X 궁극기 체험 완료!', '🧬 요원 스킬 마스터!', 2.4);
+          }
+          renderTutorialHud(true);
+        }
+      }
     }
     return r;
   };
@@ -13147,10 +13847,18 @@
   G.castSkillX = function (agent) {
     const wasReady = !!(agent && agent.ultPoints >= agent.ultMax);
     const r = _cx.apply(G, arguments);
-    if (G.isTutorial && agent && agent.isPlayer && tutStep === 3 && wasReady && agent.ultPoints === 0) {
-      usedX = true;
-      if (usedQ && usedX) advanceTutorial();
-      else renderTutorialHud(true);
+    if (G.isTutorial && agent && agent.isPlayer && wasReady && agent.ultPoints === 0) {
+      if (tutMode === 'agent' || tutStep === 3) {
+        usedX = true;
+        if (tutMode === 'basic' && usedQ && usedX) advanceTutorial();
+        else {
+          if (tutMode === 'agent' && usedQ && usedX) {
+            AUDIO.playKillChime(3);
+            UI.showRoundBanner('Q 스킬 · X 궁극기 체험 완료!', '🧬 요원 스킬 마스터!', 2.4);
+          }
+          renderTutorialHud(true);
+        }
+      }
     }
     return r;
   };
@@ -13168,22 +13876,29 @@
     G.phaseTimer = 999;
     const p = G.getPlayer();
     if (!p) return r;
-    if (p.hp < p.maxHp) p.hp = p.maxHp;
+    if (!(tutMode === 'agent' && (p.agentId === 'medic' || p.agentId === 'valkyrie')) && p.hp < p.maxHp) p.hp = p.maxHp;
     if (G.spike.state === 'planted') {
       G.spike.timer = 99;
       G.spike.beepAccum = 0;
     }
-    if (tutStep === 0 && GEOM.dist(p.x, p.y, 1300, 1210) < 95) advanceTutorial();
-    else if (tutStep === 2) {
-      const aliveDummies = G.agents.filter((a) => a.isDummy && a.alive).length;
-      if (aliveDummies === 0) advanceTutorial();
-    } else if (tutStep === 4 && G.spike.state === 'planted') {
-      advanceTutorial();
-    } else if (tutStep === 5 && G.spike.state === 'defused') {
-      advanceTutorial();
+    if (tutMode === 'basic') {
+      if (tutStep === 0 && GEOM.dist(p.x, p.y, 1300, 1210) < 95) advanceTutorial();
+      else if (tutStep === 2) {
+        const aliveDummies = G.agents.filter((a) => a.isDummy && a.alive).length;
+        if (aliveDummies === 0) advanceTutorial();
+      } else if (tutStep === 4 && G.spike.state === 'planted') {
+        advanceTutorial();
+      } else if (tutStep === 5 && G.spike.state === 'defused') {
+        advanceTutorial();
+      }
     }
     renderTutorialHud();
     return r;
+  };
+  const _origCloseOv = __TP.closeOverlays;
+  __TP.closeOverlays = () => {
+    closeTutorialPopups();
+    if (_origCloseOv) _origCloseOv();
   };
 })();
 
@@ -14082,53 +14797,20 @@ TP.closeIntro = () => { if (cur) cur.finish(false); };
   syncProfileFromAccount(null);
   if (T.refreshLeaderboard) T.refreshLeaderboard();
 
-  /* 2. 스킨 상점 모달에 [무기 스킨 / 배너 / 칭호] 탭 + 내 카드 미리보기 주입 (MutationObserver 없이 직접 훅) */
-  T.onShopRender = function (shopEl) {
-    const skinGrid = shopEl.querySelector('#skinGrid');
-    if (!skinGrid || skinGrid.dataset.tpfxReady) return;
-    skinGrid.dataset.tpfxReady = '1';
-
-    const panel = skinGrid.parentElement;
-    panel.classList.remove('max-w-2xl');
-    panel.classList.add('max-w-3xl');
-    const header = panel.firstElementChild;
-    const h2 = header && header.querySelector('h2');
-    if (h2) h2.textContent = '🎨 꾸미기 · 상점';
-
-    const layout = document.createElement('div');
-    layout.className = 'flex flex-col sm:flex-row gap-3 items-stretch';
-
-    const previewWrap = document.createElement('div');
-    previewWrap.className = 'flex flex-col items-center justify-center gap-2 p-2.5 rounded-xl bg-slate-950/75 border border-slate-700/60 shrink-0';
-    const cardHost = document.createElement('div');
-    previewWrap.appendChild(cardHost);
+  /* 2. 무기고 [🛡 배너 / 🏷 칭호] 탭에 내 프로필 카드 미리보기 + 갤러리 주입 */
+  T.onArmoryCosmeticRender = function (armEl, mode) {
+    const cardHost = armEl.querySelector('#armProfileCardHost');
+    const tierPrevSel = armEl.querySelector('#armTierPrevSel');
+    const bannerGrid = armEl.querySelector('#armBannerGrid');
+    const titleGrid = armEl.querySelector('#armTitleGrid');
+    if (!cardHost) return;
     let previewTier = '';
-    const tierPrevSel = document.createElement('select');
-    tierPrevSel.className = 'bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-200 outline-none cursor-pointer w-full';
-    tierPrevSel.innerHTML = '<option value="">🏅 내 티어 보기</option>' + FX.tiers.map(tr => '<option value="' + tr.id + '">미리보기: ' + tr.n + '</option>').join('');
-    previewWrap.appendChild(tierPrevSel);
-    const refreshCard = () => FX.card(cardHost, previewTier ? { me: true, tier: previewTier } : { me: true }, window.innerHeight < 460 ? 104 : 132);
-    tierPrevSel.onchange = () => { previewTier = tierPrevSel.value; refreshCard(); };
+    if (tierPrevSel) {
+      tierPrevSel.innerHTML = '<option value="">🏅 내 티어 보기</option>' + FX.tiers.map(tr => '<option value="' + tr.id + '">미리보기: ' + tr.n + '</option>').join('');
+    }
+    const refreshCard = () => FX.card(cardHost, previewTier ? { me: true, tier: previewTier } : { me: true }, window.innerHeight < 480 ? 104 : 132);
+    if (tierPrevSel) tierPrevSel.onchange = () => { previewTier = tierPrevSel.value; refreshCard(); };
     refreshCard();
-
-    const rightCol = document.createElement('div');
-    rightCol.className = 'flex-1 min-w-0 flex flex-col';
-
-    const tabBar = document.createElement('div');
-    tabBar.className = 'tpfx-tab-bar';
-    tabBar.innerHTML =
-      '<button type="button" class="tpfx-tab-btn" data-tab="skin">🎨 무기 스킨</button>' +
-      '<button type="button" class="tpfx-tab-btn" data-tab="banner">🛡 배너</button>' +
-      '<button type="button" class="tpfx-tab-btn" data-tab="title">🏷 칭호</button>';
-    T.stopShopPreview = () => {};
-
-    const bannerGrid = document.createElement('div');
-    bannerGrid.id = 'tpfxBannerGrid';
-    bannerGrid.className = 'grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[48vh] overflow-y-auto pr-1';
-
-    const titleGrid = document.createElement('div');
-    titleGrid.id = 'tpfxTitleGrid';
-    titleGrid.className = 'grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[48vh] overflow-y-auto pr-1';
 
     const bannerOpts = {
       onPick: () => { AUDIO.playUiClick(780); refreshCard(); },
@@ -14145,36 +14827,26 @@ TP.closeIntro = () => { if (cur) cur.finish(false); };
     };
     const titleOpts = {
       onPick: () => { AUDIO.playUiClick(780); refreshCard(); },
-      onLocked: (id) => { const tl = FX.titles[id]; T.toast && T.toast(id === 'owner' ? '👑 OWNER 칭호는 최고 관리자(admin)만 사용할 수 있습니다' : id === 'gm_staff' ? '🛡 게임 매니저(GM) 전용 칭호입니다' : id === 'partner' ? '🤝 공식 파트너(PARTNER)로 지정된 유저 전용 칭호입니다' : (tl && tl.bp) ? `🎖 배틀패스 티어 ${tl.bpTier} 달성 후 보상을 수령해 해금하세요` : id === 'beta_tester' ? '베타 테스터에게만 지급되는 전용 칭호입니다' : '해금 조건을 먼저 달성해 주세요'); }
+      onLocked: (id) => {
+        const tl = FX.titles[id];
+        T.toast && T.toast(
+          id === 'owner' ? '👑 OWNER 칭호는 최고 관리자만 사용할 수 있습니다'
+          : id === 'gm_staff' ? '🛡 게임 매니저(GM) 전용 칭호입니다'
+          : id === 'partner' ? '🤝 공식 파트너(PARTNER)로 지정된 유저 전용 칭호입니다'
+          : (tl && tl.bp) ? `🎖 배틀패스 티어 ${tl.bpTier} 달성 후 보상을 수령해 해금하세요`
+          : id === 'beta_tester' ? '베타 테스터에게만 지급되는 전용 칭호입니다'
+          : '해금 조건을 먼저 달성해 주세요'
+        );
+      }
     };
-    FX.bannerGallery(bannerGrid, bannerOpts);
-    FX.titleList(titleGrid, titleOpts);
+    if (mode === 'banner' && bannerGrid) FX.bannerGallery(bannerGrid, bannerOpts);
+    if (mode === 'title' && titleGrid) FX.titleList(titleGrid, titleOpts);
     if (T.refreshLeaderboard) T.refreshLeaderboard().then(() => {
       if (!cardHost.isConnected) return;
-      FX.bannerGallery(bannerGrid, bannerOpts);
-      FX.titleList(titleGrid, titleOpts);
+      if (mode === 'banner' && bannerGrid) FX.bannerGallery(bannerGrid, bannerOpts);
+      if (mode === 'title' && titleGrid) FX.titleList(titleGrid, titleOpts);
       refreshCard();
     });
-
-    skinGrid.before(layout);
-    rightCol.append(tabBar, skinGrid, bannerGrid, titleGrid);
-    layout.append(previewWrap, rightCol);
-
-    const setTab = (t) => {
-      if (!['skin', 'banner', 'title'].includes(t)) t = 'skin';
-      activeTab = t;
-      tabBar.querySelectorAll('.tpfx-tab-btn').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-      skinGrid.style.display = t === 'skin' ? '' : 'none';
-      bannerGrid.style.display = t === 'banner' ? '' : 'none';
-      titleGrid.style.display = t === 'title' ? '' : 'none';
-    };
-    tabBar.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-tab]');
-      if (!b) return;
-      AUDIO.playUiClick(640);
-      setTab(b.dataset.tab);
-    });
-    setTab(activeTab);
   };
 
   /* 3. 매치 시작 전 인트로 (구매 타이머 일시정지 + 멀티플레이 실제 로스터 반영) */
