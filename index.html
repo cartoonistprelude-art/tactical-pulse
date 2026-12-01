@@ -1048,7 +1048,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         <div class="w-5 h-5 sm:w-6 sm:h-6 rotate-45 rounded-[4px] bg-gradient-to-br from-cyan-400 via-sky-400 to-rose-500 shrink-0"></div>
         <div class="text-[11px] sm:text-sm font-black tracking-[0.28em] uppercase truncate">Tactical <span class="text-rose-400">Pulse</span></div>
         <span class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-black tracking-wider px-1.5 py-0.5 rounded border border-emerald-400/60 bg-emerald-500/15 text-emerald-300 shrink-0">🧪 OPEN BETA</span>
-        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.38 · 3v3</span>
+        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.39 · 3v3</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button id="tierBadge" type="button" title="경쟁 티어 & 보상 보기" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 hover:border-cyan-400/60 text-[11px] font-bold text-cyan-300 cursor-pointer transition"></button>
@@ -1065,7 +1065,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           <span class="nav-title">플레이</span><span class="nav-sub">3 VS 3 · 최대 30초 탐색</span>
         </button>
         <button id="navFpsBetaBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.048s">
-          <span class="nav-title" style="color:#22d3ee">1인칭 플레이 <span class="text-[9px] sm:text-[10px] align-middle px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-300/60 text-cyan-200 tracking-widest">BETA</span></span><span class="nav-sub">🎯 3D 1인칭 시점 · 마우스 360° 조준 · 3v3 AI 실전</span>
+          <span class="nav-title" style="color:#22d3ee">1인칭 플레이 <span class="text-[9px] sm:text-[10px] align-middle px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-300/60 text-cyan-200 tracking-widest">BETA</span></span><span class="nav-sub" id="navFpsSub">🖥️ PC 전용 · 1인칭 일반전/경쟁전 · 칼 스킨 지원</span>
         </button>
         <button id="navPremierBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.055s">
           <span class="nav-title" style="color:#fb7185">프리미어</span><span class="nav-sub" id="navPremierSub">🏆 팀 토너먼트 · 주간 일정 · 플레이오프</span>
@@ -1093,7 +1093,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         </button>
         <span id="navPartySlot" class="contents"></span>
         <button id="navPatchNotesBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.2s">
-          <span class="nav-title" style="color:#7dd3fc">패치노트</span><span class="nav-sub">BETA v0.9.38 · 🛠 1인칭·조준점·관전·설정 8종 버그 수정 및 안정화</span>
+          <span class="nav-title" style="color:#7dd3fc">패치노트</span><span class="nav-sub">BETA v0.9.39 · 🔪 발로란트 기본검 & 1인칭 칼 스킨 7종 · 1인칭 PC전용 경쟁전/프리미어 분리</span>
         </button>
         <button id="navInquiryBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.22s">
           <span class="nav-title">문의</span><span class="nav-sub" id="navInquirySub">AI 1차 응대 · 운영자 이관</span>
@@ -1133,7 +1133,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
       <aside class="lobby-side w-[clamp(176px,18vw,240px)] shrink-0 flex flex-col justify-center gap-3 p-3 sm:p-5">
         <div class="glass rounded-xl p-3">
-          <div class="text-[10px] font-black tracking-[0.25em] text-slate-400 uppercase mb-2">게임 모드</div>
+          <div class="text-[10px] font-black tracking-[0.25em] text-slate-400 uppercase mb-1.5">플레이 시점</div>
+          <div class="grid grid-cols-2 gap-1.5 mb-2">
+            <button id="style2dBtn" type="button" class="tac-btn px-1.5 py-1.5 rounded-xl border-2 cursor-pointer whitespace-nowrap text-[11px] font-black">🕹 2D 기본</button>
+            <button id="styleFpsBtn" type="button" class="tac-btn px-1.5 py-1.5 rounded-xl border-2 cursor-pointer whitespace-nowrap text-[11px] font-black">🎯 1인칭 PC</button>
+          </div>
+          <div class="text-[10px] font-black tracking-[0.25em] text-slate-400 uppercase mb-1.5">게임 모드 <span id="modeScopeTag" class="text-cyan-300">(2D)</span></div>
           <div class="grid grid-cols-2 gap-1.5">
             <button id="modeNormalBtn" type="button" class="tac-btn px-2 py-1.5 rounded-xl border-2 cursor-pointer whitespace-nowrap text-xs font-black">일반전</button>
             <button id="modeRankedBtn" type="button" class="tac-btn px-2 py-1.5 rounded-xl border-2 cursor-pointer whitespace-nowrap text-xs font-black">경쟁전</button>
@@ -2786,6 +2791,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     get fpsSens() { return SETTINGS.sens; },
     set fpsSens(v) { SETTINGS.sens = Math.round(GEOM.clamp(+v || 1.0, 0.1, 5.0) * 100) / 100; SETTINGS.save(); },
     fpsTouchLook: { active: false, id: null, lastX: 0, lastY: 0 },
+    isPcOnlyAllowed() {
+      const coarse = !!(window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches));
+      const uaMob = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+      return !this.isTouchDevice && !this.isMobileUI && !coarse && !uaMob;
+    },
     exitPointerLock() {
       try { if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock(); } catch (e) {}
       this.pointerLocked = false;
@@ -6410,8 +6420,13 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
       // 4) 12종 총기별 고유 1인칭 모델 + 자세히보기(Y) + 스펙트럼 비트 LED + 장전/꺼내기 모션
       const wep = GAME.getWeapon(viewer);
-      const skId = (GAME.getAgentSkinId ? GAME.getAgentSkinId(viewer, wep.id) : 'default') || 'default';
-      const skCol = (GAME.getAgentSkinColor ? GAME.getAgentSkinColor(viewer, wep.id) : null) || wep.def.tracerColor || '#38bdf8';
+      const knifeSk = (wep.id === 'knife' && GAME.getKnifeSkin) ? GAME.getKnifeSkin(viewer) : null;
+      const skId = wep.id === 'knife'
+        ? ((knifeSk && knifeSk.id) || 'default_knife')
+        : ((GAME.getAgentSkinId ? GAME.getAgentSkinId(viewer, wep.id) : 'default') || 'default');
+      const skCol = wep.id === 'knife'
+        ? ((knifeSk && (knifeSk.id === 'rgx_blade' ? `hsl(${(now * 160) % 360},96%,60%)` : knifeSk.color)) || '#38bdf8')
+        : ((GAME.getAgentSkinColor ? GAME.getAgentSkinColor(viewer, wep.id) : null) || wep.def.tracerColor || '#38bdf8');
       const musicSkins = ['pulse_beat', 'prism_wave', 'neo_arcade', 'cyber_rgx', 'star_idol'];
       const isMusicSkin = musicSkins.includes(skId);
       const musicOn = AUDIO.isMusicPlaying(skId);
@@ -6445,10 +6460,26 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const env = ip < 0.14 ? (ip / 0.14) : (ip > 0.86 ? (1 - ip) / 0.14 : 1);
         const ease = env * env * (3 - 2 * env);
         if (wep.id === 'knife') {
-          // 발로란트/카스 카람빗 핑거링 연속 스핀 자세히보기!
-          inspX = -w * 0.14 * ease;
-          inspY = -h * 0.11 * ease;
-          inspSpin = ip * Math.PI * 6;
+          const kAnim = (knifeSk && knifeSk.inspectStyle) || 'default';
+          inspX = -w * 0.13 * ease;
+          inspY = -h * 0.10 * ease;
+          if (kAnim === 'karambit') {
+            inspSpin = ip * Math.PI * 6;
+          } else if (kAnim === 'kunai') {
+            inspSpin = ip * Math.PI * 8;
+            inspY -= Math.sin(ip * Math.PI * 4) * 14 * ease;
+          } else if (kAnim === 'butterfly') {
+            inspRot = Math.sin(ip * Math.PI * 6) * 0.65 * ease;
+            inspScaleX = Math.cos(ip * Math.PI * 6) >= 0 ? (0.45 + 0.55 * Math.abs(Math.cos(ip * Math.PI * 6))) : -(0.45 + 0.55 * Math.abs(Math.cos(ip * Math.PI * 6)));
+          } else if (kAnim === 'katana' || kAnim === 'sword') {
+            inspX = -w * 0.17 * ease;
+            inspY = -h * 0.12 * ease;
+            inspRot = 0.42 * ease + Math.sin(ip * Math.PI * 2) * 0.14 * ease;
+            inspScaleX = 1 - Math.sin(ip * Math.PI) * 0.12 * ease;
+          } else {
+            inspRot = 0.36 * ease + Math.sin(ip * Math.PI * 2.4) * 0.24 * ease;
+            inspScaleX = 1 - Math.abs(Math.sin(ip * Math.PI * 2)) * 0.18 * ease;
+          }
         } else if (wep.id === 'eagle50') {
           // 셰리프/데글 스타일 360° 권총 돌리기 후 측면 감상!
           inspX = -w * 0.12 * ease;
@@ -6550,10 +6581,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       // Knife Slash Arc Trail Effect across center-right screen!
       if (wep.id === 'knife' && knArc > 0.08) {
         const ka = GAME.fpsKnifeAnim;
+        const trailCol = ka.backstab ? '#fde047' : ((knifeSk && knifeSk.id !== 'default_knife') ? skCol : '#cbd5e1');
         ctx.save();
         ctx.globalAlpha = knArc * (SETTINGS.eyeComfort ? 0.55 : 0.82);
-        ctx.strokeStyle = ka.backstab ? '#fde047' : agCol;
-        ctx.shadowColor = ka.backstab ? '#f59e0b' : agCol;
+        ctx.strokeStyle = trailCol;
+        ctx.shadowColor = ka.backstab ? '#f59e0b' : trailCol;
         ctx.shadowBlur = 16;
         ctx.lineWidth = ka.heavy ? 9 * knArc : 5.5 * knArc;
         ctx.lineCap = 'round';
@@ -6578,7 +6610,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const a = ip < 0.12 ? ip / 0.12 : (ip > 0.85 ? (1 - ip) / 0.15 : 1);
         ctx.save();
         ctx.globalAlpha = a * 0.92;
-        const txt = (ins.musicMode ? '🎵 ' : '🔍 ') + wep.def.name + ' · ' + wep.def.type;
+        const kNm = (wep.id === 'knife' && knifeSk) ? (knifeSk.name + ' · ' + knifeSk.sub) : (wep.def.name + ' · ' + wep.def.type);
+        const txt = (ins.musicMode ? '🎵 ' : (wep.id === 'knife' ? '🔪 ' : '🔍 ')) + kNm;
         ctx.font = '900 13px Noto Sans KR, sans-serif';
         const tw = ctx.measureText(txt).width + 26;
         const bx = w * 0.5 - tw * 0.5, by = h - 108;
@@ -6655,42 +6688,127 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       let muzzle = { x: -165, y: -195 };
 
       if (wid === 'knife') {
-        // 택티컬 카람빗 나이프 (발로란트/카스 감성: 곡선 흑강 칼날 + 발광 엣지 + 핑거링 + 카본 그립)
-        drawRightArm(22, -48);
-        // Finger ring at pommel
-        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 6;
-        ctx.beginPath(); ctx.arc(46, -24, 15, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = agCol; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(46, -24, 15, 0, Math.PI * 2); ctx.stroke();
-        // Ergonomic curved carbon handle
-        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.moveTo(36, -34); ctx.quadraticCurveTo(-4, -56, -24, -92);
-        ctx.lineTo(-4, -106); ctx.quadraticCurveTo(18, -72, 48, -46);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Grip rivets
-        ctx.fillStyle = agCol;
-        ctx.beginPath(); ctx.arc(16, -60, 3.2, 0, Math.PI * 2); ctx.arc(2, -78, 3.2, 0, Math.PI * 2); ctx.fill();
-        // Curved Karambit Obsidian Steel Blade
-        const bladeG = ctx.createLinearGradient(-130, -210, 0, -90);
-        bladeG.addColorStop(0, '#f8fafc');
-        bladeG.addColorStop(0.32, '#94a3b8');
-        bladeG.addColorStop(0.7, '#1e293b');
-        bladeG.addColorStop(1, '#090f1d');
-        ctx.fillStyle = bladeG; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.moveTo(-22, -92);
-        ctx.quadraticCurveTo(-78, -142, -138, -172);
-        ctx.quadraticCurveTo(-84, -196, -2, -104);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Glowing tactical energy edge along inner blade curve
-        ctx.save();
-        ctx.strokeStyle = agCol; ctx.shadowColor = agCol; ctx.shadowBlur = 14; ctx.lineWidth = 3.2;
-        ctx.beginPath();
-        ctx.moveTo(-18, -98); ctx.quadraticCurveTo(-74, -145, -134, -171);
-        ctx.stroke();
-        ctx.restore();
-        return { x: -136, y: -172 };
+        drawRightArm(22, -46);
+        const ks = skId || 'default_knife';
+        if (ks === 'karambit_phantom') {
+          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.arc(46, -24, 15, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = skCol; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(46, -24, 15, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(36, -34); ctx.quadraticCurveTo(-4, -56, -24, -92);
+          ctx.lineTo(-4, -106); ctx.quadraticCurveTo(18, -72, 48, -46);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = skCol;
+          ctx.beginPath(); ctx.arc(16, -60, 3.2, 0, Math.PI * 2); ctx.arc(2, -78, 3.2, 0, Math.PI * 2); ctx.fill();
+          const bG = ctx.createLinearGradient(-136, -190, 0, -90);
+          bG.addColorStop(0, '#f8fafc'); bG.addColorStop(0.35, '#94a3b8'); bG.addColorStop(0.75, '#1e293b'); bG.addColorStop(1, '#090f1d');
+          ctx.fillStyle = bG; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(-22, -92); ctx.quadraticCurveTo(-78, -142, -138, -172);
+          ctx.quadraticCurveTo(-84, -196, -2, -104); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.save(); ctx.strokeStyle = skCol; ctx.shadowColor = skCol; ctx.shadowBlur = 15; ctx.lineWidth = 3.2;
+          ctx.beginPath(); ctx.moveTo(-18, -98); ctx.quadraticCurveTo(-74, -145, -134, -171); ctx.stroke(); ctx.restore();
+          return { x: -136, y: -172 };
+        } else if (ks === 'butterfly_balisong') {
+          const flip = Math.sin(now * 6) * 4;
+          ctx.fillStyle = '#1e293b'; ctx.strokeStyle = skCol; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(42, -26); ctx.lineTo(-14, -84); ctx.lineTo(-2, -96); ctx.lineTo(54, -38); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(24, -16 + flip * 0.4); ctx.lineTo(-28, -74); ctx.lineTo(-18, -84); ctx.lineTo(34, -26 + flip * 0.4); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#090f1d';
+          [0, 1, 2].forEach((i) => { ctx.beginPath(); ctx.arc(28 - i * 14, -42 - i * 14, 2.8, 0, Math.PI * 2); ctx.fill(); });
+          const bG = ctx.createLinearGradient(-150, -210, -10, -85);
+          bG.addColorStop(0, '#ffffff'); bG.addColorStop(0.45, skCol); bG.addColorStop(1, '#1e293b');
+          ctx.fillStyle = bG; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(-16, -86); ctx.lineTo(-148, -204); ctx.lineTo(-132, -212); ctx.lineTo(-42, -138); ctx.lineTo(-4, -98); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.save(); ctx.strokeStyle = skCol; ctx.shadowColor = skCol; ctx.shadowBlur = 14; ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.moveTo(-14, -88); ctx.lineTo(-145, -203); ctx.stroke(); ctx.restore();
+          return { x: -146, y: -206 };
+        } else if (ks === 'storm_kunai') {
+          ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.arc(46, -24, 14, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(35, -35); ctx.lineTo(-12, -82); ctx.lineTo(0, -94); ctx.lineTo(47, -47); ctx.closePath(); ctx.fill(); ctx.stroke();
+          const bG = ctx.createLinearGradient(-145, -205, -8, -80);
+          bG.addColorStop(0, '#e0f2fe'); bG.addColorStop(0.45, '#38bdf8'); bG.addColorStop(1, '#0c4a6e');
+          ctx.fillStyle = bG; ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(-6, -88); ctx.lineTo(-54, -96); ctx.lineTo(-148, -208); ctx.lineTo(-34, -124); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.save(); ctx.strokeStyle = '#ffffff'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 16; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(-12, -92); ctx.lineTo(-144, -205); ctx.stroke(); ctx.restore();
+          return { x: -148, y: -208 };
+        } else if (ks === 'oni_katana') {
+          ctx.fillStyle = '#1f0c14'; ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(46, -22); ctx.lineTo(-12, -78); ctx.lineTo(2, -92); ctx.lineTo(60, -36); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#fda4af'; ctx.lineWidth = 1.6;
+          for (let i = 0; i < 4; i++) { const k = i * 12; ctx.beginPath(); ctx.moveTo(38 - k, -32 - k); ctx.lineTo(48 - k, -42 - k); ctx.stroke(); }
+          ctx.fillStyle = '#fbbf24'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(-7, -86, 18, 8, -0.78, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          const bG = ctx.createLinearGradient(-192, -252, -8, -86);
+          bG.addColorStop(0, '#fff1f2'); bG.addColorStop(0.38, '#fda4af'); bG.addColorStop(0.75, '#334155'); bG.addColorStop(1, '#0f172a');
+          ctx.fillStyle = bG; ctx.strokeStyle = '#fecdd3'; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(-14, -84); ctx.quadraticCurveTo(-102, -162, -196, -248);
+          ctx.lineTo(-186, -256); ctx.quadraticCurveTo(-92, -178, 0, -96); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.save(); ctx.strokeStyle = '#fb7185'; ctx.shadowColor = '#f43f5e'; ctx.shadowBlur = 18; ctx.lineWidth = 3.4;
+          ctx.beginPath(); ctx.moveTo(-14, -86); ctx.quadraticCurveTo(-102, -164, -194, -248); ctx.stroke(); ctx.restore();
+          return { x: -194, y: -250 };
+        } else if (ks === 'rgx_blade') {
+          const rgbCol = `hsl(${(now * 170 + roundKills * 45) % 360}, 98%, 60%)`;
+          ctx.fillStyle = '#090d1a'; ctx.strokeStyle = rgbCol; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(42, -26); ctx.lineTo(-14, -82); ctx.lineTo(4, -98); ctx.lineTo(58, -42); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.88)'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(-16, -82); ctx.lineTo(-164, -222); ctx.lineTo(-140, -230); ctx.lineTo(4, -98); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.save(); ctx.strokeStyle = rgbCol; ctx.shadowColor = rgbCol; ctx.shadowBlur = 20; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(-10, -90); ctx.lineTo(-152, -222); ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          for (let i = 0; i < 4; i++) { ctx.fillRect(-30 - i * 28, -110 - i * 26, 7, 7); }
+          ctx.restore();
+          return { x: -162, y: -224 };
+        } else if (ks === 'crown_sword') {
+          ctx.fillStyle = '#451a03'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(46, -20); ctx.lineTo(-10, -76); ctx.lineTo(6, -92); ctx.lineTo(60, -36); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#f43f5e'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(52, -28, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(-30, -68); ctx.lineTo(-6, -84); ctx.lineTo(18, -112); ctx.lineTo(24, -104); ctx.lineTo(4, -76); ctx.lineTo(-22, -60);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          const bG = ctx.createLinearGradient(-192, -256, -4, -84);
+          bG.addColorStop(0, '#ffffff'); bG.addColorStop(0.32, '#fef08a'); bG.addColorStop(0.68, '#f59e0b'); bG.addColorStop(1, '#78350f');
+          ctx.fillStyle = bG; ctx.strokeStyle = '#fef9c3'; ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(-16, -80); ctx.lineTo(-174, -230); ctx.lineTo(-194, -254); ctx.lineTo(-162, -242); ctx.lineTo(6, -96);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.save(); ctx.strokeStyle = '#fde047'; ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 22; ctx.lineWidth = 3.2;
+          ctx.beginPath(); ctx.moveTo(-6, -88); ctx.lineTo(-188, -248); ctx.stroke(); ctx.restore();
+          return { x: -192, y: -252 };
+        } else {
+          // 발로란트 기본 택티컬 나이프 (직선형 흑강 탄토 전투검 + 톱니 등날 + 각진 전술 가드 + 레드 포인트 그립)
+          ctx.fillStyle = '#334155'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(46, -24); ctx.lineTo(56, -34); ctx.lineTo(42, -46); ctx.lineTo(32, -36); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#111827'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(36, -34); ctx.lineTo(-10, -78); ctx.lineTo(6, -94); ctx.lineTo(50, -48); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(34, -44); ctx.lineTo(4, -74); ctx.stroke();
+          ctx.fillStyle = '#94a3b8';
+          ctx.beginPath(); ctx.arc(28, -50, 2.6, 0, Math.PI * 2); ctx.arc(10, -68, 2.6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(-22, -74); ctx.lineTo(-8, -88); ctx.lineTo(14, -106); ctx.lineTo(20, -98); ctx.lineTo(-14, -66); ctx.closePath(); ctx.fill(); ctx.stroke();
+          const bG = ctx.createLinearGradient(-158, -218, -6, -86);
+          bG.addColorStop(0, '#e2e8f0'); bG.addColorStop(0.28, '#64748b'); bG.addColorStop(0.62, '#1e293b'); bG.addColorStop(1, '#090f1d');
+          ctx.fillStyle = bG; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.3;
+          ctx.beginPath();
+          ctx.moveTo(-14, -84); ctx.lineTo(-124, -184); ctx.lineTo(-158, -214); ctx.lineTo(-114, -196); ctx.lineTo(-82, -168);
+          ctx.lineTo(-76, -166); ctx.lineTo(-70, -158); ctx.lineTo(-64, -156); ctx.lineTo(-56, -146);
+          ctx.lineTo(2, -96); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(-16, -86); ctx.lineTo(-124, -184); ctx.lineTo(-156, -212); ctx.stroke();
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.72)'; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.moveTo(-24, -104); ctx.lineTo(-96, -170); ctx.stroke();
+          return { x: -158, y: -214 };
+        }
       } else if (wid === 'spark9') {
         // 스파크-9 (클래식/글록 스타일): 슬림 사각 슬라이드 + 트리튬 3점 가늠쇠
         drawRightArm(28, -50);
@@ -9514,8 +9632,37 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         }
         T.GAME.startMatch(T.GAME.selectedAgentId);
       };
+      const launchFpsMatch = () => {
+        if (!INPUT.isPcOnlyAllowed()) {
+          __TP.toast && __TP.toast('🖥️ 1인칭 모드는 PC(마우스·키보드)에서만 플레이할 수 있습니다!');
+          return;
+        }
+        if (__TP.isLoggedIn && !__TP.isLoggedIn()) {
+          __TP.toast && __TP.toast('로그인 후 1인칭(BETA)을 플레이할 수 있습니다');
+          __TP.openAuth && __TP.openAuth();
+          return;
+        }
+        const metaNow = __TP.META ? __TP.META.get() : null;
+        if (metaNow && metaNow.mode === 'ranked') {
+          const sb = (__TP && __TP.getSoftBan) ? __TP.getSoftBan() : null;
+          if (sb && sb.active && sb.ranked) {
+            __TP.toast && __TP.toast('🏆 경쟁전 제한(소프트밴) 적용 중이라 1인칭 일반전으로 시작합니다');
+            __TP.META.apply({ mode: 'normal' });
+          }
+        }
+        if (__TP.leaveRoom) __TP.leaveRoom();
+        GAME.premierMatch = null;
+        GAME.fpsMode = true;
+        INPUT.isMobileUI = false;
+        INPUT.syncMobileVisibility();
+        const isRk = !!(__TP.META && __TP.META.get().mode === 'ranked');
+        __TP.toast && __TP.toast(isRk ? '🎯⚔ 1인칭 경쟁전 시작! 화면을 클릭해 시점을 잠그세요' : '🎯 1인칭 일반전(BETA) 시작! 화면을 클릭해 시점을 잠그세요');
+        __TP.realStart();
+      };
       document.getElementById('startMatchBtn').addEventListener('click', () => {
         try {
+          const ps = (__TP.META && __TP.META.get().playStyle) || '2d';
+          if (ps === 'fps') { launchFpsMatch(); return; }
           GAME.fpsMode = false;
           INPUT.exitPointerLock();
           if (__TP.onPlay) __TP.onPlay(); else __TP.realStart();
@@ -9525,16 +9672,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (fpsNavBtn) fpsNavBtn.addEventListener('click', () => {
         try {
           AUDIO.init(); AUDIO.playUiClick(740);
-          if (__TP.isLoggedIn && !__TP.isLoggedIn()) {
-            __TP.toast && __TP.toast('로그인 후 1인칭(BETA)을 플레이할 수 있습니다');
-            __TP.openAuth && __TP.openAuth();
+          if (!INPUT.isPcOnlyAllowed()) {
+            __TP.toast && __TP.toast('🖥️ 1인칭 모드는 PC(마우스·키보드)에서만 플레이할 수 있습니다!');
             return;
           }
-          if (__TP.leaveRoom) __TP.leaveRoom();
-          GAME.premierMatch = null;
-          GAME.fpsMode = true;
-          __TP.toast && __TP.toast('🎯 1인칭 플레이(BETA) 시작! 화면을 클릭해 시점을 잠그세요');
-          __TP.realStart();
+          if (__TP.META && __TP.META.setPlayStyle) __TP.META.setPlayStyle('fps');
+          launchFpsMatch();
         } catch (err) { console.error(err); __TP.toast && __TP.toast('1인칭 시작 오류: ' + err.message); }
       });
       document.getElementById('rematchBtn').addEventListener('click', () => {
@@ -9548,6 +9691,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       });
       document.getElementById('backToLobbyBtn').addEventListener('click', () => {
         const wasPremier = !!GAME.premierMatch;
+        const wasPremierLeague = (GAME.premierMatch && GAME.premierMatch.isFps) ? 'fps' : '2d';
         const pmTabAfter = (GAME.premierMatch && GAME.premierMatch.kind === 'playoff') ? 'playoff' : 'schedule';
         GAME.premierMatch = null;
         GAME.fpsMode = false;
@@ -9569,7 +9713,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         GAME.state = 'menu';
         if (wasPremier && __TP && __TP.openPremier) {
           if (inParty && __TP.resetPartyToWaiting) __TP.resetPartyToWaiting();
-          __TP.openPremier(pmTabAfter);
+          __TP.openPremier(pmTabAfter, wasPremierLeague);
         } else if (inParty && __TP && __TP.returnToParty) {
           __TP.returnToParty();
         }
@@ -9625,6 +9769,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           : '🔇<span class="util-btn-label ml-1">음소거</span>';
       });
       document.getElementById('toggleMobileUIBtn').addEventListener('click', () => {
+        if (GAME.fpsMode) {
+          __TP.toast && __TP.toast('🖥️ 1인칭 모드는 PC 전용이라 터치 UI로 전환할 수 없습니다');
+          return;
+        }
         INPUT.isMobileUI = !INPUT.isMobileUI;
         INPUT.syncMobileVisibility();
       });
@@ -10638,6 +10786,17 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     BP_CHALLENGES.forEach(c => Object.freeze(c)); Object.freeze(BP_CHALLENGES);
     Object.freeze(TIERS); Object.freeze(TIER_COLS); SKINS.forEach(k => Object.freeze(k)); Object.freeze(SKINS);
     const KEY = 'tp3_save_v1';
+    const KNIFE_SKINS = [
+      { id: 'default_knife',      name: '택티컬 나이프',       sub: '발로란트 기본 직선형 전투검',        rar: '기본', cost: 0,    color: '#cbd5e1', color2: '#f43f5e', inspectStyle: 'default',   desc: '발로란트 기본 전투검 스타일 · 직선형 흑강 탄토 블레이드와 톱니 등날' },
+      { id: 'karambit_phantom',   name: '팬텀 카람빗',         sub: '곡선 흑강 카람빗 · 핑거링 스핀',     rar: '에픽', cost: 1400, color: '#38bdf8', color2: '#0284c7', inspectStyle: 'karambit',  desc: 'Y 자세히보기 시 핑거링 고속 연속 스핀 · 네온 블루 베기 궤적' },
+      { id: 'storm_kunai',        name: '스톰 쿠나이',         sub: '수풍 양날 쿠나이 · 링 트윌 회전',    rar: '에픽', cost: 1600, color: '#7dd3fc', color2: '#0ea5e9', inspectStyle: 'kunai',     desc: 'Y 자세히보기 시 고속 링 트윌 회전 · 청량한 바람 베기 궤적' },
+      { id: 'butterfly_balisong', name: '발리송 버터플라이',   sub: '듀얼 핸들 플립 나이프',              rar: '에픽', cost: 1800, color: '#f472b6', color2: '#a855f7', inspectStyle: 'butterfly', desc: 'Y 자세히보기 시 좌우 듀얼 핸들 플립 트릭 · 네온 핑크 베기 궤적' },
+      { id: 'oni_katana',         name: '오니 카타나',         sub: '동양 벚꽃 장검 · 붉은 검기 오라',    rar: '전설', cost: 2000, color: '#fb7185', color2: '#f43f5e', inspectStyle: 'katana',    desc: '긴 카타나 장검과 황금 코등이 · 붉은 검기 베기 궤적' },
+      { id: 'rgx_blade',          name: 'RGB 사이버 블레이드', sub: '반응형 무지개 LED 테크 블레이드',    rar: '전설', cost: 2400, color: '#22c55e', color2: '#a855f7', inspectStyle: 'default',   desc: '시간과 라운드 킬 수에 따라 RGB 코어 색상이 실시간 변화!' },
+      { id: 'crown_sword',        name: '임페리얼 크라운 소드',sub: '황금 십자가드 다이아몬드 성검',      rar: '신화', cost: 2800, color: '#fde047', color2: '#f59e0b', inspectStyle: 'sword',     desc: '날개형 황금 가드와 백금·황금 양날 대검 · 눈부신 황금 베기 궤적' }
+    ];
+    KNIFE_SKINS.forEach(k => Object.freeze(k)); Object.freeze(KNIFE_SKINS);
+
     const FINISHERS = [
       { id: 'auto',            name: '스킨 기본 피니셔', rar: '기본', cost: 0,    col: '#38bdf8', grad: 'linear-gradient(90deg,#0f172a,#38bdf8,#22d3ee,#0f172a)', desc: '장착한 무기 스킨의 전용 피니셔 자동 발동' },
       { id: 'fin_singularity', name: '🌌 블랙홀 특이점', rar: '전설', cost: 2200, col: '#a855f7', grad: 'linear-gradient(90deg,#05010a,#7e22ce,#c084fc,#22d3ee,#05010a)', desc: '우주 암전 · 중력 렌즈 별빛 흡수 → 초중력 대폭발' },
@@ -10677,10 +10836,14 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     ];
     ACHIEVEMENTS.forEach(a => Object.freeze(a)); Object.freeze(ACHIEVEMENTS);
     const DEFAULT_ACH_STATS = () => ({ plants: 0, defuses: 0, pings: 0, winStreak: 0, maxStreak: 0, mvpCount: 0 });
-    let S = { coins: 0, rp: 0, bpXp: 0, bpClaimed: [], tierClaimed: [], achClaimed: [], achStats: DEFAULT_ACH_STATS(), bpPremium: false, bpChClaimed: [], tutDone: false, owned: ['default'], skin: 'default', weaponSkins: {}, ownedFinishers: ['auto'], finisher: 'auto', mode: 'normal', wins: 0, matches: 0, premierTeamId: '', premierWins: 0, premierPlayoffs: 0, premierTitles: 0 };
+    let S = { coins: 0, rp: 0, fpsRp: 0, fpsWins: 0, fpsMatches: 0, playStyle: '2d', bpXp: 0, bpClaimed: [], tierClaimed: [], achClaimed: [], achStats: DEFAULT_ACH_STATS(), bpPremium: false, bpChClaimed: [], tutDone: false, owned: ['default'], skin: 'default', weaponSkins: {}, ownedKnives: ['default_knife'], knifeSkin: 'default_knife', ownedFinishers: ['auto'], finisher: 'auto', mode: 'normal', wins: 0, matches: 0, premierTeamId: '', premierTeamIdFps: '', premierWins: 0, premierPlayoffs: 0, premierTitles: 0 };
     const sanitizeMeta = (target) => {
       target.coins = Number.isFinite(+target.coins) ? Math.max(0, Math.floor(+target.coins)) : 0;
       target.rp = Number.isFinite(+target.rp) ? Math.max(0, Math.floor(+target.rp)) : 0;
+      target.fpsRp = Number.isFinite(+target.fpsRp) ? Math.max(0, Math.floor(+target.fpsRp)) : 0;
+      target.fpsWins = Number.isFinite(+target.fpsWins) ? Math.max(0, Math.floor(+target.fpsWins)) : 0;
+      target.fpsMatches = Number.isFinite(+target.fpsMatches) ? Math.max(0, Math.floor(+target.fpsMatches)) : 0;
+      target.playStyle = (target.playStyle === 'fps' && INPUT.isPcOnlyAllowed()) ? 'fps' : '2d';
       target.bpXp = Number.isFinite(+target.bpXp) ? Math.max(0, Math.min(BP_MAX_TIER * BP_STEP, Math.floor(+target.bpXp))) : 0;
       target.bpClaimed = Array.isArray(target.bpClaimed) ? Array.from(new Set(target.bpClaimed.map(x => parseInt(x, 10)).filter(n => n >= 1 && n <= BP_MAX_TIER))) : [];
       target.tierClaimed = Array.isArray(target.tierClaimed) ? Array.from(new Set(target.tierClaimed.map(x => parseInt(x, 10)).filter(n => n >= 0 && n <= 7))) : [];
@@ -10696,6 +10859,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       target.wins = Number.isFinite(+target.wins) ? Math.max(0, Math.floor(+target.wins)) : 0;
       target.matches = Number.isFinite(+target.matches) ? Math.max(0, Math.floor(+target.matches)) : 0;
       target.premierTeamId = typeof target.premierTeamId === 'string' ? target.premierTeamId.trim().toUpperCase().slice(0, 8) : '';
+      target.premierTeamIdFps = typeof target.premierTeamIdFps === 'string' ? target.premierTeamIdFps.trim().toUpperCase().slice(0, 8) : '';
       target.premierWins = Number.isFinite(+target.premierWins) ? Math.max(0, Math.floor(+target.premierWins)) : 0;
       target.premierPlayoffs = Number.isFinite(+target.premierPlayoffs) ? Math.max(0, Math.floor(+target.premierPlayoffs)) : 0;
       target.premierTitles = Number.isFinite(+target.premierTitles) ? Math.max(0, Math.floor(+target.premierTitles)) : 0;
@@ -10706,6 +10870,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (typeof target.skin !== 'string' || !target.skin || (target.skin !== 'default' && !target.owned.includes(target.skin))) target.skin = 'default';
       if (!target.weaponSkins || typeof target.weaponSkins !== 'object') target.weaponSkins = {};
       Object.keys(target.weaponSkins).forEach((wid) => { if (target.weaponSkins[wid] === 'champions2021') target.weaponSkins[wid] = 'serveropen2026'; });
+      if (!Array.isArray(target.ownedKnives)) target.ownedKnives = ['default_knife'];
+      target.ownedKnives = Array.from(new Set(target.ownedKnives.filter((x) => KNIFE_SKINS.some((k) => k.id === x))));
+      if (!target.ownedKnives.includes('default_knife')) target.ownedKnives.unshift('default_knife');
+      if (typeof target.knifeSkin !== 'string' || !target.ownedKnives.includes(target.knifeSkin)) target.knifeSkin = 'default_knife';
       if (!Array.isArray(target.ownedFinishers)) target.ownedFinishers = ['auto'];
       target.ownedFinishers.forEach((fid) => {
         if (typeof fid === 'string' && fid.startsWith('fin_') && !target.owned.includes(fid)) target.owned.push(fid);
@@ -10716,8 +10884,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     };
     try { const r = localStorage.getItem(KEY); if (r) Object.assign(S, JSON.parse(r)); } catch (e) {}
     sanitizeMeta(S);
-    let _shCoins = S.coins, _shRp = S.rp, _shBp = S.bpXp;
-    const syncShadow = () => { _shCoins = S.coins; _shRp = S.rp; _shBp = S.bpXp; };
+    let _shCoins = S.coins, _shRp = S.rp, _shFpsRp = S.fpsRp, _shBp = S.bpXp;
+    const syncShadow = () => { _shCoins = S.coins; _shRp = S.rp; _shFpsRp = S.fpsRp; _shBp = S.bpXp; };
     const bpTier = () => Math.min(BP_MAX_TIER, Math.floor((S.bpXp || 0) / BP_STEP));
     const canClaimBpTier = (r) => !!(r && (S.bpXp || 0) >= r.xp && (r.free || S.bpPremium) && !S.bpClaimed.includes(r.tier));
     const isEverChampNow = () => !!(
@@ -10792,6 +10960,26 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (TPFX && TPFX.rank && TPFX.profile && TPFX.rank.isChamp(TPFX.profile.data.id)) return 7;
       return Math.min(6, Math.floor(S.rp / 100));
     };
+    const fpsTier = () => {
+      const lb = __TP.LB;
+      const acct = __TP.getAccount ? __TP.getAccount() : null;
+      if (S.fpsRp >= 600 && lb && Array.isArray(lb.fpsChamps) && acct && lb.fpsChamps.includes(acct.uid)) return 7;
+      return Math.min(6, Math.floor((S.fpsRp || 0) / 100));
+    };
+    const knifeSkinById = (id) => KNIFE_SKINS.find(x => x.id === id) || KNIFE_SKINS[0];
+    const currentKnifeSkin = () => {
+      const k = knifeSkinById(S.knifeSkin);
+      return (k.id === 'default_knife' || S.ownedKnives.includes(k.id)) ? k : KNIFE_SKINS[0];
+    };
+    const setPlayStyle = (ps) => {
+      if (ps === 'fps' && !INPUT.isPcOnlyAllowed()) {
+        __TP.toast && __TP.toast('🖥️ 1인칭 모드는 PC(마우스·키보드)에서만 플레이할 수 있습니다!');
+        S.playStyle = '2d';
+      } else {
+        S.playStyle = (ps === 'fps') ? 'fps' : '2d';
+      }
+      save(); refresh();
+    };
     const calcWinRate = (wins, matches) => {
       const m = Math.max(0, Math.floor(+matches || 0));
       const w = Math.max(0, Math.min(m, Math.floor(+wins || 0)));
@@ -10842,6 +11030,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     };
     const $ = (id) => document.getElementById(id);
     GAME.aiReactMult = 1; GAME.aiAimMult = 1; GAME.aiAimErr = 0; GAME.aiSpreadAdd = 0; GAME.aiFireCdMult = 1; GAME.aiDetectRange = 880; GAME.aiSkillChance = 1; GAME.aiStrafeMult = 1; GAME.aiCritBonus = 0; GAME.aiRecoilMult = 1; GAME.aiTier = 0; GAME.matchMode = 'normal';
+    GAME.getKnifeSkin = (agent) => (agent && !agent.isPlayer) ? KNIFE_SKINS[0] : currentKnifeSkin();
+    GAME.getKnifeSkinId = (agent) => GAME.getKnifeSkin(agent).id;
     GAME.getWeaponSkin = (weaponId) => skinForWeapon(weaponId);
     GAME.getSkinColor = (weaponId) => {
       const wid = weaponId || (GAME.getPlayer() && GAME.getWeapon(GAME.getPlayer()) && GAME.getWeapon(GAME.getPlayer()).id);
@@ -10863,12 +11053,30 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     GAME.getAgentFinisherId = (agent, weaponId) => GAME.getAgentSkinId(agent, weaponId);
 
     function refresh() {
+      if (S.playStyle === 'fps' && !INPUT.isPcOnlyAllowed()) S.playStyle = '2d';
+      const isFpsStyle = S.playStyle === 'fps';
+      const pcOk = INPUT.isPcOnlyAllowed();
       const on = 'bg-cyan-600 border-cyan-300 text-white', off = 'bg-slate-900 border-slate-700 text-slate-300';
+      const onFps = 'bg-sky-600 border-cyan-300 text-white shadow', offPc = 'bg-slate-950 border-slate-800 text-slate-500 opacity-65';
+      const b2d = $('style2dBtn'), bFps = $('styleFpsBtn');
+      if (b2d) b2d.className = 'tac-btn px-1.5 py-1.5 rounded-xl border-2 cursor-pointer whitespace-nowrap text-[11px] font-black ' + (!isFpsStyle ? on : off);
+      if (bFps) {
+        bFps.className = 'tac-btn px-1.5 py-1.5 rounded-xl border-2 whitespace-nowrap text-[11px] font-black ' + (isFpsStyle ? onFps : (pcOk ? off + ' cursor-pointer' : offPc + ' cursor-not-allowed'));
+        bFps.textContent = pcOk ? '🎯 1인칭 PC' : '🔒 1인칭(PC)';
+      }
+      const mTag = $('modeScopeTag');
+      if (mTag) { mTag.textContent = isFpsStyle ? '(1인칭 PC)' : '(2D 기본)'; mTag.style.color = isFpsStyle ? '#22d3ee' : '#cbd5e1'; }
+      const navFpsSub = $('navFpsSub');
+      if (navFpsSub) navFpsSub.textContent = pcOk
+        ? `🖥️ PC 전용 · ${S.mode === 'ranked' ? '1인칭 경쟁전' : '1인칭 일반전'} (${TIERS[fpsTier()]} ${S.fpsRp || 0}RP)`
+        : '🔒 PC(마우스·키보드) 전용 모드';
       $('modeNormalBtn').className = 'tac-btn px-2 py-1.5 rounded-xl border-2 cursor-pointer whitespace-nowrap text-xs font-black ' + (S.mode === 'normal' ? on : off);
       $('modeRankedBtn').className = 'tac-btn px-2 py-1.5 rounded-xl border-2 cursor-pointer whitespace-nowrap text-xs font-black ' + (S.mode === 'ranked' ? on : off);
-      const t = tier(), tb = $('tierBadge');
-      tb.textContent = t === 7 ? `👑 챔피언 ${S.rp}RP` : t === 6 ? `🏅 그랜드마스터 ${S.rp}RP` : `🏅 ${TIERS[t]} ${S.rp % 100}/100`;
-      tb.style.color = TIER_COLS[t];
+      const t = tier(), ft = fpsTier(), tb = $('tierBadge');
+      const dispT = isFpsStyle ? ft : t, dispRp = isFpsStyle ? (S.fpsRp || 0) : S.rp;
+      const pfx = isFpsStyle ? '🎯1인칭 ' : '🕹2D ';
+      tb.textContent = dispT === 7 ? `${pfx}👑 챔피언 ${dispRp}RP` : dispT === 6 ? `${pfx}🏅 그랜드마스터 ${dispRp}RP` : `${pfx}🏅 ${TIERS[dispT]} ${dispRp % 100}/100`;
+      tb.style.color = TIER_COLS[dispT];
       $('coinBadge').textContent = `¤ ${S.coins}`;
       const bpSub = $('navBpSub');
       if (bpSub) {
@@ -10897,16 +11105,18 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           : `달성 ${aDone}/${ACHIEVEMENTS.length} · 코인 · 배너 · 칭호`;
         achSub.style.color = aUnclaimed > 0 ? '#fde047' : '';
       }
-      const wr = calcWinRate(S.wins, S.matches);
+      const wr = isFpsStyle ? calcWinRate(S.fpsWins, S.fpsMatches) : calcWinRate(S.wins, S.matches);
       const lb = __TP.LB;
-      const rankTxt = (lb && lb.myRank > 0) ? (`#${lb.myRank}위`) : '#-위';
+      const myRk = lb ? (isFpsStyle ? lb.myFpsRank : lb.myRank) : 0;
+      const totRk = lb ? (isFpsStyle ? lb.fpsTotal : lb.total) : 0;
+      const rankTxt = myRk > 0 ? (`#${myRk}위`) : '#-위';
       const rankSub = $('navRankSub');
-      if (rankSub) rankSub.textContent = `${rankTxt} · 승률 ${wr.pct}% (${wr.wins}승 ${wr.losses}패)`;
-      const lRank = $('lobbyRankVal'); if (lRank) lRank.textContent = (lb && lb.myRank > 0) ? (lb.total > 0 ? `#${lb.myRank}위 / ${lb.total}명` : `#${lb.myRank}위`) : '순위 집계 중';
+      if (rankSub) rankSub.textContent = `${isFpsStyle ? '🎯1인칭' : '🕹2D'} ${rankTxt} · 승률 ${wr.pct}% (${wr.wins}승 ${wr.losses}패)`;
+      const lRank = $('lobbyRankVal'); if (lRank) lRank.textContent = myRk > 0 ? (totRk > 0 ? `#${myRk}위 / ${totRk}명` : `#${myRk}위`) : '순위 집계 중';
       const lWr = $('lobbyWinRateVal'); if (lWr) lWr.textContent = `${wr.pct}%`;
-      const lRec = $('lobbyRecordVal'); if (lRec) lRec.textContent = `${wr.wins}승 ${wr.losses}패 · 총 ${wr.matches}판`;
+      const lRec = $('lobbyRecordVal'); if (lRec) lRec.textContent = `${isFpsStyle ? '1인칭 ' : '2D '}${wr.wins}승 ${wr.losses}패 · 총 ${wr.matches}판`;
       const qAiBtn = $('quickAiNormalBtn');
-      if (qAiBtn) qAiBtn.classList.toggle('hidden', S.mode === 'ranked');
+      if (qAiBtn) qAiBtn.classList.toggle('hidden', S.mode === 'ranked' || isFpsStyle);
     }
     function applyAiDifficulty(modeOverride, tierOverride) {
       const mode = modeOverride || S.mode || 'normal';
@@ -10936,6 +11146,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       GAME.aiRecoilMult = eCfg.recoilMult;
       GAME.matchMode = mode;
     }
+    const s2dEl = $('style2dBtn'), sFpsEl = $('styleFpsBtn');
+    if (s2dEl) s2dEl.addEventListener('click', () => { AUDIO.init(); AUDIO.playUiClick(640); setPlayStyle('2d'); });
+    if (sFpsEl) sFpsEl.addEventListener('click', () => { AUDIO.init(); AUDIO.playUiClick(740); setPlayStyle('fps'); });
     $('modeNormalBtn').addEventListener('click', () => { S.mode = 'normal'; save(); refresh(); });
     const qAiBtnEl = $('quickAiNormalBtn');
     if (qAiBtnEl) qAiBtnEl.addEventListener('click', () => {
@@ -10970,22 +11183,28 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       GAME._partyTierOverride = null;
       const pmCtx = GAME.premierMatch;
       if (pmCtx) {
-        GAME.fpsMode = false;
-        applyAiDifficulty('premier', pmCtx.aiTier != null ? pmCtx.aiTier : Math.max(1, tier()));
+        GAME.fpsMode = !!pmCtx.isFps;
+        const basePmT = pmCtx.isFps ? fpsTier() : tier();
+        applyAiDifficulty('premier', pmCtx.aiTier != null ? pmCtx.aiTier : Math.max(1, basePmT));
       } else if (GAME.fpsMode) {
-        applyAiDifficulty('normal', null);
+        applyAiDifficulty(S.mode, S.mode === 'ranked' ? fpsTier() : Math.min(fpsTier(), 2));
       } else {
         applyAiDifficulty(S.mode, ptOv);
       }
+      if (GAME.fpsMode) { INPUT.isMobileUI = false; INPUT.syncMobileVisibility(); }
       GAME._rewarded = false;
       const res = _sm.apply(GAME, arguments);
-      if (GAME.fpsMode && !GAME.isTutorial) {
-        UI.addChatMessage('시스템', '🎯 [1인칭 BETA] 화면 클릭: 시점 잠금 · Y: 무기 자세히보기(음악 스킨은 스펙트럼 비트!) · ESC(2회) 또는 ⚙️: 감도 & 발로란트 조준점 설정', 'system');
-      } else if (pmCtx && !GAME.isTutorial) {
-        UI.addChatMessage('시스템', `🏆 PREMIER [${pmCtx.divName}] ${pmCtx.label} · [${pmCtx.teamTag}] vs [${pmCtx.rivalTag}] (${GAME.map.name})`, 'system');
+      if (pmCtx && !GAME.isTutorial) {
+        UI.addChatMessage('시스템', `🏆 ${pmCtx.isFps ? '[1인칭 PC] ' : '[2D] '}PREMIER [${pmCtx.divName}] ${pmCtx.label} · [${pmCtx.teamTag}] vs [${pmCtx.rivalTag}] (${GAME.map.name})`, 'system');
+      } else if (GAME.fpsMode && GAME.matchMode === 'ranked' && !GAME.isTutorial) {
+        const tNm = TIERS[GAME.aiTier] || '브론즈';
+        UI.addChatMessage('시스템', `🎯⚔ [1인칭 경쟁전] [${tNm}] 티어 난이도 적용 (2D 경쟁전과 별도 RP 집계!)`, 'system');
       } else if (GAME.matchMode === 'ranked' && !GAME.isTutorial) {
         const tNm = TIERS[GAME.aiTier] || '브론즈';
-        UI.addChatMessage('시스템', `⚔ 경쟁전 [${tNm}] 티어 난이도 적용 (적 AI: ${tNm})`, 'system');
+        UI.addChatMessage('시스템', `⚔ [2D 경쟁전] [${tNm}] 티어 난이도 적용 (적 AI: ${tNm})`, 'system');
+      }
+      if (GAME.fpsMode && !GAME.isTutorial) {
+        UI.addChatMessage('시스템', '🎯 [1인칭 PC 전용] 화면 클릭: 시점 잠금 · 3번: 칼(스킨 적용) · Y: 자세히보기 · ESC(2회) 또는 ⚙️: 감도/조준점 설정', 'system');
       }
       return res;
     };
@@ -11020,7 +11239,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const opScP = (p && p.team === 'enemy') ? GAME.allyScore : GAME.enemyScore;
         rpTxt = __TP.onPremierMatchEnd(victory, myScP, opScP) || '';
       } else if (GAME.matchMode === 'ranked') {
-        const before = tier();
+        const isFpsRk = !!GAME.fpsMode;
+        const before = isFpsRk ? fpsTier() : tier();
         const kills = p ? p.kills : 0;
         const dmg = p ? p.damageDealt : 0;
         const mySc = (p && p.team === 'enemy') ? GAME.enemyScore : GAME.allyScore;
@@ -11063,21 +11283,32 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           deltaRp = Math.min(-6, -18 + perfSave);
           detail = perfSave > 0 ? ' (활약 감점 완화)' : '';
         }
-        S.rp = Math.max(0, S.rp + deltaRp);
-        const after = tier();
-        rpTxt = ` · RP ${deltaRp >= 0 ? '+' : ''}${deltaRp}${detail}` +
-          (after > before ? ` · 🎉 티어 상승! ${TIERS[after]}` : after < before ? ` · 티어 하락 ${TIERS[after]}` : '');
+        if (isFpsRk) {
+          S.fpsRp = Math.max(0, (S.fpsRp || 0) + deltaRp);
+          const after = fpsTier();
+          rpTxt = ` · 🎯1인칭 RP ${deltaRp >= 0 ? '+' : ''}${deltaRp}${detail}` +
+            (after > before ? ` · 🎉 1인칭 티어 상승! ${TIERS[after]}` : after < before ? ` · 1인칭 티어 하락 ${TIERS[after]}` : '');
+        } else {
+          S.rp = Math.max(0, S.rp + deltaRp);
+          const after = tier();
+          rpTxt = ` · 🕹2D RP ${deltaRp >= 0 ? '+' : ''}${deltaRp}${detail}` +
+            (after > before ? ` · 🎉 티어 상승! ${TIERS[after]}` : after < before ? ` · 티어 하락 ${TIERS[after]}` : '');
+        }
       }
-      S.coins += coins; S.matches++; if (victory) S.wins++; syncShadow(); save(); refresh(); checkAchNotify();
+      S.coins += coins;
+      if (GAME.fpsMode) { S.fpsMatches = (S.fpsMatches || 0) + 1; if (victory) S.fpsWins = (S.fpsWins || 0) + 1; }
+      else { S.matches++; if (victory) S.wins++; }
+      syncShadow(); save(); refresh(); checkAchNotify();
       let el = $('matchEndReward');
       if (!el) { el = document.createElement('div'); el.id = 'matchEndReward'; el.className = 'mb-1.5 text-sm font-black text-amber-300'; $('matchEndMvp').after(el); }
       el.textContent = `보상 ¤ +${coins} · 🎖 +${bpGain} BP${newBpT > prevBpT ? ` (배틀패스 T${newBpT} 달성!)` : ''}${isMvp ? ' · MVP' : ''}${rpTxt}`;
       let stEl = $('matchEndStats');
       if (!stEl) { stEl = document.createElement('div'); stEl.id = 'matchEndStats'; stEl.className = 'mb-3 text-xs font-bold text-cyan-200'; el.after(stEl); }
-      const wrEnd = calcWinRate(S.wins, S.matches);
+      const wrEnd = GAME.fpsMode ? calcWinRate(S.fpsWins, S.fpsMatches) : calcWinRate(S.wins, S.matches);
       const lbNow = __TP.LB;
-      const rkStr = (lbNow && lbNow.myRank > 0) ? ` · 현재 순위 #${lbNow.myRank}위` : '';
-      stEl.textContent = `📊 내 누적 전적: 승률 ${wrEnd.pct}% (${wrEnd.wins}승 ${wrEnd.losses}패 · 총 ${wrEnd.matches}판)${rkStr}`;
+      const endRk = lbNow ? (GAME.fpsMode ? lbNow.myFpsRank : lbNow.myRank) : 0;
+      const rkStr = endRk > 0 ? ` · 현재 순위 #${endRk}위` : '';
+      stEl.textContent = `📊 ${GAME.fpsMode ? '1인칭' : '2D'} 누적 전적: 승률 ${wrEnd.pct}% (${wrEnd.wins}승 ${wrEnd.losses}패 · 총 ${wrEnd.matches}판)${rkStr}`;
     };
 
     /* 스킨 적용: 예광탄 색/굵기 + 총성 변조음 (플레이어만) */
@@ -11254,7 +11485,56 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     armory.className = 'modal-scroll hidden fixed inset-0 z-50 bg-slate-950/92 flex items-center justify-center p-2 sm:p-3 overflow-y-auto';
     document.body.appendChild(armory);
     const WEAPON_ORDER = ['spark9', 'rapid', 'sting', 'hush', 'eagle50', 'vectorx', 'pump', 'bulldog', 'guardian', 'titan47', 'ghostm4', 'breaker'];
-    let armWeapon = 'titan47', armView = 'detail', armSort = 'cost', armAsc = true, armPreviewSkin = null, prevRaf = 0, prevFw = null;
+    let armWeapon = 'titan47', armView = 'detail', armSort = 'cost', armAsc = true, armPreviewSkin = null, armKnifePreview = null, prevRaf = 0, prevFw = null;
+
+    function drawKnifeGraphic(k) {
+      const c1 = (k && k.color) || '#cbd5e1', c2 = (k && k.color2) || '#f43f5e';
+      const gid = 'kn_' + ((k && k.id) || 'def') + '_' + Math.floor(Math.random() * 9999);
+      let body = '';
+      if (k.id === 'karambit_phantom') {
+        body = `<circle cx="72" cy="70" r="14" fill="none" stroke="${c1}" stroke-width="5"/>` +
+          `<path d="M84 64 Q112 46 138 42 L144 56 Q116 62 90 74 Z" fill="#0f172a" stroke="#64748b" stroke-width="2"/>` +
+          `<path d="M138 42 Q196 32 238 66 Q188 76 144 56 Z" fill="url(#${gid})" stroke="#e2e8f0" stroke-width="2"/>` +
+          `<path d="M142 52 Q192 66 234 65" fill="none" stroke="${c1}" stroke-width="3"/>`;
+      } else if (k.id === 'butterfly_balisong') {
+        body = `<rect x="44" y="34" width="76" height="11" rx="4" fill="#1e293b" stroke="${c1}" stroke-width="1.8" transform="rotate(-8 44 34)"/>` +
+          `<rect x="46" y="64" width="76" height="11" rx="4" fill="#1e293b" stroke="${c2}" stroke-width="1.8" transform="rotate(8 46 64)"/>` +
+          `<path d="M122 44 L244 48 L228 60 L122 60 Z" fill="url(#${gid})" stroke="#f8fafc" stroke-width="1.8"/>` +
+          `<line x1="126" y1="54" x2="236" y2="50" stroke="${c1}" stroke-width="2.5"/>`;
+      } else if (k.id === 'storm_kunai') {
+        body = `<circle cx="56" cy="54" r="13" fill="none" stroke="#e0f2fe" stroke-width="4.5"/>` +
+          `<rect x="70" y="48" width="48" height="12" rx="3" fill="#0f172a" stroke="${c1}" stroke-width="1.8"/>` +
+          `<polygon points="118,54 150,32 246,54 150,76" fill="url(#${gid})" stroke="#bae6fd" stroke-width="2"/>` +
+          `<line x1="122" y1="54" x2="240" y2="54" stroke="#ffffff" stroke-width="2.4"/>`;
+      } else if (k.id === 'oni_katana') {
+        body = `<rect x="34" y="49" width="66" height="12" rx="2" fill="#2a0a14" stroke="${c1}" stroke-width="1.8"/>` +
+          `<ellipse cx="104" cy="55" rx="6" ry="18" fill="#fbbf24" stroke="#fef08a" stroke-width="1.8"/>` +
+          `<path d="M110 47 Q185 45 256 36 L248 56 Q182 61 110 61 Z" fill="url(#${gid})" stroke="#fecdd3" stroke-width="1.8"/>` +
+          `<path d="M112 58 Q182 58 246 53" fill="none" stroke="${c1}" stroke-width="3"/>`;
+      } else if (k.id === 'rgx_blade') {
+        body = `<rect x="44" y="46" width="56" height="16" rx="4" fill="#090d1a" stroke="#22c55e" stroke-width="2"/>` +
+          `<path d="M100 42 L242 46 L224 64 L100 64 Z" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/>` +
+          `<line x1="108" y1="53" x2="226" y2="53" stroke="url(#${gid})" stroke-width="6" stroke-linecap="round"/>` +
+          `<rect x="122" y="50" width="8" height="6" fill="#fff"/><rect x="150" y="50" width="8" height="6" fill="#fff"/><rect x="178" y="50" width="8" height="6" fill="#fff"/>`;
+      } else if (k.id === 'crown_sword') {
+        body = `<circle cx="38" cy="54" r="7" fill="#f43f5e" stroke="#fde047" stroke-width="2"/>` +
+          `<rect x="45" y="48" width="52" height="12" rx="3" fill="#451a03" stroke="#fbbf24" stroke-width="2"/>` +
+          `<polygon points="96,28 108,42 108,66 96,80 90,64 90,44" fill="#f59e0b" stroke="#fef08a" stroke-width="1.8"/>` +
+          `<polygon points="108,42 232,44 256,54 232,64 108,66" fill="url(#${gid})" stroke="#fef9c3" stroke-width="2"/>` +
+          `<line x1="112" y1="54" x2="246" y2="54" stroke="#ffffff" stroke-width="2.5"/>`;
+      } else {
+        body = `<rect x="44" y="46" width="56" height="16" rx="3" fill="#111827" stroke="#64748b" stroke-width="2"/>` +
+          `<line x1="54" y1="54" x2="90" y2="54" stroke="#f43f5e" stroke-width="3"/>` +
+          `<rect x="98" y="38" width="10" height="32" rx="2" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>` +
+          `<polygon points="108,43 162,43 168,39 174,43 180,39 186,43 216,43 246,61 108,61" fill="url(#${gid})" stroke="#cbd5e1" stroke-width="2"/>` +
+          `<line x1="112" y1="60" x2="242" y2="60" stroke="#f8fafc" stroke-width="2.4"/>` +
+          `<line x1="120" y1="51" x2="196" y2="51" stroke="#0f172a" stroke-width="3.2"/>`;
+      }
+      const gradStops = k.id === 'rgx_blade'
+        ? `<stop offset="0%" stop-color="#22c55e"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#f43f5e"/>`
+        : `<stop offset="0%" stop-color="#f8fafc"/><stop offset="45%" stop-color="${c1}"/><stop offset="100%" stop-color="#1e293b"/>`;
+      return `<svg viewBox="0 0 280 108" class="w-full h-24 sm:h-28 drop-shadow-[0_6px_16px_rgba(0,0,0,0.65)]"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="0">${gradStops}</linearGradient></defs>${body}</svg>`;
+    }
     const stopPreview = () => { if (prevRaf) { cancelAnimationFrame(prevRaf); prevRaf = 0; } prevFw = null; };
     const closeArmory = () => { stopPreview(); AUDIO.stopSkinMusic(); armory.classList.add('hidden'); armory.innerHTML = ''; };
 
@@ -11579,7 +11859,46 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         : '';
 
       let bodyHtml = '';
-      if (armView === 'banner' || armView === 'title') {
+      if (armView === 'knife') {
+        const eqKn = currentKnifeSkin();
+        const pvKn = armKnifePreview ? knifeSkinById(armKnifePreview) : eqKn;
+        const ownKn = S.ownedKnives.includes(pvKn.id);
+        const knAction = ownKn
+          ? (eqKn.id === pvKn.id
+            ? `<span class="px-3 py-1 rounded-lg bg-emerald-950/70 border border-emerald-400/50 text-emerald-300 text-xs font-black">✅ 현재 장착 중</span>`
+            : `<button id="armEquipKnifeBtn" type="button" class="tac-btn px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black cursor-pointer">✅ ${pvKn.name} 장착</button>`)
+          : `<button id="armBuyKnifeBtn" type="button" class="tac-btn px-3 py-1.5 rounded-lg ${S.coins >= pvKn.cost ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-300'} text-xs font-black cursor-pointer">🛒 구매 & 장착 (¤${pvKn.cost.toLocaleString()})</button>`;
+        const knCards = KNIFE_SKINS.map(k => {
+          const own = S.ownedKnives.includes(k.id), eq = eqKn.id === k.id, isPv = pvKn.id === k.id;
+          return `<button type="button" data-selknife="${k.id}" class="tac-btn text-left p-2.5 rounded-xl border-2 cursor-pointer ${isPv ? 'border-fuchsia-400 bg-fuchsia-950/35 ring-1 ring-fuchsia-400/60' : eq ? 'border-cyan-400 bg-cyan-950/40' : 'border-slate-700 bg-slate-900/85 hover:border-slate-400'}">` +
+            `<div class="h-1.5 rounded mb-1.5" style="background:linear-gradient(90deg,${k.color},${k.color2})"></div>` +
+            `<div class="flex items-center justify-between gap-1"><span class="text-xs font-black text-white truncate">🔪 ${k.name}</span><span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 shrink-0">${k.rar}</span></div>` +
+            `<div class="text-[10px] text-slate-400 truncate mt-0.5">${k.sub}</div>` +
+            `<div class="text-[10px] font-black mt-1 ${eq || own ? 'text-cyan-300' : 'text-amber-300'}">${eq ? '장착 중' : own ? '보유 · 장착 가능' : ('¤ ' + k.cost.toLocaleString())}</div>` +
+          `</button>`;
+        }).join('');
+        bodyHtml =
+          `<div class="mb-2.5 px-3 py-2 rounded-xl bg-cyan-950/50 border border-cyan-400/50 text-xs text-cyan-100 flex flex-wrap items-center justify-between gap-2">` +
+            `<span>🖥️ <b>1인칭 모드(PC 전용) 근접 무기 스킨</b> · 인게임에서 <b>[3]</b> 키로 칼을 꺼내고 <b>[Y]</b> 키로 전용 자세히보기 모션을 감상하세요!</span>` +
+            `<span class="text-[11px] font-black text-amber-300">이속 +14% · 좌클릭 50 · 우클릭 75 / 백스탭 150 즉사</span>` +
+          `</div>` +
+          `<div class="rounded-2xl p-3.5 bg-slate-950/85 border border-slate-700/70 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center mb-3">` +
+            `<div class="sm:col-span-5 flex flex-col items-center justify-center rounded-xl bg-slate-900/80 border border-slate-800 p-2.5">` +
+              `${drawKnifeGraphic(pvKn)}` +
+              `<div class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-white/15 mt-1" style="color:${pvKn.color}">${pvKn.id === eqKn.id ? '장착 중' : (ownKn ? '보유 미리보기' : '미보유 미리보기')}: ${pvKn.name}</div>` +
+            `</div>` +
+            `<div class="sm:col-span-7 flex flex-col gap-2">` +
+              `<div class="flex items-start justify-between gap-2"><div><div class="text-lg font-black text-white">${pvKn.name} <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 align-middle">${pvKn.rar}</span></div><div class="text-xs text-slate-300 mt-0.5">${pvKn.desc}</div></div><div class="text-sm font-black text-amber-300 shrink-0">${pvKn.cost === 0 ? '기본 무료' : '¤' + pvKn.cost.toLocaleString()}</div></div>` +
+              `<div class="flex flex-wrap gap-1.5 text-[10px] font-bold">` +
+                `<span class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/30 text-cyan-200">전용 1인칭 3D 모델</span>` +
+                `<span class="px-2 py-0.5 rounded bg-fuchsia-500/15 border border-fuchsia-400/30 text-fuchsia-200">Y 전용 자세히보기 모션</span>` +
+                `<span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/30 text-amber-200">전용 베기 궤적 컬러</span>` +
+              `</div>` +
+              `<div class="pt-1 flex items-center gap-2">${knAction}</div>` +
+            `</div>` +
+          `</div>` +
+          `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 max-h-[42vh] overflow-y-auto pr-1">${knCards}</div>`;
+      } else if (armView === 'banner' || armView === 'title') {
         bodyHtml =
           `<div class="flex flex-col sm:flex-row gap-3 items-stretch">` +
             `<div class="flex flex-col items-center justify-center gap-2 p-3 rounded-2xl bg-slate-950/80 border border-slate-700/70 shrink-0 sm:w-52">` +
@@ -11720,6 +12039,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           `<div class="flex items-center gap-2"><h2 class="text-base sm:text-lg font-black text-white">🔫 무기고 · 스킨 · 배너 · 칭호</h2><span class="font-black text-xs sm:text-sm text-amber-300">¤ ${S.coins.toLocaleString()}</span></div>` +
           `<div class="flex flex-wrap items-center gap-1.5">` +
             tabBtn('detail', '🔫 총기 · 스킨', 'bg-cyan-600') +
+            tabBtn('knife', '🔪 칼 스킨 (1인칭)', 'bg-rose-600') +
             tabBtn('table', '📊 성능 비교표', 'bg-sky-600') +
             tabBtn('banner', '🛡 배너', 'bg-fuchsia-600') +
             tabBtn('title', '🏷 칭호', 'bg-amber-600') +
@@ -11788,6 +12108,38 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         else AUDIO.startSkinMusic(pvK.id, 0.78);
         renderArmory();
       };
+      if (armView === 'knife') {
+        armory.querySelectorAll('[data-selknife]').forEach(b => b.onclick = () => {
+          AUDIO.playUiClick(700);
+          armKnifePreview = b.dataset.selknife;
+          renderArmory();
+        });
+        const eqKnBtn = armory.querySelector('#armEquipKnifeBtn');
+        if (eqKnBtn) eqKnBtn.onclick = () => {
+          const pvKn = armKnifePreview ? knifeSkinById(armKnifePreview) : currentKnifeSkin();
+          if (!S.ownedKnives.includes(pvKn.id)) return;
+          S.knifeSkin = pvKn.id; save(); refresh();
+          AUDIO.playKnifeSwing(false);
+          __TP.toast && __TP.toast(`🔪 1인칭 칼 스킨 "${pvKn.name}"을(를) 장착했습니다!`);
+          renderArmory();
+        };
+        const buyKnBtn = armory.querySelector('#armBuyKnifeBtn');
+        if (buyKnBtn) buyKnBtn.onclick = () => {
+          const pvKn = armKnifePreview ? knifeSkinById(armKnifePreview) : currentKnifeSkin();
+          if (S.ownedKnives.includes(pvKn.id)) return;
+          const fakeSkin = { id: pvKn.id, name: pvKn.name, rar: pvKn.rar, cost: pvKn.cost, color: pvKn.color, fin: pvKn.sub, customSvg: drawKnifeGraphic(pvKn) };
+          openBuyConfirmModal(fakeSkin, '1인칭 전용 근접 무기 (3번)', () => {
+            if (S.coins < pvKn.cost) { __TP.toast && __TP.toast('코인이 부족합니다'); return; }
+            S.coins -= pvKn.cost;
+            if (!S.ownedKnives.includes(pvKn.id)) S.ownedKnives.push(pvKn.id);
+            S.knifeSkin = pvKn.id;
+            syncShadow(); save(); refresh();
+            AUDIO.playKillChime(2);
+            __TP.toast && __TP.toast(`🔪 "${pvKn.name}" 칼 스킨을 구매하고 장착했습니다!`);
+            renderArmory();
+          }, null);
+        };
+      }
       if ((armView === 'banner' || armView === 'title') && __TP.onArmoryCosmeticRender) {
         __TP.onArmoryCosmeticRender(armory, armView);
       }
@@ -11796,8 +12148,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     const openArmory = (weaponId, tab) => {
       AUDIO.init();
       if (weaponId && DATA_WEAPONS[weaponId]) armWeapon = weaponId;
-      if (tab && ['detail', 'table', 'banner', 'title'].includes(tab)) armView = tab;
-      else if (!tab && !['detail', 'table', 'banner', 'title'].includes(armView)) armView = 'detail';
+      if (tab && ['detail', 'knife', 'table', 'banner', 'title'].includes(tab)) armView = tab;
+      else if (!tab && !['detail', 'knife', 'table', 'banner', 'title'].includes(armView)) armView = 'detail';
       armPreviewSkin = null;
       renderArmory();
       armory.classList.remove('hidden');
@@ -11825,7 +12177,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           '<div class="h-1.5 rounded mb-2" style="background:' + skinBarBg(k) + '"></div>' +
           '<div class="bc-grid">' +
             '<div class="rounded-xl bg-slate-950/90 border border-slate-700/80 p-2 text-center">' +
-              drawWeaponGraphic(prevWep, k) +
+              (k.customSvg || drawWeaponGraphic(prevWep, k)) +
               '<div class="text-xs sm:text-sm font-black text-white mt-1">' + k.name + ' <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">' + k.rar + '</span></div>' +
               '<div class="text-[10px] sm:text-[11px] text-slate-300 mt-0.5 leading-snug">' + (k.fin || '예광탄 · 총성 변조') + '</div>' +
             '</div>' +
@@ -11972,6 +12324,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (bAdd) S.bpXp = Math.min(BP_MAX_TIER * BP_STEP, (S.bpXp || 0) + bAdd);
       if (statsDelta && typeof statsDelta === 'object') {
         if (typeof statsDelta.premierTeamId === 'string') S.premierTeamId = statsDelta.premierTeamId;
+        if (typeof statsDelta.premierTeamIdFps === 'string') S.premierTeamIdFps = statsDelta.premierTeamIdFps;
         if (statsDelta.premierWins) S.premierWins = Math.max(0, (S.premierWins || 0) + statsDelta.premierWins);
         if (statsDelta.premierPlayoffs) S.premierPlayoffs = Math.max(0, (S.premierPlayoffs || 0) + statsDelta.premierPlayoffs);
         if (statsDelta.premierTitles) S.premierTitles = Math.max(0, (S.premierTitles || 0) + statsDelta.premierTitles);
@@ -11988,10 +12341,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (id === 'premier_winner') return (S.premierTitles || 0) >= 1;
       return false;
     };
-    __TP.META = { get: () => S, calcWinRate, applyAiDifficulty, grantPremierReward, hasPremierBanner, hasPremierTitle, TIERS, TIER_COLS, TIER_REWARDS, isTierUnlocked, canClaimTierReward, claimTierReward, ACHIEVEMENTS, getAchProgress, canClaimAch, claimAchievement, addAchStat, hasAchBanner, hasAchTitle, SKINS, FINISHERS, buyOrEquipFinisher, BP_REWARDS, BP_CHALLENGES, BP_STEP, BP_MAX_TIER, BP_PREMIUM_COST, BP_SKIP_COST, bpTier, canClaimBpTier, hasBpBanner, hasBpTitle, claimBpTier, upgradeBpPremium, skipBpTiers, getChallengeProgress, claimChallenge, claimTutorialReward, applyLeaverPenalty, drawWeaponSvg: drawWeaponGraphic, skinById, skinBarBg, refresh, tier, skinForWeapon, setWeaponSkin, openArmory,
+    __TP.META = { get: () => S, calcWinRate, applyAiDifficulty, grantPremierReward, hasPremierBanner, hasPremierTitle, TIERS, TIER_COLS, TIER_REWARDS, isTierUnlocked, canClaimTierReward, claimTierReward, ACHIEVEMENTS, getAchProgress, canClaimAch, claimAchievement, addAchStat, hasAchBanner, hasAchTitle, SKINS, KNIFE_SKINS, FINISHERS, buyOrEquipFinisher, BP_REWARDS, BP_CHALLENGES, BP_STEP, BP_MAX_TIER, BP_PREMIUM_COST, BP_SKIP_COST, bpTier, canClaimBpTier, hasBpBanner, hasBpTitle, claimBpTier, upgradeBpPremium, skipBpTiers, getChallengeProgress, claimChallenge, claimTutorialReward, applyLeaverPenalty, drawWeaponSvg: drawWeaponGraphic, skinById, knifeSkinById, currentKnifeSkin, skinBarBg, refresh, tier, fpsTier, setPlayStyle, skinForWeapon, setWeaponSkin, openArmory,
       checkIntegrity: () => {
         if (typeof S.coins !== 'number' || typeof S.rp !== 'number' || !Number.isFinite(S.coins) || !Number.isFinite(S.rp)) return '재화 수치 변조';
-        if (S.coins - _shCoins > 2600 || S.rp - _shRp > 200 || (S.bpXp || 0) - _shBp > 800) return '재화/티어 메모리 변조';
+        if (S.coins - _shCoins > 2600 || S.rp - _shRp > 200 || (S.fpsRp || 0) - _shFpsRp > 200 || (S.bpXp || 0) - _shBp > 800) return '재화/티어 메모리 변조';
         return null;
       },
       apply: (o) => {
@@ -12126,7 +12479,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 @media (min-width:640px){.mdl .sm\\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.mdl .sm\\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-height:480px){.mwrap{padding:6px}.mwrap>.mdl{padding:12px;border-radius:16px}.mdl h2{font-size:16px}.mdl .abtn{min-height:32px}.mdl .menubtn{min-height:42px;padding:.45rem .9rem}.tpToast{padding:8px 14px;font-size:13px}}`;
     document.head.appendChild(st2);
-    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.38)';
+    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.39)';
     document.querySelectorAll('#startScreen div').forEach((d) => { if (d.children.length === 0 && /STAGE 3/.test(d.textContent)) d.textContent = 'STAGE 5-2 · REAL MULTIPLAYER · 가로 전용'; });
 
     function toast(t) {
@@ -12732,13 +13085,13 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       reqs = { out: [], inn: [] };
     }
 
-    const RESET = { coins: 0, rp: 0, bpXp: 0, bpClaimed: [], tierClaimed: [], achClaimed: [], achStats: { plants: 0, defuses: 0, pings: 0, winStreak: 0, maxStreak: 0, mvpCount: 0 }, bpPremium: false, bpChClaimed: [], tutDone: false, owned: ['default'], skin: 'default', weaponSkins: {}, ownedFinishers: ['auto'], finisher: 'auto', mode: 'normal', wins: 0, matches: 0, premierTeamId: '', premierWins: 0, premierPlayoffs: 0, premierTitles: 0 };
+    const RESET = { coins: 0, rp: 0, fpsRp: 0, fpsWins: 0, fpsMatches: 0, bpXp: 0, bpClaimed: [], tierClaimed: [], achClaimed: [], achStats: { plants: 0, defuses: 0, pings: 0, winStreak: 0, maxStreak: 0, mvpCount: 0 }, bpPremium: false, bpChClaimed: [], tutDone: false, owned: ['default'], skin: 'default', weaponSkins: {}, ownedKnives: ['default_knife'], knifeSkin: 'default_knife', ownedFinishers: ['auto'], finisher: 'auto', mode: 'normal', wins: 0, matches: 0, premierTeamId: '', premierTeamIdFps: '', premierWins: 0, premierPlayoffs: 0, premierTitles: 0 };
     function localLogin(id, pw, isSignup = false, recPin = '') {
       const u = lu(), r = u[id];
       if (isSignup) {
         if (r) return '이미 사용 중인 아이디입니다';
         const d = M.get();
-        u[id] = { pw: hash(pw), recPin: recPin ? hash(recPin) : '', name: id, nameLower: id.toLowerCase(), coins: d.coins, rp: d.rp, bpXp: d.bpXp || 0, bpClaimed: d.bpClaimed || [], tierClaimed: d.tierClaimed || [], achClaimed: d.achClaimed || [], achStats: d.achStats || {}, bpPremium: !!d.bpPremium, bpChClaimed: d.bpChClaimed || [], tutDone: !!d.tutDone, owned: d.owned, skin: d.skin, weaponSkins: d.weaponSkins || {}, ownedFinishers: d.ownedFinishers || ['auto'], finisher: d.finisher || 'auto', wins: d.wins, matches: d.matches, premierTeamId: d.premierTeamId || '', premierWins: d.premierWins || 0, premierPlayoffs: d.premierPlayoffs || 0, premierTitles: d.premierTitles || 0, banned: false, banUntil: 0, banReason: '', isAdmin: id === ADMIN_ID, isGM: false, agreedTerms: true, agreedAt: Date.now() };
+        u[id] = { pw: hash(pw), recPin: recPin ? hash(recPin) : '', name: id, nameLower: id.toLowerCase(), coins: d.coins, rp: d.rp, fpsRp: d.fpsRp || 0, fpsWins: d.fpsWins || 0, fpsMatches: d.fpsMatches || 0, bpXp: d.bpXp || 0, bpClaimed: d.bpClaimed || [], tierClaimed: d.tierClaimed || [], achClaimed: d.achClaimed || [], achStats: d.achStats || {}, bpPremium: !!d.bpPremium, bpChClaimed: d.bpChClaimed || [], tutDone: !!d.tutDone, owned: d.owned, skin: d.skin, weaponSkins: d.weaponSkins || {}, ownedKnives: d.ownedKnives || ['default_knife'], knifeSkin: d.knifeSkin || 'default_knife', ownedFinishers: d.ownedFinishers || ['auto'], finisher: d.finisher || 'auto', wins: d.wins, matches: d.matches, premierTeamId: d.premierTeamId || '', premierTeamIdFps: d.premierTeamIdFps || '', premierWins: d.premierWins || 0, premierPlayoffs: d.premierPlayoffs || 0, premierTitles: d.premierTitles || 0, banned: false, banUntil: 0, banReason: '', isAdmin: id === ADMIN_ID, isGM: false, agreedTerms: true, agreedAt: Date.now() };
         lsave(u); toast('🎉 회원가입 완료!');
       } else if (r) {
         if (r.pw !== hash(pw)) return '비밀번호가 올바르지 않습니다';
@@ -12760,7 +13113,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       acTriggered = false; acSpeedStrikes = 0;
       const x = lu()[id]; myDoc = x; hideBanScreen();
       const lxFx = (x.fx && typeof x.fx === 'object') ? x.fx : {};
-      M.apply({ coins: x.coins, rp: x.rp, bpXp: x.bpXp || 0, bpClaimed: x.bpClaimed || [], tierClaimed: x.tierClaimed || [], achClaimed: x.achClaimed || [], achStats: x.achStats || {}, bpPremium: !!x.bpPremium, bpChClaimed: x.bpChClaimed || [], tutDone: !!x.tutDone, owned: x.owned, skin: x.skin, weaponSkins: (x.weaponSkins && typeof x.weaponSkins === 'object') ? x.weaponSkins : (lxFx.weaponSkins || {}), ownedFinishers: Array.isArray(x.ownedFinishers) ? x.ownedFinishers : (Array.isArray(lxFx.ownedFinishers) ? lxFx.ownedFinishers : ['auto']), finisher: typeof x.finisher === 'string' ? x.finisher : (typeof lxFx.finisher === 'string' ? lxFx.finisher : 'auto'), wins: x.wins, matches: x.matches, premierTeamId: x.premierTeamId || '', premierWins: x.premierWins || 0, premierPlayoffs: x.premierPlayoffs || 0, premierTitles: x.premierTitles || 0 });
+      M.apply({ coins: x.coins, rp: x.rp, fpsRp: x.fpsRp || 0, fpsWins: x.fpsWins || 0, fpsMatches: x.fpsMatches || 0, bpXp: x.bpXp || 0, bpClaimed: x.bpClaimed || [], tierClaimed: x.tierClaimed || [], achClaimed: x.achClaimed || [], achStats: x.achStats || {}, bpPremium: !!x.bpPremium, bpChClaimed: x.bpChClaimed || [], tutDone: !!x.tutDone, owned: x.owned, skin: x.skin, weaponSkins: (x.weaponSkins && typeof x.weaponSkins === 'object') ? x.weaponSkins : (lxFx.weaponSkins || {}), ownedKnives: Array.isArray(x.ownedKnives) ? x.ownedKnives : ['default_knife'], knifeSkin: typeof x.knifeSkin === 'string' ? x.knifeSkin : 'default_knife', ownedFinishers: Array.isArray(x.ownedFinishers) ? x.ownedFinishers : (Array.isArray(lxFx.ownedFinishers) ? lxFx.ownedFinishers : ['auto']), finisher: typeof x.finisher === 'string' ? x.finisher : (typeof lxFx.finisher === 'string' ? lxFx.finisher : 'auto'), wins: x.wins, matches: x.matches, premierTeamId: x.premierTeamId || '', premierTeamIdFps: x.premierTeamIdFps || '', premierWins: x.premierWins || 0, premierPlayoffs: x.premierPlayoffs || 0, premierTitles: x.premierTitles || 0 });
       if (__TP.syncMyPremier) __TP.syncMyPremier();
       ensureBetaOwned(x, id);
       if (__TP.onAccountChange) __TP.onAccountChange(x.fx || null);
@@ -12862,10 +13215,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             await withTimeout(ref.set({
               name: chosenName, nameLower: chosenName.toLowerCase(),
               authEmail: isRealEmail(emailLower) ? emailLower : '',
-              coins: Math.min(d.coins, 5000), rp: Math.min(d.rp, 500),
+              coins: Math.min(d.coins, 5000), rp: Math.min(d.rp, 500), fpsRp: Math.min(d.fpsRp || 0, 500), fpsWins: d.fpsWins || 0, fpsMatches: d.fpsMatches || 0,
               bpXp: Math.min(d.bpXp || 0, 3000), bpClaimed: d.bpClaimed || [], tierClaimed: d.tierClaimed || [], achClaimed: d.achClaimed || [], achStats: d.achStats || {}, bpPremium: !!d.bpPremium, bpChClaimed: d.bpChClaimed || [], tutDone: !!d.tutDone,
-              owned: d.owned, skin: d.skin, weaponSkins: d.weaponSkins || {}, ownedFinishers: d.ownedFinishers || ['auto'], finisher: d.finisher || 'auto', wins: d.wins, matches: d.matches,
-              premierTeamId: d.premierTeamId || '', premierWins: d.premierWins || 0, premierPlayoffs: d.premierPlayoffs || 0, premierTitles: d.premierTitles || 0,
+              owned: d.owned, skin: d.skin, weaponSkins: d.weaponSkins || {}, ownedKnives: d.ownedKnives || ['default_knife'], knifeSkin: d.knifeSkin || 'default_knife', ownedFinishers: d.ownedFinishers || ['auto'], finisher: d.finisher || 'auto', wins: d.wins, matches: d.matches,
+              premierTeamId: d.premierTeamId || '', premierTeamIdFps: d.premierTeamIdFps || '', premierWins: d.premierWins || 0, premierPlayoffs: d.premierPlayoffs || 0, premierTitles: d.premierTitles || 0,
               banned: false, banUntil: 0, banReason: '',
               agreedTerms: true, agreedAt: Date.now(),
               isAdmin: isExactAdmin, isGM: false, lastSeen: Date.now(), srvTs: FV().serverTimestamp()
@@ -12972,7 +13325,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           }
           if (!s.metadata.hasPendingWrites && !isBannedSession) {
             const dFx = (d.fx && typeof d.fx === 'object') ? d.fx : {};
-            M.apply({ coins: d.coins, rp: d.rp, bpXp: d.bpXp || 0, bpClaimed: d.bpClaimed || [], tierClaimed: d.tierClaimed || [], achClaimed: d.achClaimed || [], achStats: d.achStats || {}, bpPremium: !!d.bpPremium, bpChClaimed: d.bpChClaimed || [], tutDone: !!d.tutDone, owned: d.owned, skin: d.skin, weaponSkins: (d.weaponSkins && typeof d.weaponSkins === 'object') ? d.weaponSkins : (dFx.weaponSkins || {}), ownedFinishers: Array.isArray(d.ownedFinishers) ? d.ownedFinishers : (Array.isArray(dFx.ownedFinishers) ? dFx.ownedFinishers : ['auto']), finisher: typeof d.finisher === 'string' ? d.finisher : (typeof dFx.finisher === 'string' ? dFx.finisher : 'auto'), wins: d.wins, matches: d.matches, premierTeamId: d.premierTeamId || '', premierWins: d.premierWins || 0, premierPlayoffs: d.premierPlayoffs || 0, premierTitles: d.premierTitles || 0 });
+            M.apply({ coins: d.coins, rp: d.rp, fpsRp: d.fpsRp || 0, fpsWins: d.fpsWins || 0, fpsMatches: d.fpsMatches || 0, bpXp: d.bpXp || 0, bpClaimed: d.bpClaimed || [], tierClaimed: d.tierClaimed || [], achClaimed: d.achClaimed || [], achStats: d.achStats || {}, bpPremium: !!d.bpPremium, bpChClaimed: d.bpChClaimed || [], tutDone: !!d.tutDone, owned: d.owned, skin: d.skin, weaponSkins: (d.weaponSkins && typeof d.weaponSkins === 'object') ? d.weaponSkins : (dFx.weaponSkins || {}), ownedKnives: Array.isArray(d.ownedKnives) ? d.ownedKnives : ['default_knife'], knifeSkin: typeof d.knifeSkin === 'string' ? d.knifeSkin : 'default_knife', ownedFinishers: Array.isArray(d.ownedFinishers) ? d.ownedFinishers : (Array.isArray(dFx.ownedFinishers) ? dFx.ownedFinishers : ['auto']), finisher: typeof d.finisher === 'string' ? d.finisher : (typeof dFx.finisher === 'string' ? dFx.finisher : 'auto'), wins: d.wins, matches: d.matches, premierTeamId: d.premierTeamId || '', premierTeamIdFps: d.premierTeamIdFps || '', premierWins: d.premierWins || 0, premierPlayoffs: d.premierPlayoffs || 0, premierTitles: d.premierTitles || 0 });
             if (__TP.syncMyPremier) __TP.syncMyPremier();
             ensureBetaOwned(d, name);
             if (__TP.onAccountChange) __TP.onAccountChange(d.fx || null);
@@ -13193,13 +13546,14 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const targetUid = me.uid;
       fxSyncT = setTimeout(() => { if (me && me.uid === targetUid && !isBannedSession) db.collection('users').doc(targetUid).update({ fx: safeFx }).catch(() => {}); }, 900);
     };
-    __TP.LB = { list: [], myRank: 0, total: 0, updatedAt: 0 };
+    __TP.LB = { list: [], fpsList: [], fpsChamps: [], myRank: 0, myFpsRank: 0, total: 0, fpsTotal: 0, updatedAt: 0 };
     __TP.refreshLeaderboard = async () => {
       const FX = TPFX; if (!FX) return;
-      const acct = __TP.getAccount(), ms = M.get(), myRp = ms.rp || 0, myWins = ms.wins || 0, myMatches = ms.matches || 0;
-      const list = [];
-      let totalUsers = 0;
-      let myRankExact = 0;
+      const acct = __TP.getAccount(), ms = M.get();
+      const myRp = ms.rp || 0, myWins = ms.wins || 0, myMatches = ms.matches || 0;
+      const myFpsRp = ms.fpsRp || 0, myFpsWins = ms.fpsWins || 0, myFpsMatches = ms.fpsMatches || 0;
+      const list = [], fpsList = [];
+      let totalUsers = 0, myRankExact = 0, myFpsRankExact = 0;
       if (me && db) {
         try {
           const snap = await withTimeout(db.collection('users').orderBy('rp', 'desc').limit(100).get(), 8000);
@@ -13210,8 +13564,24 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             const wins = Math.max(0, Math.floor(+d.wins || 0));
             const matches = Math.max(wins, Math.floor(+d.matches || 0));
             list.push({ id: doc.id, name: d.name || 'PLAYER', rp, score: rp * 10, wins, matches });
+            const frp = Math.max(0, Math.floor(+d.fpsRp || 0));
+            const fw = Math.max(0, Math.floor(+d.fpsWins || 0));
+            const fm = Math.max(fw, Math.floor(+d.fpsMatches || 0));
+            if (frp > 0 || fm > 0 || doc.id === acct.uid) fpsList.push({ id: doc.id, name: d.name || 'PLAYER', rp: frp, score: frp * 10, wins: fw, matches: fm });
           });
           totalUsers = list.length;
+        } catch (e) {}
+        try {
+          const fSnap = await withTimeout(db.collection('users').orderBy('fpsRp', 'desc').limit(100).get(), 7000);
+          const fSeen = new Set(fpsList.map((x) => x.id));
+          fSnap.forEach((doc) => {
+            const d = doc.data();
+            if (!d || getBanState(d).active || fSeen.has(doc.id)) return;
+            const frp = Math.max(0, Math.floor(+d.fpsRp || 0));
+            const fw = Math.max(0, Math.floor(+d.fpsWins || 0));
+            const fm = Math.max(fw, Math.floor(+d.fpsMatches || 0));
+            if (frp > 0 || fm > 0) { fSeen.add(doc.id); fpsList.push({ id: doc.id, name: d.name || 'PLAYER', rp: frp, score: frp * 10, wins: fw, matches: fm }); }
+          });
         } catch (e) {}
       } else if (!ENABLED) {
         Object.entries(lu()).forEach(([id, d]) => {
@@ -13220,6 +13590,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             const wins = Math.max(0, Math.floor(+d.wins || 0));
             const matches = Math.max(wins, Math.floor(+d.matches || 0));
             list.push({ id: 'local_' + id, name: d.name || id, rp, score: rp * 10, wins, matches });
+            const frp = Math.max(0, Math.floor(+d.fpsRp || 0));
+            const fw = Math.max(0, Math.floor(+d.fpsWins || 0));
+            const fm = Math.max(fw, Math.floor(+d.fpsMatches || 0));
+            fpsList.push({ id: 'local_' + id, name: d.name || id, rp: frp, score: frp * 10, wins: fw, matches: fm });
           }
         });
         totalUsers = list.length;
@@ -13229,7 +13603,6 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (meIdx >= 0) {
         list[meIdx] = myEntry;
       } else {
-        // 상위 100위 밖일 경우 rp > myRp 인 유저 수로 정확한 순위 산출
         if (me && db && list.length >= 100) {
           try {
             const higher = await withTimeout(db.collection('users').where('rp', '>', myRp).limit(500).get(), 6000);
@@ -13241,13 +13614,21 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         list.push(myEntry);
         totalUsers = Math.max(totalUsers, list.length);
       }
+      const myFpsEntry = { id: acct.uid, name: acct.name, rp: myFpsRp, score: myFpsRp * 10, wins: myFpsWins, matches: Math.max(myFpsWins, myFpsMatches) };
+      const fMeIdx = fpsList.findIndex((x) => x.id === acct.uid);
+      if (fMeIdx >= 0) fpsList[fMeIdx] = myFpsEntry; else fpsList.push(myFpsEntry);
+
       list.sort((a, b) => (b.rp - a.rp) || (b.wins - a.wins));
+      fpsList.sort((a, b) => (b.rp - a.rp) || (b.wins - a.wins));
       if (!myRankExact) {
         const idxNow = list.findIndex((x) => x.id === acct.uid);
         myRankExact = idxNow >= 0 ? idxNow + 1 : 0;
       }
+      const fIdxNow = fpsList.findIndex((x) => x.id === acct.uid);
+      myFpsRankExact = fIdxNow >= 0 ? fIdxNow + 1 : 0;
+      const fpsChamps = fpsList.filter((x) => x.rp >= 600).slice(0, 3).map((x) => x.id);
       FX.rank.set(list);
-      __TP.LB = { list, myRank: myRankExact, total: Math.max(totalUsers, myRankExact), updatedAt: Date.now() };
+      __TP.LB = { list, fpsList, fpsChamps, myRank: myRankExact, myFpsRank: myFpsRankExact, total: Math.max(totalUsers, myRankExact), fpsTotal: Math.max(fpsList.length, myFpsRankExact), updatedAt: Date.now() };
       if (FX.rank.isChamp(acct.uid) && FX.profile && FX.profile.data) {
         if (!FX.profile.data.everChamp || !FX.profile.data.isBetaChamp) {
           FX.profile.data.everChamp = true;
@@ -13266,12 +13647,14 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     __TP.onSave = (S) => {
       if (isBannedSession) return;
       const payload = {
-        coins: S.coins, rp: S.rp, bpXp: S.bpXp || 0, bpClaimed: S.bpClaimed || [], tierClaimed: S.tierClaimed || [],
+        coins: S.coins, rp: S.rp, fpsRp: S.fpsRp || 0, fpsWins: S.fpsWins || 0, fpsMatches: S.fpsMatches || 0,
+        bpXp: S.bpXp || 0, bpClaimed: S.bpClaimed || [], tierClaimed: S.tierClaimed || [],
         achClaimed: S.achClaimed || [], achStats: S.achStats || {}, bpPremium: !!S.bpPremium,
         bpChClaimed: S.bpChClaimed || [], tutDone: !!S.tutDone, owned: S.owned, skin: S.skin,
-        weaponSkins: S.weaponSkins || {}, ownedFinishers: S.ownedFinishers || ['auto'], finisher: S.finisher || 'auto',
+        weaponSkins: S.weaponSkins || {}, ownedKnives: S.ownedKnives || ['default_knife'], knifeSkin: S.knifeSkin || 'default_knife',
+        ownedFinishers: S.ownedFinishers || ['auto'], finisher: S.finisher || 'auto',
         wins: S.wins, matches: S.matches,
-        premierTeamId: S.premierTeamId || '', premierWins: S.premierWins || 0,
+        premierTeamId: S.premierTeamId || '', premierTeamIdFps: S.premierTeamIdFps || '', premierWins: S.premierWins || 0,
         premierPlayoffs: S.premierPlayoffs || 0, premierTitles: S.premierTitles || 0
       };
       if (lme) { const u = lu(); if (u[lme]) { Object.assign(u[lme], payload); lsave(u); } return; }
@@ -15833,20 +16216,26 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     }
     /* ---------- 실시간 순위표 · 내 승률/전적 모달 ---------- */
     function leaderboardModal() {
+      let lbScope = (M.get().playStyle === 'fps') ? 'fps' : '2d';
       let lbTab = 'rp';
-      const m = modal(head('🏆 실시간 순위표 · 내 전적') + '<div id="lbBody"></div>', true);
+      const m = modal(head('🏆 실시간 순위표 · 내 전적 (2D / 1인칭 분리)') + '<div id="lbBody"></div>', true);
       m.querySelector('.mdl').style.maxWidth = '640px';
       const body = m.querySelector('#lbBody');
       const render = (loading = false) => {
         if (!m.isConnected) return;
-        const acct = __TP.getAccount(), st = M.get(), wr = M.calcWinRate(st.wins, st.matches);
-        const lb = __TP.LB || { list: [], myRank: 0, total: 0 };
-        const myT = M.tier();
+        const isFpsLb = lbScope === 'fps';
+        const acct = __TP.getAccount(), st = M.get();
+        const wr = isFpsLb ? M.calcWinRate(st.fpsWins, st.fpsMatches) : M.calcWinRate(st.wins, st.matches);
+        const lb = __TP.LB || { list: [], fpsList: [], fpsChamps: [], myRank: 0, myFpsRank: 0, total: 0, fpsTotal: 0 };
+        const myT = isFpsLb ? M.fpsTier() : M.tier();
+        const myRpVal = isFpsLb ? (st.fpsRp || 0) : (st.rp || 0);
         const myTierNm = M.TIERS[myT] || '브론즈', myTierCol = M.TIER_COLS[myT] || '#cbd5e1';
-        const rankStr = lb.myRank > 0 ? ('#' + lb.myRank + '위' + (lb.total > 0 ? (' / ' + lb.total + '명') : '')) : '집계 중…';
+        const curRk = isFpsLb ? lb.myFpsRank : lb.myRank;
+        const curTot = isFpsLb ? lb.fpsTotal : lb.total;
+        const rankStr = curRk > 0 ? ('#' + curRk + '위' + (curTot > 0 ? (' / ' + curTot + '명') : '')) : '집계 중…';
 
-        const rowsBase = (lb.list || []).slice();
-        const champIds = new Set((TPFX && TPFX.rank && TPFX.rank.champs ? TPFX.rank.champs() : []).map((x) => x.id));
+        const rowsBase = (isFpsLb ? (lb.fpsList || []) : (lb.list || [])).slice();
+        const champIds = new Set(isFpsLb ? (lb.fpsChamps || []) : (TPFX && TPFX.rank && TPFX.rank.champs ? TPFX.rank.champs() : []).map((x) => x.id));
         const rows = lbTab === 'wr'
           ? rowsBase.slice().sort((a, b) => {
               const qa = (a.matches || 0) >= 3 ? 1 : 0, qb = (b.matches || 0) >= 3 ? 1 : 0;
@@ -15858,13 +16247,17 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           : rowsBase;
 
         body.innerHTML =
+          '<div class="grid grid-cols-2 gap-1.5 mb-2.5">' +
+            '<button type="button" data-lbscope="2d" class="abtn py-2 text-xs font-black ' + (!isFpsLb ? 'bg-cyan-600 text-white' : 'bg-slate-800 text-slate-300') + '">🕹 2D 경쟁전 순위</button>' +
+            '<button type="button" data-lbscope="fps" class="abtn py-2 text-xs font-black ' + (isFpsLb ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-300') + '">🎯 1인칭 경쟁전 순위 (PC)</button>' +
+          '</div>' +
           '<div class="box mb-2.5" style="border-color:rgba(250,204,21,.45);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(30,41,59,.8))">' +
             '<div class="flex flex-wrap items-center justify-between gap-2">' +
               '<div>' +
-                '<div class="text-[11px] font-bold text-slate-400">내 현재 순위 · 전적</div>' +
+                '<div class="text-[11px] font-bold text-slate-400">' + (isFpsLb ? '🎯 1인칭 PC' : '🕹 2D 기본') + ' 내 현재 순위 · 전적</div>' +
                 '<div class="flex items-center gap-2 mt-0.5 flex-wrap">' +
                   '<span class="text-xl font-black text-amber-300 tabular-nums">' + esc(rankStr) + '</span>' +
-                  '<span class="text-xs font-black px-2 py-0.5 rounded-full bg-slate-900 border border-white/15" style="color:' + myTierCol + '">' + (myT === 7 ? '👑 ' : '🏅 ') + esc(myTierNm) + ' · ' + (st.rp || 0) + ' RP</span>' +
+                  '<span class="text-xs font-black px-2 py-0.5 rounded-full bg-slate-900 border border-white/15" style="color:' + myTierCol + '">' + (myT === 7 ? '👑 ' : '🏅 ') + esc(myTierNm) + ' · ' + myRpVal + ' RP</span>' +
                 '</div>' +
               '</div>' +
               '<div class="text-right">' +
@@ -15904,6 +16297,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             }).join('') : '<div class="text-xs text-slate-400 text-center py-6">랭킹 데이터를 불러오는 중입니다…</div>') +
           '</div>';
 
+        body.querySelectorAll('[data-lbscope]').forEach((b) => {
+          b.onclick = () => { __TP.AUDIO.playUiClick(700); lbScope = b.dataset.lbscope; render(false); };
+        });
         body.querySelectorAll('[data-lbtab]').forEach((b) => {
           b.onclick = () => { __TP.AUDIO.playUiClick(680); lbTab = b.dataset.lbtab; render(false); };
         });
@@ -15926,7 +16322,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
      *  - 팀 창단/가입(6자리 코드) · 5단계 디비전 · 6주 고정 맵 일정 · 600점 플레이오프
      *  - 플레이오프 8강/4강/결승 브래킷 + 실시간 맵 밴/픽 + 우승 트로피/배너/칭호
      * ======================================================================== */
-    const PM_LS_KEY = 'tp4_premier_teams_v1';
+    const PM_LS_KEY_2D = 'tp4_premier_teams_v1';
+    const PM_LS_KEY_FPS = 'tp4_premier_teams_fps_v1';
     const PM_DIVS = [
       { id: 'open',         name: '오픈',     en: 'OPEN',         minRp: 0,   aiTier: 1, col: '#94a3b8', bg: 'rgba(148,163,184,.18)' },
       { id: 'intermediate', name: '중급',     en: 'INTERMEDIATE', minRp: 200, aiTier: 3, col: '#38bdf8', bg: 'rgba(56,189,248,.18)' },
@@ -15958,21 +16355,27 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     ];
     const PM_PLAYOFF_CUT = 600;
 
-    let pmOv = null, pmTab = 'schedule', pmTeam = null, pmStandings = [], pmStandFilter = 'div';
-    const pmLoadLocal = () => { try { return JSON.parse(localStorage.getItem(PM_LS_KEY) || '{}'); } catch (e) { return {}; } };
-    const pmSaveLocal = (obj) => { try { localStorage.setItem(PM_LS_KEY, JSON.stringify(obj)); } catch (e) {} };
+    let pmOv = null, pmLeague = '2d', pmTab = 'schedule', pmTeam2d = null, pmTeamFps = null, pmStandings = [], pmStandFilter = 'div';
+    const pmIsFps = (lg) => (lg || pmLeague) === 'fps';
+    const pmGetTeam = (lg) => pmIsFps(lg) ? pmTeamFps : pmTeam2d;
+    const pmSetTeam = (t, lg) => { if (pmIsFps(lg)) pmTeamFps = t; else pmTeam2d = t; };
+    const pmLsKey = (lg) => pmIsFps(lg) ? PM_LS_KEY_FPS : PM_LS_KEY_2D;
+    const pmColName = (lg) => pmIsFps(lg) ? 'premierTeamsFps' : 'premierTeams';
+    const pmMyRp = (lg) => pmIsFps(lg) ? (M.get().fpsRp || 0) : (M.get().rp || 0);
+    const pmLoadLocal = (lg) => { try { return JSON.parse(localStorage.getItem(pmLsKey(lg)) || '{}'); } catch (e) { return {}; } };
+    const pmSaveLocal = (obj, lg) => { try { localStorage.setItem(pmLsKey(lg), JSON.stringify(obj)); } catch (e) {} };
     const pmGenCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = ''; for (let i = 0; i < 6; i++) c += A[Math.floor(Math.random() * A.length)]; return c; };
     const pmDivFromRp = (avgRp) => {
       let idx = 0;
       for (let i = 0; i < PM_DIVS.length; i++) if ((+avgRp || 0) >= PM_DIVS[i].minRp) idx = i;
       return idx;
     };
-    const pmCalcTeamDiv = (t) => {
-      if (!t || !Array.isArray(t.members) || !t.members.length) return pmDivFromRp(M.get().rp || 0);
+    const pmCalcTeamDiv = (t, lg) => {
+      if (!t || !Array.isArray(t.members) || !t.members.length) return pmDivFromRp(pmMyRp(lg));
       const sum = t.members.reduce((acc, m) => acc + Math.max(0, +m.rp || 0), 0);
       return pmDivFromRp(Math.round(sum / t.members.length));
     };
-    const pmNormalizeTeam = (t) => {
+    const pmNormalizeTeam = (t, lg) => {
       if (!t || typeof t !== 'object') return null;
       const out = Object.assign({
         code: '', name: 'PULSE TEAM', tag: 'TP', logo: '🦅', color: '#f43f5e',
@@ -15981,89 +16384,98 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       }, t);
       if (!Array.isArray(out.members)) out.members = [];
       if (!out.weekLog || typeof out.weekLog !== 'object') out.weekLog = {};
-      out.divIdx = pmCalcTeamDiv(out);
+      out.divIdx = pmCalcTeamDiv(out, lg);
       return out;
     };
     function pmUpdateNavSub() {
       const sub = $('navPremierSub');
       if (!sub) return;
-      if (!pmTeam) {
-        sub.textContent = '🏆 팀 토너먼트 · 주간 일정 · 플레이오프';
+      const prefLg = (M.get().playStyle === 'fps' && __TP.INPUT.isPcOnlyAllowed()) ? 'fps' : '2d';
+      const curT = pmGetTeam(prefLg) || pmTeam2d || pmTeamFps;
+      if (!curT) {
+        sub.textContent = '🏆 2D · 1인칭(PC) 팀 토너먼트 · 플레이오프';
         sub.style.color = '';
         return;
       }
-      const dv = PM_DIVS[pmTeam.divIdx || 0] || PM_DIVS[0];
-      const poReady = (pmTeam.score || 0) >= PM_PLAYOFF_CUT;
-      sub.textContent = `[${pmTeam.tag}] ${pmTeam.name} · ${dv.name} · ${poReady ? '🔥 플레이오프 진출!' : ((pmTeam.score || 0) + '/' + PM_PLAYOFF_CUT + '점')}`;
+      const dv = PM_DIVS[curT.divIdx || 0] || PM_DIVS[0];
+      const poReady = (curT.score || 0) >= PM_PLAYOFF_CUT;
+      const lgTag = (curT === pmTeamFps && curT !== pmTeam2d) ? '🎯1인칭 ' : '🕹2D ';
+      sub.textContent = `${lgTag}[${curT.tag}] ${curT.name} · ${dv.name} · ${poReady ? '🔥 플레이오프 진출!' : ((curT.score || 0) + '/' + PM_PLAYOFF_CUT + '점')}`;
       sub.style.color = poReady ? '#fde047' : dv.col;
     }
-    async function pmSaveTeam(t) {
-      const cleanT = pmNormalizeTeam(t);
+    async function pmSaveTeam(t, lg) {
+      const league = lg || pmLeague;
+      const cleanT = pmNormalizeTeam(t, league);
       if (!cleanT || !cleanT.code) return;
-      pmTeam = cleanT;
-      const all = pmLoadLocal();
+      pmSetTeam(cleanT, league);
+      const all = pmLoadLocal(league);
       all[cleanT.code] = cleanT;
-      pmSaveLocal(all);
+      pmSaveLocal(all, league);
       if (me && db) {
-        try { await withTimeout(db.collection('premierTeams').doc(cleanT.code).set(cleanT, { merge: true }), 8000); } catch (e) {}
+        try { await withTimeout(db.collection(pmColName(league)).doc(cleanT.code).set(cleanT, { merge: true }), 8000); } catch (e) {}
       }
       pmUpdateNavSub();
     }
-    async function pmFetchTeam(code) {
+    async function pmFetchTeam(code, lg) {
+      const league = lg || pmLeague;
       const c = String(code || '').trim().toUpperCase();
       if (!c) return null;
       if (me && db) {
         try {
-          const s = await withTimeout(db.collection('premierTeams').doc(c).get(), 7000);
+          const s = await withTimeout(db.collection(pmColName(league)).doc(c).get(), 7000);
           if (s.exists) {
-            const nt = pmNormalizeTeam(Object.assign({ code: c }, s.data()));
-            const all = pmLoadLocal(); all[c] = nt; pmSaveLocal(all);
+            const nt = pmNormalizeTeam(Object.assign({ code: c }, s.data()), league);
+            const all = pmLoadLocal(league); all[c] = nt; pmSaveLocal(all, league);
             return nt;
           }
         } catch (e) {}
       }
-      const loc = pmLoadLocal()[c];
-      return loc ? pmNormalizeTeam(loc) : null;
+      const loc = pmLoadLocal(league)[c];
+      return loc ? pmNormalizeTeam(loc, league) : null;
     }
-    async function pmLoadStandings() {
+    async function pmLoadStandings(lg) {
+      const league = lg || pmLeague;
       const map = new Map();
-      const loc = pmLoadLocal();
-      Object.values(loc).forEach((t) => { const nt = pmNormalizeTeam(t); if (nt && nt.code) map.set(nt.code, nt); });
+      const loc = pmLoadLocal(league);
+      Object.values(loc).forEach((t) => { const nt = pmNormalizeTeam(t, league); if (nt && nt.code) map.set(nt.code, nt); });
       if (me && db) {
         try {
-          const snap = await withTimeout(db.collection('premierTeams').orderBy('score', 'desc').limit(40).get(), 7000);
+          const snap = await withTimeout(db.collection(pmColName(league)).orderBy('score', 'desc').limit(40).get(), 7000);
           snap.forEach((doc) => {
-            const nt = pmNormalizeTeam(Object.assign({ code: doc.id }, doc.data()));
+            const nt = pmNormalizeTeam(Object.assign({ code: doc.id }, doc.data()), league);
             if (nt && nt.code) map.set(nt.code, nt);
           });
         } catch (e) {}
       }
-      if (pmTeam && pmTeam.code) map.set(pmTeam.code, pmTeam);
-      // 순위표에는 실제 유저가 창단한 팀만 표시 (AI 라이벌 팀은 플레이오프 8강 빈자리 보충용으로만 사용)
+      const curT = pmGetTeam(league);
+      if (curT && curT.code) map.set(curT.code, curT);
       const realList = Array.from(map.values()).filter((x) => x && !x.isBotTeam && !String(x.code || '').startsWith('BOT_'));
       realList.sort((a, b) => (b.score - a.score) || (b.titles - a.titles) || (b.wins - a.wins));
       pmStandings = realList;
     }
     async function syncMyPremier() {
       const acct = __TP.getAccount();
-      const tid = M.get().premierTeamId || '';
-      if (!tid) { pmTeam = null; pmUpdateNavSub(); return; }
-      const t = await pmFetchTeam(tid);
-      if (!t || !t.members.some((m) => m.uid === acct.uid)) {
-        pmTeam = null;
-        if (M.get().premierTeamId) M.grantPremierReward(0, 0, { premierTeamId: '' });
-      } else {
-        // 본인 최신 RP/닉네임 자동 갱신
-        const meMem = t.members.find((m) => m.uid === acct.uid);
-        const curRp = M.get().rp || 0;
-        if (meMem && (meMem.rp !== curRp || meMem.name !== acct.name)) {
-          meMem.rp = curRp; meMem.name = acct.name;
-          t.divIdx = pmCalcTeamDiv(t);
-          pmSaveTeam(t);
+      const syncOne = async (league) => {
+        const key = league === 'fps' ? 'premierTeamIdFps' : 'premierTeamId';
+        const tid = M.get()[key] || '';
+        if (!tid) { pmSetTeam(null, league); return; }
+        const t = await pmFetchTeam(tid, league);
+        if (!t || !t.members.some((m) => m.uid === acct.uid)) {
+          pmSetTeam(null, league);
+          if (M.get()[key]) M.grantPremierReward(0, 0, { [key]: '' });
         } else {
-          pmTeam = t;
+          const meMem = t.members.find((m) => m.uid === acct.uid);
+          const curRp = pmMyRp(league);
+          if (meMem && (meMem.rp !== curRp || meMem.name !== acct.name)) {
+            meMem.rp = curRp; meMem.name = acct.name;
+            t.divIdx = pmCalcTeamDiv(t, league);
+            pmSaveTeam(t, league);
+          } else {
+            pmSetTeam(t, league);
+          }
         }
-      }
+      };
+      await Promise.all([syncOne('2d'), syncOne('fps')]);
       pmUpdateNavSub();
       if (pmOv && pmOv.isConnected) drawPremier();
     }
@@ -16105,23 +16517,32 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     }
 
     function pmLaunchMatch(opts) {
+      const league = opts.league || pmLeague;
+      const isFpsLg = league === 'fps';
+      if (isFpsLg && !__TP.INPUT.isPcOnlyAllowed()) {
+        toast('🖥️ 1인칭 프리미어는 PC(마우스·키보드)에서만 플레이할 수 있습니다!');
+        return;
+      }
       if (!isLoggedIn()) { toast('로그인 후 프리미어에 참가할 수 있습니다'); authModal(); return; }
-      if (!pmTeam) { toast('먼저 프리미어 팀을 창단하거나 합류해 주세요!'); pmTab = 'team'; drawPremier(); return; }
+      const curTeam = pmGetTeam(league);
+      if (!curTeam) { toast('먼저 ' + (isFpsLg ? '1인칭' : '2D') + ' 프리미어 팀을 창단하거나 합류해 주세요!'); pmTab = 'team'; drawPremier(); return; }
       const sb = getMySoftBan();
       if (sb.active && sb.ranked) { toast('🏆 경쟁전 제한(소프트밴) 적용 중에는 프리미어에 참가할 수 없습니다'); return; }
-      const dv = PM_DIVS[pmTeam.divIdx || 0] || PM_DIVS[0];
+      const dv = PM_DIVS[curTeam.divIdx || 0] || PM_DIVS[0];
       const aiTier = Math.min(7, dv.aiTier + (opts.kind === 'playoff' ? 1 : 0));
       const rival = opts.rival || PM_RIVALS[Math.floor(Math.random() * PM_RIVALS.length)];
       const mapId = (__TP.MAPS[opts.mapId] ? opts.mapId : 'neoArc');
       GM.premierMatch = {
-        teamCode: pmTeam.code,
-        teamName: pmTeam.name,
-        teamTag: pmTeam.tag,
-        teamLogo: pmTeam.logo,
-        teamColor: pmTeam.color,
-        divIdx: pmTeam.divIdx || 0,
+        league,
+        isFps: isFpsLg,
+        teamCode: curTeam.code,
+        teamName: curTeam.name,
+        teamTag: curTeam.tag,
+        teamLogo: curTeam.logo,
+        teamColor: curTeam.color,
+        divIdx: curTeam.divIdx || 0,
         divName: dv.name,
-        stage: pmTeam.stage || 1,
+        stage: curTeam.stage || 1,
         kind: opts.kind,
         weekIdx: opts.weekIdx || 0,
         roundKey: opts.roundKey || '',
@@ -16138,12 +16559,13 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         GM.selectedAgentId = opts.pickedAgentId;
         if (__TP.onAgentSelected) __TP.onAgentSelected(opts.pickedAgentId);
       }
+      GM.fpsMode = isFpsLg;
       GM.map = __TP.MAPS[mapId];
       closePremier();
-      // 파티 방 호스트로 팀원들과 함께 모여 있다면 파티 멀티플레이로 시작!
-      if (room && room.data && isRoomPrivateParty(room.data) && room.data.status === 'waiting' && room.data.host === me.uid && (room.data.members || []).length > 1) {
+      if (!isFpsLg && room && room.data && isRoomPrivateParty(room.data) && room.data.status === 'waiting' && room.data.host === me.uid && (room.data.members || []).length > 1) {
         hostStart();
       } else {
+        if (isFpsLg && __TP.leaveRoom) __TP.leaveRoom();
         __TP.realStart();
       }
     }
@@ -16156,8 +16578,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     }
 
     function pmStartOfficialDraft(opts) {
+      const league = opts.league || pmLeague;
+      if (league === 'fps' && !__TP.INPUT.isPcOnlyAllowed()) { toast('🖥️ 1인칭 프리미어는 PC에서만 플레이할 수 있습니다!'); return; }
       if (!isLoggedIn()) { toast('로그인 후 프리미어에 참가할 수 있습니다'); authModal(); return; }
-      if (!pmTeam) { toast('먼저 프리미어 팀을 창단하거나 합류해 주세요!'); pmTab = 'team'; drawPremier(); return; }
+      const pmTeam = pmGetTeam(league);
+      if (!pmTeam) { toast('먼저 ' + (league === 'fps' ? '1인칭' : '2D') + ' 프리미어 팀을 창단하거나 합류해 주세요!'); pmTab = 'team'; drawPremier(); return; }
+      opts = Object.assign({}, opts, { league });
       const sb = getMySoftBan();
       if (sb.active && sb.ranked) { toast('🏆 경쟁전 제한(소프트밴) 적용 중에는 프리미어에 참가할 수 없습니다'); return; }
       closePremierDraft();
@@ -16491,6 +16917,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
     __TP.onPremierMatchEnd = (victory, mySc, opSc) => {
       const pm = GM.premierMatch;
+      const lg = (pm && pm.isFps) ? 'fps' : '2d';
+      const pmTeam = pmGetTeam(lg);
       if (!pm || !pmTeam || pmTeam.code !== pm.teamCode) return '';
       const scoreStr = mySc + ':' + opSc;
       if (pm.kind === 'weekly') {
@@ -16508,11 +16936,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           premierWins: victory ? 1 : 0,
           premierPlayoffs: reachedPoNow ? 1 : 0
         });
-        pmSaveTeam(pmTeam);
+        pmSaveTeam(pmTeam, lg);
         if (reachedPoNow) {
-          setTimeout(() => toast('🔥 프리미어 600점 돌파! 플레이오프 토너먼트 진출 + [프리미어 플레이오프] 배너 해금!'), 450);
+          setTimeout(() => toast('🔥 ' + (lg === 'fps' ? '[1인칭] ' : '') + '프리미어 600점 돌파! 플레이오프 토너먼트 진출 + [프리미어 플레이오프] 배너 해금!'), 450);
         }
-        return ' · 🏆 프리미어 ' + (victory ? '+100점' : '+25점') + ' (누적 ' + pmTeam.score + '점' + (reachedPoNow ? ' · 플레이오프 진출!' : '') + ')';
+        return ' · 🏆 ' + (lg === 'fps' ? '1인칭 ' : '') + '프리미어 ' + (victory ? '+100점' : '+25점') + ' (누적 ' + pmTeam.score + '점' + (reachedPoNow ? ' · 플레이오프 진출!' : '') + ')';
       }
 
       // 플레이오프 라운드 결과 처리
@@ -16534,13 +16962,13 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           po.status = 'sf';
           pmTeam.wins = (pmTeam.wins || 0) + 1;
           M.grantPremierReward(350, 120, { premierWins: 1 });
-          pmSaveTeam(pmTeam);
+          pmSaveTeam(pmTeam, lg);
           return ' · 🏆 플레이오프 8강 승리! 4강 진출 (+¤350 · +120 BP)';
         } else {
           po.status = 'eliminated'; po.elimRound = '8강 탈락';
           pmTeam.losses = (pmTeam.losses || 0) + 1;
           M.grantPremierReward(300, 100, {});
-          pmSaveTeam(pmTeam);
+          pmSaveTeam(pmTeam, lg);
           return ' · 🏆 플레이오프 8강 마감 (참가 보상 +¤300 · +100 BP)';
         }
       } else if (pm.roundKey === 'sf') {
@@ -16552,13 +16980,13 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           po.status = 'final';
           pmTeam.wins = (pmTeam.wins || 0) + 1;
           M.grantPremierReward(600, 200, { premierWins: 1 });
-          pmSaveTeam(pmTeam);
+          pmSaveTeam(pmTeam, lg);
           return ' · 🔥 플레이오프 4강 승리! 대망의 결승 진출 (+¤600 · +200 BP)';
         } else {
           po.status = 'eliminated'; po.elimRound = '4강 마감 (공동 3위)';
           pmTeam.losses = (pmTeam.losses || 0) + 1;
           M.grantPremierReward(600, 180, {});
-          pmSaveTeam(pmTeam);
+          pmSaveTeam(pmTeam, lg);
           return ' · 🏆 플레이오프 4강 마감 (+¤600 · +180 BP)';
         }
       } else if (pm.roundKey === 'final') {
@@ -16569,7 +16997,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           pmTeam.wins = (pmTeam.wins || 0) + 1;
           pmTeam.titles = (pmTeam.titles || 0) + 1;
           M.grantPremierReward(2500, 500, { premierWins: 1, premierTitles: 1 });
-          pmSaveTeam(pmTeam);
+          pmSaveTeam(pmTeam, lg);
           setTimeout(() => {
             if (TPFX && TPFX.notifyTitle) TPFX.notifyTitle('premier_winner', 0);
             toast('🏆 PREMIER 우승! ¤2,500 코인 + 500 BP + [프리미어 챔피언] 배너 & 칭호 영구 해금!');
@@ -16579,7 +17007,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           po.status = 'eliminated'; po.elimRound = '결승 준우승 (2위)';
           pmTeam.losses = (pmTeam.losses || 0) + 1;
           M.grantPremierReward(1000, 300, {});
-          pmSaveTeam(pmTeam);
+          pmSaveTeam(pmTeam, lg);
           return ' · 🥈 프리미어 결승 준우승! (+¤1,000 · +300 BP)';
         }
       }
@@ -16592,10 +17020,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     }
     function drawPremier() {
       if (!pmOv || !pmOv.isConnected) return;
+      if (pmLeague === 'fps' && !__TP.INPUT.isPcOnlyAllowed()) pmLeague = '2d';
+      const isFpsLg = pmLeague === 'fps';
       const acct = __TP.getAccount();
       const st = M.get();
-      const t = pmTeam;
-      const dv = PM_DIVS[t ? (t.divIdx || 0) : pmDivFromRp(st.rp || 0)] || PM_DIVS[0];
+      const t = pmGetTeam(pmLeague);
+      const dv = PM_DIVS[t ? (t.divIdx || 0) : pmDivFromRp(pmMyRp(pmLeague))] || PM_DIVS[0];
       const score = t ? (t.score || 0) : 0;
       const pct = Math.min(100, Math.round((score / PM_PLAYOFF_CUT) * 100));
       const poReady = !!t && score >= PM_PLAYOFF_CUT;
@@ -16838,7 +17268,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             '</div>';
         }
       } else if (pmTab === 'standings') {
-        const myDivIdx = t ? (t.divIdx || 0) : pmDivFromRp(st.rp || 0);
+        const myDivIdx = t ? (t.divIdx || 0) : pmDivFromRp(pmMyRp(pmLeague));
         const list = pmStandFilter === 'div'
           ? pmStandings.filter((x) => (x.divIdx || 0) === myDivIdx)
           : pmStandings;
@@ -16883,11 +17313,16 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           '</div>';
       }
 
+      const pcAllowedPm = __TP.INPUT.isPcOnlyAllowed();
       pmOv.innerHTML =
         '<div class="pm-head">' +
-          '<div class="flex items-center gap-3 min-w-0">' +
-            '<div class="text-lg sm:text-2xl font-black italic tracking-wider text-white flex items-center gap-2 shrink-0"><span class="text-rose-400">🏆 PREMIER</span><span class="text-[10px] not-italic px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/50 text-rose-200">STAGE ' + (t ? (t.stage || 1) : 1) + '</span></div>' +
-            (t ? '<div class="hidden sm:flex items-center gap-2 text-xs font-black min-w-0"><span>' + esc(t.logo) + '</span><span style="color:' + t.color + '">[' + esc(t.tag) + ']</span><span class="text-white truncate">' + esc(t.name) + '</span><span class="pm-div-pill" style="background:' + dv.bg + ';color:' + dv.col + '">' + esc(dv.name) + '</span></div>' : '') +
+          '<div class="flex items-center gap-2.5 min-w-0 flex-wrap">' +
+            '<div class="text-base sm:text-2xl font-black italic tracking-wider text-white flex items-center gap-2 shrink-0"><span class="' + (isFpsLg ? 'text-cyan-300' : 'text-rose-400') + '">🏆 ' + (isFpsLg ? '1인칭 PREMIER' : '2D PREMIER') + '</span><span class="text-[10px] not-italic px-2 py-0.5 rounded ' + (isFpsLg ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200' : 'bg-rose-500/20 border-rose-400/50 text-rose-200') + ' border">STAGE ' + (t ? (t.stage || 1) : 1) + '</span></div>' +
+            '<div class="flex items-center gap-1 p-0.5 rounded-lg bg-slate-900/90 border border-white/15 shrink-0">' +
+              '<button type="button" data-pmlg="2d" class="px-2.5 py-1 rounded-md text-[11px] font-black cursor-pointer ' + (!isFpsLg ? 'bg-rose-600 text-white shadow' : 'text-slate-300 hover:text-white') + '">🕹 2D 기본</button>' +
+              '<button type="button" data-pmlg="fps" class="px-2.5 py-1 rounded-md text-[11px] font-black ' + (isFpsLg ? 'bg-cyan-600 text-white shadow cursor-pointer' : (pcAllowedPm ? 'text-cyan-200 hover:text-white cursor-pointer' : 'text-slate-500 opacity-65 cursor-not-allowed')) + '">' + (pcAllowedPm ? '🎯 1인칭 (PC)' : '🔒 1인칭 (PC전용)') + '</button>' +
+            '</div>' +
+            (t ? '<div class="hidden md:flex items-center gap-2 text-xs font-black min-w-0"><span>' + esc(t.logo) + '</span><span style="color:' + t.color + '">[' + esc(t.tag) + ']</span><span class="text-white truncate">' + esc(t.name) + '</span><span class="pm-div-pill" style="background:' + dv.bg + ';color:' + dv.col + '">' + esc(dv.name) + '</span></div>' : '') +
           '</div>' +
           '<div class="flex items-center gap-2 shrink-0">' +
             (t ? '<span class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-xs font-black text-amber-300 tabular-nums">' + score + ' / ' + PM_PLAYOFF_CUT + ' PT</span>' : '') +
@@ -16903,11 +17338,26 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         '<div class="pm-body">' + tabBody + '</div>';
 
       pmOv.querySelector('#pmCloseBtn').onclick = closePremier;
+      pmOv.querySelectorAll('[data-pmlg]').forEach((b) => {
+        b.onclick = () => {
+          const nxt = b.dataset.pmlg;
+          if (nxt === 'fps' && !__TP.INPUT.isPcOnlyAllowed()) {
+            toast('🖥️ 1인칭 프리미어는 PC(마우스·키보드)에서만 이용할 수 있습니다!');
+            return;
+          }
+          if (pmLeague === nxt) return;
+          __TP.AUDIO.playUiClick(740);
+          pmLeague = nxt;
+          if (!pmGetTeam(pmLeague)) pmTab = 'team';
+          pmLoadStandings(pmLeague).then(drawPremier);
+          drawPremier();
+        };
+      });
       pmOv.querySelectorAll('[data-pmtab]').forEach((b) => {
         b.onclick = () => {
           __TP.AUDIO.playUiClick(680);
           pmTab = b.dataset.pmtab;
-          if (pmTab === 'standings' || pmTab === 'playoff') pmLoadStandings().then(drawPremier);
+          if (pmTab === 'standings' || pmTab === 'playoff') pmLoadStandings(pmLeague).then(drawPremier);
           drawPremier();
         };
       });
@@ -16921,50 +17371,55 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
       const qWk = pmOv.querySelector('#pmQuickWkBtn');
       if (qWk) qWk.onclick = () => {
-        const nextWk = PM_WEEKS.find((w) => !pmTeam || ((pmTeam.weekLog && pmTeam.weekLog['w' + w.week]) || []).length < 2) || PM_WEEKS[0];
-        const rival = PM_RIVALS[(nextWk.week + ((pmTeam && pmTeam.wins) || 0)) % PM_RIVALS.length];
-        pmStartOfficialDraft({ kind: 'weekly', weekIdx: nextWk.week, label: nextWk.week + '주차 정규전', rival });
+        const curT = pmGetTeam(pmLeague);
+        const nextWk = PM_WEEKS.find((w) => !curT || ((curT.weekLog && curT.weekLog['w' + w.week]) || []).length < 2) || PM_WEEKS[0];
+        const rival = PM_RIVALS[(nextWk.week + ((curT && curT.wins) || 0)) % PM_RIVALS.length];
+        pmStartOfficialDraft({ league: pmLeague, kind: 'weekly', weekIdx: nextWk.week, label: nextWk.week + '주차 정규전', rival });
       };
       pmOv.querySelectorAll('[data-pmwk]').forEach((b) => {
         b.onclick = () => {
-          if (!pmTeam) { pmTab = 'team'; drawPremier(); return; }
+          const curT = pmGetTeam(pmLeague);
+          if (!curT) { pmTab = 'team'; drawPremier(); return; }
           const wkNum = parseInt(b.dataset.pmwk, 10) || 1;
-          const rival = PM_RIVALS[(wkNum * 2 + (pmTeam.wins || 0)) % PM_RIVALS.length];
-          pmStartOfficialDraft({ kind: 'weekly', weekIdx: wkNum, label: wkNum + '주차 정규전', rival });
+          const rival = PM_RIVALS[(wkNum * 2 + (curT.wins || 0)) % PM_RIVALS.length];
+          pmStartOfficialDraft({ league: pmLeague, kind: 'weekly', weekIdx: wkNum, label: wkNum + '주차 정규전', rival });
         };
       });
 
       pmOv.querySelectorAll('[data-pmpo]').forEach((b) => {
         b.onclick = () => {
+          const curT = pmGetTeam(pmLeague);
           const rk = b.dataset.pmpo;
-          const po = pmEnsurePlayoff(pmTeam);
+          const po = pmEnsurePlayoff(curT);
           if (!po) return;
           const matchObj = rk === 'qf' ? po.qf[0] : rk === 'sf' ? po.sf[0] : po.final;
           const rival = (matchObj && matchObj.b && !matchObj.b.isMe) ? matchObj.b : PM_RIVALS[0];
           const rLbl = rk === 'qf' ? '플레이오프 8강' : rk === 'sf' ? '플레이오프 4강' : '플레이오프 결승전';
-          pmStartOfficialDraft({ kind: 'playoff', roundKey: rk, label: rLbl, rival });
+          pmStartOfficialDraft({ league: pmLeague, kind: 'playoff', roundKey: rk, label: rLbl, rival });
         };
       });
 
       const retryPo = pmOv.querySelector('#pmRetryPoBtn');
       if (retryPo) retryPo.onclick = async () => {
-        if (!pmTeam) return;
-        pmTeam.playoff = null;
-        pmEnsurePlayoff(pmTeam);
-        await pmSaveTeam(pmTeam);
+        const curT = pmGetTeam(pmLeague);
+        if (!curT) return;
+        curT.playoff = null;
+        pmEnsurePlayoff(curT);
+        await pmSaveTeam(curT, pmLeague);
         toast('🔄 플레이오프 8강 대진표를 새로 편성했습니다!');
         drawPremier();
       };
       const nextSt = pmOv.querySelector('#pmNextStageBtn');
       const resetSt = pmOv.querySelector('#pmResetStageBtn');
       const doNextStage = async () => {
-        if (!pmTeam) return;
-        pmTeam.stage = (pmTeam.stage || 1) + 1;
-        pmTeam.score = 0;
-        pmTeam.weekLog = {};
-        pmTeam.playoff = null;
-        await pmSaveTeam(pmTeam);
-        toast('✨ 프리미어 스테이지 ' + pmTeam.stage + '이(가) 시작되었습니다!');
+        const curT = pmGetTeam(pmLeague);
+        if (!curT) return;
+        curT.stage = (curT.stage || 1) + 1;
+        curT.score = 0;
+        curT.weekLog = {};
+        curT.playoff = null;
+        await pmSaveTeam(curT, pmLeague);
+        toast('✨ 프리미어 스테이지 ' + curT.stage + '이(가) 시작되었습니다!');
         pmTab = 'schedule';
         drawPremier();
       };
@@ -16993,17 +17448,17 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         if (nm.length < 2) { toast('팀 이름을 2자 이상 입력해 주세요'); return; }
         if (tg.length < 2) { toast('팀 태그를 영문/숫자 2~4자로 입력해 주세요'); return; }
         const code = pmGenCode();
-        const myRpNow = M.get().rp || 0;
+        const myRpNow = pmMyRp(pmLeague);
         const newTeam = pmNormalizeTeam({
           code, name: nm, tag: tg, logo: pickedLogo, color: pickedCol,
           captainUid: acct.uid, stage: 1, score: 0, wins: 0, losses: 0, titles: 0,
           members: [{ uid: acct.uid, name: acct.name, rp: myRpNow }],
           weekLog: {}, playoff: null, createdAt: Date.now()
-        });
-        await pmSaveTeam(newTeam);
-        M.grantPremierReward(0, 0, { premierTeamId: code });
+        }, pmLeague);
+        await pmSaveTeam(newTeam, pmLeague);
+        M.grantPremierReward(0, 0, pmLeague === 'fps' ? { premierTeamIdFps: code } : { premierTeamId: code });
         __TP.AUDIO.playKillChime(2);
-        toast('🏆 프리미어 팀 [' + tg + '] ' + nm + ' 창단 완료! (초대 코드: ' + code + ')');
+        toast('🏆 ' + (pmLeague === 'fps' ? '[1인칭] ' : '[2D] ') + '프리미어 팀 [' + tg + '] ' + nm + ' 창단 완료! (초대 코드: ' + code + ')');
         pmTab = 'schedule';
         drawPremier();
       };
@@ -17012,14 +17467,14 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         if (!isLoggedIn()) { toast('로그인 후 팀에 합류할 수 있습니다'); authModal(); return; }
         const code = (pmOv.querySelector('#pmJoinCode').value || '').trim().toUpperCase();
         if (code.length < 4) { toast('6자리 팀 초대 코드를 입력해 주세요'); return; }
-        const found = await pmFetchTeam(code);
-        if (!found) { toast('존재하지 않는 프리미어 팀 코드입니다'); return; }
+        const found = await pmFetchTeam(code, pmLeague);
+        if (!found) { toast('존재하지 않는 ' + (pmLeague === 'fps' ? '1인칭' : '2D') + ' 프리미어 팀 코드입니다'); return; }
         if (found.members.length >= 5 && !found.members.some((m) => m.uid === acct.uid)) { toast('팀 로스터가 가득 찼습니다 (최대 5명)'); return; }
         if (!found.members.some((m) => m.uid === acct.uid)) {
-          found.members.push({ uid: acct.uid, name: acct.name, rp: M.get().rp || 0 });
+          found.members.push({ uid: acct.uid, name: acct.name, rp: pmMyRp(pmLeague) });
         }
-        await pmSaveTeam(found);
-        M.grantPremierReward(0, 0, { premierTeamId: found.code });
+        await pmSaveTeam(found, pmLeague);
+        M.grantPremierReward(0, 0, pmLeague === 'fps' ? { premierTeamIdFps: found.code } : { premierTeamId: found.code });
         __TP.AUDIO.playKillChime(2);
         toast('🤝 [' + found.tag + '] ' + found.name + ' 팀에 합류했습니다!');
         pmTab = 'schedule';
@@ -17028,36 +17483,40 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
       const cpBtn = pmOv.querySelector('#pmCopyCodeBtn');
       if (cpBtn) cpBtn.onclick = () => {
-        try { navigator.clipboard.writeText(pmTeam.code); toast('📋 팀 초대 코드 복사 완료: ' + pmTeam.code); }
-        catch (e) { toast('팀 초대 코드: ' + pmTeam.code); }
+        const curT = pmGetTeam(pmLeague);
+        if (!curT) return;
+        try { navigator.clipboard.writeText(curT.code); toast('📋 팀 초대 코드 복사 완료: ' + curT.code); }
+        catch (e) { toast('팀 초대 코드: ' + curT.code); }
       };
       pmOv.querySelectorAll('[data-pmkick]').forEach((b) => {
         b.onclick = async () => {
-          if (!pmTeam || pmTeam.captainUid !== acct.uid) return;
+          const curT = pmGetTeam(pmLeague);
+          if (!curT || curT.captainUid !== acct.uid) return;
           const uid = b.dataset.pmkick;
-          pmTeam.members = pmTeam.members.filter((m) => m.uid !== uid);
-          await pmSaveTeam(pmTeam);
+          curT.members = curT.members.filter((m) => m.uid !== uid);
+          await pmSaveTeam(curT, pmLeague);
           toast('팀원을 로스터에서 제외했습니다');
           drawPremier();
         };
       });
       const lvBtn = pmOv.querySelector('#pmLeaveTeamBtn');
       if (lvBtn) lvBtn.onclick = async () => {
-        if (!pmTeam) return;
-        const oldCode = pmTeam.code;
-        const nextMems = pmTeam.members.filter((m) => m.uid !== acct.uid);
+        const curT = pmGetTeam(pmLeague);
+        if (!curT) return;
+        const oldCode = curT.code;
+        const nextMems = curT.members.filter((m) => m.uid !== acct.uid);
         if (nextMems.length === 0) {
-          const all = pmLoadLocal(); delete all[oldCode]; pmSaveLocal(all);
-          if (me && db) db.collection('premierTeams').doc(oldCode).delete().catch(() => {});
+          const all = pmLoadLocal(pmLeague); delete all[oldCode]; pmSaveLocal(all, pmLeague);
+          if (me && db) db.collection(pmColName(pmLeague)).doc(oldCode).delete().catch(() => {});
           toast('프리미어 팀을 해체했습니다');
         } else {
-          pmTeam.members = nextMems;
-          if (pmTeam.captainUid === acct.uid) pmTeam.captainUid = nextMems[0].uid;
-          await pmSaveTeam(pmTeam);
+          curT.members = nextMems;
+          if (curT.captainUid === acct.uid) curT.captainUid = nextMems[0].uid;
+          await pmSaveTeam(curT, pmLeague);
           toast('프리미어 팀에서 탈퇴했습니다');
         }
-        pmTeam = null;
-        M.grantPremierReward(0, 0, { premierTeamId: '' });
+        pmSetTeam(null, pmLeague);
+        M.grantPremierReward(0, 0, pmLeague === 'fps' ? { premierTeamIdFps: '' } : { premierTeamId: '' });
         pmUpdateNavSub();
         drawPremier();
       };
@@ -17066,20 +17525,22 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         b.onclick = () => { pmStandFilter = b.dataset.pmsf; drawPremier(); };
       });
       const rSt = pmOv.querySelector('#pmRefStandBtn');
-      if (rSt) rSt.onclick = () => { __TP.AUDIO.playUiClick(740); pmLoadStandings().then(drawPremier); };
+      if (rSt) rSt.onclick = () => { __TP.AUDIO.playUiClick(740); pmLoadStandings(pmLeague).then(drawPremier); };
     }
-    function premierModal(initialTab) {
+    function premierModal(initialTab, initialLeague) {
       if (!isLoggedIn()) { toast('로그인 후 프리미어를 이용할 수 있습니다'); authModal(); return; }
       if (__TP.closeOverlays) __TP.closeOverlays();
       closeBattlePass();
       closeTierRoad();
       closePremier();
-      pmTab = initialTab || (pmTeam ? 'schedule' : 'team');
+      const wantLg = initialLeague || (M.get().playStyle === 'fps' ? 'fps' : '2d');
+      pmLeague = (wantLg === 'fps' && __TP.INPUT.isPcOnlyAllowed()) ? 'fps' : '2d';
+      pmTab = initialTab || (pmGetTeam(pmLeague) ? 'schedule' : 'team');
       pmOv = document.createElement('div');
       pmOv.id = 'pmOv';
       document.body.appendChild(pmOv);
       drawPremier();
-      syncMyPremier().then(() => pmLoadStandings()).then(drawPremier);
+      syncMyPremier().then(() => pmLoadStandings(pmLeague)).then(drawPremier);
     }
     __TP.openPremier = premierModal;
     const navPremierBtn = $('navPremierBtn');
@@ -17176,7 +17637,17 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     function patchNotesModal() {
       const notes = [
         {
-          ver: 'BETA v0.9.38 · 🛠 1인칭·발로란트 조준점·AI 관전·설정 8종 버그 수정', date: '2026.12', tag: 'LATEST', col: '#22d3ee',
+          ver: 'BETA v0.9.39 · 🔪 발로란트 기본검 · 1인칭 칼 스킨 7종 · PC전용 경쟁전/프리미어 분리', date: '2026.12', tag: 'LATEST', col: '#22d3ee',
+          items: [
+            '<b>🔪 발로란트 스타일 기본검 리모델링:</b> 기본 근접 무기(3번)를 직선형 흑강 탄토 블레이드·톱니 등날·전술 가드·레드 포인트 그립을 갖춘 발로란트 기본 전투검 디자인으로 교체했습니다',
+            '<b>✨ 1인칭 전용 칼 스킨 7종 & 무기고 전용 탭:</b> 무기고에 <b>[🔪 칼 스킨 (1인칭)]</b> 탭을 신설했습니다! 택티컬 나이프(무료), 팬텀 카람빗(핑거링 스핀), 스톰 쿠나이(링 트윌), 발리송 버터플라이(듀얼 플립), 오니 카타나(붉은 검기), RGB 사이버 블레이드, 임페리얼 크라운 소드까지 전용 3D 모델·Y 자세히보기·베기 궤적 컬러를 지원합니다',
+            '<b>🖥️ 1인칭 모드 PC 전용 제한:</b> 공정한 조작 환경을 위해 1인칭 일반전·경쟁전·프리미어는 PC(마우스·키보드)에서만 플레이 가능하도록 제한했습니다',
+            '<b>⚔ 2D(기본) / 1인칭(PC) 경쟁전·전적·순위표 완전 분리:</b> 로비에서 <b>[🕹 2D 기본 / 🎯 1인칭 PC]</b>와 <b>[일반전 / 경쟁전]</b>을 자유롭게 조합해 플레이하며, 2D RP·승률·순위표와 1인칭 RP·승률·순위표가 완전히 별도 집계됩니다',
+            '<b>🏆 프리미어 2D / 1인칭(PC) 리그 분리:</b> 프리미어 상단 전환 탭에서 2D 프리미어 팀과 1인칭 프리미어 팀을 독립적으로 창단·참가·플레이오프 진행할 수 있습니다'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.38 · 🛠 1인칭·발로란트 조준점·AI 관전·설정 8종 버그 수정', date: '2026.12', tag: 'UPDATE', col: '#38bdf8',
           items: [
             '<b>📋 발로란트 조준점 코드 호환 수정:</b> 실제 발로란트 코드(<code>0;p;0;s;1;P;...</code>)의 소문자 <code>p;0</code>이 섹션 헤더로 오인되어 수치가 밀리던 파서 버그를 수정했습니다',
             '<b>🎵 1인칭 음악 스킨 Y키 & 칼 스킨 분리:</b> 자세히보기 종료/캔슬 후에도 <b>Y</b> 키로 테마곡을 즉시 정지할 수 있으며, 칼(3번) 장착 시 총기 스킨/음악 UI가 오적용되지 않고 카람빗 스핀이 정상 작동합니다',
@@ -21050,10 +21521,10 @@ TP.closeIntro = () => { if (cur) cur.finish(false); };
 
     FX.intro({
       map: GAME.map.name,
-      mode: GAME.fpsMode
-        ? '🎯 1인칭 플레이 (BETA) · 3 VS 3'
-        : GAME.premierMatch
-        ? ('🏆 PREMIER · ' + GAME.premierMatch.label)
+      mode: GAME.premierMatch
+        ? ('🏆 ' + (GAME.premierMatch.isFps ? '1인칭 PC ' : '2D ') + 'PREMIER · ' + GAME.premierMatch.label)
+        : GAME.fpsMode
+        ? ('🎯 1인칭 ' + (GAME.matchMode === 'ranked' ? '경쟁전' : '일반전') + ' (PC) · 3 VS 3')
         : GAME._guestPremierLabel
         ? GAME._guestPremierLabel
         : ((GAME.matchMode === 'ranked' ? '경쟁전' : '일반전') + ' · 3 VS 3'),
