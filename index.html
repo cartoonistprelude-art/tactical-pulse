@@ -561,7 +561,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       </div>
 
       <div id="fpsModeBar" class="hidden pointer-events-auto flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-950/85 border border-cyan-400/60 text-[10px] font-black text-cyan-200 shadow">
-        <span>🎯 1인칭 BETA</span>
+        <span id="fpsModeTitleLbl">🎯 1인칭 BETA</span>
         <span class="text-slate-400">·</span>
         <span id="fpsSensLabel">감도 1.00</span>
         <button id="fpsSensDownBtn" type="button" class="px-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white cursor-pointer">-</button>
@@ -1048,7 +1048,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         <div class="w-5 h-5 sm:w-6 sm:h-6 rotate-45 rounded-[4px] bg-gradient-to-br from-cyan-400 via-sky-400 to-rose-500 shrink-0"></div>
         <div class="text-[11px] sm:text-sm font-black tracking-[0.28em] uppercase truncate">Tactical <span class="text-rose-400">Pulse</span></div>
         <span class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-black tracking-wider px-1.5 py-0.5 rounded border border-emerald-400/60 bg-emerald-500/15 text-emerald-300 shrink-0">🧪 OPEN BETA</span>
-        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.40 · 3v3</span>
+        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.43 · 3v3</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button id="tierBadge" type="button" title="경쟁 티어 & 보상 보기" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 hover:border-cyan-400/60 text-[11px] font-bold text-cyan-300 cursor-pointer transition"></button>
@@ -1064,8 +1064,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         <button id="startMatchBtn" type="button" class="nav-item is-active lobby-anim" style="animation-delay:.04s">
           <span class="nav-title">플레이</span><span class="nav-sub">3 VS 3 · 최대 30초 탐색</span>
         </button>
-        <button id="navFpsBetaBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.048s">
-          <span class="nav-title" style="color:#22d3ee">1인칭 플레이 <span class="text-[9px] sm:text-[10px] align-middle px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-300/60 text-cyan-200 tracking-widest">BETA</span></span><span class="nav-sub">🖥️ PC 전용 일반전 · 3D 1인칭 · 발로란트 기본검 & 칼 스킨</span>
+        <button id="navFpsBetaBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.046s">
+          <span class="nav-title" style="color:#22d3ee">1인칭 플레이 <span class="text-[9px] sm:text-[10px] align-middle px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-300/60 text-cyan-200 tracking-widest">BETA</span></span><span class="nav-sub">🖥️ PC 전용 일반전 · 12종 고유 총기 · 무기고 스킨 & 3D 피니셔</span>
+        </button>
+        <button id="navFpsRankedBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.051s">
+          <span class="nav-title" style="color:#f472b6">1인칭 경쟁전 <span class="text-[9px] sm:text-[10px] align-middle px-1.5 py-0.5 rounded bg-fuchsia-500/20 border border-fuchsia-300/60 text-fuchsia-200 tracking-widest">RANK</span></span><span class="nav-sub" id="navFpsRankedSub">🏆 PC 전용 · 2D와 별도 티어 · 브론즈 0/100 RP</span>
         </button>
         <button id="navPremierBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.055s">
           <span class="nav-title" style="color:#fb7185">프리미어</span><span class="nav-sub" id="navPremierSub">🏆 팀 토너먼트 · 주간 일정 · 플레이오프</span>
@@ -1093,7 +1096,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         </button>
         <span id="navPartySlot" class="contents"></span>
         <button id="navPatchNotesBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.2s">
-          <span class="nav-title" style="color:#7dd3fc">패치노트</span><span class="nav-sub">BETA v0.9.40 · 🛠 로비 복구 & 안정화 · 🔪 발로란트 기본검 & 1인칭 칼 스킨 7종</span>
+          <span class="nav-title" style="color:#7dd3fc">패치노트</span><span class="nav-sub">BETA v0.9.43 · 🔫 진짜 발로란트 3D 원근 뷰모델 (양손 파지·마우스 스웨이·3D 장전/자세히보기·12종 총기·전 스킨)</span>
         </button>
         <button id="navInquiryBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.22s">
           <span class="nav-title">문의</span><span class="nav-sub" id="navInquirySub">AI 1차 응대 · 운영자 이관</span>
@@ -3224,6 +3227,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     timeoutTeam: null,
     timeoutCaller: '',
     fpsMode: false,
+    fpsRanked: false,
     fpsPitch: 0,
     fpsBobPhase: 0,
     fpsRecoilKick: 0,
@@ -3233,6 +3237,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     fpsEquipTimer: 0,
     fpsPumpTimer: 0,
     fpsSmoothKick: 0,
+    fpsSwayX: 0,
+    fpsSwayY: 0,
+    fpsStrafeRoll: 0,
     spectateIdx: 0,
     spectateYaw: null,
     fpsKnifeAnim: { active: false, heavy: false, side: 1, time: 0, duration: 0.32, backstab: false },
@@ -3531,6 +3538,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       this.fpsEquipTimer = 0.34;
       this.fpsPumpTimer = 0;
       this.fpsSmoothKick = 0;
+      this.fpsSwayX = 0;
+      this.fpsSwayY = 0;
+      this.fpsStrafeRoll = 0;
       this.spectateIdx = 0;
       this.spectateYaw = null;
       this.fpsKnifeAnim = { active: false, heavy: false, side: 1, time: 0, duration: 0.32, backstab: false };
@@ -3610,6 +3620,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       this.fpsHurtFlash = 0;
       this.fpsEquipTimer = 0.34;
       this.fpsPumpTimer = 0;
+      this.fpsSwayX = 0;
+      this.fpsSwayY = 0;
+      this.fpsStrafeRoll = 0;
       this.spectateIdx = 0;
       this.spectateYaw = null;
       if (this.fpsKnifeAnim) this.fpsKnifeAnim.active = false;
@@ -3648,6 +3661,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           // 생존하여 다음 라운드로 넘어갈 때 보유 갑옷이 사라지지 않고 온전히 유지됨
           if (a.primary) { a.primary.mag = a.primary.def.mag; a.primary.reserve = a.primary.def.reserve; }
           a.secondary.mag = a.secondary.def.mag; a.secondary.reserve = a.secondary.def.reserve;
+          if (!this.fpsMode && a.activeSlot === 'melee') a.activeSlot = a.primary ? 'primary' : 'secondary';
           const keepShield = a.boughtShield || 0;
           a.shield = keepShield;
           a.maxShield = Math.max(a.maxShield || 0, keepShield);
@@ -4963,8 +4977,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (!uiBlocked) {
         if (INPUT.fpsDeltaX || INPUT.fpsDeltaY) {
           const ySign = SETTINGS.invertY ? 1 : -1;
-          p.angle += INPUT.fpsDeltaX * 0.00235 * SETTINGS.sens;
-          this.fpsPitch = GEOM.clamp(this.fpsPitch + ySign * INPUT.fpsDeltaY * 0.0019 * SETTINGS.sens, -0.35, 0.35);
+          const dYaw = INPUT.fpsDeltaX * 0.00235 * SETTINGS.sens;
+          const dPit = ySign * INPUT.fpsDeltaY * 0.0019 * SETTINGS.sens;
+          p.angle += dYaw;
+          this.fpsPitch = GEOM.clamp(this.fpsPitch + dPit, -0.35, 0.35);
+          this.fpsSwayX = GEOM.clamp((this.fpsSwayX || 0) - dYaw * 0.65, -0.14, 0.14);
+          this.fpsSwayY = GEOM.clamp((this.fpsSwayY || 0) - dPit * 0.55, -0.09, 0.09);
           INPUT.fpsDeltaX = 0; INPUT.fpsDeltaY = 0;
         }
         if (!INPUT.isMobileUI) {
@@ -5028,6 +5046,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         }
       }
       this.fpsSmoothKick += ((this.fpsRecoilKick || 0) - this.fpsSmoothKick) * Math.min(1, dt * 16);
+      const swayDecay = Math.min(1, dt * 10.5);
+      this.fpsSwayX = (this.fpsSwayX || 0) * (1 - swayDecay);
+      this.fpsSwayY = (this.fpsSwayY || 0) * (1 - swayDecay);
+      const targetRoll = -right * 0.048 * (SETTINGS.eyeComfort ? 0.6 : 1.0);
+      this.fpsStrafeRoll = (this.fpsStrafeRoll || 0) + (targetRoll - (this.fpsStrafeRoll || 0)) * Math.min(1, dt * 9.5);
       if (this.fpsKnifeAnim && this.fpsKnifeAnim.active) {
         this.fpsKnifeAnim.time += dt;
         if (this.fpsKnifeAnim.time >= this.fpsKnifeAnim.duration) this.fpsKnifeAnim.active = false;
@@ -5670,8 +5693,20 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (this.finisherCam && this.finisherCam.timer > 0) {
         this.finisherCam.timer -= realDt;
         const blend = Math.min(1, this.finisherCam.timer / 0.45);
-        goalX = target.x + (this.finisherCam.x - target.x) * 0.78 * blend;
-        goalY = target.y + (this.finisherCam.y - target.y) * 0.78 * blend;
+        if (this.fpsMode) {
+          const finAng = Math.atan2(this.finisherCam.y - target.y, this.finisherCam.x - target.x);
+          const turnK = Math.min(1, realDt * 6.5);
+          if (target.isPlayer) {
+            target.angle += GEOM.angleDiff(target.angle, finAng) * turnK;
+            this.fpsPitch += (0.055 - (this.fpsPitch || 0)) * Math.min(1, realDt * 4.0);
+          } else {
+            if (this.spectateYaw == null) this.spectateYaw = target.angle;
+            this.spectateYaw += GEOM.angleDiff(this.spectateYaw, finAng) * turnK;
+          }
+        } else {
+          goalX = target.x + (this.finisherCam.x - target.x) * 0.78 * blend;
+          goalY = target.y + (this.finisherCam.y - target.y) * 0.78 * blend;
+        }
         if (this.finisherCam.timer <= 0) this.finisherCam = null;
       } else if (target.isPlayer && !INPUT.isMobileUI && this.slowMoTimer <= 0) {
         goalX += GEOM.clamp((INPUT.mouseWorld.x - target.x) * 0.16, -120, 120);
@@ -5916,12 +5951,31 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           }
         }
 
-        // Draw Crates in front of the Full Wall (warm matte tactical cover, zero flicker)
+        // Depth-sort Crates & Buy Phase Translucent Barrier far-to-near so front crates properly occlude rear barrier!
+        let barrierT = -1;
+        if (buyBarrierY !== null && Math.abs(rdy) > 1e-6) {
+          const bt = (buyBarrierY - vy) / rdy;
+          if (bt > 6 && bt < wallDist) barrierT = bt;
+        }
+        const drawBarrierSlice = () => {
+          const bPerp = barrierT * cosFix;
+          const botY = horizonY + (EYE_H * projDist) / bPerp;
+          const topY = botY - (WALL_H * 0.96 * projDist) / bPerp;
+          ctx.fillStyle = `rgba(${buyBarCol}, 0.20)`;
+          ctx.fillRect(sx, topY, step + 0.6, botY - topY);
+          ctx.fillStyle = `rgba(255, 255, 255, 0.42)`;
+          ctx.fillRect(sx, topY, step + 0.6, 2);
+        };
+        let barrierDrawn = false;
         if (crateHits.length) {
           crateHits.sort((a, b) => b.dist - a.dist);
           for (let k = 0; k < crateHits.length; k++) {
             const ch = crateHits[k];
             if (ch.dist >= wallDist) continue;
+            if (barrierT > 0 && !barrierDrawn && barrierT > ch.dist) {
+              drawBarrierSlice();
+              barrierDrawn = true;
+            }
             const cPerp = ch.dist * cosFix;
             if (cPerp < minOccPerp) minOccPerp = cPerp;
             const botY = horizonY + (EYE_H * projDist) / cPerp;
@@ -5943,20 +5997,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             }
           }
         }
-
-        // Draw Buy Phase Calm Translucent Barrier (no strobing scanline flicker!)
-        if (buyBarrierY !== null && Math.abs(rdy) > 1e-6) {
-          const bt = (buyBarrierY - vy) / rdy;
-          if (bt > 6 && bt < wallDist) {
-            const bPerp = bt * cosFix;
-            const botY = horizonY + (EYE_H * projDist) / bPerp;
-            const topY = botY - (WALL_H * 0.96 * projDist) / bPerp;
-            ctx.fillStyle = `rgba(${buyBarCol}, 0.20)`;
-            ctx.fillRect(sx, topY, step + 0.6, botY - topY);
-            ctx.fillStyle = `rgba(255, 255, 255, 0.42)`;
-            ctx.fillRect(sx, topY, step + 0.6, 2);
-          }
-        }
+        if (barrierT > 0 && !barrierDrawn) drawBarrierSlice();
 
         zBuf[col] = minOccPerp;
       }
@@ -6340,6 +6381,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         ctx.restore();
       }
 
+      // 6.5) 3D First-Person Final Kill Finishers (ALL Armory Skins & Epic Finishers!)
+      if (GAME.finisherWaves && GAME.finisherWaves.length) {
+        this.drawFpsFinishers3D(w, h, viewer, projectPt, projDist, horizonY, shakeX, now);
+      }
+
       // 7) Inside-Smoke Volumetric Screen Overlay & Hurt Vignette
       if (insideSmokeAlpha > 0.02) {
         ctx.fillStyle = `rgba(59, 7, 100, ${(insideSmokeAlpha * 0.85).toFixed(2)})`;
@@ -6378,7 +6424,109 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       }
     },
 
-    /* ===================== 1인칭 뷰모델: 12종 고유 총기 + 자세히보기(Y) + 스파이크 설치/해체 + 전 요원 스킬 모션 ===================== */
+    /* ===================== 1인칭 3D 파이널 모션(피니셔) 전종 렌더러 ===================== */
+    drawFpsFinishers3D(w, h, viewer, projectPt, projDist, horizonY, shakeX, now) {
+      for (let i = 0; i < GAME.finisherWaves.length; i++) {
+        const fw = GAME.finisherWaves[i];
+        const p = Math.max(0, Math.min(1, 1 - fw.life / Math.max(0.01, fw.maxLife)));
+        const fade = Math.max(0, 1 - Math.pow(p, 1.35));
+        if (fade <= 0.01) continue;
+
+        const prGround = projectPt(fw.x, fw.y, 2);
+        const prCenter = projectPt(fw.x, fw.y, 68);
+        if (!prGround && fw.safe) continue;
+        const sx = prGround ? prGround.sx : (w * 0.5 + shakeX);
+        const gy = prGround ? GEOM.clamp(prGround.sy, horizonY + 14, h * 0.94) : (horizonY + h * 0.24);
+        const perp = prGround ? Math.max(95, prGround.perp) : 260;
+        const scale = GEOM.clamp((projDist / perp) * 0.52, 0.42, 1.55);
+        const cy = prCenter ? GEOM.clamp(prCenter.sy, h * 0.16, gy - 32 * scale) : (gy - 115 * scale);
+        const col = fw.color || '#38bdf8';
+        const id = fw.skinId || 'default';
+
+        if (fw.safe) {
+          ctx.save();
+          ctx.translate(sx, gy);
+          ctx.scale(1, 0.28);
+          ctx.globalAlpha = fade * 0.36;
+          ctx.strokeStyle = col;
+          ctx.lineWidth = Math.max(2, 4 * scale);
+          ctx.beginPath();
+          ctx.arc(0, 0, Math.max(12, fw.r * scale * 0.85), 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+          continue;
+        }
+
+        // Layer 1: Perspective Ground Shockwave Portal / Magic Circle on Arena Floor
+        ctx.save();
+        ctx.translate(sx, gy);
+        ctx.scale(1, 0.28);
+        const grR = Math.max(26, (fw.maxR || 260) * scale * (0.28 + 0.78 * (1 - Math.pow(1 - p, 2.2))));
+        const gGrad = ctx.createRadialGradient(0, 0, grR * 0.06, 0, 0, grR);
+        gGrad.addColorStop(0, col);
+        gGrad.addColorStop(0.55, 'rgba(15, 23, 42, 0.48)');
+        gGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.globalAlpha = fade * 0.78;
+        ctx.fillStyle = gGrad;
+        ctx.beginPath(); ctx.arc(0, 0, grR, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = col;
+        ctx.shadowColor = col; ctx.shadowBlur = 22;
+        ctx.lineWidth = Math.max(2.5, 5.5 * scale * fade);
+        ctx.beginPath(); ctx.arc(0, 0, grR * 0.92, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(1.5, 2.5 * scale * fade);
+        ctx.beginPath(); ctx.arc(0, 0, grR * 0.56, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+
+        // Layer 2: Towering 3D Vertical Sky Pillar / Beam rising from floor into skybox!
+        ctx.save();
+        const beamW = Math.max(22, 92 * scale * (1 - p * 0.35));
+        const beamTop = -40;
+        const bGrad = ctx.createLinearGradient(sx, gy, sx, beamTop);
+        bGrad.addColorStop(0, col);
+        bGrad.addColorStop(0.35, col);
+        bGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.globalAlpha = fade * 0.42;
+        ctx.fillStyle = bGrad;
+        ctx.fillRect(sx - beamW * 0.5, beamTop, beamW, Math.max(20, gy - beamTop));
+        ctx.globalAlpha = fade * 0.65;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(sx - beamW * 0.14, beamTop, beamW * 0.28, Math.max(20, gy - beamTop));
+
+        const streakCnt = 10;
+        for (let k = 0; k < streakCnt; k++) {
+          const ph = ((k * 0.17 + p * 1.9 + (fw.seed || 0)) % 1);
+          const px = sx + Math.sin(k * 2.1 + now * 4) * beamW * 0.95;
+          const py = gy - ph * (gy - beamTop * 0.2);
+          ctx.globalAlpha = fade * (1 - ph) * 0.85;
+          ctx.fillStyle = k % 2 ? '#ffffff' : col;
+          if (id === 'sakura_oni' || id === 'fin_mystbloom') {
+            ctx.beginPath(); ctx.ellipse(px, py, 6 * scale, 3 * scale, now * 3 + k, 0, Math.PI * 2); ctx.fill();
+          } else if (id === 'neo_arcade') {
+            const ps = Math.max(4, 9 * scale);
+            ctx.fillRect(px - ps * 0.5, py - ps * 0.5, ps, ps);
+          } else {
+            ctx.fillRect(px - 1.5, py - 18 * scale, 3, 28 * scale);
+          }
+        }
+        ctx.restore();
+
+        // Layer 3: Full Handcrafted Finisher Monument in 3D Perspective (all 35+ skins & epic finishers!)
+        ctx.save();
+        ctx.translate(sx, cy);
+        ctx.scale(scale, scale);
+        this.drawSingleFinisher(ctx, {
+          x: 0, y: 0,
+          r: fw.r, maxR: fw.maxR,
+          skinId: fw.skinId, color: fw.color,
+          life: fw.life, maxLife: fw.maxLife,
+          safe: false, seed: fw.seed
+        });
+        ctx.restore();
+      }
+    },
+
+    /* ===================== 1인칭 뷰모델: 발로란트 스타일 자세 + 12종 고유 총기 + 무기고 전 스킨(35종) ===================== */
     drawFpsViewmodel(w, h, viewer, moveRatio) {
       if (!viewer || !viewer.alive) return;
       const now = performance.now() * 0.001;
@@ -6524,55 +6672,25 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         }
       }
 
-      const gx = w * 0.67 + bobX + kick * 22 + relX + inspX + knX;
-      const gy = h * 0.96 + bobY + kick * 26 + relDrop + equipDrop + inspY + skillDip + knY;
+      const isKnifeNow = wep.id === 'knife';
+      if (!isKnifeNow) {
+        this.drawFpsWeapon3D(w, h, viewer, wep, skId, skCol, agCol, now, moveRatio, bobPhase, kick, muzTimer, equipFrac, inspecting, ins, isMusicSkin && (musicOn || inspecting), beatPulse, skillDip);
+      } else {
+        const gx = w * 0.68 + bobX + kick * 24 + relX + inspX + knX;
+        const gy = h * 0.96 + bobY + kick * 20 + relDrop + equipDrop + inspY + skillDip + knY;
 
-      ctx.save();
-      ctx.translate(gx, gy);
-      ctx.scale(sc * inspScaleX, sc);
-      ctx.rotate(relTilt + equipRot + inspRot - kick * 0.14 + inspSpin + knRot);
-
-      // Spectrum-style Beat Aura behind gun when inspecting or playing music skin
-      if (isMusicSkin && (musicOn || inspecting)) {
-        const h0 = (now * 130) % 360;
-        const glowCol = skId === 'prism_wave' ? `hsla(${h0},96%,64%,${(0.18 + beatPulse * 0.28).toFixed(2)})` : skCol;
         ctx.save();
-        ctx.globalAlpha = 0.22 + beatPulse * 0.38;
-        const ag = ctx.createRadialGradient(-55, -125, 10, -55, -125, 155 + beatPulse * 35);
-        ag.addColorStop(0, glowCol);
-        ag.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = ag;
-        ctx.beginPath(); ctx.arc(-55, -125, 155 + beatPulse * 35, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      }
-
-      // Draw unique 1st-person model for all 12 weapons
-      const muzzle = this.drawUniqueFpsWeapon(wep.id, skId, skCol, agCol, now, beatPulse, isMusicSkin && (musicOn || inspecting), viewer.roundKills || 0);
-
-      // Muzzle Flash Burst (softened in Eye Comfort mode, skipped for knife)
-      if (!wep.def.isMelee && muzTimer > 0 && GAME.phase === 'combat') {
-        const mx = muzzle.x, my = muzzle.y;
-        const rad = (wep.def.silenced ? 38 : (wep.id === 'pump' || wep.id === 'sting' ? 84 : 64)) * (SETTINGS.eyeComfort ? 0.76 : 1.0);
-        ctx.save();
-        ctx.globalAlpha = SETTINGS.eyeComfort ? 0.56 : 0.92;
-        const mg = ctx.createRadialGradient(mx, my, 4, mx, my, rad);
-        mg.addColorStop(0, '#ffffff');
-        mg.addColorStop(0.32, '#fef08a');
-        mg.addColorStop(0.68, skCol);
-        mg.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = mg;
-        ctx.beginPath(); ctx.arc(mx, my, rad, 0, Math.PI * 2); ctx.fill();
-        if (!wep.def.silenced) {
-          ctx.fillStyle = '#fffbeb';
-          ctx.beginPath();
-          ctx.moveTo(mx - rad * 0.68, my); ctx.lineTo(mx - 5, my - 6); ctx.lineTo(mx, my - rad * 0.68);
-          ctx.lineTo(mx + 5, my - 6); ctx.lineTo(mx + rad * 0.68, my); ctx.lineTo(mx + 5, my + 6);
-          ctx.lineTo(mx, my + rad * 0.68); ctx.lineTo(mx - 5, my + 6); ctx.closePath(); ctx.fill();
+        ctx.translate(gx, gy);
+        ctx.scale(sc * inspScaleX, sc);
+        ctx.rotate(relTilt + equipRot + inspRot - kick * 0.14 + knRot);
+        if (inspSpin) {
+          ctx.translate(18, -48);
+          ctx.rotate(inspSpin);
+          ctx.translate(-18, 48);
         }
+        this.drawUniqueFpsWeapon('knife', skId, skCol, agCol, now, beatPulse, false, viewer.roundKills || 0);
         ctx.restore();
       }
-
-      ctx.restore();
 
       // Knife Slash Arc Trail Effect across center-right screen!
       if (wep.id === 'knife' && knArc > 0.08) {
@@ -6622,69 +6740,62 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       }
     },
 
+    /* 무기고 35종 전체 스킨별 1인칭 3D 도장·재질·발광 테마 매핑 */
+    getFpsSkinTheme(skId, skCol, now, roundKills) {
+      const rgbShift = `hsl(${(now * 145) % 360}, 96%, 60%)`;
+      const rgxLed = ['#a3e635', '#38bdf8', '#f43f5e', '#c084fc', '#facc15'][Math.min(4, roundKills || 0)];
+      const map = {
+        default:        { p1: '#2a3547', p2: '#141c2c', top: '#3c4a60', trim: '#94a3b8', glow: '#38bdf8', metal: '#1e293b', pat: 'none' },
+        neon:           { p1: '#0c2742', p2: '#071426', top: '#133a5e', trim: '#22d3ee', glow: '#22d3ee', metal: '#0e2238', pat: 'circuit' },
+        crimson:        { p1: '#881337', p2: '#1c0810', top: '#3f0c1d', trim: '#fb7185', glow: '#f43f5e', metal: '#1f0b14', pat: 'stripe' },
+        amber:          { p1: '#78350f', p2: '#1c1206', top: '#451a03', trim: '#fde047', glow: '#fbbf24', metal: '#271908', pat: 'lightning' },
+        void:           { p1: '#2e1065', p2: '#0d061c', top: '#1e0b42', trim: '#d8b4fe', glow: '#a855f7', metal: '#170a2e', pat: 'void' },
+        aurora:         { p1: '#e2e8f0', p2: '#1e293b', top: '#f8fafc', trim: rgbShift,  glow: rgbShift,  metal: '#334155', pat: 'prism' },
+        serveropen2026: { p1: '#141722', p2: '#070910', top: '#24221a', trim: '#ffd84d', glow: '#ffd84d', metal: '#1e293b', pat: 'champions' },
+        dev_fist:       { p1: '#4c0519', p2: '#16040a', top: '#2a0812', trim: '#ffd84d', glow: '#ff3b5c', metal: '#1f0710', pat: 'champions' },
+        prism_wave:     { p1: '#f1f5f9', p2: '#cbd5e1', top: '#ffffff', trim: rgbShift,  glow: rgbShift,  metal: '#1e293b', pat: 'spectrum' },
+        pulse_beat:     { p1: '#3b0764', p2: '#140826', top: '#581c87', trim: '#f472b6', glow: '#22d3ee', metal: '#1e1036', pat: 'spectrum' },
+        neo_arcade:     { p1: '#e2e8f0', p2: '#4338ca', top: '#f8fafc', trim: '#facc15', glow: '#f43f5e', metal: '#312e81', pat: 'arcade' },
+        hyper_nova:     { p1: '#431407', p2: '#140905', top: '#7c2d12', trim: '#fb923c', glow: '#38bdf8', metal: '#240f08', pat: 'lava' },
+        storm_blade:    { p1: '#172554', p2: '#0a1228', top: '#1e3a5f', trim: '#bae6fd', glow: '#38bdf8', metal: '#0f1c38', pat: 'wave' },
+        soul_reaver:    { p1: '#230d3c', p2: '#0c0518', top: '#3b1566', trim: '#e9d5ff', glow: '#a855f7', metal: '#150826', pat: 'runes' },
+        dragon_flame:   { p1: '#450a0a', p2: '#180504', top: '#7c2d12', trim: '#fb923c', glow: '#f97316', metal: '#290a06', pat: 'scales' },
+        sakura_oni:     { p1: '#881337', p2: '#132a2e', top: '#be123c', trim: '#fbcfe8', glow: '#fb7185', metal: '#1d1424', pat: 'sakura' },
+        cyber_rgx:      { p1: '#b5f32a', p2: '#161b26', top: '#e2e8f0', trim: '#d9f99d', glow: rgxLed,    metal: '#0f141e', pat: 'rgx' },
+        gaia_bloom:     { p1: '#f8fafc', p2: '#cbd5e1', top: '#e2e8f0', trim: '#f43f5e', glow: '#f43f5e', metal: '#475569', pat: 'crystal' },
+        prime_gold:     { p1: '#f8fafc', p2: '#2e1065', top: '#4c1d95', trim: '#fbbf24', glow: '#fbbf24', metal: '#1e1b4b', pat: 'prime' },
+        araxys_bio:     { p1: '#27143a', p2: '#0e0717', top: '#3b1c57', trim: '#fde047', glow: '#a855f7', metal: '#1a0e29', pat: 'scales' },
+        glitch_pop:     { p1: '#1e1533', p2: '#0f0a1c', top: '#f472b6', trim: '#22d3ee', glow: '#facc15', metal: '#130e24', pat: 'glitch' },
+        frost_king:     { p1: '#0c4a6e', p2: '#082036', top: '#7dd3fc', trim: '#e0f2fe', glow: '#38bdf8', metal: '#0e3452', pat: 'crystal' },
+        imperial_jade:  { p1: '#065f46', p2: '#042f2e', top: '#047857', trim: '#fbbf24', glow: '#10b981', metal: '#063326', pat: 'jade' },
+        star_idol:      { p1: '#f472b6', p2: '#311042', top: '#fbcfe8', trim: '#fde047', glow: '#38bdf8', metal: '#4a154b', pat: 'stars' },
+        fin_singularity:{ p1: '#1a0a30', p2: '#07030f', top: '#2e1065', trim: '#c084fc', glow: '#22d3ee', metal: '#120822', pat: 'void' },
+        fin_mystbloom:  { p1: '#ec4899', p2: '#3b0724', top: '#fbcfe8', trim: '#fde047', glow: '#f472b6', metal: '#4c0d2e', pat: 'sakura' },
+        fin_timewarp:   { p1: '#713f12', p2: '#1c1306', top: '#a16207', trim: '#fef08a', glow: '#38bdf8', metal: '#2b1e0a', pat: 'prime' },
+        fin_chaos:      { p1: '#450a0a', p2: '#140406', top: '#2b080d', trim: '#ef4444', glow: '#fbbf24', metal: '#1c070a', pat: 'lightning' },
+        fin_evori:      { p1: '#1e3a8a', p2: '#0f172a', top: '#38bdf8', trim: '#f472b6', glow: '#fde047', metal: '#172554', pat: 'stars' },
+        fin_nocturnum:  { p1: '#18050b', p2: '#050205', top: '#2e0814', trim: '#e11d48', glow: '#fda4af', metal: '#0d0408', pat: 'runes' },
+        fin_primordium: { p1: '#431407', p2: '#150603', top: '#7c2d12', trim: '#f97316', glow: '#fef08a', metal: '#240904', pat: 'lava' },
+        bp_cyber:       { p1: '#0f2847', p2: '#1a1033', top: '#1e3a5f', trim: '#38bdf8', glow: '#f472b6', metal: '#111b33', pat: 'circuit' },
+        bp_phantom:     { p1: '#cbd5e1', p2: '#334155', top: '#f8fafc', trim: '#38bdf8', glow: '#e2e8f0', metal: '#475569', pat: 'stripe' },
+        bp_eclipse:     { p1: '#18101c', p2: '#09060d', top: '#2c1810', trim: '#fbbf24', glow: '#fb7185', metal: '#120b16', pat: 'champions' },
+        beta_pulse:     { p1: '#0c2b24', p2: '#061412', top: '#134e4a', trim: '#00ffb8', glow: '#67e8f9', metal: '#09201c', pat: 'circuit' }
+      };
+      return map[skId] || { p1: '#2a3547', p2: '#141c2c', top: '#3c4a60', trim: skCol || '#38bdf8', glow: skCol || '#38bdf8', metal: '#1e293b', pat: 'stripe' };
+    },
+
     drawUniqueFpsWeapon(wid, skId, skCol, agCol, now, beatPulse, showEq, roundKills) {
-      const gunBodyG = ctx.createLinearGradient(-170, -220, 90, 20);
-      gunBodyG.addColorStop(0, '#273549');
-      gunBodyG.addColorStop(0.5, '#131d31');
-      gunBodyG.addColorStop(1, '#040814');
-
-      const drawRightArm = (x0 = 26, y0 = -56) => {
-        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = agCol; ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.moveTo(x0 - 8, 55); ctx.lineTo(x0 + 115, 55); ctx.lineTo(x0 + 68, y0 - 16); ctx.lineTo(x0 - 14, y0 + 8);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Knuckle trim
-        ctx.fillStyle = '#1e293b';
-        ctx.beginPath(); ctx.arc(x0 + 10, y0 - 6, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      };
-
-      const drawSupportHand = (hx, hy) => {
-        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = agCol; ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(hx - 24, hy + 110); ctx.lineTo(hx + 28, hy + 110); ctx.lineTo(hx + 20, hy); ctx.lineTo(hx - 14, hy - 8);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-      };
-
-      // Spectrum-style 8-band animated equalizer bars mounted directly onto the weapon receiver!
-      const drawSpectrumEq = (x1, y1, x2, y2) => {
-        if (!showEq) return;
-        const bands = 8;
-        const h0 = (now * 150) % 360;
-        const dx = (x2 - x1) / bands, dy = (y2 - y1) / bands;
-        const len = Math.hypot(x2 - x1, y2 - y1) || 1;
-        const nx = -(y2 - y1) / len, ny = (x2 - x1) / len; // normal pointing upward from receiver
-        ctx.save();
-        for (let i = 0; i < bands; i++) {
-          const bx = x1 + dx * (i + 0.5), by = y1 + dy * (i + 0.5);
-          const wave = 0.25 + 0.75 * Math.abs(Math.sin(now * 9.5 + i * 0.9 + beatPulse * 4));
-          const bh = (8 + 22 * wave + beatPulse * 14);
-          const col = skId === 'prism_wave' || skId === 'cyber_rgx'
-            ? `hsl(${(h0 + i * 38) % 360}, 98%, 64%)`
-            : (skId === 'neo_arcade' ? (i % 2 ? '#facc15' : '#22d3ee') : skCol);
-          ctx.strokeStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 12;
-          ctx.lineWidth = 5;
-          ctx.beginPath();
-          ctx.moveTo(bx, by);
-          ctx.lineTo(bx + nx * bh, by + ny * bh);
-          ctx.stroke();
-        }
-        ctx.restore();
-      };
-
-      const accentLine = (x1, y1, x2, y2, lw = 4.5) => {
-        const useCol = skId === 'cyber_rgx'
-          ? ['#22c55e', '#38bdf8', '#a855f7', '#f43f5e', '#facc15'][Math.min(4, roundKills)]
-          : (skId === 'prism_wave' ? `hsl(${(now * 140) % 360}, 96%, 64%)` : skCol);
-        ctx.save();
-        ctx.strokeStyle = useCol; ctx.shadowColor = useCol; ctx.shadowBlur = 14; ctx.lineWidth = lw;
-        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-        ctx.restore();
-      };
-
-      let muzzle = { x: -165, y: -195 };
-
+      // 1) KNIFE & ALL 7 KNIFE SKINS
       if (wid === 'knife') {
-        drawRightArm(22, -46);
+        const drawKnifeArm = (x0 = 22, y0 = -46) => {
+          ctx.fillStyle = '#0f172a'; ctx.strokeStyle = agCol; ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(x0 - 8, 55); ctx.lineTo(x0 + 115, 55); ctx.lineTo(x0 + 68, y0 - 16); ctx.lineTo(x0 - 14, y0 + 8);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath(); ctx.arc(x0 + 10, y0 - 6, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        };
+        drawKnifeArm(22, -46);
         const ks = skId || 'default_knife';
         if (ks === 'karambit_phantom') {
           ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 6;
@@ -6781,7 +6892,6 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           ctx.beginPath(); ctx.moveTo(-6, -88); ctx.lineTo(-188, -248); ctx.stroke(); ctx.restore();
           return { x: -192, y: -252 };
         } else {
-          // 발로란트 기본 택티컬 나이프 (직선형 흑강 탄토 전투검 + 톱니 등날 + 각진 전술 가드 + 레드 포인트 그립)
           ctx.fillStyle = '#334155'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.moveTo(46, -24); ctx.lineTo(56, -34); ctx.lineTo(42, -46); ctx.lineTo(32, -36); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#111827'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 2.4;
@@ -6805,217 +6915,660 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           ctx.beginPath(); ctx.moveTo(-24, -104); ctx.lineTo(-96, -170); ctx.stroke();
           return { x: -158, y: -214 };
         }
-      } else if (wid === 'spark9') {
-        // 스파크-9 (클래식/글록 스타일): 슬림 사각 슬라이드 + 트리튬 3점 가늠쇠
-        drawRightArm(28, -50);
-        ctx.fillStyle = gunBodyG; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.moveTo(56, -24); ctx.lineTo(-98, -148); ctx.lineTo(-76, -172); ctx.lineTo(74, -64); ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Under-rail
-        ctx.fillStyle = '#090f1d';
-        ctx.beginPath(); ctx.moveTo(12, -48); ctx.lineTo(-82, -124); ctx.lineTo(-74, -135); ctx.lineTo(22, -62); ctx.closePath(); ctx.fill();
-        // Slide serrations
-        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
-        for (let i = 0; i < 4; i++) { const k = i * 9; ctx.beginPath(); ctx.moveTo(40 - k, -66 - k * 0.7); ctx.lineTo(52 - k, -78 - k * 0.7); ctx.stroke(); }
-        accentLine(44, -56, -84, -158, 4);
-        drawSpectrumEq(34, -70, -70, -152);
-        // Iron sight dots
-        ctx.fillStyle = '#22d3ee'; ctx.fillRect(36, -86, 4, 4); ctx.fillRect(50, -76, 4, 4);
-        muzzle = { x: -96, y: -166 };
-      } else if (wid === 'eagle50') {
-        // 이글-50 (셰리프 + 데저트이글 핸드캐논): 크고 묵직한 은빛 대구경 배럴 + 통풍 리브
-        drawRightArm(32, -48);
-        const deagG = ctx.createLinearGradient(-140, -210, 75, -20);
-        deagG.addColorStop(0, '#cbd5e1'); deagG.addColorStop(0.45, '#475569'); deagG.addColorStop(1, '#0f172a');
-        ctx.fillStyle = deagG; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.8;
-        ctx.beginPath(); ctx.moveTo(64, -18); ctx.lineTo(-132, -176); ctx.lineTo(-100, -208); ctx.lineTo(86, -68); ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Heavy triangular barrel muzzle & vented rib
-        ctx.fillStyle = '#020617';
-        ctx.beginPath(); ctx.moveTo(-124, -178); ctx.lineTo(-108, -195); ctx.lineTo(-116, -202); ctx.lineTo(-132, -186); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#0f172a';
-        for (let i = 0; i < 3; i++) { const t = i * 24; ctx.fillRect(-35 - t, -135 - t * 0.78, 12, 5); }
-        accentLine(56, -54, -112, -188, 5.5);
-        drawSpectrumEq(38, -76, -90, -178);
-        muzzle = { x: -126, y: -196 };
-      } else if (wid === 'sting') {
-        // 스팅 산탄 (쇼티 더블배럴 소드오프): 쌍열 총열 + 우드/카본 핸드가드
-        drawRightArm(34, -46);
-        // Wood/tactical forend grip
-        ctx.fillStyle = '#5c3a21'; ctx.strokeStyle = '#b48a5a'; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.moveTo(32, -26); ctx.lineTo(-56, -98); ctx.lineTo(-34, -120); ctx.lineTo(52, -52); ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Twin side-by-side barrels!
-        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.moveTo(58, -36); ctx.lineTo(-118, -178); ctx.lineTo(-102, -196); ctx.lineTo(72, -58); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(72, -52); ctx.lineTo(-100, -192); ctx.lineTo(-84, -208); ctx.lineTo(86, -72); ctx.closePath(); ctx.fill(); ctx.stroke();
-        accentLine(48, -56, -104, -182, 4.5);
-        drawSpectrumEq(30, -76, -82, -168);
-        muzzle = { x: -108, y: -194 };
-      } else if (wid === 'rapid') {
-        // 래피드-7 (프렌지/CZ75 기관권총): 돌출된 전방 확장 탄창 + 고속 슬라이드
-        drawRightArm(28, -50);
-        // Extended angled front magazine
-        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = skCol; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(-26, -95); ctx.lineTo(-68, -42); ctx.lineTo(-48, -30); ctx.lineTo(-8, -82); ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Boxy machine pistol body
-        ctx.fillStyle = gunBodyG; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.moveTo(58, -22); ctx.lineTo(-108, -154); ctx.lineTo(-80, -182); ctx.lineTo(80, -64); ctx.closePath(); ctx.fill(); ctx.stroke();
-        accentLine(50, -54, -92, -166, 4.5);
-        drawSpectrumEq(36, -70, -74, -158);
-        muzzle = { x: -104, y: -172 };
-      } else if (wid === 'hush') {
-        // 허시-S (고스트/USP-S 소음기 권총): 길게 뻗은 매트 원통 소음기
-        drawRightArm(30, -50);
-        ctx.fillStyle = gunBodyG; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.moveTo(60, -24); ctx.lineTo(-82, -138); ctx.lineTo(-62, -162); ctx.lineTo(78, -60); ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Long cylindrical matte suppressor
-        ctx.fillStyle = '#1e1b4b'; ctx.strokeStyle = skCol; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.moveTo(-74, -142); ctx.lineTo(-162, -214); ctx.lineTo(-148, -230); ctx.lineTo(-58, -158); ctx.closePath(); ctx.fill(); ctx.stroke();
-        accentLine(48, -54, -152, -216, 4);
-        drawSpectrumEq(28, -72, -126, -196);
-        muzzle = { x: -162, y: -224 };
-      } else if (wid === 'vectorx') {
-        // 벡터-X (스펙터/크리스 벡터 SMG): 각진 전방 슈라우드 + 수직 탄창 + 컴팩트 도트
-        drawSupportHand(-44, -92);
-        drawRightArm(38, -42);
-        // Angled SMG magazine
-        ctx.fillStyle = '#090f1d'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(-36, -92); ctx.lineTo(-62, -14); ctx.lineTo(-42, -8); ctx.lineTo(-16, -82); ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Compact futuristic receiver
-        ctx.fillStyle = gunBodyG; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(78, -16); ctx.lineTo(-124, -172); ctx.lineTo(-96, -200); ctx.lineTo(100, -62); ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Short suppressor/shroud
-        ctx.fillStyle = '#1e293b';
-        ctx.beginPath(); ctx.moveTo(-110, -180); ctx.lineTo(-152, -214); ctx.lineTo(-138, -228); ctx.lineTo(-96, -194); ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Compact reflex sight
-        ctx.fillStyle = '#090f1d'; ctx.strokeStyle = skCol; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(-6, -116); ctx.lineTo(-36, -140); ctx.lineTo(-24, -156); ctx.lineTo(8, -132); ctx.closePath(); ctx.fill(); ctx.stroke();
-        accentLine(66, -48, -132, -202, 4.8);
-        drawSpectrumEq(46, -68, -94, -178);
-        muzzle = { x: -152, y: -222 };
-      } else if (wid === 'pump') {
-        // 펌프-12 (버키/노바 샷건): 상단 배럴 + 하단 튜브 + 펌프 핸드가드(발사 후 철컥 슬라이드!)
-        const rack = Math.sin(GEOM.clamp((GAME.fpsPumpTimer || 0) / 0.34, 0, 1) * Math.PI) * 26;
-        drawSupportHand(-58 + rack * 0.8, -104 + rack * 0.62);
-        drawRightArm(42, -40);
-        // Under-barrel tube magazine
-        ctx.fillStyle = '#334155'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(26, -34); ctx.lineTo(-154, -178); ctx.lineTo(-144, -190); ctx.lineTo(36, -46); ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Main heavy shotgun barrel + receiver
-        ctx.fillStyle = gunBodyG; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.moveTo(86, -12); ctx.lineTo(-170, -216); ctx.lineTo(-152, -234); ctx.lineTo(104, -52); ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Ribbed pump forend (animates back & forth!)
-        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = skCol; ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.moveTo(-18 + rack, -82 + rack * 0.78); ctx.lineTo(-84 + rack, -134 + rack * 0.78);
-        ctx.lineTo(-70 + rack, -150 + rack * 0.78); ctx.lineTo(-4 + rack, -98 + rack * 0.78);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Side red shotgun shell holder
-        ctx.fillStyle = '#ef4444';
-        for (let i = 0; i < 3; i++) { ctx.fillRect(14 + i * 10, -68 + i * 7, 7, 13); }
-        accentLine(76, -46, -156, -222, 4.5);
-        drawSpectrumEq(52, -68, -110, -196);
-        muzzle = { x: -168, y: -228 };
-      } else if (wid === 'bulldog') {
-        // 불독-B3 (불독/FAMAS 3점사 불펍): 높은 상단 캐리 레일 + 내장형 사각 홀로사이트
-        drawSupportHand(-42, -96);
-        drawRightArm(42, -40);
-        // Bulky bullpup chassis
-        ctx.fillStyle = gunBodyG; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.moveTo(92, -10); ctx.lineTo(-144, -192); ctx.lineTo(-116, -218); ctx.lineTo(114, -56); ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Tall FAMAS/Bulldog carry-handle rail bridge
-        ctx.fillStyle = '#090f1d'; ctx.strokeStyle = skCol; ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.moveTo(54, -84); ctx.lineTo(-86, -192); ctx.lineTo(-72, -212); ctx.lineTo(68, -104); ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Extended barrel tip
-        ctx.fillStyle = '#334155';
-        ctx.beginPath(); ctx.moveTo(-132, -200); ctx.lineTo(-172, -230); ctx.lineTo(-162, -242); ctx.lineTo(-122, -212); ctx.closePath(); ctx.fill(); ctx.stroke();
-        accentLine(78, -46, -126, -204, 5);
-        drawSpectrumEq(46, -98, -74, -192);
-        muzzle = { x: -172, y: -236 };
-      } else if (wid === 'guardian') {
-        // 가디언-R (가디언/M14 DMR): 초장거리 슬림 정밀 배럴 + 머즐 브레이크 + 원통 정밀 스코프
-        drawSupportHand(-56, -104);
-        drawRightArm(42, -40);
-        // Slim precision receiver + long barrel
-        ctx.fillStyle = gunBodyG; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(86, -14); ctx.lineTo(-194, -234); ctx.lineTo(-178, -250); ctx.lineTo(104, -52); ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Muzzle brake
-        ctx.fillStyle = '#475569'; ctx.strokeStyle = skCol; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.moveTo(-182, -236); ctx.lineTo(-206, -255); ctx.lineTo(-196, -266); ctx.lineTo(-172, -247); ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Tubular precision marksman scope with glowing lens
-        ctx.fillStyle = '#090f1d'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.moveTo(24, -84); ctx.lineTo(-74, -162); ctx.lineTo(-56, -182); ctx.lineTo(42, -104); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = skCol; ctx.beginPath(); ctx.ellipse(32, -94, 7, 10, -0.6, 0, Math.PI * 2); ctx.fill();
-        accentLine(76, -46, -180, -242, 4.2);
-        drawSpectrumEq(48, -68, -122, -202);
-        muzzle = { x: -204, y: -260 };
-      } else if (wid === 'titan47') {
-        // 타이탄-47 (밴달/AK-47 돌격소총): 휜 곡선 바나나 탄창 + 상단 가스튜브 + 삼각 프론트 사이트
-        drawSupportHand(-48, -96);
-        drawRightArm(42, -40);
-        // Iconic curved AK/Vandal banana magazine
-        ctx.fillStyle = '#090f1d'; ctx.strokeStyle = skCol; ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(-24, -92); ctx.quadraticCurveTo(-48, -42, -74, -10);
-        ctx.lineTo(-52, 2); ctx.quadraticCurveTo(-24, -34, -2, -76);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Heavy angular Vandal/AK receiver
-        ctx.fillStyle = gunBodyG; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.moveTo(86, -12); ctx.lineTo(-148, -196); ctx.lineTo(-120, -222); ctx.lineTo(108, -56); ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Gas tube & bare rifle barrel + triangle front sight
-        ctx.fillStyle = '#334155';
-        ctx.beginPath(); ctx.moveTo(-136, -202); ctx.lineTo(-184, -240); ctx.lineTo(-174, -252); ctx.lineTo(-126, -214); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#475569';
-        ctx.beginPath(); ctx.moveTo(-152, -228); ctx.lineTo(-168, -256); ctx.lineTo(-142, -238); ctx.closePath(); ctx.fill();
-        // Vandal top holographic optic
-        ctx.fillStyle = '#090f1d'; ctx.strokeStyle = skCol; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(2, -104); ctx.lineTo(-40, -138); ctx.lineTo(-26, -156); ctx.lineTo(16, -122); ctx.closePath(); ctx.fill(); ctx.stroke();
-        accentLine(74, -48, -134, -208, 5.2);
-        drawSpectrumEq(52, -70, -102, -192);
-        muzzle = { x: -184, y: -248 };
-      } else if (wid === 'ghostm4') {
-        // 고스트-M4 (팬텀/M4A1-S 소음 소총): 매끈한 일체형 유선형 바디 + 두툼한 대형 소음기
-        drawSupportHand(-50, -98);
-        drawRightArm(42, -40);
-        // Sleek streamlined Phantom receiver
-        ctx.fillStyle = gunBodyG; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(84, -14); ctx.lineTo(-126, -180); ctx.lineTo(-100, -206); ctx.lineTo(106, -54); ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Thick integrated cylindrical suppressor
-        const supG = ctx.createLinearGradient(-195, -245, -105, -180);
-        supG.addColorStop(0, '#1e1b4b'); supG.addColorStop(0.5, '#0f172a'); supG.addColorStop(1, '#312e81');
-        ctx.fillStyle = supG; ctx.strokeStyle = skCol; ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.moveTo(-116, -184); ctx.lineTo(-194, -246); ctx.lineTo(-176, -266); ctx.lineTo(-98, -204); ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Low-profile Phantom optic
-        ctx.fillStyle = '#090f1d'; ctx.strokeStyle = skCol; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(-4, -106); ctx.lineTo(-46, -140); ctx.lineTo(-34, -156); ctx.lineTo(8, -122); ctx.closePath(); ctx.fill(); ctx.stroke();
-        accentLine(72, -48, -180, -248, 4.8);
-        drawSpectrumEq(48, -70, -110, -194);
-        muzzle = { x: -192, y: -256 };
-      } else {
-        // 브레이커 (오딘/네게브 LMG): 거대한 박스 탄창 + 노출 황금 탄띠 + 방열구 슈라우드 + 캐리핸들
-        drawSupportHand(-60, -86);
-        drawRightArm(48, -32);
-        // Huge ammo drum / box magazine underneath
-        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(-4, -76); ctx.lineTo(-86, -40); ctx.lineTo(-66, 22); ctx.lineTo(18, -16); ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Exposed golden ammo belt feeding into receiver
-        ctx.fillStyle = '#fbbf24';
-        for (let i = 0; i < 5; i++) {
-          ctx.fillRect(-38 + i * 9, -74 - i * 4, 6, 13);
-        }
-        // Massive heavy LMG chassis + vented barrel shroud
-        ctx.fillStyle = gunBodyG; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.8;
-        ctx.beginPath(); ctx.moveTo(98, -6); ctx.lineTo(-162, -204); ctx.lineTo(-126, -240); ctx.lineTo(122, -56); ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Barrel cooling vent holes
-        ctx.fillStyle = skCol;
-        for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(-74 - i * 20, -162 - i * 16, 4.2, 0, Math.PI * 2); ctx.fill(); }
-        // Heavy carry handle loop
-        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.moveTo(46, -98); ctx.lineTo(24, -124); ctx.lineTo(-42, -174); ctx.lineTo(-32, -148); ctx.stroke();
-        accentLine(86, -42, -146, -220, 6);
-        drawSpectrumEq(56, -74, -108, -198);
-        muzzle = { x: -162, y: -226 };
       }
 
-      return muzzle;
+      return { x: -158, y: -214 };
+    },
+
+    /* ===================== TRUE 3D PERSPECTIVE VALORANT VIEWMODEL ENGINE ===================== */
+    shadeHex3D(hex, factor) {
+      if (!hex || typeof hex !== 'string') return '#334155';
+      if (hex.startsWith('hsl(')) {
+        const parts = hex.slice(4, -1).split(',');
+        if (parts.length === 3) {
+          const lVal = parseFloat(parts[2]);
+          if (Number.isFinite(lVal)) {
+            return `hsl(${parts[0]},${parts[1]},${Math.round(GEOM.clamp(lVal * factor, 14, 92))}%)`;
+          }
+        }
+        return hex;
+      }
+      if (!hex.startsWith('#')) return hex;
+      let h = hex.slice(1);
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      const n = parseInt(h, 16);
+      if (Number.isNaN(n)) return hex;
+      const r = GEOM.clamp(Math.round(((n >> 16) & 255) * factor), 0, 255);
+      const g = GEOM.clamp(Math.round(((n >> 8) & 255) * factor), 0, 255);
+      const b = GEOM.clamp(Math.round((n & 255) * factor), 0, 255);
+      return `rgb(${r},${g},${b})`;
+    },
+
+    drawFpsWeapon3D(w, h, viewer, wep, skId, skCol, agCol, now, moveRatio, bobPhase, kick, muzTimer, equipFrac, inspecting, ins, showEq, beatPulse, skillDip) {
+      const wid = wep.id;
+      const isPistol = wep.def && wep.def.slot === 'secondary';
+      const th = this.getFpsSkinTheme(skId, skCol, now, viewer.roundKills || 0);
+      const comfort = !!SETTINGS.eyeComfort;
+      const roundKills = viewer.roundKills || 0;
+
+      // 1) Authentic Valorant 3D Camera Pose (Weapon space -> Camera space: +X right, +Y up, +Z forward)
+      let tx = isPistol ? 0.165 : 0.225;
+      let ty = isPistol ? -0.175 : -0.205;
+      let tz = isPistol ? 0.48 : 0.59;
+      let yaw = isPistol ? -0.11 : -0.145;     // Barrel naturally points inward toward screen center crosshair!
+      let pitch = isPistol ? 0.022 : 0.026;
+      let roll = isPistol ? -0.025 : -0.045;
+
+      // Subtle breathing + Valorant walk figure-8 bob + mouse sway + strafe cant
+      const bobS = comfort ? 0.45 : 1.0;
+      const idleBreath = Math.sin(now * 2.15) * 0.0032;
+      tx += Math.cos(bobPhase) * 0.011 * moveRatio * bobS;
+      ty += -Math.abs(Math.sin(bobPhase)) * 0.011 * moveRatio * bobS + idleBreath;
+      if (viewer.isPlayer) {
+        const swX = GAME.fpsSwayX || 0, swY = GAME.fpsSwayY || 0;
+        tx += swX * 0.22;
+        ty += swY * 0.18;
+        yaw += swX * 0.35;
+        pitch += swY * 0.28;
+        roll += (GAME.fpsStrafeRoll || 0);
+      }
+
+      // Equip draw sweep (raises smoothly from below into shoulder)
+      if (equipFrac > 0.001) {
+        const ef = equipFrac * equipFrac;
+        ty -= ef * 0.24;
+        pitch -= ef * 0.38;
+        roll -= ef * 0.26;
+      }
+
+      // Off-hand skill dip
+      if (skillDip > 0.5) {
+        ty -= (skillDip / 72) * 0.13;
+        pitch -= (skillDip / 72) * 0.22;
+      }
+
+      // Real 3D Recoil Kick (pushes stock back into shoulder & pitches muzzle up!)
+      const recScale = comfort ? 0.72 : 1.0;
+      const heavyGun = (wid === 'eagle50' || wid === 'pump' || wid === 'guardian' || wid === 'sting');
+      tz -= kick * (heavyGun ? 0.072 : 0.046) * recScale;
+      ty += kick * (heavyGun ? 0.014 : 0.008) * recScale;
+      pitch += kick * (heavyGun ? 0.165 : 0.088) * recScale;
+      roll += Math.sin(now * 42) * kick * 0.028 * recScale;
+      const slideBack = kick * (isPistol ? 0.048 : 0.042);
+
+      // Real 3D Reload Animation (tilt weapon + drop/insert 3D magazine!)
+      let relPhase = 0, magDropY = 0, magDropX = 0, relLeftDetach = 0;
+      if (viewer.reloading) {
+        relPhase = GEOM.clamp(1 - (viewer.reloadTimer / Math.max(0.2, viewer.reloadDur || 1.5)), 0, 1);
+        const env = Math.sin(relPhase * Math.PI);
+        tx -= env * 0.045;
+        ty -= env * 0.055;
+        yaw += env * 0.32;
+        pitch += env * 0.18;
+        roll += env * 0.52;
+        relLeftDetach = env;
+        if (relPhase < 0.48) {
+          const t = relPhase / 0.48;
+          magDropY = -t * t * 0.26;
+          magDropX = -t * 0.05;
+        } else if (relPhase < 0.84) {
+          const t = (relPhase - 0.48) / 0.36;
+          magDropY = -(1 - t) * (1 - t) * 0.26;
+          magDropX = -(1 - t) * 0.04;
+        }
+      }
+
+      // Real 3D Valorant Weapon Inspect (Y key — smooth 3D yaw + roll to showcase the entire left flank!)
+      let inspEase = 0, inspSpinPitch = 0;
+      if (inspecting) {
+        const ip = GEOM.clamp(ins.time / Math.max(0.5, ins.duration), 0, 1);
+        const env = ip < 0.15 ? (ip / 0.15) : (ip > 0.85 ? (1 - ip) / 0.15 : 1);
+        inspEase = env * env * (3 - 2 * env);
+        if (wid === 'eagle50' && ip < 0.34) {
+          tx -= 0.06 * inspEase;
+          ty += 0.04 * inspEase;
+          inspSpinPitch = (ip / 0.34) * Math.PI * 2;
+        } else {
+          const sway = Math.sin(ip * Math.PI * 2.2);
+          tx -= (isPistol ? 0.085 : 0.115) * inspEase;
+          ty += (isPistol ? 0.045 : 0.055) * inspEase + (ins.musicMode ? beatPulse * 0.014 * inspEase : 0);
+          tz -= (isPistol ? 0.03 : 0.04) * inspEase;
+          yaw += (isPistol ? 0.62 : 0.72) * inspEase + sway * 0.16 * inspEase;
+          roll += (isPistol ? 0.26 : 0.32) * inspEase + Math.cos(ip * Math.PI * 2.2) * 0.10 * inspEase;
+          pitch += 0.06 * inspEase;
+        }
+      }
+
+      // Pump shotgun 3D rack motion
+      const pumpRack = (wid === 'pump') ? Math.sin(GEOM.clamp((GAME.fpsPumpTimer || 0) / 0.34, 0, 1) * Math.PI) * 0.085 : 0;
+
+      // Spectrum/Music Aura behind the 3D gun when inspecting or playing beat
+      if (showEq) {
+        const h0 = (now * 130) % 360;
+        const glowCol = skId === 'prism_wave' ? `hsla(${h0},96%,64%,${(0.18 + beatPulse * 0.28).toFixed(2)})` : skCol;
+        ctx.save();
+        ctx.globalAlpha = 0.24 + beatPulse * 0.34;
+        const ag = ctx.createRadialGradient(w * 0.68, h * 0.72, 16, w * 0.68, h * 0.72, Math.min(w, h) * (0.28 + beatPulse * 0.06));
+        ag.addColorStop(0, glowCol);
+        ag.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = ag;
+        ctx.beginPath(); ctx.arc(w * 0.68, h * 0.72, Math.min(w, h) * (0.28 + beatPulse * 0.06), 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // 2) 3D Rigid-Body Transform & Perspective Projection Helpers
+      const focal = h * 1.08;
+      const cxScreen = w * 0.5, cyScreen = h * 0.5;
+      const cr = Math.cos(roll), sr = Math.sin(roll);
+      const cp = Math.cos(pitch + inspSpinPitch), sp = Math.sin(pitch + inspSpinPitch);
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+
+      const xform = (lx, ly, lz) => {
+        // Roll (Z) -> Pitch (X) -> Yaw (Y) -> Translate
+        let x = lx * cr - ly * sr;
+        let y = lx * sr + ly * cr;
+        let z = lz;
+        const y2 = y * cp + z * sp;
+        const z2 = -y * sp + z * cp;
+        const x3 = x * cy + z2 * sy;
+        const z3 = -x * sy + z2 * cy;
+        return [x3 + tx, y2 + ty, z3 + tz];
+      };
+
+      const proj = (p) => {
+        const z = Math.max(0.055, p[2]);
+        return [cxScreen + (p[0] / z) * focal, cyScreen - (p[1] / z) * focal, z];
+      };
+
+      const quads = [];
+      const keyL = [-0.42, 0.78, -0.46]; // Top-left-front directional studio light (crisp Valorant bevel shading!)
+      const rimL = [0.65, 0.35, 0.65];
+
+      const pushQuad = (c0, c1, c2, c3, color, opts = null) => {
+        if (c0[2] <= 0.06 && c1[2] <= 0.06 && c2[2] <= 0.06 && c3[2] <= 0.06) return;
+        const e1x = c1[0] - c0[0], e1y = c1[1] - c0[1], e1z = c1[2] - c0[2];
+        const e2x = c2[0] - c0[0], e2y = c2[1] - c0[1], e2z = c2[2] - c0[2];
+        let nx = e1y * e2z - e1z * e2y;
+        let ny = e1z * e2x - e1x * e2z;
+        let nz = e1x * e2y - e1y * e2x;
+        const nl = Math.hypot(nx, ny, nz);
+        if (nl < 1e-7) return;
+        nx /= nl; ny /= nl; nz /= nl;
+
+        const mx = (c0[0] + c1[0] + c2[0] + c3[0]) * 0.25;
+        const my = (c0[1] + c1[1] + c2[1] + c3[1]) * 0.25;
+        const mz = (c0[2] + c1[2] + c2[2] + c3[2]) * 0.25;
+
+        if (!opts || !opts.doubleSided) {
+          if (nx * mx + ny * my + nz * mz >= 0.002) return;
+        }
+
+        const p0 = proj(c0), p1 = proj(c1), p2 = proj(c2), p3 = proj(c3);
+        const ndl = Math.max(0, nx * keyL[0] + ny * keyL[1] + nz * keyL[2]);
+        const rim = Math.max(0, nx * rimL[0] + ny * rimL[1] + nz * rimL[2]);
+        const shade = (opts && opts.emissive) ? 1.0 : (0.58 + ndl * 0.56 + rim * 0.14);
+        const zSort = mz + ((opts && opts.zBias) || 0);
+        quads.push({ p0, p1, p2, p3, zSort, color, shade, opts });
+      };
+
+      // 3D Box primitive (supports front/back taper, Z-skew for angled pistol grips & banana mags!)
+      const addBox = (cx, cy, cz, sx, sy, sz, col, opts = null) => {
+        const hx = sx * 0.5, hy = sy * 0.5, hz = sz * 0.5;
+        const tf = (opts && opts.taperF != null) ? opts.taperF : 1;
+        const tb = (opts && opts.taperB != null) ? opts.taperB : 1;
+        const skZ = (opts && opts.skewZ) || 0;
+        const skY = (opts && opts.skewY) || 0;
+        const raw = [
+          [cx - hx * tb, cy - hy * tb,       cz - hz + skZ],       // 0 rear-bot-left
+          [cx + hx * tb, cy - hy * tb,       cz - hz + skZ],       // 1 rear-bot-right
+          [cx + hx * tb, cy + hy * tb,       cz - hz],             // 2 rear-top-right
+          [cx - hx * tb, cy + hy * tb,       cz - hz],             // 3 rear-top-left
+          [cx - hx * tf, cy - hy * tf + skY, cz + hz + skZ],       // 4 front-bot-left
+          [cx + hx * tf, cy - hy * tf + skY, cz + hz + skZ],       // 5 front-bot-right
+          [cx + hx * tf, cy + hy * tf + skY, cz + hz],             // 6 front-top-right
+          [cx - hx * tf, cy + hy * tf + skY, cz + hz]              // 7 front-top-left
+        ];
+        const v = raw.map(p => xform(p[0], p[1], p[2]));
+        const topCol = (opts && opts.topCol) || col;
+        const faceOpts = (face) => opts ? Object.assign({}, opts, { face }) : { face };
+        pushQuad(v[0], v[3], v[2], v[1], col, faceOpts('back'));
+        pushQuad(v[4], v[5], v[6], v[7], col, faceOpts('front'));
+        pushQuad(v[4], v[7], v[3], v[0], col, faceOpts('left'));
+        pushQuad(v[1], v[2], v[6], v[5], col, faceOpts('right'));
+        pushQuad(v[3], v[7], v[6], v[2], topCol, faceOpts('top'));
+        pushQuad(v[4], v[0], v[1], v[5], col, faceOpts('bottom'));
+      };
+
+      // 3D Cylindrical Tube along Z-axis (barrels, suppressors, scopes, revolver cylinders!)
+      const addTube = (cx, cy, z0, z1, r0, r1, segs, col, opts = null) => {
+        const ring0 = [], ring1 = [];
+        for (let i = 0; i < segs; i++) {
+          const a = (i / segs) * Math.PI * 2 + Math.PI / segs;
+          const ca = Math.cos(a), sa = Math.sin(a);
+          ring0.push(xform(cx + ca * r0, cy + sa * r0, z0));
+          ring1.push(xform(cx + ca * r1, cy + sa * r1, z1));
+        }
+        for (let i = 0; i < segs; i++) {
+          const ni = (i + 1) % segs;
+          pushQuad(ring0[i], ring0[ni], ring1[ni], ring1[i], col, opts);
+        }
+        if (opts && opts.capBack) {
+          const cBack = xform(cx, cy, z0);
+          for (let i = 0; i < segs; i++) {
+            const ni = (i + 1) % segs;
+            pushQuad(cBack, ring0[ni], ring0[i], cBack, opts.capCol || col, opts);
+          }
+        }
+      };
+
+      // 3D Tapered Limb Segment connecting any two 3D points (forearms, wrists, fingers, thumbs!)
+      const addLimb = (pA, pB, rA, rB, col, opts = null) => {
+        const dx = pB[0] - pA[0], dy = pB[1] - pA[1], dz = pB[2] - pA[2];
+        const len = Math.hypot(dx, dy, dz);
+        if (len < 1e-5) return;
+        const fx = dx / len, fy = dy / len, fz = dz / len;
+        let ux = 0, uy = 1, uz = 0;
+        if (Math.abs(fy) > 0.92) { ux = 1; uy = 0; uz = 0; }
+        let rx = fy * uz - fz * uy, ry = fz * ux - fx * uz, rz = fx * uy - fy * ux;
+        const rl = Math.hypot(rx, ry, rz) || 1;
+        rx /= rl; ry /= rl; rz /= rl;
+        ux = ry * fz - rz * fy; uy = rz * fx - rx * fz; uz = rx * fy - ry * fx;
+
+        const segs = (opts && opts.segs) || 6;
+        const ringA = [], ringB = [];
+        for (let i = 0; i < segs; i++) {
+          const a = (i / segs) * Math.PI * 2 + Math.PI / segs;
+          const ca = Math.cos(a), sa = Math.sin(a);
+          const ox = rx * ca + ux * sa, oy = ry * ca + uy * sa, oz = rz * ca + uz * sa;
+          ringA.push(xform(pA[0] + ox * rA, pA[1] + oy * rA, pA[2] + oz * rA));
+          ringB.push(xform(pB[0] + ox * rB, pB[1] + oy * rB, pB[2] + oz * rB));
+        }
+        for (let i = 0; i < segs; i++) {
+          const ni = (i + 1) % segs;
+          pushQuad(ringA[i], ringA[ni], ringB[ni], ringB[i], col, opts);
+        }
+      };
+
+      // Helper: Holographic Reflex Optic (Valorant Vandal/Phantom/Spectre/Bulldog)
+      const addOptic = (oy, oz, style = 'holo') => {
+        if (style === 'scope') {
+          addBox(0, oy - 0.015, oz - 0.04, 0.022, 0.024, 0.026, '#0f172a');
+          addBox(0, oy - 0.015, oz + 0.05, 0.022, 0.024, 0.026, '#0f172a');
+          addTube(0, oy + 0.012, oz - 0.11, oz + 0.13, 0.024, 0.028, 8, '#111827', { capBack: true, capCol: th.glow, stroke: th.trim });
+          addTube(0, oy + 0.012, oz - 0.112, oz - 0.08, 0.027, 0.025, 8, '#1e293b', { stroke: th.trim });
+        } else if (style === 'iron') {
+          addBox(-0.012, oy + 0.008, oz, 0.008, 0.014, 0.014, '#0f172a');
+          addBox(0.012, oy + 0.008, oz, 0.008, 0.014, 0.014, '#0f172a');
+          addBox(-0.012, oy + 0.010, oz - 0.008, 0.005, 0.005, 0.003, th.glow, { emissive: true });
+          addBox(0.012, oy + 0.010, oz - 0.008, 0.005, 0.005, 0.003, th.glow, { emissive: true });
+        } else {
+          addBox(0, oy - 0.005, oz, 0.036, 0.012, 0.092, '#111827', { stroke: th.trim });
+          addBox(-0.019, oy + 0.018, oz, 0.006, 0.036, 0.068, '#1e293b', { stroke: '#475569' });
+          addBox(0.019, oy + 0.018, oz, 0.006, 0.036, 0.068, '#1e293b', { stroke: '#475569' });
+          addBox(0, oy + 0.036, oz, 0.044, 0.006, 0.068, '#1e293b', { stroke: th.trim });
+          const g0 = xform(-0.015, oy + 0.003, oz - 0.012);
+          const g1 = xform(-0.015, oy + 0.032, oz - 0.012);
+          const g2 = xform(0.015, oy + 0.032, oz - 0.012);
+          const g3 = xform(0.015, oy + 0.003, oz - 0.012);
+          pushQuad(g0, g1, g2, g3, th.glow, { opticGlass: true, doubleSided: true, zBias: -0.002 });
+        }
+      };
+
+      // Helper: Authentic 3D Valorant Hands & Tactical Sleeves!
+      const skinTone = '#c99e82';
+      const gloveCol = '#141c2b';
+      const cuffCol = agCol || '#38bdf8';
+
+      const addRifleHands = (gripZ, handguardZ, handguardY = -0.032) => {
+        // Right hand gripping rear pistol grip + right forearm going to bottom-right off-screen
+        addLimb([0.24, -0.34, gripZ - 0.24], [0.055, -0.115, gripZ - 0.035], 0.048, 0.034, '#0f172a', { zBias: -0.004 });
+        addLimb([0.072, -0.14, gripZ - 0.055], [0.045, -0.105, gripZ - 0.025], 0.038, 0.036, cuffCol, { zBias: -0.004 });
+        addBox(0.018, -0.088, gripZ + 0.005, 0.052, 0.062, 0.052, gloveCol, { stroke: '#334155', zBias: -0.004 });
+        addLimb([-0.014, -0.062, gripZ - 0.022], [-0.018, -0.050, gripZ + 0.016], 0.012, 0.010, skinTone, { segs: 5, zBias: -0.006 });
+
+        // Left forearm sweeping UP from bottom-left to cradle handguard underneath (iconic Valorant pose!)
+        const lHandOffY = -relLeftDetach * 0.14;
+        const lHandOffZ = -relLeftDetach * 0.08;
+        const hz = handguardZ + lHandOffZ;
+        const hy = handguardY + lHandOffY;
+        addLimb([-0.34, -0.38, hz - 0.34], [-0.115, hy - 0.105, hz - 0.075], 0.052, 0.036, '#0f172a', { zBias: -0.006 });
+        addLimb([-0.145, hy - 0.135, hz - 0.11], [-0.102, hy - 0.092, hz - 0.062], 0.040, 0.038, cuffCol, { zBias: -0.006 });
+        addLimb([-0.105, hy - 0.095, hz - 0.065], [-0.036, hy - 0.028, hz - 0.012], 0.034, 0.028, skinTone, { zBias: -0.006 });
+        addBox(-0.016, hy - 0.020, hz + 0.005, 0.062, 0.036, 0.076, gloveCol, { stroke: '#334155', zBias: -0.007 });
+        for (let f = 0; f < 4; f++) {
+          const fz = hz - 0.024 + f * 0.019;
+          addLimb([-0.038, hy - 0.018, fz], [-0.034, hy + 0.018, fz + 0.004], 0.0095, 0.0085, f < 2 ? gloveCol : skinTone, { segs: 5, zBias: -0.008 });
+        }
+        addLimb([-0.040, hy + 0.008, hz - 0.018], [-0.032, hy + 0.024, hz + 0.042], 0.011, 0.009, skinTone, { segs: 5, zBias: -0.009 });
+      };
+
+      const addPistolTwoHands = (gripZ) => {
+        // Right forearm + gloved grip hand (bottom-right)
+        addLimb([0.22, -0.34, gripZ - 0.24], [0.045, -0.105, gripZ - 0.03], 0.044, 0.032, '#0f172a', { zBias: -0.004 });
+        addLimb([0.072, -0.135, gripZ - 0.055], [0.045, -0.102, gripZ - 0.025], 0.036, 0.034, cuffCol, { zBias: -0.004 });
+        addBox(0.014, -0.080, gripZ + 0.006, 0.048, 0.064, 0.048, gloveCol, { stroke: '#334155', zBias: -0.004 });
+
+        // Left forearm + supporting hand wrapping around right hand (classic Valorant two-handed pistol stance!)
+        const lOffY = -relLeftDetach * 0.16;
+        addLimb([-0.24, -0.34 + lOffY, gripZ - 0.22], [-0.052, -0.105 + lOffY, gripZ - 0.012], 0.044, 0.032, '#0f172a', { zBias: -0.006 });
+        addLimb([-0.082, -0.138 + lOffY, gripZ - 0.044], [-0.052, -0.102 + lOffY, gripZ - 0.012], 0.036, 0.034, cuffCol, { zBias: -0.006 });
+        addBox(-0.020, -0.082 + lOffY, gripZ + 0.012, 0.046, 0.056, 0.054, skinTone, { stroke: '#4e3528', zBias: -0.007 });
+        addLimb([-0.030, -0.046 + lOffY, gripZ + 0.002], [-0.024, -0.028 + lOffY, gripZ + 0.068], 0.010, 0.0085, skinTone, { segs: 5, zBias: -0.009 });
+      };
+
+      // 3) BUILD ALL 12 UNIQUE 3D VALORANT WEAPONS!
+      const skinOpt = { skin: true, topCol: th.top, stroke: '#0b1120' };
+      const trimOpt = { topCol: th.trim, stroke: '#0b1120' };
+      let muzzleLocal = [0, 0.015, 0.56];
+
+      if (wid === 'spark9') {
+        addPistolTwoHands(-0.04);
+        addBox(0, -0.085, -0.045, 0.034, 0.115, 0.048, '#141c2c', { skewZ: -0.026, stroke: '#334155' });
+        addBox(0, -0.022, 0.045, 0.036, 0.032, 0.22, '#1e293b', { stroke: '#475569' });
+        addBox(0, 0.014, 0.042 - slideBack, 0.040, 0.042, 0.235, th.p1, skinOpt);
+        addBox(-0.021, 0.012, 0.042 - slideBack, 0.003, 0.009, 0.19, th.glow, { emissive: true });
+        addTube(0, 0.012, 0.155, 0.185, 0.011, 0.011, 8, '#0f172a');
+        addOptic(0.036, -0.055 - slideBack, 'iron');
+        muzzleLocal = [0, 0.014, 0.20];
+      } else if (wid === 'eagle50') {
+        addPistolTwoHands(-0.06);
+        addBox(0, -0.095, -0.072, 0.036, 0.125, 0.046, '#231914', { skewZ: -0.032, stroke: '#785a46' });
+        addBox(0, -0.010, -0.01, 0.040, 0.058, 0.12, th.p2, { topCol: th.top, stroke: '#475569' });
+        addTube(0, 0.008, -0.018, 0.066, 0.031, 0.031, 8, '#1e293b', { stroke: th.trim });
+        addBox(-0.032, 0.008, 0.024, 0.004, 0.010, 0.064, th.glow, { emissive: true });
+        addBox(0, 0.016, 0.185, 0.038, 0.056, 0.245, th.p1, skinOpt);
+        addBox(0, 0.046, 0.175, 0.024, 0.012, 0.23, th.top, trimOpt);
+        for (let k = 0; k < 3; k++) addBox(-0.020, 0.022, 0.115 + k * 0.052, 0.003, 0.014, 0.026, '#050811');
+        addBox(0, 0.056, 0.285, 0.008, 0.016, 0.022, th.glow, { emissive: true });
+        addTube(0, 0.022, 0.30, 0.325, 0.012, 0.012, 8, '#090d16');
+        muzzleLocal = [0, 0.022, 0.34];
+      } else if (wid === 'sting') {
+        addPistolTwoHands(-0.05);
+        addBox(0, -0.088, -0.065, 0.038, 0.115, 0.050, '#5c3a21', { skewZ: -0.030, stroke: '#926642' });
+        addBox(0, -0.016, 0.02, 0.052, 0.044, 0.14, th.p2, skinOpt);
+        addBox(0, -0.026, 0.135, 0.048, 0.034, 0.13, '#6b4423', { stroke: '#a16c3e' });
+        addTube(-0.018, 0.014, 0.04, 0.285, 0.017, 0.016, 8, th.p1, { stroke: th.trim });
+        addTube(0.018, 0.014, 0.04, 0.285, 0.017, 0.016, 8, th.p1, { stroke: th.trim });
+        addBox(0, 0.030, 0.16, 0.012, 0.008, 0.21, th.glow, { emissive: true });
+        muzzleLocal = [0, 0.014, 0.30];
+      } else if (wid === 'rapid') {
+        addPistolTwoHands(-0.04);
+        addBox(0, -0.086, -0.05, 0.036, 0.115, 0.048, '#141c2c', { skewZ: -0.022 });
+        addBox(magDropX, -0.095 + magDropY, 0.065, 0.026, 0.155, 0.036, '#0b1120', { skewZ: 0.018, stroke: th.trim });
+        addBox(0, 0.014, 0.055 - slideBack * 0.7, 0.046, 0.064, 0.245, th.p1, skinOpt);
+        addBox(-0.024, 0.018, 0.055, 0.004, 0.012, 0.19, th.glow, { emissive: true });
+        addBox(0, 0.010, 0.198, 0.036, 0.042, 0.052, '#1e293b', { stroke: th.glow });
+        addOptic(0.048, -0.03, 'iron');
+        muzzleLocal = [0, 0.014, 0.24];
+      } else if (wid === 'hush') {
+        addPistolTwoHands(-0.05);
+        addBox(0, -0.085, -0.055, 0.034, 0.115, 0.046, '#141c2c', { skewZ: -0.025 });
+        addBox(0, -0.018, 0.035, 0.036, 0.030, 0.19, '#1e293b');
+        addBox(0, 0.014, 0.032 - slideBack, 0.040, 0.040, 0.21, th.p1, skinOpt);
+        addBox(-0.021, 0.014, 0.032 - slideBack, 0.003, 0.008, 0.17, th.glow, { emissive: true });
+        addTube(0, 0.014, 0.135, 0.365, 0.018, 0.017, 10, '#111827', { stroke: '#334155' });
+        addTube(0, 0.014, 0.285, 0.298, 0.0195, 0.0195, 10, th.glow, { emissive: true });
+        addTube(0, 0.014, 0.335, 0.346, 0.0195, 0.0195, 10, th.glow, { emissive: true });
+        addOptic(0.036, -0.048 - slideBack, 'iron');
+        muzzleLocal = [0, 0.014, 0.38];
+      } else if (wid === 'vectorx') {
+        addBox(0, -0.015, -0.20, 0.044, 0.072, 0.20, '#111827', { taperB: 1.1 });
+        addBox(0, -0.088, -0.05, 0.036, 0.11, 0.044, '#0f172a', { skewZ: -0.022 });
+        addBox(magDropX, -0.105 + magDropY, 0.115, 0.028, 0.17, 0.038, '#0b1120', { skewZ: 0.024, stroke: th.trim });
+        addBox(0, 0.008, 0.08, 0.056, 0.078, 0.36, th.p1, skinOpt);
+        addBox(-0.029, 0.012, 0.08, 0.004, 0.014, 0.30, th.glow, { emissive: true });
+        addTube(0, 0.008, 0.26, 0.45, 0.024, 0.023, 10, '#111827', { stroke: '#334155' });
+        addTube(0, 0.008, 0.38, 0.396, 0.0255, 0.0255, 10, th.glow, { emissive: true });
+        addOptic(0.050, 0.01, 'holo');
+        addRifleHands(-0.05, 0.21, -0.034);
+        muzzleLocal = [0, 0.008, 0.47];
+      } else if (wid === 'pump') {
+        addBox(0, -0.022, -0.22, 0.048, 0.076, 0.24, '#111827', { skewY: 0.02 });
+        addBox(0, -0.085, -0.06, 0.038, 0.105, 0.046, '#0f172a', { skewZ: -0.025 });
+        addBox(0, 0.006, 0.04, 0.056, 0.074, 0.28, th.p1, skinOpt);
+        for (let k = 0; k < 4; k++) {
+          const sz = -0.03 + k * 0.030;
+          addBox(-0.033, 0.004, sz, 0.012, 0.040, 0.016, '#dc2626', { topCol: '#fbbf24' });
+        }
+        addTube(0, 0.024, 0.17, 0.62, 0.017, 0.016, 10, '#1e293b', { stroke: '#475569' });
+        addTube(0, -0.012, 0.17, 0.56, 0.015, 0.015, 8, '#334155');
+        addBox(0, 0.044, 0.16, 0.016, 0.008, 0.42, th.glow, { emissive: true });
+        const pZ = 0.34 - pumpRack;
+        addBox(0, -0.012, pZ, 0.054, 0.050, 0.165, '#111827', { stroke: th.glow });
+        addRifleHands(-0.06, pZ, -0.036);
+        muzzleLocal = [0, 0.024, 0.64];
+      } else if (wid === 'bulldog') {
+        addBox(0, -0.010, -0.18, 0.056, 0.095, 0.22, th.p2, { topCol: th.top });
+        addBox(magDropX, -0.105 + magDropY, -0.16, 0.032, 0.14, 0.052, '#0b1120', { stroke: th.trim });
+        addBox(0, -0.088, -0.02, 0.038, 0.11, 0.046, '#0f172a', { skewZ: -0.022 });
+        addBox(0, 0.006, 0.11, 0.058, 0.082, 0.44, th.p1, skinOpt);
+        addBox(0, 0.064, 0.04, 0.034, 0.020, 0.34, '#111827', { stroke: th.glow });
+        addBox(0, 0.048, -0.10, 0.034, 0.030, 0.045, '#0f172a');
+        addBox(0, 0.048, 0.18, 0.034, 0.030, 0.045, '#0f172a');
+        addBox(-0.030, 0.012, 0.11, 0.004, 0.014, 0.36, th.glow, { emissive: true });
+        addTube(0, 0.012, 0.32, 0.48, 0.014, 0.014, 8, '#1e293b');
+        addOptic(0.076, 0.04, 'holo');
+        addRifleHands(-0.02, 0.24, -0.036);
+        muzzleLocal = [0, 0.012, 0.50];
+      } else if (wid === 'guardian') {
+        addBox(0, -0.014, -0.22, 0.046, 0.078, 0.24, '#111827');
+        addBox(0, -0.088, -0.05, 0.036, 0.11, 0.044, '#0f172a', { skewZ: -0.024 });
+        addBox(magDropX, -0.082 + magDropY, 0.095, 0.030, 0.105, 0.058, '#0b1120', { stroke: th.trim });
+        addBox(0, 0.008, 0.14, 0.054, 0.072, 0.48, th.p1, skinOpt);
+        addBox(-0.028, 0.012, 0.14, 0.004, 0.011, 0.40, th.glow, { emissive: true });
+        addTube(0, 0.014, 0.37, 0.65, 0.013, 0.012, 8, '#1e293b');
+        addBox(0, 0.014, 0.66, 0.036, 0.028, 0.068, '#334155', { stroke: th.glow });
+        addOptic(0.056, 0.02, 'scope');
+        addRifleHands(-0.05, 0.28, -0.032);
+        muzzleLocal = [0, 0.014, 0.70];
+      } else if (wid === 'titan47') {
+        addBox(0, -0.014, -0.22, 0.048, 0.082, 0.24, '#111827', { taperB: 1.08 });
+        addBox(0, -0.088, -0.05, 0.038, 0.11, 0.046, '#0f172a', { skewZ: -0.026 });
+        addBox(magDropX, -0.098 + magDropY, 0.108, 0.032, 0.155, 0.052, '#0b1120', { skewZ: 0.045, stroke: th.trim });
+        addBox(0, 0.008, 0.055, 0.060, 0.084, 0.32, th.p1, skinOpt);
+        addBox(0, 0.002, 0.31, 0.052, 0.068, 0.22, th.p2, { skin: true, topCol: th.top, taperF: 0.88, stroke: '#0b1120' });
+        addTube(0, 0.034, 0.20, 0.43, 0.012, 0.011, 8, '#334155');
+        addBox(-0.032, 0.014, 0.08 - slideBack * 0.8, 0.010, 0.014, 0.034, th.trim);
+        addBox(-0.031, 0.014, 0.14, 0.004, 0.014, 0.34, th.glow, { emissive: true });
+        addTube(0, 0.012, 0.41, 0.59, 0.014, 0.013, 8, '#1e293b');
+        addBox(0, 0.044, 0.47, 0.014, 0.048, 0.034, '#0f172a', { taperF: 0.65, stroke: th.trim });
+        addBox(0, 0.012, 0.595, 0.026, 0.026, 0.048, '#334155', { stroke: th.glow });
+        addOptic(0.052, 0.02, 'holo');
+        addRifleHands(-0.05, 0.27, -0.034);
+        muzzleLocal = [0, 0.012, 0.63];
+      } else if (wid === 'ghostm4') {
+        addBox(0, -0.012, -0.22, 0.046, 0.078, 0.23, '#111827');
+        addBox(0, -0.088, -0.05, 0.036, 0.11, 0.045, '#0f172a', { skewZ: -0.024 });
+        addBox(magDropX, -0.092 + magDropY, 0.102, 0.030, 0.145, 0.048, '#0b1120', { skewZ: 0.025, stroke: th.trim });
+        addBox(0, 0.008, 0.09, 0.056, 0.078, 0.39, th.p1, skinOpt);
+        addBox(-0.029, 0.014, 0.09, 0.004, 0.012, 0.33, th.glow, { emissive: true });
+        addTube(0, 0.012, 0.28, 0.62, 0.022, 0.021, 12, '#0f172a', { stroke: '#334155' });
+        addTube(0, 0.012, 0.48, 0.496, 0.0235, 0.0235, 12, th.glow, { emissive: true });
+        addTube(0, 0.012, 0.56, 0.576, 0.0235, 0.0235, 12, th.glow, { emissive: true });
+        addOptic(0.050, 0.01, 'holo');
+        addRifleHands(-0.05, 0.23, -0.034);
+        muzzleLocal = [0, 0.012, 0.64];
+      } else {
+        addBox(0, -0.016, -0.24, 0.062, 0.096, 0.24, '#111827');
+        addBox(0, -0.092, -0.06, 0.040, 0.115, 0.048, '#0f172a', { skewZ: -0.022 });
+        addBox(-0.035 + magDropX, -0.088 + magDropY, 0.11, 0.105, 0.125, 0.145, '#0f172a', { stroke: th.trim });
+        for (let k = 0; k < 5; k++) {
+          addBox(-0.048 + magDropX, -0.020 + magDropY, 0.055 + k * 0.026, 0.028, 0.032, 0.015, '#fbbf24', { topCol: '#fef08a' });
+        }
+        addBox(0, 0.012, 0.14, 0.078, 0.102, 0.48, th.p1, skinOpt);
+        addBox(0, 0.088, 0.06, 0.026, 0.018, 0.24, '#334155', { stroke: th.trim });
+        addBox(0, 0.072, -0.04, 0.024, 0.026, 0.026, '#1e293b');
+        addBox(0, 0.072, 0.16, 0.024, 0.026, 0.026, '#1e293b');
+        for (let k = 0; k < 4; k++) addBox(-0.040, 0.018, 0.16 + k * 0.056, 0.004, 0.018, 0.032, th.glow, { emissive: true });
+        addTube(-0.014, 0.014, 0.37, 0.62, 0.014, 0.014, 8, '#1e293b');
+        addTube(0.014, 0.014, 0.37, 0.62, 0.014, 0.014, 8, '#1e293b');
+        addRifleHands(-0.06, 0.27, -0.046);
+        muzzleLocal = [0, 0.014, 0.64];
+      }
+
+      // 4) PAINTER'S ALGORITHM DEPTH SORT (Far -> Near) & RENDER ALL 3D FACES WITH SKIN PATTERNS!
+      quads.sort((a, b) => b.zSort - a.zSort);
+
+      for (let i = 0; i < quads.length; i++) {
+        const q = quads[i];
+        const { p0, p1, p2, p3, shade, opts } = q;
+
+        if (opts && opts.opticGlass) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(12, 24, 42, 0.42)';
+          ctx.fill();
+          const gxC = (p0[0] + p1[0] + p2[0] + p3[0]) * 0.25;
+          const gyC = (p0[1] + p1[1] + p2[1] + p3[1]) * 0.25;
+          ctx.fillStyle = th.glow;
+          ctx.shadowColor = th.glow; ctx.shadowBlur = comfort ? 4 : 10;
+          ctx.font = '900 12px Inter, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(skId === 'cyber_rgx' ? String(roundKills) : '▲', gxC, gyC);
+          ctx.restore();
+          continue;
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]);
+        ctx.closePath();
+
+        if (opts && opts.emissive) {
+          ctx.fillStyle = q.color;
+          ctx.shadowColor = q.color;
+          ctx.shadowBlur = comfort ? 6 : 14;
+          ctx.fill();
+          ctx.restore();
+          continue;
+        }
+
+        if (opts && opts.skin && (opts.face === 'left' || opts.face === 'top')) {
+          const g = ctx.createLinearGradient(p0[0], p0[1], p2[0], p2[1]);
+          g.addColorStop(0, this.shadeHex3D(opts.face === 'top' ? th.top : th.p1, shade));
+          g.addColorStop(1, this.shadeHex3D(opts.face === 'top' ? th.p1 : th.p2, shade * 0.92));
+          ctx.fillStyle = g;
+        } else {
+          ctx.fillStyle = this.shadeHex3D(q.color, shade);
+        }
+        ctx.fill();
+
+        if (opts && opts.skin && opts.face === 'left' && th.pat !== 'none') {
+          ctx.save();
+          ctx.clip();
+          const uvPt = (u, v) => {
+            const bx = p3[0] + (p0[0] - p3[0]) * u;
+            const by = p3[1] + (p0[1] - p3[1]) * u;
+            const txP = p2[0] + (p1[0] - p2[0]) * u;
+            const tyP = p2[1] + (p1[1] - p2[1]) * u;
+            return [bx + (txP - bx) * v, by + (tyP - by) * v];
+          };
+          const uvPoly = (uvs, fill) => {
+            ctx.beginPath();
+            for (let k = 0; k < uvs.length; k++) {
+              const pt = uvPt(uvs[k][0], uvs[k][1]);
+              ctx[k ? 'lineTo' : 'moveTo'](pt[0], pt[1]);
+            }
+            ctx.closePath();
+            ctx.fillStyle = fill;
+            ctx.fill();
+          };
+          if (th.pat === 'rgx') {
+            uvPoly([[0.52, 0], [1.02, 0], [1.02, 1], [0.42, 1]], this.shadeHex3D('#eef4fa', shade));
+            uvPoly([[0.44, 0], [0.54, 0], [0.44, 1], [0.34, 1]], '#111827');
+            const a = uvPt(0.08, 0.30), b = uvPt(0.92, 0.72);
+            ctx.strokeStyle = th.glow; ctx.lineWidth = 3.2; ctx.shadowColor = th.glow; ctx.shadowBlur = comfort ? 4 : 10;
+            ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+          } else if (th.pat === 'stripe' || th.pat === 'prime') {
+            uvPoly([[0.22, 0], [0.44, 0], [0.34, 1], [0.12, 1]], this.shadeHex3D(th.p2, shade));
+            uvPoly([[0.44, 0], [0.50, 0], [0.40, 1], [0.34, 1]], th.trim);
+          } else if (th.pat === 'champions') {
+            const sw = (now * 0.45) % 1.3 - 0.15;
+            uvPoly([[sw, 0], [sw + 0.14, 0], [sw + 0.04, 1], [sw - 0.10, 1]], 'rgba(255,216,77,0.34)');
+            for (let k = 0; k < 3; k++) {
+              const u0 = 0.15 + k * 0.28;
+              uvPoly([[u0, 0], [u0 + 0.04, 0], [u0 - 0.04, 1], [u0 - 0.08, 1]], th.trim);
+            }
+          } else if (th.pat === 'sakura') {
+            ctx.fillStyle = '#fbcfe8'; ctx.globalAlpha = 0.85;
+            for (let k = 0; k < 7; k++) {
+              const pt = uvPt(((k * 0.17 + now * 0.08) % 1), (k * 0.29) % 1);
+              ctx.beginPath(); ctx.ellipse(pt[0], pt[1], 5, 2.3, k + now, 0, Math.PI * 2); ctx.fill();
+            }
+          } else if (th.pat === 'arcade') {
+            const cols = ['#facc15', '#22d3ee', '#f43f5e', '#4ade80'];
+            for (let k = 0; k < 6; k++) {
+              const u0 = 0.08 + k * 0.14, v0 = 0.2 + (k % 3) * 0.22;
+              uvPoly([[u0, v0], [u0 + 0.08, v0], [u0 + 0.08, v0 + 0.24], [u0, v0 + 0.24]], cols[k % cols.length]);
+            }
+          } else if (th.pat === 'glitch') {
+            const cols = ['#22d3ee', '#f472b6', '#facc15'];
+            for (let k = 0; k < 5; k++) {
+              const u0 = (k * 0.21) % 0.8, v0 = (k * 0.23) % 0.85;
+              uvPoly([[u0, v0], [u0 + 0.22, v0], [u0 + 0.22, v0 + 0.09], [u0, v0 + 0.09]], cols[(k + Math.floor(now * 6)) % 3]);
+            }
+          } else if (th.pat === 'stars') {
+            ctx.fillStyle = '#fde047';
+            for (let k = 0; k < 8; k++) {
+              const pt = uvPt(0.1 + (k * 0.11) % 0.8, 0.15 + (k * 0.27) % 0.7);
+              ctx.globalAlpha = 0.55 + Math.sin(now * 5 + k) * 0.35;
+              ctx.beginPath(); ctx.arc(pt[0], pt[1], 2.5, 0, Math.PI * 2); ctx.fill();
+            }
+          } else {
+            ctx.strokeStyle = th.glow; ctx.lineWidth = 2.2; ctx.globalAlpha = 0.75;
+            ctx.beginPath();
+            for (let k = 0; k <= 10; k++) {
+              const u = k / 10;
+              const v = 0.5 + Math.sin(u * 12 + now * 4.5) * 0.26;
+              const pt = uvPt(u, v);
+              ctx[k ? 'lineTo' : 'moveTo'](pt[0], pt[1]);
+            }
+            ctx.stroke();
+          }
+
+          if (showEq || th.pat === 'spectrum') {
+            const h0 = (now * 160) % 360;
+            for (let b = 0; b < 8; b++) {
+              const u0 = 0.10 + b * 0.10;
+              const wave = 0.22 + 0.78 * Math.abs(Math.sin(now * 9.5 + b * 0.9 + beatPulse * 4));
+              const vh = GEOM.clamp(0.18 + wave * 0.52 + beatPulse * 0.25, 0.18, 0.88);
+              const col = (skId === 'prism_wave' || skId === 'cyber_rgx') ? `hsl(${(h0 + b * 40) % 360}, 98%, 62%)` : th.glow;
+              uvPoly([[u0, 0.12], [u0 + 0.055, 0.12], [u0 + 0.055, 0.12 + vh], [u0, 0.12 + vh]], col);
+            }
+          }
+          ctx.restore();
+        }
+
+        ctx.strokeStyle = (opts && opts.stroke) ? opts.stroke : 'rgba(6, 10, 19, 0.42)';
+        ctx.lineWidth = (opts && opts.stroke) ? 1.35 : 0.85;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 5) 3D Projected Muzzle Flash right at the 3D barrel tip!
+      if (muzTimer > 0 && GAME.phase === 'combat') {
+        const mp = proj(xform(muzzleLocal[0], muzzleLocal[1], muzzleLocal[2]));
+        const rad = (wep.def.silenced ? 34 : (wid === 'pump' || wid === 'sting' ? 76 : 58)) * (comfort ? 0.74 : 1.0) * (0.75 / Math.max(0.4, mp[2]));
+        ctx.save();
+        ctx.globalAlpha = comfort ? 0.56 : 0.92;
+        const mg = ctx.createRadialGradient(mp[0], mp[1], 3, mp[0], mp[1], rad);
+        mg.addColorStop(0, '#ffffff');
+        mg.addColorStop(0.32, '#fef08a');
+        mg.addColorStop(0.68, skCol);
+        mg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = mg;
+        ctx.beginPath(); ctx.arc(mp[0], mp[1], rad, 0, Math.PI * 2); ctx.fill();
+        if (!wep.def.silenced) {
+          ctx.fillStyle = '#fffbeb';
+          ctx.beginPath();
+          ctx.moveTo(mp[0] - rad * 0.65, mp[1]); ctx.lineTo(mp[0] - 4, mp[1] - 5); ctx.lineTo(mp[0], mp[1] - rad * 0.65);
+          ctx.lineTo(mp[0] + 4, mp[1] - 5); ctx.lineTo(mp[0] + rad * 0.65, mp[1]); ctx.lineTo(mp[0] + 4, mp[1] + 5);
+          ctx.lineTo(mp[0], mp[1] + rad * 0.65); ctx.lineTo(mp[0] - 4, mp[1] + 5); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+      }
     },
 
     /* ---------- 스파이크 설치 모션 (발로란트 스파이크 코어 + 카스 C4 키패드 타이핑!) ---------- */
@@ -9631,32 +10184,47 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       document.getElementById('startMatchBtn').addEventListener('click', () => {
         try {
           GAME.fpsMode = false;
+          GAME.fpsRanked = false;
           INPUT.exitPointerLock();
           if (__TP.onPlay) __TP.onPlay(); else __TP.realStart();
         } catch (err) { console.error(err); __TP.toast && __TP.toast('시작 오류: ' + err.message); }
       });
-      const fpsNavBtn = document.getElementById('navFpsBetaBtn');
-      if (fpsNavBtn) fpsNavBtn.addEventListener('click', () => {
+      const launchFpsMatch = (isRanked) => {
         try {
-          AUDIO.init(); AUDIO.playUiClick(740);
+          AUDIO.init(); AUDIO.playUiClick(isRanked ? 820 : 740);
           if (!INPUT.isPcOnlyAllowed()) {
             __TP.toast && __TP.toast('🖥️ 1인칭 플레이는 PC(마우스·키보드)에서만 이용할 수 있습니다!');
             return;
           }
           if (__TP.isLoggedIn && !__TP.isLoggedIn()) {
-            __TP.toast && __TP.toast('로그인 후 1인칭(BETA)을 플레이할 수 있습니다');
+            __TP.toast && __TP.toast('로그인 후 1인칭을 플레이할 수 있습니다');
             __TP.openAuth && __TP.openAuth();
             return;
+          }
+          if (isRanked) {
+            const sb = (__TP && __TP.getSoftBan) ? __TP.getSoftBan() : null;
+            if (sb && sb.active && sb.ranked) {
+              const rem = sb.permanent ? '영구' : (sb.remainText || '제한 중');
+              __TP.toast && __TP.toast('🏆 경쟁전 제한(소프트밴) 적용 중입니다 (' + rem + ' · ' + sb.reason + ')');
+              return;
+            }
           }
           if (__TP.leaveRoom) __TP.leaveRoom();
           GAME.premierMatch = null;
           GAME.fpsMode = true;
+          GAME.fpsRanked = !!isRanked;
           INPUT.isMobileUI = false;
           INPUT.syncMobileVisibility();
-          __TP.toast && __TP.toast('🎯 1인칭 일반전(BETA) 시작! 화면을 클릭해 시점을 잠그세요');
+          __TP.toast && __TP.toast(isRanked
+            ? '🏆 1인칭 경쟁전 시작! (2D와 별도 티어 · 화면을 클릭해 시점을 잠그세요)'
+            : '🎯 1인칭 일반전(BETA) 시작! 화면을 클릭해 시점을 잠그세요');
           __TP.realStart();
         } catch (err) { console.error(err); __TP.toast && __TP.toast('1인칭 시작 오류: ' + err.message); }
-      });
+      };
+      const fpsNavBtn = document.getElementById('navFpsBetaBtn');
+      if (fpsNavBtn) fpsNavBtn.addEventListener('click', () => launchFpsMatch(false));
+      const fpsRankedNavBtn = document.getElementById('navFpsRankedBtn');
+      if (fpsRankedNavBtn) fpsRankedNavBtn.addEventListener('click', () => launchFpsMatch(true));
       document.getElementById('rematchBtn').addEventListener('click', () => {
         if (GAME.premierMatch || (__TP && __TP.isInPartyRoom && __TP.isInPartyRoom())) {
           document.getElementById('backToLobbyBtn').click();
@@ -9671,6 +10239,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const pmTabAfter = (GAME.premierMatch && GAME.premierMatch.kind === 'playoff') ? 'playoff' : 'schedule';
         GAME.premierMatch = null;
         GAME.fpsMode = false;
+        GAME.fpsRanked = false;
         INPUT.exitPointerLock();
         const inParty = !!(__TP && __TP.isInPartyRoom && __TP.isInPartyRoom());
         if (TPFX) TPFX.closeIntro();
@@ -10044,11 +10613,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     toggleBuyMenu() {
       const modal = document.getElementById('buyMenuModal');
       if (modal.classList.contains('hidden')) {
-        if (GAME.phase !== 'buy') {
+        if (GAME.phase !== 'buy' && !GAME.isTutorial) {
           this.addChatMessage('시스템', '무기 상점은 구매 페이즈(라운드 시작 20초)에만 열 수 있습니다.', 'system');
           return;
         }
-        INPUT.mouseDown = false; INPUT.aimStick.firing = false;
+        INPUT.mouseDown = false; INPUT.aimStick.firing = false; INPUT.keys = {};
         if (GAME.fpsMode) INPUT.exitPointerLock();
         this.renderBuyMenu();
         modal.classList.remove('hidden');
@@ -10060,7 +10629,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     setBuyMenuVisible(show) {
       const modal = document.getElementById('buyMenuModal');
       if (show && (GAME.phase === 'buy' || GAME.isTutorial)) {
-        INPUT.mouseDown = false; INPUT.aimStick.firing = false;
+        INPUT.mouseDown = false; INPUT.aimStick.firing = false; INPUT.keys = {};
         if (GAME.fpsMode) INPUT.exitPointerLock();
         this.renderBuyMenu(); modal.classList.remove('hidden');
       } else modal.classList.add('hidden');
@@ -10252,6 +10821,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         fpsBar.classList.toggle('hidden', !GAME.fpsMode || GAME.isTutorial);
         const fsl = document.getElementById('fpsSensLabel');
         if (fsl && GAME.fpsMode) fsl.textContent = '감도 ' + SETTINGS.sens.toFixed(2);
+        const ftl = document.getElementById('fpsModeTitleLbl');
+        if (ftl && GAME.fpsMode) {
+          ftl.textContent = GAME.fpsRanked ? '🏆 1인칭 경쟁전' : '🎯 1인칭 일반전 BETA';
+          ftl.style.color = GAME.fpsRanked ? '#f0abfc' : '#a5f3fc';
+        }
       }
       if (fpsPrompt) {
         const anyModal = !document.getElementById('buyMenuModal').classList.contains('hidden') ||
@@ -10366,8 +10940,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const mDrop = document.getElementById('mDropSpikeBtn');
       if (mDrop) mDrop.classList.toggle('hidden', !(GAME.spike.state === 'carried' && GAME.spike.carrierId === p.id && p.alive && !GAME.isTutorial && INPUT.isMobileUI));
       const w = GAME.getWeapon(hudTarget);
+      const hudKnifeSk = (w.id === 'knife' && GAME.getKnifeSkin) ? GAME.getKnifeSkin(hudTarget) : null;
+      const wepDispName = hudKnifeSk ? hudKnifeSk.name : w.def.name;
       document.getElementById('hudCredits').textContent = p.credits;
-      document.getElementById('hudWeaponName').textContent = w.def.name;
+      document.getElementById('hudWeaponName').textContent = wepDispName;
       document.getElementById('hudWeaponSlotBadge').textContent = hudTarget.activeSlot === 'primary' ? '1: 주무기' : (hudTarget.activeSlot === 'melee' ? '3: 근접무기' : '2: 보조무기');
       document.getElementById('hudAmmoMag').textContent = w.def.isMelee ? '∞' : w.mag;
       document.getElementById('hudAmmoReserve').textContent = w.def.isMelee ? '근접' : w.reserve;
@@ -10378,7 +10954,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       document.getElementById('mHudHp').textContent = Math.ceil(hudTarget.hp);
       document.getElementById('mHudShield').textContent = Math.ceil(hudTarget.shield);
       document.getElementById('mHudHpBar').style.width = `${(hudTarget.hp / hudTarget.maxHp) * 100}%`;
-      document.getElementById('mHudWeapon').textContent = w.def.name;
+      document.getElementById('mHudWeapon').textContent = wepDispName;
       document.getElementById('mHudMag').textContent = w.def.isMelee ? '∞' : w.mag;
       document.getElementById('mHudRes').textContent = w.def.isMelee ? '근접' : w.reserve;
       document.getElementById('mHudCredits').textContent = p.credits;
@@ -10542,7 +11118,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       }
       if (!INPUT.chatOpen) {
         INPUT.chatOpen = true;
-        INPUT.mouseDown = false;
+        INPUT.mouseDown = false; INPUT.keys = {};
         if (GAME.fpsMode) INPUT.exitPointerLock(); INPUT.aimStick.firing = false;
         this.syncChatChannelBtn();
         wrap.classList.remove('hidden'); input.value = ''; input.focus();
@@ -10812,10 +11388,13 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     ];
     ACHIEVEMENTS.forEach(a => Object.freeze(a)); Object.freeze(ACHIEVEMENTS);
     const DEFAULT_ACH_STATS = () => ({ plants: 0, defuses: 0, pings: 0, winStreak: 0, maxStreak: 0, mvpCount: 0 });
-    let S = { coins: 0, rp: 0, bpXp: 0, bpClaimed: [], tierClaimed: [], achClaimed: [], achStats: DEFAULT_ACH_STATS(), bpPremium: false, bpChClaimed: [], tutDone: false, owned: ['default'], skin: 'default', weaponSkins: {}, ownedKnives: ['default_knife'], knifeSkin: 'default_knife', ownedFinishers: ['auto'], finisher: 'auto', mode: 'normal', wins: 0, matches: 0, premierTeamId: '', premierWins: 0, premierPlayoffs: 0, premierTitles: 0 };
+    let S = { coins: 0, rp: 0, fpsRp: 0, fpsWins: 0, fpsMatches: 0, bpXp: 0, bpClaimed: [], tierClaimed: [], achClaimed: [], achStats: DEFAULT_ACH_STATS(), bpPremium: false, bpChClaimed: [], tutDone: false, owned: ['default'], skin: 'default', weaponSkins: {}, ownedKnives: ['default_knife'], knifeSkin: 'default_knife', ownedFinishers: ['auto'], finisher: 'auto', mode: 'normal', wins: 0, matches: 0, premierTeamId: '', premierWins: 0, premierPlayoffs: 0, premierTitles: 0 };
     const sanitizeMeta = (target) => {
       target.coins = Number.isFinite(+target.coins) ? Math.max(0, Math.floor(+target.coins)) : 0;
       target.rp = Number.isFinite(+target.rp) ? Math.max(0, Math.floor(+target.rp)) : 0;
+      target.fpsRp = Number.isFinite(+target.fpsRp) ? Math.max(0, Math.floor(+target.fpsRp)) : 0;
+      target.fpsWins = Number.isFinite(+target.fpsWins) ? Math.max(0, Math.floor(+target.fpsWins)) : 0;
+      target.fpsMatches = Number.isFinite(+target.fpsMatches) ? Math.max(target.fpsWins, Math.floor(+target.fpsMatches)) : target.fpsWins;
       target.bpXp = Number.isFinite(+target.bpXp) ? Math.max(0, Math.min(BP_MAX_TIER * BP_STEP, Math.floor(+target.bpXp))) : 0;
       target.bpClaimed = Array.isArray(target.bpClaimed) ? Array.from(new Set(target.bpClaimed.map(x => parseInt(x, 10)).filter(n => n >= 1 && n <= BP_MAX_TIER))) : [];
       target.tierClaimed = Array.isArray(target.tierClaimed) ? Array.from(new Set(target.tierClaimed.map(x => parseInt(x, 10)).filter(n => n >= 0 && n <= 7))) : [];
@@ -10855,8 +11434,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     };
     try { const r = localStorage.getItem(KEY); if (r) Object.assign(S, JSON.parse(r)); } catch (e) {}
     sanitizeMeta(S);
-    let _shCoins = S.coins, _shRp = S.rp, _shBp = S.bpXp;
-    const syncShadow = () => { _shCoins = S.coins; _shRp = S.rp; _shBp = S.bpXp; };
+    let _shCoins = S.coins, _shRp = S.rp, _shFpsRp = S.fpsRp || 0, _shBp = S.bpXp;
+    const syncShadow = () => { _shCoins = S.coins; _shRp = S.rp; _shFpsRp = S.fpsRp || 0; _shBp = S.bpXp; };
     const bpTier = () => Math.min(BP_MAX_TIER, Math.floor((S.bpXp || 0) / BP_STEP));
     const canClaimBpTier = (r) => !!(r && (S.bpXp || 0) >= r.xp && (r.free || S.bpPremium) && !S.bpClaimed.includes(r.tier));
     const isEverChampNow = () => !!(
@@ -10930,6 +11509,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     const tier = () => {
       if (TPFX && TPFX.rank && TPFX.profile && TPFX.rank.isChamp(TPFX.profile.data.id)) return 7;
       return Math.min(6, Math.floor(S.rp / 100));
+    };
+    const fpsTier = () => {
+      const flb = __TP.FPS_LB;
+      const acct = __TP.getAccount ? __TP.getAccount() : null;
+      if (flb && Array.isArray(flb.champs) && acct && flb.champs.includes(acct.uid) && (S.fpsRp || 0) >= 600) return 7;
+      return Math.min(6, Math.floor((S.fpsRp || 0) / 100));
     };
     const calcWinRate = (wins, matches) => {
       const m = Math.max(0, Math.floor(+matches || 0));
@@ -11006,7 +11591,22 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const sid = GAME.getAgentSkinId(agent, weaponId);
       return colorOfSkin(skinById(sid));
     };
-    GAME.getAgentFinisherId = (agent, weaponId) => GAME.getAgentSkinId(agent, weaponId);
+    GAME.getAgentFinisherId = (agent, weaponId) => {
+      if (weaponId === 'knife') {
+        const kId = GAME.getKnifeSkinId ? GAME.getKnifeSkinId(agent) : 'default_knife';
+        const knifeFinMap = {
+          karambit_phantom: 'neon',
+          storm_kunai: 'storm_blade',
+          butterfly_balisong: 'glitch_pop',
+          oni_katana: 'sakura_oni',
+          rgx_blade: 'cyber_rgx',
+          crown_sword: 'prime_gold'
+        };
+        if (knifeFinMap[kId]) return knifeFinMap[kId];
+        return (agent && agent.isPlayer) ? (skinForWeapon('titan47').id || S.skin || 'default') : 'default';
+      }
+      return GAME.getAgentSkinId(agent, weaponId);
+    };
 
     function refresh() {
       const on = 'bg-cyan-600 border-cyan-300 text-white', off = 'bg-slate-900 border-slate-700 text-slate-300';
@@ -11051,12 +11651,20 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const lRank = $('lobbyRankVal'); if (lRank) lRank.textContent = (lb && lb.myRank > 0) ? (lb.total > 0 ? `#${lb.myRank}위 / ${lb.total}명` : `#${lb.myRank}위`) : '순위 집계 중';
       const lWr = $('lobbyWinRateVal'); if (lWr) lWr.textContent = `${wr.pct}%`;
       const lRec = $('lobbyRecordVal'); if (lRec) lRec.textContent = `${wr.wins}승 ${wr.losses}패 · 총 ${wr.matches}판`;
+      const fpsRkSub = $('navFpsRankedSub');
+      if (fpsRkSub) {
+        const ft = fpsTier();
+        const fWr = calcWinRate(S.fpsWins, S.fpsMatches);
+        const ftStr = ft === 7 ? `👑 챔피언 ${S.fpsRp}RP` : ft === 6 ? `🏅 그랜드마스터 ${S.fpsRp}RP` : `🏅 ${TIERS[ft]} ${(S.fpsRp || 0) % 100}/100 RP`;
+        fpsRkSub.textContent = `${ftStr} · ${fWr.wins}승 ${fWr.losses}패 (2D와 별도 랭크)`;
+        fpsRkSub.style.color = TIER_COLS[ft] || '#f472b6';
+      }
       const qAiBtn = $('quickAiNormalBtn');
       if (qAiBtn) qAiBtn.classList.toggle('hidden', S.mode === 'ranked');
     }
     function applyAiDifficulty(modeOverride, tierOverride) {
       const mode = modeOverride || S.mode || 'normal';
-      const ranked = mode === 'ranked' || mode === 'premier';
+      const ranked = mode === 'ranked' || mode === 'premier' || mode === 'fps_ranked';
       const baseT = (tierOverride != null && Number.isFinite(+tierOverride))
         ? Math.max(0, Math.min(7, Math.round(+tierOverride)))
         : tier();
@@ -11090,6 +11698,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (__TP.isLoggedIn && !__TP.isLoggedIn()) { __TP.toast && __TP.toast('로그인 후 플레이할 수 있습니다'); __TP.openAuth && __TP.openAuth(); return; }
       if (__TP.leaveRoom) __TP.leaveRoom();
       GAME.fpsMode = false;
+      GAME.fpsRanked = false;
       __TP.toast && __TP.toast('🤖 일반전 30초 대기 스킵 · AI 봇전 즉시 시작!');
       __TP.realStart();
     });
@@ -11108,25 +11717,40 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     const _sm = GAME.startMatch;
     GAME.startMatch = function () {
       const sb = (__TP && __TP.getSoftBan) ? __TP.getSoftBan() : null;
-      if (sb && sb.active && sb.ranked && S.mode === 'ranked') {
-        S.mode = 'normal'; save(); refresh();
-        __TP.toast && __TP.toast('🏆 경쟁전 제한(소프트밴)으로 일반전으로 시작합니다');
+      if (sb && sb.active && sb.ranked) {
+        if (GAME.fpsMode && GAME.fpsRanked) {
+          GAME.fpsRanked = false;
+          __TP.toast && __TP.toast('🏆 경쟁전 제한(소프트밴)으로 1인칭 일반전으로 시작합니다');
+        } else if (!GAME.fpsMode && S.mode === 'ranked') {
+          S.mode = 'normal'; save(); refresh();
+          __TP.toast && __TP.toast('🏆 경쟁전 제한(소프트밴)으로 일반전으로 시작합니다');
+        }
       }
       const ptOv = GAME._partyTierOverride;
       GAME._partyTierOverride = null;
       const pmCtx = GAME.premierMatch;
       if (pmCtx) {
         GAME.fpsMode = false;
+        GAME.fpsRanked = false;
         applyAiDifficulty('premier', pmCtx.aiTier != null ? pmCtx.aiTier : Math.max(1, tier()));
       } else if (GAME.fpsMode) {
-        applyAiDifficulty('normal', null);
+        if (GAME.fpsRanked) {
+          applyAiDifficulty('fps_ranked', fpsTier());
+        } else {
+          applyAiDifficulty('normal', null);
+        }
       } else {
         applyAiDifficulty(S.mode, ptOv);
       }
       GAME._rewarded = false;
       const res = _sm.apply(GAME, arguments);
       if (GAME.fpsMode && !GAME.isTutorial) {
-        UI.addChatMessage('시스템', '🎯 [1인칭 BETA] 화면 클릭: 시점 잠금 · Y: 무기 자세히보기(음악 스킨은 스펙트럼 비트!) · ESC(2회) 또는 ⚙️: 감도 & 발로란트 조준점 설정', 'system');
+        if (GAME.fpsRanked) {
+          const ftNm = TIERS[GAME.aiTier] || '브론즈';
+          UI.addChatMessage('시스템', `🏆 [1인칭 경쟁전 · ${ftNm}] 2D 경쟁전과 별도 랭크 적용! 화면 클릭: 시점 잠금 · 3: 칼 · Y: 자세히보기`, 'system');
+        } else {
+          UI.addChatMessage('시스템', '🎯 [1인칭 일반전 BETA] 화면 클릭: 시점 잠금 · 3: 칼 · Y: 무기 자세히보기 · ESC(2회) 또는 ⚙️: 감도 & 발로란트 조준점', 'system');
+        }
       } else if (pmCtx && !GAME.isTutorial) {
         UI.addChatMessage('시스템', `🏆 PREMIER [${pmCtx.divName}] ${pmCtx.label} · [${pmCtx.teamTag}] vs [${pmCtx.rivalTag}] (${GAME.map.name})`, 'system');
       } else if (GAME.matchMode === 'ranked' && !GAME.isTutorial) {
@@ -11160,22 +11784,15 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       }
       if (isMvp) S.achStats.mvpCount = (S.achStats.mvpCount || 0) + 1;
 
-      let rpTxt = '';
-      if (GAME.premierMatch && __TP.onPremierMatchEnd) {
-        const myScP = (p && p.team === 'enemy') ? GAME.enemyScore : GAME.allyScore;
-        const opScP = (p && p.team === 'enemy') ? GAME.allyScore : GAME.enemyScore;
-        rpTxt = __TP.onPremierMatchEnd(victory, myScP, opScP) || '';
-      } else if (GAME.matchMode === 'ranked') {
-        const before = tier();
+      const calcRankedDelta = (beforeTier) => {
         const kills = p ? p.kills : 0;
         const dmg = p ? p.damageDealt : 0;
         const mySc = (p && p.team === 'enemy') ? GAME.enemyScore : GAME.allyScore;
         const opSc = (p && p.team === 'enemy') ? GAME.allyScore : GAME.enemyScore;
         const scDiff = mySc - opSc;
-        let deltaRp = 0;
-        let detail = '';
-        if (before >= 5) {
-          const isGmPlus = before >= 6;
+        let deltaRp = 0, detail = '';
+        if (beforeTier >= 5) {
+          const isGmPlus = beforeTier >= 6;
           if (victory) {
             const baseRp = isGmPlus ? 13 : 16;
             const killRp = Math.min(isGmPlus ? 7 : 9, Math.floor(kills / 2.0));
@@ -11190,9 +11807,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             const baseLoss = isGmPlus ? -23 : -20;
             const perfSave = (isMvp ? 4 : 0) + Math.min(3, Math.floor(kills / 4)) + (dmg >= 800 ? 1 : 0);
             deltaRp = Math.min(isGmPlus ? -15 : -13, baseLoss + perfSave);
-            detail = perfSave > 0
-              ? ` (${isGmPlus ? '그마+ 구간' : '마스터 구간'} · 활약 감점 완화)`
-              : ` (${isGmPlus ? '그마+ 구간' : '마스터 구간'} 감점)`;
+            detail = perfSave > 0 ? ` (${isGmPlus ? '그마+ 구간' : '마스터 구간'} · 활약 감점 완화)` : ` (${isGmPlus ? '그마+ 구간' : '마스터 구간'} 감점)`;
           }
         } else if (victory) {
           const baseRp = 24;
@@ -11209,21 +11824,57 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           deltaRp = Math.min(-6, -18 + perfSave);
           detail = perfSave > 0 ? ' (활약 감점 완화)' : '';
         }
+        return { deltaRp, detail };
+      };
+
+      let rpTxt = '';
+      const isFpsRankedEnd = !!(GAME.fpsMode && GAME.fpsRanked);
+      if (GAME.premierMatch && __TP.onPremierMatchEnd) {
+        const myScP = (p && p.team === 'enemy') ? GAME.enemyScore : GAME.allyScore;
+        const opScP = (p && p.team === 'enemy') ? GAME.allyScore : GAME.enemyScore;
+        rpTxt = __TP.onPremierMatchEnd(victory, myScP, opScP) || '';
+      } else if (isFpsRankedEnd) {
+        const beforeF = fpsTier();
+        const { deltaRp, detail } = calcRankedDelta(beforeF);
+        S.fpsRp = Math.max(0, (S.fpsRp || 0) + deltaRp);
+        const afterF = fpsTier();
+        rpTxt = ` · 🎯 1인칭 RP ${deltaRp >= 0 ? '+' : ''}${deltaRp}${detail}` +
+          (afterF > beforeF ? ` · 🎉 1인칭 티어 상승! ${TIERS[afterF]}` : afterF < beforeF ? ` · 1인칭 티어 하락 ${TIERS[afterF]}` : '');
+      } else if (GAME.matchMode === 'ranked') {
+        const before = tier();
+        const { deltaRp, detail } = calcRankedDelta(before);
         S.rp = Math.max(0, S.rp + deltaRp);
         const after = tier();
         rpTxt = ` · RP ${deltaRp >= 0 ? '+' : ''}${deltaRp}${detail}` +
           (after > before ? ` · 🎉 티어 상승! ${TIERS[after]}` : after < before ? ` · 티어 하락 ${TIERS[after]}` : '');
       }
-      S.coins += coins; S.matches++; if (victory) S.wins++; syncShadow(); save(); refresh(); checkAchNotify();
+      S.coins += coins;
+      if (isFpsRankedEnd) {
+        S.fpsMatches = (S.fpsMatches || 0) + 1;
+        if (victory) S.fpsWins = (S.fpsWins || 0) + 1;
+      } else {
+        S.matches++;
+        if (victory) S.wins++;
+      }
+      syncShadow(); save(); refresh(); checkAchNotify();
+      if (isFpsRankedEnd && __TP.refreshLeaderboard) __TP.refreshLeaderboard();
       let el = $('matchEndReward');
       if (!el) { el = document.createElement('div'); el.id = 'matchEndReward'; el.className = 'mb-1.5 text-sm font-black text-amber-300'; $('matchEndMvp').after(el); }
       el.textContent = `보상 ¤ +${coins} · 🎖 +${bpGain} BP${newBpT > prevBpT ? ` (배틀패스 T${newBpT} 달성!)` : ''}${isMvp ? ' · MVP' : ''}${rpTxt}`;
       let stEl = $('matchEndStats');
       if (!stEl) { stEl = document.createElement('div'); stEl.id = 'matchEndStats'; stEl.className = 'mb-3 text-xs font-bold text-cyan-200'; el.after(stEl); }
-      const wrEnd = calcWinRate(S.wins, S.matches);
-      const lbNow = __TP.LB;
-      const rkStr = (lbNow && lbNow.myRank > 0) ? ` · 현재 순위 #${lbNow.myRank}위` : '';
-      stEl.textContent = `📊 내 누적 전적: 승률 ${wrEnd.pct}% (${wrEnd.wins}승 ${wrEnd.losses}패 · 총 ${wrEnd.matches}판)${rkStr}`;
+      if (isFpsRankedEnd) {
+        const fWrEnd = calcWinRate(S.fpsWins, S.fpsMatches);
+        const ftNow = fpsTier();
+        const flb = __TP.FPS_LB;
+        const fRkStr = (flb && flb.myRank > 0) ? ` · 1인칭 순위 #${flb.myRank}위` : '';
+        stEl.textContent = `🎯 1인칭 경쟁전 전적: ${TIERS[ftNow]} ${S.fpsRp}RP · 승률 ${fWrEnd.pct}% (${fWrEnd.wins}승 ${fWrEnd.losses}패)${fRkStr}`;
+      } else {
+        const wrEnd = calcWinRate(S.wins, S.matches);
+        const lbNow = __TP.LB;
+        const rkStr = (lbNow && lbNow.myRank > 0) ? ` · 현재 순위 #${lbNow.myRank}위` : '';
+        stEl.textContent = `📊 내 누적 전적: 승률 ${wrEnd.pct}% (${wrEnd.wins}승 ${wrEnd.losses}패 · 총 ${wrEnd.matches}판)${rkStr}`;
+      }
     };
 
     /* 스킨 적용: 예광탄 색/굵기 + 총성 변조음 (플레이어만) */
@@ -12255,10 +12906,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (id === 'premier_winner') return (S.premierTitles || 0) >= 1;
       return false;
     };
-    __TP.META = { get: () => S, calcWinRate, applyAiDifficulty, grantPremierReward, hasPremierBanner, hasPremierTitle, TIERS, TIER_COLS, TIER_REWARDS, isTierUnlocked, canClaimTierReward, claimTierReward, ACHIEVEMENTS, getAchProgress, canClaimAch, claimAchievement, addAchStat, hasAchBanner, hasAchTitle, SKINS, KNIFE_SKINS, knifeSkinById, currentKnifeSkin, FINISHERS, buyOrEquipFinisher, BP_REWARDS, BP_CHALLENGES, BP_STEP, BP_MAX_TIER, BP_PREMIUM_COST, BP_SKIP_COST, bpTier, canClaimBpTier, hasBpBanner, hasBpTitle, claimBpTier, upgradeBpPremium, skipBpTiers, getChallengeProgress, claimChallenge, claimTutorialReward, applyLeaverPenalty, drawWeaponSvg: drawWeaponGraphic, skinById, skinBarBg, refresh, tier, skinForWeapon, setWeaponSkin, openArmory,
+    __TP.META = { get: () => S, fpsTier, calcWinRate, applyAiDifficulty, grantPremierReward, hasPremierBanner, hasPremierTitle, TIERS, TIER_COLS, TIER_REWARDS, isTierUnlocked, canClaimTierReward, claimTierReward, ACHIEVEMENTS, getAchProgress, canClaimAch, claimAchievement, addAchStat, hasAchBanner, hasAchTitle, SKINS, KNIFE_SKINS, knifeSkinById, currentKnifeSkin, FINISHERS, buyOrEquipFinisher, BP_REWARDS, BP_CHALLENGES, BP_STEP, BP_MAX_TIER, BP_PREMIUM_COST, BP_SKIP_COST, bpTier, canClaimBpTier, hasBpBanner, hasBpTitle, claimBpTier, upgradeBpPremium, skipBpTiers, getChallengeProgress, claimChallenge, claimTutorialReward, applyLeaverPenalty, drawWeaponSvg: drawWeaponGraphic, skinById, skinBarBg, refresh, tier, skinForWeapon, setWeaponSkin, openArmory,
       checkIntegrity: () => {
-        if (typeof S.coins !== 'number' || typeof S.rp !== 'number' || !Number.isFinite(S.coins) || !Number.isFinite(S.rp)) return '재화 수치 변조';
-        if (S.coins - _shCoins > 2600 || S.rp - _shRp > 200 || (S.bpXp || 0) - _shBp > 800) return '재화/티어 메모리 변조';
+        if (typeof S.coins !== 'number' || typeof S.rp !== 'number' || typeof S.fpsRp !== 'number' || !Number.isFinite(S.coins) || !Number.isFinite(S.rp) || !Number.isFinite(S.fpsRp)) return '재화 수치 변조';
+        if (S.coins - _shCoins > 2600 || S.rp - _shRp > 200 || (S.fpsRp || 0) - _shFpsRp > 200 || (S.bpXp || 0) - _shBp > 800) return '재화/티어 메모리 변조';
         return null;
       },
       apply: (o) => {
@@ -12393,7 +13044,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 @media (min-width:640px){.mdl .sm\\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.mdl .sm\\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-height:480px){.mwrap{padding:6px}.mwrap>.mdl{padding:12px;border-radius:16px}.mdl h2{font-size:16px}.mdl .abtn{min-height:32px}.mdl .menubtn{min-height:42px;padding:.45rem .9rem}.tpToast{padding:8px 14px;font-size:13px}}`;
     document.head.appendChild(st2);
-    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.40)';
+    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.43)';
     document.querySelectorAll('#startScreen div').forEach((d) => { if (d.children.length === 0 && /STAGE 3/.test(d.textContent)) d.textContent = 'STAGE 5-2 · REAL MULTIPLAYER · 가로 전용'; });
 
     function toast(t) {
@@ -12403,7 +13054,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     }
     __TP.toast = toast;
     function modal(inner, wide) {
-      if (__TP.INPUT) { __TP.INPUT.mouseDown = false; __TP.INPUT.aimStick.firing = false; }
+      if (__TP.INPUT) { __TP.INPUT.mouseDown = false; __TP.INPUT.aimStick.firing = false; __TP.INPUT.keys = {}; if (GM && GM.fpsMode && __TP.INPUT.exitPointerLock) __TP.INPUT.exitPointerLock(); }
       const m = document.createElement('div');
       m.className = 'mwrap modal-scroll';
       m.innerHTML = '<div class="tac-panel mdl' + (wide ? ' wide' : '') + '">' + inner + '</div>';
@@ -12904,6 +13555,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       try { closeTierRoad(); } catch (e) {}
       try { closePremier(); } catch (e) {}
       GM.premierMatch = null;
+      GM.fpsMode = false;
+      GM.fpsRanked = false;
+      try { __TP.INPUT && __TP.INPUT.exitPointerLock && __TP.INPUT.exitPointerLock(); } catch (e) {}
       try { __TP.AUDIO && __TP.AUDIO.stopSkinMusic(); } catch (e) {}
       document.querySelectorAll('.mwrap').forEach((w) => w.remove());
       activeAuthModal = null; rm = null; fm = null; am = null;
@@ -12912,6 +13566,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         GM.state = 'menu';
         UIo.setBuyMenuVisible(false);
         UIo.setScoreboardVisible(false);
+        if (UIo.setSettingsVisible) UIo.setSettingsVisible(false);
         UIo.closeChatInput();
         $('hudLayer').classList.add('hidden');
         $('matchEndModal').classList.add('hidden');
@@ -12999,13 +13654,13 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       reqs = { out: [], inn: [] };
     }
 
-    const RESET = { coins: 0, rp: 0, bpXp: 0, bpClaimed: [], tierClaimed: [], achClaimed: [], achStats: { plants: 0, defuses: 0, pings: 0, winStreak: 0, maxStreak: 0, mvpCount: 0 }, bpPremium: false, bpChClaimed: [], tutDone: false, owned: ['default'], skin: 'default', weaponSkins: {}, ownedKnives: ['default_knife'], knifeSkin: 'default_knife', ownedFinishers: ['auto'], finisher: 'auto', mode: 'normal', wins: 0, matches: 0, premierTeamId: '', premierWins: 0, premierPlayoffs: 0, premierTitles: 0 };
+    const RESET = { coins: 0, rp: 0, fpsRp: 0, fpsWins: 0, fpsMatches: 0, bpXp: 0, bpClaimed: [], tierClaimed: [], achClaimed: [], achStats: { plants: 0, defuses: 0, pings: 0, winStreak: 0, maxStreak: 0, mvpCount: 0 }, bpPremium: false, bpChClaimed: [], tutDone: false, owned: ['default'], skin: 'default', weaponSkins: {}, ownedKnives: ['default_knife'], knifeSkin: 'default_knife', ownedFinishers: ['auto'], finisher: 'auto', mode: 'normal', wins: 0, matches: 0, premierTeamId: '', premierWins: 0, premierPlayoffs: 0, premierTitles: 0 };
     function localLogin(id, pw, isSignup = false, recPin = '') {
       const u = lu(), r = u[id];
       if (isSignup) {
         if (r) return '이미 사용 중인 아이디입니다';
         const d = M.get();
-        u[id] = { pw: hash(pw), recPin: recPin ? hash(recPin) : '', name: id, nameLower: id.toLowerCase(), coins: d.coins, rp: d.rp, bpXp: d.bpXp || 0, bpClaimed: d.bpClaimed || [], tierClaimed: d.tierClaimed || [], achClaimed: d.achClaimed || [], achStats: d.achStats || {}, bpPremium: !!d.bpPremium, bpChClaimed: d.bpChClaimed || [], tutDone: !!d.tutDone, owned: d.owned, skin: d.skin, weaponSkins: d.weaponSkins || {}, ownedKnives: d.ownedKnives || ['default_knife'], knifeSkin: d.knifeSkin || 'default_knife', ownedFinishers: d.ownedFinishers || ['auto'], finisher: d.finisher || 'auto', wins: d.wins, matches: d.matches, premierTeamId: d.premierTeamId || '', premierWins: d.premierWins || 0, premierPlayoffs: d.premierPlayoffs || 0, premierTitles: d.premierTitles || 0, banned: false, banUntil: 0, banReason: '', isAdmin: id === ADMIN_ID, isGM: false, agreedTerms: true, agreedAt: Date.now() };
+        u[id] = { pw: hash(pw), recPin: recPin ? hash(recPin) : '', name: id, nameLower: id.toLowerCase(), coins: d.coins, rp: d.rp, fpsRp: d.fpsRp || 0, fpsWins: d.fpsWins || 0, fpsMatches: d.fpsMatches || 0, bpXp: d.bpXp || 0, bpClaimed: d.bpClaimed || [], tierClaimed: d.tierClaimed || [], achClaimed: d.achClaimed || [], achStats: d.achStats || {}, bpPremium: !!d.bpPremium, bpChClaimed: d.bpChClaimed || [], tutDone: !!d.tutDone, owned: d.owned, skin: d.skin, weaponSkins: d.weaponSkins || {}, ownedKnives: d.ownedKnives || ['default_knife'], knifeSkin: d.knifeSkin || 'default_knife', ownedFinishers: d.ownedFinishers || ['auto'], finisher: d.finisher || 'auto', wins: d.wins, matches: d.matches, premierTeamId: d.premierTeamId || '', premierWins: d.premierWins || 0, premierPlayoffs: d.premierPlayoffs || 0, premierTitles: d.premierTitles || 0, banned: false, banUntil: 0, banReason: '', isAdmin: id === ADMIN_ID, isGM: false, agreedTerms: true, agreedAt: Date.now() };
         lsave(u); toast('🎉 회원가입 완료!');
       } else if (r) {
         if (r.pw !== hash(pw)) return '비밀번호가 올바르지 않습니다';
@@ -13027,7 +13682,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       acTriggered = false; acSpeedStrikes = 0;
       const x = lu()[id]; myDoc = x; hideBanScreen();
       const lxFx = (x.fx && typeof x.fx === 'object') ? x.fx : {};
-      M.apply({ coins: x.coins, rp: x.rp, bpXp: x.bpXp || 0, bpClaimed: x.bpClaimed || [], tierClaimed: x.tierClaimed || [], achClaimed: x.achClaimed || [], achStats: x.achStats || {}, bpPremium: !!x.bpPremium, bpChClaimed: x.bpChClaimed || [], tutDone: !!x.tutDone, owned: x.owned, skin: x.skin, weaponSkins: (x.weaponSkins && typeof x.weaponSkins === 'object') ? x.weaponSkins : (lxFx.weaponSkins || {}), ownedKnives: Array.isArray(x.ownedKnives) ? x.ownedKnives : ['default_knife'], knifeSkin: typeof x.knifeSkin === 'string' ? x.knifeSkin : 'default_knife', ownedFinishers: Array.isArray(x.ownedFinishers) ? x.ownedFinishers : (Array.isArray(lxFx.ownedFinishers) ? lxFx.ownedFinishers : ['auto']), finisher: typeof x.finisher === 'string' ? x.finisher : (typeof lxFx.finisher === 'string' ? lxFx.finisher : 'auto'), wins: x.wins, matches: x.matches, premierTeamId: x.premierTeamId || '', premierWins: x.premierWins || 0, premierPlayoffs: x.premierPlayoffs || 0, premierTitles: x.premierTitles || 0 });
+      M.apply({ coins: x.coins, rp: x.rp, fpsRp: x.fpsRp || 0, fpsWins: x.fpsWins || 0, fpsMatches: x.fpsMatches || 0, bpXp: x.bpXp || 0, bpClaimed: x.bpClaimed || [], tierClaimed: x.tierClaimed || [], achClaimed: x.achClaimed || [], achStats: x.achStats || {}, bpPremium: !!x.bpPremium, bpChClaimed: x.bpChClaimed || [], tutDone: !!x.tutDone, owned: x.owned, skin: x.skin, weaponSkins: (x.weaponSkins && typeof x.weaponSkins === 'object') ? x.weaponSkins : (lxFx.weaponSkins || {}), ownedKnives: Array.isArray(x.ownedKnives) ? x.ownedKnives : ['default_knife'], knifeSkin: typeof x.knifeSkin === 'string' ? x.knifeSkin : 'default_knife', ownedFinishers: Array.isArray(x.ownedFinishers) ? x.ownedFinishers : (Array.isArray(lxFx.ownedFinishers) ? lxFx.ownedFinishers : ['auto']), finisher: typeof x.finisher === 'string' ? x.finisher : (typeof lxFx.finisher === 'string' ? lxFx.finisher : 'auto'), wins: x.wins, matches: x.matches, premierTeamId: x.premierTeamId || '', premierWins: x.premierWins || 0, premierPlayoffs: x.premierPlayoffs || 0, premierTitles: x.premierTitles || 0 });
       if (__TP.syncMyPremier) __TP.syncMyPremier();
       ensureBetaOwned(x, id);
       if (__TP.onAccountChange) __TP.onAccountChange(x.fx || null);
@@ -13129,7 +13784,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             await withTimeout(ref.set({
               name: chosenName, nameLower: chosenName.toLowerCase(),
               authEmail: isRealEmail(emailLower) ? emailLower : '',
-              coins: Math.min(d.coins, 5000), rp: Math.min(d.rp, 500),
+              coins: Math.min(d.coins, 5000), rp: Math.min(d.rp, 500), fpsRp: Math.min(d.fpsRp || 0, 500), fpsWins: d.fpsWins || 0, fpsMatches: d.fpsMatches || 0,
               bpXp: Math.min(d.bpXp || 0, 3000), bpClaimed: d.bpClaimed || [], tierClaimed: d.tierClaimed || [], achClaimed: d.achClaimed || [], achStats: d.achStats || {}, bpPremium: !!d.bpPremium, bpChClaimed: d.bpChClaimed || [], tutDone: !!d.tutDone,
               owned: d.owned, skin: d.skin, weaponSkins: d.weaponSkins || {}, ownedKnives: d.ownedKnives || ['default_knife'], knifeSkin: d.knifeSkin || 'default_knife', ownedFinishers: d.ownedFinishers || ['auto'], finisher: d.finisher || 'auto', wins: d.wins, matches: d.matches,
               premierTeamId: d.premierTeamId || '', premierWins: d.premierWins || 0, premierPlayoffs: d.premierPlayoffs || 0, premierTitles: d.premierTitles || 0,
@@ -13239,7 +13894,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           }
           if (!s.metadata.hasPendingWrites && !isBannedSession) {
             const dFx = (d.fx && typeof d.fx === 'object') ? d.fx : {};
-            M.apply({ coins: d.coins, rp: d.rp, bpXp: d.bpXp || 0, bpClaimed: d.bpClaimed || [], tierClaimed: d.tierClaimed || [], achClaimed: d.achClaimed || [], achStats: d.achStats || {}, bpPremium: !!d.bpPremium, bpChClaimed: d.bpChClaimed || [], tutDone: !!d.tutDone, owned: d.owned, skin: d.skin, weaponSkins: (d.weaponSkins && typeof d.weaponSkins === 'object') ? d.weaponSkins : (dFx.weaponSkins || {}), ownedKnives: Array.isArray(d.ownedKnives) ? d.ownedKnives : ['default_knife'], knifeSkin: typeof d.knifeSkin === 'string' ? d.knifeSkin : 'default_knife', ownedFinishers: Array.isArray(d.ownedFinishers) ? d.ownedFinishers : (Array.isArray(dFx.ownedFinishers) ? dFx.ownedFinishers : ['auto']), finisher: typeof d.finisher === 'string' ? d.finisher : (typeof dFx.finisher === 'string' ? dFx.finisher : 'auto'), wins: d.wins, matches: d.matches, premierTeamId: d.premierTeamId || '', premierWins: d.premierWins || 0, premierPlayoffs: d.premierPlayoffs || 0, premierTitles: d.premierTitles || 0 });
+            M.apply({ coins: d.coins, rp: d.rp, fpsRp: d.fpsRp || 0, fpsWins: d.fpsWins || 0, fpsMatches: d.fpsMatches || 0, bpXp: d.bpXp || 0, bpClaimed: d.bpClaimed || [], tierClaimed: d.tierClaimed || [], achClaimed: d.achClaimed || [], achStats: d.achStats || {}, bpPremium: !!d.bpPremium, bpChClaimed: d.bpChClaimed || [], tutDone: !!d.tutDone, owned: d.owned, skin: d.skin, weaponSkins: (d.weaponSkins && typeof d.weaponSkins === 'object') ? d.weaponSkins : (dFx.weaponSkins || {}), ownedKnives: Array.isArray(d.ownedKnives) ? d.ownedKnives : ['default_knife'], knifeSkin: typeof d.knifeSkin === 'string' ? d.knifeSkin : 'default_knife', ownedFinishers: Array.isArray(d.ownedFinishers) ? d.ownedFinishers : (Array.isArray(dFx.ownedFinishers) ? dFx.ownedFinishers : ['auto']), finisher: typeof d.finisher === 'string' ? d.finisher : (typeof dFx.finisher === 'string' ? dFx.finisher : 'auto'), wins: d.wins, matches: d.matches, premierTeamId: d.premierTeamId || '', premierWins: d.premierWins || 0, premierPlayoffs: d.premierPlayoffs || 0, premierTitles: d.premierTitles || 0 });
             if (__TP.syncMyPremier) __TP.syncMyPremier();
             ensureBetaOwned(d, name);
             if (__TP.onAccountChange) __TP.onAccountChange(d.fx || null);
@@ -13345,7 +14000,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           if (p.hp > p.maxHp + 1 || p.shield > 51 || p.credits > CONFIG.MAX_CREDITS + 1 || Number.isNaN(p.hp) || Number.isNaN(p.x)) {
             triggerAutoPermBan('캐릭터 능력치/크레드 변조'); return;
           }
-          if (!(p.dashTimer > 0) && Math.hypot(p.vx, p.vy) > CONFIG.BASE_SPEED * 1.48) {
+          if (!(p.dashTimer > 0) && Math.hypot(p.vx, p.vy) > CONFIG.BASE_SPEED * 1.65) {
             triggerAutoPermBan('이동 속도 변조'); return;
           }
         }
@@ -13461,10 +14116,13 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       fxSyncT = setTimeout(() => { if (me && me.uid === targetUid && !isBannedSession) db.collection('users').doc(targetUid).update({ fx: safeFx }).catch(() => {}); }, 900);
     };
     __TP.LB = { list: [], myRank: 0, total: 0, updatedAt: 0 };
+    __TP.FPS_LB = { list: [], myRank: 0, total: 0, champs: [], updatedAt: 0 };
     __TP.refreshLeaderboard = async () => {
       const FX = TPFX; if (!FX) return;
       const acct = __TP.getAccount(), ms = M.get(), myRp = ms.rp || 0, myWins = ms.wins || 0, myMatches = ms.matches || 0;
+      const myFpsRp = ms.fpsRp || 0, myFpsWins = ms.fpsWins || 0, myFpsMatches = ms.fpsMatches || 0;
       const list = [];
+      const fpsMap = new Map();
       let totalUsers = 0;
       let myRankExact = 0;
       if (me && db) {
@@ -13477,8 +14135,23 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             const wins = Math.max(0, Math.floor(+d.wins || 0));
             const matches = Math.max(wins, Math.floor(+d.matches || 0));
             list.push({ id: doc.id, name: d.name || 'PLAYER', rp, score: rp * 10, wins, matches });
+            const frp = Math.max(0, Math.floor(+d.fpsRp || 0));
+            const fwins = Math.max(0, Math.floor(+d.fpsWins || 0));
+            const fmat = Math.max(fwins, Math.floor(+d.fpsMatches || 0));
+            if (frp > 0 || fmat > 0) fpsMap.set(doc.id, { id: doc.id, name: d.name || 'PLAYER', rp: frp, wins: fwins, matches: fmat });
           });
           totalUsers = list.length;
+        } catch (e) {}
+        try {
+          const fSnap = await withTimeout(db.collection('users').orderBy('fpsRp', 'desc').limit(100).get(), 6000);
+          fSnap.forEach((doc) => {
+            const d = doc.data();
+            if (!d || getBanState(d).active) return;
+            const frp = Math.max(0, Math.floor(+d.fpsRp || 0));
+            const fwins = Math.max(0, Math.floor(+d.fpsWins || 0));
+            const fmat = Math.max(fwins, Math.floor(+d.fpsMatches || 0));
+            fpsMap.set(doc.id, { id: doc.id, name: d.name || 'PLAYER', rp: frp, wins: fwins, matches: fmat });
+          });
         } catch (e) {}
       } else if (!ENABLED) {
         Object.entries(lu()).forEach(([id, d]) => {
@@ -13487,10 +14160,19 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             const wins = Math.max(0, Math.floor(+d.wins || 0));
             const matches = Math.max(wins, Math.floor(+d.matches || 0));
             list.push({ id: 'local_' + id, name: d.name || id, rp, score: rp * 10, wins, matches });
+            const frp = Math.max(0, Math.floor(+d.fpsRp || 0));
+            const fwins = Math.max(0, Math.floor(+d.fpsWins || 0));
+            const fmat = Math.max(fwins, Math.floor(+d.fpsMatches || 0));
+            fpsMap.set('local_' + id, { id: 'local_' + id, name: d.name || id, rp: frp, wins: fwins, matches: fmat });
           }
         });
         totalUsers = list.length;
       }
+      fpsMap.set(acct.uid, { id: acct.uid, name: acct.name, rp: myFpsRp, wins: myFpsWins, matches: Math.max(myFpsWins, myFpsMatches) });
+      const fpsList = Array.from(fpsMap.values()).sort((a, b) => (b.rp - a.rp) || (b.wins - a.wins));
+      const fpsChamps = fpsList.filter((x) => x.rp >= 600).slice(0, 3).map((x) => x.id);
+      const myFpsRank = fpsList.findIndex((x) => x.id === acct.uid) + 1;
+      __TP.FPS_LB = { list: fpsList, myRank: myFpsRank > 0 ? myFpsRank : 0, total: fpsList.length, champs: fpsChamps, updatedAt: Date.now() };
       const meIdx = list.findIndex((x) => x.id === acct.uid);
       const myEntry = { id: acct.uid, name: acct.name, rp: myRp, score: myRp * 10, wins: myWins, matches: Math.max(myWins, myMatches) };
       if (meIdx >= 0) {
@@ -13533,7 +14215,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     __TP.onSave = (S) => {
       if (isBannedSession) return;
       const payload = {
-        coins: S.coins, rp: S.rp, bpXp: S.bpXp || 0, bpClaimed: S.bpClaimed || [], tierClaimed: S.tierClaimed || [],
+        coins: S.coins, rp: S.rp, fpsRp: S.fpsRp || 0, fpsWins: S.fpsWins || 0, fpsMatches: S.fpsMatches || 0, bpXp: S.bpXp || 0, bpClaimed: S.bpClaimed || [], tierClaimed: S.tierClaimed || [],
         achClaimed: S.achClaimed || [], achStats: S.achStats || {}, bpPremium: !!S.bpPremium,
         bpChClaimed: S.bpChClaimed || [], tutDone: !!S.tutDone, owned: S.owned, skin: S.skin,
         weaponSkins: S.weaponSkins || {}, ownedKnives: S.ownedKnives || ['default_knife'], knifeSkin: S.knifeSkin || 'default_knife', ownedFinishers: S.ownedFinishers || ['auto'], finisher: S.finisher || 'auto',
@@ -14291,7 +14973,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         Object.assign(u[uid], p); lsave(u);
         if (uid === lme) {
           const x = u[uid]; myDoc = x;
-          M.apply({ coins: x.coins, rp: x.rp, bpXp: x.bpXp || 0, bpClaimed: x.bpClaimed || [], tierClaimed: x.tierClaimed || [], bpPremium: !!x.bpPremium, bpChClaimed: x.bpChClaimed || [], tutDone: !!x.tutDone, owned: x.owned, skin: x.skin, weaponSkins: x.weaponSkins || {}, ownedFinishers: x.ownedFinishers || ['auto'], finisher: x.finisher || 'auto' });
+          M.apply({ coins: x.coins, rp: x.rp, fpsRp: x.fpsRp || 0, fpsWins: x.fpsWins || 0, fpsMatches: x.fpsMatches || 0, bpXp: x.bpXp || 0, bpClaimed: x.bpClaimed || [], tierClaimed: x.tierClaimed || [], achClaimed: x.achClaimed || [], achStats: x.achStats || {}, bpPremium: !!x.bpPremium, bpChClaimed: x.bpChClaimed || [], tutDone: !!x.tutDone, owned: x.owned, skin: x.skin, weaponSkins: x.weaponSkins || {}, ownedKnives: Array.isArray(x.ownedKnives) ? x.ownedKnives : ['default_knife'], knifeSkin: typeof x.knifeSkin === 'string' ? x.knifeSkin : 'default_knife', ownedFinishers: x.ownedFinishers || ['auto'], finisher: x.finisher || 'auto' });
           if (__TP.onAccountChange) __TP.onAccountChange(x.fx || null);
           renderBar();
         }
@@ -16106,14 +16788,19 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const body = m.querySelector('#lbBody');
       const render = (loading = false) => {
         if (!m.isConnected) return;
-        const acct = __TP.getAccount(), st = M.get(), wr = M.calcWinRate(st.wins, st.matches);
-        const lb = __TP.LB || { list: [], myRank: 0, total: 0 };
-        const myT = M.tier();
+        const acct = __TP.getAccount(), st = M.get();
+        const isFpsTab = lbTab === 'fps';
+        const wr = isFpsTab ? M.calcWinRate(st.fpsWins, st.fpsMatches) : M.calcWinRate(st.wins, st.matches);
+        const lb = isFpsTab ? (__TP.FPS_LB || { list: [], myRank: 0, total: 0, champs: [] }) : (__TP.LB || { list: [], myRank: 0, total: 0 });
+        const myT = isFpsTab ? (M.fpsTier ? M.fpsTier() : Math.min(6, Math.floor((st.fpsRp || 0) / 100))) : M.tier();
+        const myRpDisp = isFpsTab ? (st.fpsRp || 0) : (st.rp || 0);
         const myTierNm = M.TIERS[myT] || '브론즈', myTierCol = M.TIER_COLS[myT] || '#cbd5e1';
         const rankStr = lb.myRank > 0 ? ('#' + lb.myRank + '위' + (lb.total > 0 ? (' / ' + lb.total + '명') : '')) : '집계 중…';
 
         const rowsBase = (lb.list || []).slice();
-        const champIds = new Set((TPFX && TPFX.rank && TPFX.rank.champs ? TPFX.rank.champs() : []).map((x) => x.id));
+        const champIds = isFpsTab
+          ? new Set(lb.champs || [])
+          : new Set((TPFX && TPFX.rank && TPFX.rank.champs ? TPFX.rank.champs() : []).map((x) => x.id));
         const rows = lbTab === 'wr'
           ? rowsBase.slice().sort((a, b) => {
               const qa = (a.matches || 0) >= 3 ? 1 : 0, qb = (b.matches || 0) >= 3 ? 1 : 0;
@@ -16125,13 +16812,13 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           : rowsBase;
 
         body.innerHTML =
-          '<div class="box mb-2.5" style="border-color:rgba(250,204,21,.45);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(30,41,59,.8))">' +
+          '<div class="box mb-2.5" style="border-color:' + (isFpsTab ? 'rgba(244,114,182,.55)' : 'rgba(250,204,21,.45)') + ';background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(30,41,59,.8))">' +
             '<div class="flex flex-wrap items-center justify-between gap-2">' +
               '<div>' +
-                '<div class="text-[11px] font-bold text-slate-400">내 현재 순위 · 전적</div>' +
+                '<div class="text-[11px] font-bold text-slate-400">' + (isFpsTab ? '🎯 내 1인칭 경쟁전 순위 · 전적 (2D와 별도)' : '내 현재 2D 순위 · 전적') + '</div>' +
                 '<div class="flex items-center gap-2 mt-0.5 flex-wrap">' +
-                  '<span class="text-xl font-black text-amber-300 tabular-nums">' + esc(rankStr) + '</span>' +
-                  '<span class="text-xs font-black px-2 py-0.5 rounded-full bg-slate-900 border border-white/15" style="color:' + myTierCol + '">' + (myT === 7 ? '👑 ' : '🏅 ') + esc(myTierNm) + ' · ' + (st.rp || 0) + ' RP</span>' +
+                  '<span class="text-xl font-black ' + (isFpsTab ? 'text-fuchsia-300' : 'text-amber-300') + ' tabular-nums">' + esc(rankStr) + '</span>' +
+                  '<span class="text-xs font-black px-2 py-0.5 rounded-full bg-slate-900 border border-white/15" style="color:' + myTierCol + '">' + (myT === 7 ? '👑 ' : '🏅 ') + esc(myTierNm) + ' · ' + myRpDisp + ' RP</span>' +
                 '</div>' +
               '</div>' +
               '<div class="text-right">' +
@@ -16141,13 +16828,14 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             '</div>' +
           '</div>' +
           '<div class="flex items-center justify-between gap-2 mb-2 flex-wrap">' +
-            '<div class="flex gap-1.5">' +
-              '<button type="button" data-lbtab="rp" class="abtn ' + (lbTab === 'rp' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300') + '">🏆 RP 순위</button>' +
-              '<button type="button" data-lbtab="wr" class="abtn ' + (lbTab === 'wr' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300') + '">📈 승률 순위</button>' +
+            '<div class="flex gap-1.5 flex-wrap">' +
+              '<button type="button" data-lbtab="rp" class="abtn ' + (lbTab === 'rp' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300') + '">🏆 2D RP 순위</button>' +
+              '<button type="button" data-lbtab="fps" class="abtn ' + (lbTab === 'fps' ? 'bg-fuchsia-500 text-white' : 'bg-slate-800 text-slate-300') + '">🎯 1인칭 경쟁전</button>' +
+              '<button type="button" data-lbtab="wr" class="abtn ' + (lbTab === 'wr' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300') + '">📈 2D 승률</button>' +
             '</div>' +
             '<button id="lbRefreshBtn" type="button" class="abtn bg-slate-800 text-cyan-300">' + (loading ? '⏳ 갱신 중…' : '🔄 새로고침') + '</button>' +
           '</div>' +
-          (lbTab === 'wr' ? '<div class="text-[10px] text-slate-400 mb-1.5">※ 3판 이상 플레이한 유저가 우선 정렬됩니다.</div>' : '<div class="text-[10px] text-slate-400 mb-1.5">※ 600 RP 이상 TOP 3에게 👑 챔피언 등급이 부여됩니다.</div>') +
+          (lbTab === 'wr' ? '<div class="text-[10px] text-slate-400 mb-1.5">※ 3판 이상 플레이한 유저가 우선 정렬됩니다.</div>' : isFpsTab ? '<div class="text-[10px] text-fuchsia-300/90 mb-1.5">※ 1인칭 경쟁전 전용 랭킹 (2D 경쟁전 RP와 완전 분리 · PC 전용 · 600RP+ TOP 3 챔피언)</div>' : '<div class="text-[10px] text-slate-400 mb-1.5">※ 600 RP 이상 TOP 3에게 👑 챔피언 등급이 부여됩니다.</div>') +
           '<div class="space-y-1 max-h-[48vh] overflow-y-auto pr-1">' +
             (rows.length ? rows.slice(0, 100).map((u, idx) => {
               const isMe = u.id === acct.uid;
@@ -17443,7 +18131,34 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     function patchNotesModal() {
       const notes = [
         {
-          ver: 'BETA v0.9.40 · 🛠 로비·로그인 완전 복구 & 🔪 발로란트 기본검 · 1인칭 칼 스킨 7종', date: '2026.12', tag: 'LATEST', col: '#22d3ee',
+          ver: 'BETA v0.9.43 · 🔫 진짜 발로란트 3D 원근 총기 파지 뷰모델 엔진 탑재', date: '2026.12', tag: 'LATEST', col: '#38bdf8',
+          items: [
+            '<b>🔫 진짜 3D 원근 투영(Perspective) 발로란트 파지 자세로 전면 개편:</b> 평면 2D 스티커 방식을 완전히 버리고, 우측 하단 개머리판에서 중앙 조준점 소실점을 향해 3D로 뻗어 나가는 진짜 원근 뷰모델 엔진을 구현했습니다',
+            '<b>🙌 3D 양손 파지 & 손가락 그립 디테일:</b> 소총·SMG·샷건·LMG는 왼팔이 화면 좌하단에서 올라와 총열 덮개를 감싸 쥐는 발로란트 자세로, 권총 5종은 왼손이 오른손을 포개고 왼엄지가 프레임을 따라 뻗는 정통 양손 사격 자세로 구현했습니다',
+            '<b>🎯 실시간 3D 마우스 스웨이·좌우 기울기·반동·장전·자세히보기:</b> 마우스 회전 시 총이 묵직하게 따라오는 3D 스웨이, A/D 이동 시 자연스러운 롤 기울기, 발사 시 3D 후퇴 반동 & 펌프 샷건 왼손 슬라이드 장전, 3D 탄창 분리/장착, 그리고 Y키 3D 측면 회전 자세히보기를 모두 지원합니다',
+            '<b>🎨 12종 고유 3D 총기 모델 & 무기고 35종 전 스킨 UV 매핑:</b> 타이탄-47(밴달 바나나 탄창·삼각 가늠쇠), 고스트-M4(팬텀 일체형 소음기), 이글-50(셰리프 리볼버 실린더), 스팅(쌍열 산탄), 펌프-12(측면 빨간 샷건 탄환 4발), 브레이커(오딘 황금 탄띠) 등 12종과 무기고 35종 스킨·이퀄라이저·킬카운터가 3D 총기 면에 그대로 투영됩니다'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.42 · 🛠 전체 버그 12종 일괄 픽스 및 안정화', date: '2026.12', tag: 'UPDATE', col: '#34d399',
+          items: [
+            '<b>🛡 안티치트 오탐 방지 & 1인칭 RP 보호:</b> 1인칭 칼(+14% 이속) + 볼트 오버클럭(+28%) 동시 사용 시 이동속도 오탐 가능성을 원천 차단하고, 1인칭 경쟁전 RP(fpsRp) 메모리 변조 감시를 추가했습니다',
+            '<b>🖱 포인터 락 & 키 입력 끼임 완벽 해결:</b> 신고·탈주·경고 모달, 무기 상점(B), 채팅(Enter), 로비 복귀 시 포인터 락이 풀리지 않거나 방향키가 눌린 채 미끄러지던 문제를 모두 수정했습니다',
+            '<b>🔄 1인칭 경기 재접속 복구 & 튜토리얼 상점 수정:</b> 1인칭 일반전/경쟁전 중 새로고침 후 재접속 시 2D로 바뀌던 버그와, 튜토리얼 훈련장에서 B 키 상점이 열리지 않던 버그를 수정했습니다',
+            '<b>🎨 1인칭 3D 렌더링 & 자세히보기 완성도 개선:</b> 구매 장벽이 앞쪽 상자를 뚫고 보이던 깊이(Z-Order) 버그, 이글-50·카람빗 자세히보기 회전 시 화면 밖으로 벗어나던 피벗 버그, 1인칭 경쟁전 인트로 문구, HUD 장착 칼 스킨명 표시 및 로컬 저장 유실 버그를 전부 해결했습니다'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.41 · 🏆 1인칭 경쟁전 분리 · 🔫 발로란트 뷰모델 12종 & 전 스킨 · ✨ 3D 파이널 모션', date: '2026.12', tag: 'UPDATE', col: '#f472b6',
+          items: [
+            '<b>🏆 1인칭 경쟁전 신규 추가 (2D와 완전 분리):</b> 좌측 메뉴에 <b>[1인칭 경쟁전 RANK]</b> 버튼을 별도로 추가했습니다. 2D 경쟁전 RP/티어와 완전히 분리된 1인칭 전용 RP·티어·전적·실시간 순위표 탭이 적용됩니다 (PC 전용)',
+            '<b>🔫 발로란트 스타일 1인칭 파지 자세 & 12종 총기 완전 차별화:</b> 우측 하단에서 3D 전방으로 자연스럽게 뻗고 왼손으로 핸드가드를 감싸 쥐는 발로란트 스타일 파지 자세로 개편하고, 권총 5종·SMG·샷건·점사·정밀·돌격소총 2종·경기관총까지 총기 12종을 모두 고유 실루엣과 파츠로 제작했습니다',
+            '<b>🎨 무기고 스킨 35종 전체 1인칭 3D 완벽 적용:</b> 오버드라이브 RGB(라임·화이트 패널 & 킬카운터), 프리즘 웨이브(8밴드 실시간 이퀄라이저), 프라임 골드, 서버오픈 2026, 인페르노 드래곤, 벚꽃 도깨비, 소울 리퍼 등 무기고에 있는 모든 스킨 도장·재질·발광 효과가 1인칭 총기에 그대로 반영됩니다',
+            '<b>✨ 1인칭 3D 파이널 모션(피니셔) 전종 구현:</b> 라운드 마지막 킬 달성 시 카메라가 부드럽게 처치 지점을 바라보며, 바닥 충격파 마법진 + 상공 빛기둥 + 35종 전체 스킨/전설·신화 피니셔(블랙홀·카오스·만개·심연·용암·시간정지 등)가 3D 1인칭 공간에 펼쳐집니다'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.40 · 🛠 로비·로그인 완전 복구 & 🔪 발로란트 기본검 · 1인칭 칼 스킨 7종', date: '2026.12', tag: 'UPDATE', col: '#22d3ee',
           items: [
             '<b>🛠 치명적 초기화 오류(로비 클릭/로그인창 미표시) 긴급 수정:</b> 3단계 메타 모듈에서 미선언 변수 참조로 스크립트 초기화가 중단되던 문제를 완전 해결해 모든 로비 버튼·로그인창·파티·프리미어가 정상 작동합니다',
             '<b>🕹 깔끔한 2D 메인 로비 복귀 + 1인칭 PC 전용 일반전:</b> 2D 일반전·경쟁전·순위표·프리미어를 메인 구조로 유지하고, 좌측 <b>[1인칭 플레이 BETA]</b> 버튼으로 PC 전용 1인칭 일반전을 바로 실행할 수 있게 정리했습니다',
@@ -17786,6 +18501,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         uid: me ? me.uid : ('local_' + lme),
         ts: Date.now(),
         mode: GM.matchMode || 'normal',
+        fpsMode: !!GM.fpsMode,
+        fpsRanked: !!(GM.fpsMode && GM.fpsRanked),
         mapId: (GM.map && GM.map.id) || 'neoArc',
         isMp: !!(MPn && MPn.role),
         mpRole: MPn ? MPn.role : null,
@@ -17834,8 +18551,15 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       GM.isTutorial = false; GM.tutZone = null;
       GM.state = 'playing';
       const sbRec = getMySoftBan();
-      const recMode = (sbRec.active && sbRec.ranked && snap.mode === 'ranked') ? 'normal' : (snap.mode || 'normal');
-      if (M.applyAiDifficulty) M.applyAiDifficulty(recMode);
+      const wantFps = !!snap.fpsMode && (!__TP.INPUT || !__TP.INPUT.isPcOnlyAllowed || __TP.INPUT.isPcOnlyAllowed());
+      const wantFpsRanked = !!(wantFps && snap.fpsRanked && !(sbRec.active && sbRec.ranked));
+      GM.fpsMode = wantFps;
+      GM.fpsRanked = wantFpsRanked;
+      if (wantFps && __TP.INPUT) { __TP.INPUT.isMobileUI = false; __TP.INPUT.syncMobileVisibility(); }
+      const recMode = wantFps
+        ? (wantFpsRanked ? 'fps_ranked' : 'normal')
+        : ((sbRec.active && sbRec.ranked && snap.mode === 'ranked') ? 'normal' : (snap.mode || 'normal'));
+      if (M.applyAiDifficulty) M.applyAiDifficulty(recMode, wantFpsRanked && M.fpsTier ? M.fpsTier() : null);
       else GM.matchMode = recMode;
       GM.selectedAgentId = snap.selectedAgentId || 'volt';
       GM.roundNum = Math.max(1, snap.roundNum || 1);
@@ -17944,7 +18668,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const m = modal(head('🔄 진행 중이던 게임 재접속') +
         '<div class="box text-xs text-slate-200 mb-3" style="border-color:rgba(34,211,238,.55)">' +
           '<div class="font-black text-cyan-300 mb-1">방금 나가신 경기가 아직 진행 중입니다!</div>' +
-          '<div>• 경기: <b>' + esc((__TP.MAPS[snap.mapId] && __TP.MAPS[snap.mapId].name) || '네오 아크') + '</b> · ' + (snap.mode === 'ranked' ? '경쟁전' : '일반전') + ' · R' + (snap.roundNum || 1) + ' (' + dispMySc + ' : ' + dispOpSc + ')</div>' +
+          '<div>• 경기: <b>' + esc((__TP.MAPS[snap.mapId] && __TP.MAPS[snap.mapId].name) || '네오 아크') + '</b> · ' + (snap.fpsMode ? (snap.fpsRanked ? '🏆 1인칭 경쟁전' : '🎯 1인칭 일반전') : (snap.mode === 'ranked' ? '경쟁전' : '일반전')) + ' · R' + (snap.roundNum || 1) + ' (' + dispMySc + ' : ' + dispOpSc + ')</div>' +
           '<div class="text-[11px] text-rose-300 mt-1.5">※ 지금 재접속하면 페널티가 면제됩니다. 포기 시 <b>코인 -150¤, 배틀패스 -120 BP</b>가 차감됩니다.</div>' +
         '</div>' +
         '<div class="flex flex-col gap-2">' +
@@ -18008,7 +18732,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     const myName = () => (me ? getMyName() : '');
     const clean = (t) => { let x = String(t); (UIo.badWords || []).forEach((w) => { x = x.replace(new RegExp(w, 'gi'), '***'); }); return x; };
     const genCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = ''; for (let i = 0; i < 5; i++) c += A[Math.floor(Math.random() * A.length)]; return c; };
-    const startFromRoom = () => { if (rm) { rm.close(); rm = null; } if (!$('startScreen').classList.contains('hidden')) __TP.realStart(); };
+    const startFromRoom = () => { GM.fpsMode = false; GM.fpsRanked = false; if (__TP.INPUT && __TP.INPUT.exitPointerLock) __TP.INPUT.exitPointerLock(); if (rm) { rm.close(); rm = null; } if (!$('startScreen').classList.contains('hidden')) __TP.realStart(); };
 
     __TP.clearAutoT = () => { clearTimeout(autoT); autoT = null; };
     /* ---------- 파티 내 동일 요원 중복 방지 · 실시간 동기화 ---------- */
@@ -18907,7 +19631,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const bs = getBanState(x);
         if (bs.expired) { x.banned = false; x.banUntil = 0; x.banReason = ''; lsave(u); }
         if (bs.active && id !== ADMIN_ID) { lme = id; myDoc = x; banScreen(bs); }
-        else { lme = id; myDoc = x; const xFx = (x.fx && typeof x.fx === 'object') ? x.fx : {}; M.apply({ coins: x.coins, rp: x.rp, bpXp: x.bpXp || 0, bpClaimed: x.bpClaimed || [], tierClaimed: x.tierClaimed || [], achClaimed: x.achClaimed || [], achStats: x.achStats || {}, bpPremium: !!x.bpPremium, bpChClaimed: x.bpChClaimed || [], tutDone: !!x.tutDone, owned: x.owned, skin: x.skin, weaponSkins: (x.weaponSkins && typeof x.weaponSkins === 'object') ? x.weaponSkins : (xFx.weaponSkins || {}), ownedFinishers: Array.isArray(x.ownedFinishers) ? x.ownedFinishers : (Array.isArray(xFx.ownedFinishers) ? xFx.ownedFinishers : ['auto']), finisher: typeof x.finisher === 'string' ? x.finisher : (typeof xFx.finisher === 'string' ? xFx.finisher : 'auto'), wins: x.wins, matches: x.matches }); if (isStaffNow()) watchAdminInquiries(); setTimeout(() => checkReconnectOnLogin(), 400); }
+        else { lme = id; myDoc = x; const xFx = (x.fx && typeof x.fx === 'object') ? x.fx : {}; M.apply({ coins: x.coins, rp: x.rp, fpsRp: x.fpsRp || 0, fpsWins: x.fpsWins || 0, fpsMatches: x.fpsMatches || 0, bpXp: x.bpXp || 0, bpClaimed: x.bpClaimed || [], tierClaimed: x.tierClaimed || [], achClaimed: x.achClaimed || [], achStats: x.achStats || {}, bpPremium: !!x.bpPremium, bpChClaimed: x.bpChClaimed || [], tutDone: !!x.tutDone, owned: x.owned, skin: x.skin, weaponSkins: (x.weaponSkins && typeof x.weaponSkins === 'object') ? x.weaponSkins : (xFx.weaponSkins || {}), ownedKnives: Array.isArray(x.ownedKnives) ? x.ownedKnives : ['default_knife'], knifeSkin: typeof x.knifeSkin === 'string' ? x.knifeSkin : 'default_knife', ownedFinishers: Array.isArray(x.ownedFinishers) ? x.ownedFinishers : (Array.isArray(xFx.ownedFinishers) ? xFx.ownedFinishers : ['auto']), finisher: typeof x.finisher === 'string' ? x.finisher : (typeof xFx.finisher === 'string' ? xFx.finisher : 'auto'), wins: x.wins, matches: x.matches, premierTeamId: x.premierTeamId || '', premierWins: x.premierWins || 0, premierPlayoffs: x.premierPlayoffs || 0, premierTitles: x.premierTitles || 0 }); if (isStaffNow()) watchAdminInquiries(); setTimeout(() => checkReconnectOnLogin(), 400); }
       }
     }
     renderBar();
@@ -19309,7 +20033,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       MP.role = 'guest'; MP.myId = m.me; MP.first = true; MP._buySig = ''; myRK = 0; MP._ok = true;
       if (__TP.hideSearch) __TP.hideSearch();
       if (__TP.closeRoomModal) __TP.closeRoomModal();
-      G.isTutorial = false; G.tutZone = null;
+      G.isTutorial = false; G.tutZone = null; G.fpsMode = false; G.fpsRanked = false;
+      if (INPUT && INPUT.exitPointerLock) INPUT.exitPointerLock();
       const tHudEl = document.getElementById('tutorialHud'); if (tHudEl) tHudEl.classList.add('hidden');
       const mp = Object.values(MAPS).find((x) => x.name === m.map); if (mp) G.map = mp;
       try { G.startMatch(G.selectedAgentId); } finally { MP._ok = false; }
@@ -20055,7 +20780,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
   }
 
   const navTut = $('navTutorialBtn');
-  if (navTut) navTut.addEventListener('click', () => { G.fpsMode = false; INPUT.exitPointerLock(); openTutorialCenterModal('basic'); });
+  if (navTut) navTut.addEventListener('click', () => { G.fpsMode = false; G.fpsRanked = false; INPUT.exitPointerLock(); openTutorialCenterModal('basic'); });
   const tutMinBtn = $('tutMinBtn');
   if (tutMinBtn) tutMinBtn.addEventListener('click', () => {
     const box = $('tutorialHud'); if (!box) return;
@@ -21327,7 +22052,7 @@ TP.closeIntro = () => { if (cur) cur.finish(false); };
     FX.intro({
       map: GAME.map.name,
       mode: GAME.fpsMode
-        ? '🎯 1인칭 플레이 (BETA) · 3 VS 3'
+        ? (GAME.fpsRanked ? '🏆 1인칭 경쟁전 · 3 VS 3' : '🎯 1인칭 일반전 (BETA) · 3 VS 3')
         : GAME.premierMatch
         ? ('🏆 PREMIER · ' + GAME.premierMatch.label)
         : GAME._guestPremierLabel
