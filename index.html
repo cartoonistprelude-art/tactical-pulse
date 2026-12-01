@@ -363,6 +363,21 @@
   .bp-back-btn{padding:2px 8px;font-size:9.5px}
 }
 
+    /* ===== COMPETITIVE TIER ROAD OVERLAY (BATTLE PASS STYLE) ===== */
+#trOv{position:fixed;inset:0;height:100dvh;z-index:84;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;color:#fff;
+  background:radial-gradient(ellipse 72% 60% at 50% 35%,#31466d 0%,#1c2944 42%,#0e1628 76%,#070b16 100%);
+  font-family:'Noto Sans KR','Inter',sans-serif}
+#trOv::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,211,90,.09) 0%,rgba(56,189,248,.06) 45%,rgba(168,85,247,.06) 75%,rgba(10,14,26,.4) 100%)}
+.tr-track{flex:1;min-width:0;display:grid;grid-template-columns:repeat(8,minmax(76px,1fr));gap:7px;overflow-x:auto;padding:12px 4px 4px;scrollbar-width:none}
+.tr-track::-webkit-scrollbar{display:none}
+.tr-card-hd-me{background:linear-gradient(90deg,#22d3ee,#38bdf8);color:#041221}
+.tr-card-hd-ok{background:#f8fafc;color:#0f172a}
+.tr-card-hd-up{background:rgba(30,41,59,.95);color:#94a3b8}
+@media (max-height:560px){
+  .tr-track{padding:5px 2px 2px;gap:4px;grid-template-columns:repeat(8,minmax(62px,1fr))}
+}
+
     /* ===== 로비 · 발로란트식 메인 메뉴 ===== */
     #startScreen { background: #05080f; }
     .lobby-bg { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, #0b1224 0%, #060a14 62%, #03050a 100%); }
@@ -777,10 +792,10 @@
         <div class="w-5 h-5 sm:w-6 sm:h-6 rotate-45 rounded-[4px] bg-gradient-to-br from-cyan-400 via-sky-400 to-rose-500 shrink-0"></div>
         <div class="text-[11px] sm:text-sm font-black tracking-[0.28em] uppercase truncate">Tactical <span class="text-rose-400">Pulse</span></div>
         <span class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-black tracking-wider px-1.5 py-0.5 rounded border border-emerald-400/60 bg-emerald-500/15 text-emerald-300 shrink-0">🧪 OPEN BETA</span>
-        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.22 · 3v3</span>
+        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.24 · 3v3</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <span id="tierBadge" class="hidden sm:inline-flex px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-[11px] font-bold text-cyan-300"></span>
+        <button id="tierBadge" type="button" title="경쟁 티어 & 보상 보기" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 hover:border-cyan-400/60 text-[11px] font-bold text-cyan-300 cursor-pointer transition"></button>
         <span id="coinBadge" class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-[11px] font-bold text-amber-300"></span>
         <div id="lobbyTools" class="flex items-center gap-2"></div>
         <div id="acctBar" class="flex items-center gap-2"></div>
@@ -804,9 +819,12 @@
         <button id="navBattlePassBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.17s">
           <span class="nav-title" style="color:#fcd34d">배틀패스</span><span class="nav-sub" id="navBpSub">BETA 프리시즌 · 스킨 · 배너 · 칭호</span>
         </button>
+        <button id="navTierBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.185s">
+          <span class="nav-title" style="color:#38bdf8">티어 보상</span><span class="nav-sub" id="navTierSub">내 티어 · 상위 등급 · 승급 보상</span>
+        </button>
         <span id="navPartySlot" class="contents"></span>
         <button id="navPatchNotesBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.2s">
-          <span class="nav-title" style="color:#7dd3fc">패치노트</span><span class="nav-sub">BETA v0.9.22 · 신규 맵 3종·신규 요원 3명·요원 튜토리얼·스킨 가격 인하</span>
+          <span class="nav-title" style="color:#7dd3fc">패치노트</span><span class="nav-sub">BETA v0.9.24 · 티어 보상 로드맵 · 일반전 대기 스킵 · Y 노래 버그 & PC 자동발사 차단</span>
         </button>
         <button id="navInquiryBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.22s">
           <span class="nav-title">문의</span><span class="nav-sub" id="navInquirySub">AI 1차 응대 · 운영자 이관</span>
@@ -887,7 +905,7 @@
           <button type="button" data-close class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/15 hover:bg-white/10 text-xs font-bold cursor-pointer">닫기 ✕</button>
         </div>
         <div class="px-4 sm:px-8 pb-5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed text-slate-300">
-          <div class="glass rounded-xl p-3"><div class="font-black text-white mb-1">PC</div>WASD 이동 · Shift 걷기 · 마우스 조준/클릭 사격(우클릭 점사) · R 장전 · B 상점 · Q/X 스킬 · 4/E 설치·해체 · T 자동발사 · Tab 전적 · Enter 채팅</div>
+          <div class="glass rounded-xl p-3"><div class="font-black text-white mb-1">PC</div>WASD 이동 · Shift 걷기 · 마우스 조준/클릭 사격(우클릭 점사) · R 장전 · B 상점 · Q/X 스킬 · 4/E 설치·해체 · G 스파이크 버리기 · Tab 전적 · Enter 채팅</div>
           <div class="glass rounded-xl p-3"><div class="font-black text-amber-300 mb-1">모바일</div>왼쪽 스틱 이동 · 오른쪽 스틱 <b class="text-white">짧게 탭=오토에임</b> · <b class="text-white">드래그 후 떼기=조준사격</b> · <b class="text-white">끝까지 밀어 유지=연사</b></div>
         </div>
       </div>
@@ -904,7 +922,7 @@
           <div id="srchCount" class="text-5xl sm:text-6xl font-black text-white tabular-nums leading-none">30</div>
           <div class="text-left pb-1">
             <div id="srchStatus" class="text-xs sm:text-sm font-bold text-slate-200">플레이어를 찾는 중…</div>
-            <div class="text-[10px] text-slate-400">6명이 모이면 바로 시작 · 30초 뒤 AI로 채워요</div>
+            <div id="srchSubHint" class="text-[10px] text-slate-400">6명이 모이면 바로 시작 · 30초 뒤 AI로 채워요</div>
           </div>
         </div>
         <div class="h-1 w-full bg-slate-800 rounded-full overflow-hidden mb-3"><div id="srchBar" class="h-full bg-gradient-to-r from-cyan-400 to-rose-400" style="width:100%"></div></div>
@@ -912,7 +930,10 @@
           <div><div class="text-[10px] font-black text-cyan-300 mb-1">A팀</div><div id="srchTeamA" class="grid gap-1.5"></div></div>
           <div><div class="text-[10px] font-black text-rose-300 mb-1">B팀</div><div id="srchTeamB" class="grid gap-1.5"></div></div>
         </div>
-        <button id="srchCancelBtn" type="button" class="tac-btn px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm cursor-pointer">검색 취소</button>
+        <div class="flex items-center justify-center gap-2 flex-wrap">
+          <button id="srchSkipBtn" type="button" class="hidden tac-btn px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg cursor-pointer">⚡ 대기 스킵 · 바로 시작</button>
+          <button id="srchCancelBtn" type="button" class="tac-btn px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm cursor-pointer">검색 취소</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1942,8 +1963,8 @@
           }
         } catch (e) {}
       };
-      playStep();
       this.musicTimer = setInterval(playStep, tr.stepMs);
+      playStep();
       return true;
     }
   };
@@ -2261,7 +2282,7 @@
           if (e.code === 'Digit2') GAME.switchPlayerSlot('secondary');
           if (e.code === 'KeyQ') GAME.triggerPlayerSkillQ();
           if (e.code === 'KeyX') GAME.triggerPlayerSkillX();
-          if (e.code === 'KeyY' && GAME.toggleHeldSkinMusic) GAME.toggleHeldSkinMusic();
+          if (e.code === 'KeyY' && !e.repeat && GAME.toggleHeldSkinMusic) GAME.toggleHeldSkinMusic();
           if (e.code === 'KeyG' && GAME.dropSpike) GAME.dropSpike();
         }
       });
@@ -2322,6 +2343,15 @@
       const el = document.getElementById('mobileControls');
       el.classList.toggle('hidden', !this.isMobileUI);
       document.body.classList.toggle('mobile-ui-active', this.isMobileUI);
+      if (!this.isMobileUI) {
+        this.moveStick.active = false; this.moveStick.id = null; this.moveStick.dx = 0; this.moveStick.dy = 0; this.moveStick.mag = 0;
+        this.aimStick.active = false; this.aimStick.id = null; this.aimStick.dx = 0; this.aimStick.dy = 0; this.aimStick.mag = 0;
+        this.aimStick.firing = false; this.aimStick.cancelZone = false; this.aimStick.pendingAutoAim = false; this.aimStick.pendingReleaseFire = false;
+        this.mobileSpikeHeld = false; this.mobileWalkToggle = false;
+        const mwBtn = document.getElementById('mWalkBtn');
+        if (mwBtn) mwBtn.classList.remove('border-cyan-400', 'bg-cyan-900/80');
+      }
+      if (__TP && __TP.onMobileUiToggle) __TP.onMobileUiToggle(this.isMobileUI);
     },
 
     bindMobileControls() {
@@ -2539,7 +2569,9 @@
         ultPoints: 0,
         ultMax: def.skillX.cost,
         overclockTimer: 0,
+        phoenixTimer: 0,
         dashTimer: 0,
+        dashLanding: null,
         dashVx: 0, dashVy: 0,
         afterimages: [],
         revealedTimer: 0,
@@ -3052,6 +3084,7 @@
           this.spawnParticles(p.x, p.y, '#fde047', 24, 220);
           AUDIO.playExplosion();
           this.camera.shake = Math.max(this.camera.shake, 10);
+          if (__TP.MP && __TP.MP.onMeteorBlast) __TP.MP.onMeteorBlast(p.x, p.y, d.radius);
           if (!(__TP.MP && __TP.MP.role === 'guest')) {
             this.agents.forEach((e) => {
               if (!e.alive || e.team === a.team) return;
@@ -3820,7 +3853,7 @@
         }
 
         const w = this.getWeapon(bot);
-        const spd = CONFIG.BASE_SPEED * w.def.speedMult * (bot.overclockTimer > 0 ? 1.25 : 1) * (bot.slowedTimer > 0 ? 0.65 : 1);
+        const spd = CONFIG.BASE_SPEED * w.def.speedMult * ((bot.overclockTimer > 0 || bot.phoenixTimer > 0) ? 1.25 : 1) * (bot.slowedTimer > 0 ? 0.65 : 1);
         const perpAng = targetAng + Math.PI / 2;
         const adv = bestDist > 480 ? 1 : (bestDist < 190 ? -0.8 : 0);   // 사거리 유지: 멀면 전진 / 너무 가까우면 후퇴
         bot.vx = Math.cos(perpAng) * brain.strafeDir * spd * 0.6 * strafeMult + Math.cos(targetAng) * adv * spd * 0.55 * Math.max(0.55, strafeMult);
@@ -3971,7 +4004,7 @@
 
       const moveAng = Math.atan2(targetPt.y - bot.y, targetPt.x - bot.x);
       const w = this.getWeapon(bot);
-      const spd = CONFIG.BASE_SPEED * w.def.speedMult * 0.92 * (bot.overclockTimer > 0 ? 1.25 : 1) * (bot.slowedTimer > 0 ? 0.65 : 1);
+      const spd = CONFIG.BASE_SPEED * w.def.speedMult * 0.92 * ((bot.overclockTimer > 0 || bot.phoenixTimer > 0) ? 1.25 : 1) * (bot.slowedTimer > 0 ? 0.65 : 1);
       bot.walking = false;
       bot.vx = Math.cos(moveAng) * spd; bot.vy = Math.sin(moveAng) * spd;
       bot.angle += GEOM.clamp(GEOM.angleDiff(bot.angle, moveAng), -7 * dt, 7 * dt);
@@ -4100,13 +4133,15 @@
           hz.tickAccum = 0;
           if (!isGuestEf && this.phase === 'combat') {
             const owner = this.agents.find((o) => o.id === hz.owner) || this.agents.find((o) => o.team === hz.team);
-            this.agents.forEach((e) => {
-              if (!e.alive || e.team === hz.team) return;
-              if (GEOM.dist(hz.x, hz.y, e.x, e.y) <= hz.radius) {
-                e.slowedTimer = Math.max(e.slowedTimer, 0.45);
-                this.applyDamage(owner || e, e, 7, false, e.x, e.y, '소이 수류탄');
-              }
-            });
+            if (owner) {
+              this.agents.forEach((e) => {
+                if (!e.alive || e.team === hz.team || e === owner) return;
+                if (GEOM.dist(hz.x, hz.y, e.x, e.y) <= hz.radius) {
+                  e.slowedTimer = Math.max(e.slowedTimer, 0.45);
+                  this.applyDamage(owner, e, 7, false, e.x, e.y, '소이 수류탄');
+                }
+              });
+            }
           }
         }
         if (hz.timer <= 0) this.hazards.splice(i, 1);
@@ -7084,12 +7119,24 @@
     ];
     FINISHERS.forEach(f => Object.freeze(f)); Object.freeze(FINISHERS);
     const FIN_IDS = new Set(FINISHERS.map(f => f.id));
-    let S = { coins: 0, rp: 0, bpXp: 0, bpClaimed: [], bpPremium: false, bpChClaimed: [], tutDone: false, owned: ['default'], skin: 'default', weaponSkins: {}, ownedFinishers: ['auto'], finisher: 'auto', mode: 'normal', wins: 0, matches: 0 };
+    const TIER_REWARDS = [
+      { idx: 0, id: 'bronze',      name: '브론즈',       en: 'BRONZE',      rp: 0,   col: '#d9904f', rar: '기본', coins: 150,  bannerName: '브론즈 플레이트',  desc: '경쟁전 첫 발걸음 · 브론즈 등급 전용 배너와 격려 코인을 지급합니다.' },
+      { idx: 1, id: 'silver',      name: '실버',         en: 'SILVER',      rp: 100, col: '#c9d2de', rar: '레어', coins: 250,  bannerName: '실버 스틸',        desc: '100 RP 달성 · 강철 실버 링 애니메이션 배너와 승급 코인이 해금됩니다.' },
+      { idx: 2, id: 'gold',        name: '골드',         en: 'GOLD',        rp: 200, col: '#ffd35a', rar: '레어', coins: 400,  bannerName: '골드 러시',        desc: '200 RP 달성 · 황금빛 펄스 애니메이션 배너와 승급 코인이 해금됩니다.' },
+      { idx: 3, id: 'platinum',    name: '플래티넘',     en: 'PLATINUM',    rp: 300, col: '#45e6d4', rar: '에픽', coins: 600,  bannerName: '플래티넘 웨이브',  desc: '300 RP 달성 · 시안 네온 웨이브 배너와 상위권 진입 코인을 받습니다.' },
+      { idx: 4, id: 'diamond',     name: '다이아몬드',   en: 'DIAMOND',     rp: 400, col: '#7fb0ff', rar: '에픽', coins: 850,  bannerName: '다이아 프리즘',    desc: '400 RP 달성 · 반짝이는 다이아몬드 스파크 배너와 대형 승급 코인이 해금됩니다.' },
+      { idx: 5, id: 'master',      name: '마스터',       en: 'MASTER',      rp: 500, col: '#c866ff', rar: '전설', coins: 1200, bannerName: '마스터 블룸',      desc: '500 RP 달성 · 마스터 블룸 스파크 배너와 전설급 승급 코인이 해금됩니다.' },
+      { idx: 6, id: 'grandmaster', name: '그랜드마스터', en: 'GRANDMASTER', rp: 600, col: '#ff4d5e', rar: '전설', coins: 1600, bannerName: '인페르노',         desc: '600 RP 달성 · 타오르는 불꽃 엠버 배너 해금 + 랭킹 TOP 3 챔피언 도전 자격 획득!' },
+      { idx: 7, id: 'champion',    name: '챔피언',       en: 'CHAMPION',    rp: 600, top3: true, col: '#fff0a0', rar: '신화', coins: 2500, bannerName: '챔피언 오로라', desc: '600 RP 이상 랭킹 TOP 3 전용 · 오로라 홀로그램 배너 + 특수 챔피언 킬배너 + 최상위 코인 보상!' }
+    ];
+    TIER_REWARDS.forEach(t => Object.freeze(t)); Object.freeze(TIER_REWARDS);
+    let S = { coins: 0, rp: 0, bpXp: 0, bpClaimed: [], tierClaimed: [], bpPremium: false, bpChClaimed: [], tutDone: false, owned: ['default'], skin: 'default', weaponSkins: {}, ownedFinishers: ['auto'], finisher: 'auto', mode: 'normal', wins: 0, matches: 0 };
     const sanitizeMeta = (target) => {
       target.coins = Number.isFinite(+target.coins) ? Math.max(0, Math.floor(+target.coins)) : 0;
       target.rp = Number.isFinite(+target.rp) ? Math.max(0, Math.floor(+target.rp)) : 0;
       target.bpXp = Number.isFinite(+target.bpXp) ? Math.max(0, Math.min(BP_MAX_TIER * BP_STEP, Math.floor(+target.bpXp))) : 0;
       target.bpClaimed = Array.isArray(target.bpClaimed) ? Array.from(new Set(target.bpClaimed.map(x => parseInt(x, 10)).filter(n => n >= 1 && n <= BP_MAX_TIER))) : [];
+      target.tierClaimed = Array.isArray(target.tierClaimed) ? Array.from(new Set(target.tierClaimed.map(x => parseInt(x, 10)).filter(n => n >= 0 && n <= 7))) : [];
       target.bpPremium = !!target.bpPremium;
       target.bpChClaimed = Array.isArray(target.bpChClaimed) ? Array.from(new Set(target.bpChClaimed.filter(x => typeof x === 'string' && x.length < 24))) : [];
       target.tutDone = !!target.tutDone;
@@ -7116,6 +7163,21 @@
     const syncShadow = () => { _shCoins = S.coins; _shRp = S.rp; _shBp = S.bpXp; };
     const bpTier = () => Math.min(BP_MAX_TIER, Math.floor((S.bpXp || 0) / BP_STEP));
     const canClaimBpTier = (r) => !!(r && (S.bpXp || 0) >= r.xp && (r.free || S.bpPremium) && !S.bpClaimed.includes(r.tier));
+    const isTierUnlocked = (idx) => {
+      const tr = TIER_REWARDS[idx];
+      if (!tr) return false;
+      if (tr.top3) return tier() >= 7;
+      return tier() >= idx || (S.rp || 0) >= tr.rp;
+    };
+    const canClaimTierReward = (idx) => isTierUnlocked(idx) && !(S.tierClaimed || []).includes(idx);
+    const claimTierReward = (idx) => {
+      const tr = TIER_REWARDS[idx];
+      if (!tr || !canClaimTierReward(idx)) return null;
+      S.tierClaimed.push(idx);
+      S.coins += tr.coins;
+      syncShadow(); save(); refresh();
+      return `${tr.name} 티어 달성 보상 ¤${tr.coins.toLocaleString()} 코인 수령!`;
+    };
     const hasBpBanner = (id) => BP_REWARDS.some(r => S.bpClaimed.includes(r.tier) && r.items.some(it => it.kind === 'banner' && it.id === id));
     const hasBpTitle = (id) => BP_REWARDS.some(r => S.bpClaimed.includes(r.tier) && r.items.some(it => it.kind === 'title' && it.id === id));
     const save = () => {
@@ -7204,6 +7266,17 @@
         const unclaimed = BP_REWARDS.filter(canClaimBpTier).length;
         bpSub.textContent = unclaimed > 0 ? `🎁 수령 가능 보상 ${unclaimed}개! (T${curT})` : `BETA 프리시즌 · T${curT}/${BP_MAX_TIER} (${S.bpXp} BP)`;
         bpSub.style.color = unclaimed > 0 ? '#fde047' : '';
+      }
+      const tierSub = $('navTierSub');
+      if (tierSub) {
+        const tUnclaimed = TIER_REWARDS.filter((tr) => canClaimTierReward(tr.idx)).length;
+        const nextTr = TIER_REWARDS[t + 1];
+        tierSub.textContent = tUnclaimed > 0
+          ? `🎁 승급 코인 보상 ${tUnclaimed}개 수령 가능!`
+          : nextTr
+          ? `${TIERS[t]} → ${nextTr.name} (${nextTr.top3 ? '600RP+ TOP3' : (S.rp + '/' + nextTr.rp + ' RP')})`
+          : `👑 챔피언 (${S.rp} RP · 최고 등급)`;
+        tierSub.style.color = tUnclaimed > 0 ? '#fde047' : '';
       }
     }
     function applyAiDifficulty(modeOverride) {
@@ -7451,6 +7524,14 @@
 
     /* 인게임 스킨 테마곡 토글 (Y 키 / HUD 🎵 버튼) & 자동 동기화 */
     GAME.toggleHeldSkinMusic = () => {
+      // 어떤 테마곡이든 재생 중이면 사망/무기교체 여부와 무관하게 Y키로 즉시 정지!
+      if (AUDIO.isMusicPlaying()) {
+        const curName = AUDIO.musicSkin ? skinById(AUDIO.musicSkin).name : '스킨';
+        AUDIO.stopSkinMusic();
+        __TP.toast && __TP.toast('🔇 ' + curName + ' 테마곡 정지');
+        UI.updateHUD();
+        return;
+      }
       const p = GAME.getPlayer();
       if (!p || !p.alive) return;
       const w = GAME.getWeapon(p);
@@ -7459,13 +7540,9 @@
         __TP.toast && __TP.toast('🎵 테마곡 지원 스킨(펄스 비트 · 프리즘 웨이브 · 네오 아케이드 88 · 오버드라이브 RGB · 스타라이트 아이돌) 장착 시 사용할 수 있습니다');
         return;
       }
-      if (AUDIO.isMusicPlaying(k.id)) {
-        AUDIO.stopSkinMusic();
-        __TP.toast && __TP.toast('🔇 ' + k.name + ' 테마곡 정지');
-      } else {
-        AUDIO.startSkinMusic(k.id, 0.52);
-        __TP.toast && __TP.toast('🎵 ' + k.name + ' — ' + k.musicName + ' 재생 중! (Y로 끄기)');
-      }
+      AUDIO.startSkinMusic(k.id, 0.52);
+      __TP.toast && __TP.toast('🎵 ' + k.name + ' — ' + k.musicName + ' 재생 중! (Y로 끄기)');
+      UI.updateHUD();
     };
     const _hudMusicOrig = UI.updateHUD;
     UI.updateHUD = function () {
@@ -7744,7 +7821,6 @@
       prevRaf = requestAnimationFrame(tick);
     }
 
-    let shopTargetWeapon = '__all__';
     function renderArmory() {
       stopPreview();
       const weapons = WEAPON_ORDER.map(id => DATA_WEAPONS[id]).filter(Boolean);
@@ -8153,7 +8229,7 @@
       save(); refresh();
       return { ok: true, bought: !own, msg: (!own ? ('💥 "' + f.name + '" 피니셔를 구매하고 장착했습니다!') : ('💥 "' + f.name + '" 피니셔를 장착했습니다!')) };
     }
-    __TP.META = { get: () => S, applyAiDifficulty, TIERS, TIER_COLS, SKINS, FINISHERS, buyOrEquipFinisher, BP_REWARDS, BP_CHALLENGES, BP_STEP, BP_MAX_TIER, BP_PREMIUM_COST, BP_SKIP_COST, bpTier, canClaimBpTier, hasBpBanner, hasBpTitle, claimBpTier, upgradeBpPremium, skipBpTiers, getChallengeProgress, claimChallenge, claimTutorialReward, applyLeaverPenalty, drawWeaponSvg: drawWeaponGraphic, skinById, skinBarBg, refresh, tier, skinForWeapon, setWeaponSkin, openArmory,
+    __TP.META = { get: () => S, applyAiDifficulty, TIERS, TIER_COLS, TIER_REWARDS, isTierUnlocked, canClaimTierReward, claimTierReward, SKINS, FINISHERS, buyOrEquipFinisher, BP_REWARDS, BP_CHALLENGES, BP_STEP, BP_MAX_TIER, BP_PREMIUM_COST, BP_SKIP_COST, bpTier, canClaimBpTier, hasBpBanner, hasBpTitle, claimBpTier, upgradeBpPremium, skipBpTiers, getChallengeProgress, claimChallenge, claimTutorialReward, applyLeaverPenalty, drawWeaponSvg: drawWeaponGraphic, skinById, skinBarBg, refresh, tier, skinForWeapon, setWeaponSkin, openArmory,
       checkIntegrity: () => {
         if (typeof S.coins !== 'number' || typeof S.rp !== 'number' || !Number.isFinite(S.coins) || !Number.isFinite(S.rp)) return '재화 수치 변조';
         if (S.coins - _shCoins > 1200 || S.rp - _shRp > 120 || (S.bpXp || 0) - _shBp > 550) return '재화/티어 메모리 변조';
@@ -8291,7 +8367,7 @@
 @media (min-width:640px){.mdl .sm\\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.mdl .sm\\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-height:480px){.mwrap{padding:6px}.mwrap>.mdl{padding:12px;border-radius:16px}.mdl h2{font-size:16px}.mdl .abtn{min-height:32px}.mdl .menubtn{min-height:42px;padding:.45rem .9rem}.tpToast{padding:8px 14px;font-size:13px}}`;
     document.head.appendChild(st2);
-    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.22)';
+    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.24)';
     document.querySelectorAll('#startScreen div').forEach((d) => { if (d.children.length === 0 && /STAGE 3/.test(d.textContent)) d.textContent = 'STAGE 5-2 · REAL MULTIPLAYER · 가로 전용'; });
 
     function toast(t) {
@@ -8783,7 +8859,8 @@
     __TP.openInquiry = () => inquiryModal();
     __TP.openRoom = () => roomModal();
     __TP.openFriends = () => friendsModal();
-    __TP.openBattlePass = () => openBattlePassModal();
+    __TP.openBattlePass = () => battlePassModal();
+    __TP.openTierRoad = () => tierRoadModal();
     __TP.openPatchNotes = () => patchNotesModal();
     __TP.openAcctMenu = () => acctMenu();
     __TP.closeModals = () => { document.querySelectorAll('.mwrap').forEach((w) => w.remove()); activeAuthModal = null; rm = null; fm = null; am = null; };
@@ -8798,6 +8875,7 @@
       try { hideSearch(); } catch (e) {}
       try { __TP.closeOverlays && __TP.closeOverlays(); } catch (e) {}
       try { closeBattlePass(); } catch (e) {}
+      try { closeTierRoad(); } catch (e) {}
       try { __TP.AUDIO && __TP.AUDIO.stopSkinMusic(); } catch (e) {}
       document.querySelectorAll('.mwrap').forEach((w) => w.remove());
       activeAuthModal = null; rm = null; fm = null; am = null;
@@ -8893,13 +8971,13 @@
       reqs = { out: [], inn: [] };
     }
 
-    const RESET = { coins: 0, rp: 0, bpXp: 0, bpClaimed: [], bpPremium: false, bpChClaimed: [], tutDone: false, owned: ['default'], skin: 'default', weaponSkins: {}, ownedFinishers: ['auto'], finisher: 'auto', mode: 'normal', wins: 0, matches: 0 };
+    const RESET = { coins: 0, rp: 0, bpXp: 0, bpClaimed: [], tierClaimed: [], bpPremium: false, bpChClaimed: [], tutDone: false, owned: ['default'], skin: 'default', weaponSkins: {}, ownedFinishers: ['auto'], finisher: 'auto', mode: 'normal', wins: 0, matches: 0 };
     function localLogin(id, pw, isSignup = false, recPin = '') {
       const u = lu(), r = u[id];
       if (isSignup) {
         if (r) return '이미 사용 중인 아이디입니다';
         const d = M.get();
-        u[id] = { pw: hash(pw), recPin: recPin ? hash(recPin) : '', name: id, nameLower: id.toLowerCase(), coins: d.coins, rp: d.rp, bpXp: d.bpXp || 0, bpClaimed: d.bpClaimed || [], bpPremium: !!d.bpPremium, bpChClaimed: d.bpChClaimed || [], tutDone: !!d.tutDone, owned: d.owned, skin: d.skin, weaponSkins: d.weaponSkins || {}, ownedFinishers: d.ownedFinishers || ['auto'], finisher: d.finisher || 'auto', wins: d.wins, matches: d.matches, banned: false, banUntil: 0, banReason: '', isAdmin: id === ADMIN_ID, isGM: false, agreedTerms: true, agreedAt: Date.now() };
+        u[id] = { pw: hash(pw), recPin: recPin ? hash(recPin) : '', name: id, nameLower: id.toLowerCase(), coins: d.coins, rp: d.rp, bpXp: d.bpXp || 0, bpClaimed: d.bpClaimed || [], tierClaimed: d.tierClaimed || [], bpPremium: !!d.bpPremium, bpChClaimed: d.bpChClaimed || [], tutDone: !!d.tutDone, owned: d.owned, skin: d.skin, weaponSkins: d.weaponSkins || {}, ownedFinishers: d.ownedFinishers || ['auto'], finisher: d.finisher || 'auto', wins: d.wins, matches: d.matches, banned: false, banUntil: 0, banReason: '', isAdmin: id === ADMIN_ID, isGM: false, agreedTerms: true, agreedAt: Date.now() };
         lsave(u); toast('🎉 회원가입 완료!');
       } else if (r) {
         if (r.pw !== hash(pw)) return '비밀번호가 올바르지 않습니다';
@@ -8921,7 +8999,7 @@
       acTriggered = false; acSpeedStrikes = 0;
       const x = lu()[id]; myDoc = x; hideBanScreen();
       const lxFx = (x.fx && typeof x.fx === 'object') ? x.fx : {};
-      M.apply({ coins: x.coins, rp: x.rp, bpXp: x.bpXp || 0, bpClaimed: x.bpClaimed || [], bpPremium: !!x.bpPremium, bpChClaimed: x.bpChClaimed || [], tutDone: !!x.tutDone, owned: x.owned, skin: x.skin, weaponSkins: (x.weaponSkins && typeof x.weaponSkins === 'object') ? x.weaponSkins : (lxFx.weaponSkins || {}), ownedFinishers: Array.isArray(x.ownedFinishers) ? x.ownedFinishers : (Array.isArray(lxFx.ownedFinishers) ? lxFx.ownedFinishers : ['auto']), finisher: typeof x.finisher === 'string' ? x.finisher : (typeof lxFx.finisher === 'string' ? lxFx.finisher : 'auto'), wins: x.wins, matches: x.matches });
+      M.apply({ coins: x.coins, rp: x.rp, bpXp: x.bpXp || 0, bpClaimed: x.bpClaimed || [], tierClaimed: x.tierClaimed || [], bpPremium: !!x.bpPremium, bpChClaimed: x.bpChClaimed || [], tutDone: !!x.tutDone, owned: x.owned, skin: x.skin, weaponSkins: (x.weaponSkins && typeof x.weaponSkins === 'object') ? x.weaponSkins : (lxFx.weaponSkins || {}), ownedFinishers: Array.isArray(x.ownedFinishers) ? x.ownedFinishers : (Array.isArray(lxFx.ownedFinishers) ? lxFx.ownedFinishers : ['auto']), finisher: typeof x.finisher === 'string' ? x.finisher : (typeof lxFx.finisher === 'string' ? lxFx.finisher : 'auto'), wins: x.wins, matches: x.matches });
       ensureBetaOwned(x, id);
       if (__TP.onAccountChange) __TP.onAccountChange(x.fx || null);
       watchLimitedSale();
@@ -9023,7 +9101,7 @@
               name: chosenName, nameLower: chosenName.toLowerCase(),
               authEmail: isRealEmail(emailLower) ? emailLower : '',
               coins: Math.min(d.coins, 5000), rp: Math.min(d.rp, 500),
-              bpXp: Math.min(d.bpXp || 0, 3000), bpClaimed: d.bpClaimed || [], bpPremium: !!d.bpPremium, bpChClaimed: d.bpChClaimed || [], tutDone: !!d.tutDone,
+              bpXp: Math.min(d.bpXp || 0, 3000), bpClaimed: d.bpClaimed || [], tierClaimed: d.tierClaimed || [], bpPremium: !!d.bpPremium, bpChClaimed: d.bpChClaimed || [], tutDone: !!d.tutDone,
               owned: d.owned, skin: d.skin, weaponSkins: d.weaponSkins || {}, ownedFinishers: d.ownedFinishers || ['auto'], finisher: d.finisher || 'auto', wins: d.wins, matches: d.matches,
               banned: false, banUntil: 0, banReason: '',
               agreedTerms: true, agreedAt: Date.now(),
@@ -9131,7 +9209,7 @@
           }
           if (!s.metadata.hasPendingWrites && !isBannedSession) {
             const dFx = (d.fx && typeof d.fx === 'object') ? d.fx : {};
-            M.apply({ coins: d.coins, rp: d.rp, bpXp: d.bpXp || 0, bpClaimed: d.bpClaimed || [], bpPremium: !!d.bpPremium, bpChClaimed: d.bpChClaimed || [], tutDone: !!d.tutDone, owned: d.owned, skin: d.skin, weaponSkins: (d.weaponSkins && typeof d.weaponSkins === 'object') ? d.weaponSkins : (dFx.weaponSkins || {}), ownedFinishers: Array.isArray(d.ownedFinishers) ? d.ownedFinishers : (Array.isArray(dFx.ownedFinishers) ? dFx.ownedFinishers : ['auto']), finisher: typeof d.finisher === 'string' ? d.finisher : (typeof dFx.finisher === 'string' ? dFx.finisher : 'auto'), wins: d.wins, matches: d.matches });
+            M.apply({ coins: d.coins, rp: d.rp, bpXp: d.bpXp || 0, bpClaimed: d.bpClaimed || [], tierClaimed: d.tierClaimed || [], bpPremium: !!d.bpPremium, bpChClaimed: d.bpChClaimed || [], tutDone: !!d.tutDone, owned: d.owned, skin: d.skin, weaponSkins: (d.weaponSkins && typeof d.weaponSkins === 'object') ? d.weaponSkins : (dFx.weaponSkins || {}), ownedFinishers: Array.isArray(d.ownedFinishers) ? d.ownedFinishers : (Array.isArray(dFx.ownedFinishers) ? dFx.ownedFinishers : ['auto']), finisher: typeof d.finisher === 'string' ? d.finisher : (typeof dFx.finisher === 'string' ? dFx.finisher : 'auto'), wins: d.wins, matches: d.matches });
             ensureBetaOwned(d, name);
             if (__TP.onAccountChange) __TP.onAccountChange(d.fx || null);
           }
@@ -9362,7 +9440,7 @@
     __TP.onSave = (S) => {
       if (isBannedSession) return;
       const payload = {
-        coins: S.coins, rp: S.rp, bpXp: S.bpXp || 0, bpClaimed: S.bpClaimed || [], bpPremium: !!S.bpPremium,
+        coins: S.coins, rp: S.rp, bpXp: S.bpXp || 0, bpClaimed: S.bpClaimed || [], tierClaimed: S.tierClaimed || [], bpPremium: !!S.bpPremium,
         bpChClaimed: S.bpChClaimed || [], tutDone: !!S.tutDone, owned: S.owned, skin: S.skin,
         weaponSkins: S.weaponSkins || {}, ownedFinishers: S.ownedFinishers || ['auto'], finisher: S.finisher || 'auto',
         wins: S.wins, matches: S.matches
@@ -9861,6 +9939,7 @@
       goBtn.onclick = go; m.querySelectorAll('input').forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) go(); }));
     }
     function acctMenu() {
+      if (!isLoggedIn()) { authModal(); return; }
       const who = getMyName(), pend = reqs.inn.filter((r) => r.status === 'pending').length;
       const adm = isAdminNow(), gm = isGMNow();
       const mySb = getMySoftBan(), myWarns = Number((myDoc && myDoc.warnCount) || 0);
@@ -9875,11 +9954,22 @@
         '<button class="menubtn" data-g="pw">🔑 비밀번호 변경</button>' +
         '<button class="menubtn" data-g="af"></button>' +
         '<button class="menubtn" data-g="out" style="background:#3b1220;border-color:#7f1d1d">🚪 로그아웃</button>');
-      const af = m.querySelector('[data-g="af"]'), drawAf = () => { af.textContent = '🎯 조준 자동발사: ' + (AF ? 'ON (끄려면 누르기)' : 'OFF (켜려면 누르기)'); };
+      const af = m.querySelector('[data-g="af"]'), drawAf = () => {
+        if (!__TP.INPUT.isMobileUI) {
+          af.textContent = '🎯 조준 자동발사: 모바일 전용 (PC 사용 불가)';
+          af.style.opacity = '0.55';
+        } else {
+          af.textContent = '🎯 조준 자동발사: ' + (AF ? 'ON (끄려면 누르기)' : 'OFF (켜려면 누르기)');
+          af.style.opacity = '1';
+        }
+      };
       drawAf();
       m.addEventListener('click', (e) => {
         const g = e.target.closest('[data-g]'); if (!g) return; const k = g.dataset.g;
-        if (k === 'af') { afSet(!AF); drawAf(); return; }
+        if (k === 'af') {
+          if (!__TP.INPUT.isMobileUI) { toast('PC에서는 자동발사를 켤 수 없습니다 (모바일 터치 전용)'); return; }
+          afSet(!AF); drawAf(); return;
+        }
         m.close();
         if (k === 'fr') friendsModal(); else if (k === 'rm') roomModal(); else if (k === 'ad') adminModal('users'); else if (k === 'iq') inquiryModal(); else if (k === 'pen') myPenaltyStatusModal(); else if (k === 'rec') recoveryEmailModal(); else if (k === 'pw') pwModal(); else if (k === 'out') (me ? auth.signOut() : localLogout());
       });
@@ -10098,7 +10188,7 @@
         Object.assign(u[uid], p); lsave(u);
         if (uid === lme) {
           const x = u[uid]; myDoc = x;
-          M.apply({ coins: x.coins, rp: x.rp, bpXp: x.bpXp || 0, bpClaimed: x.bpClaimed || [], bpPremium: !!x.bpPremium, bpChClaimed: x.bpChClaimed || [], tutDone: !!x.tutDone, owned: x.owned, skin: x.skin, weaponSkins: x.weaponSkins || {}, ownedFinishers: x.ownedFinishers || ['auto'], finisher: x.finisher || 'auto' });
+          M.apply({ coins: x.coins, rp: x.rp, bpXp: x.bpXp || 0, bpClaimed: x.bpClaimed || [], tierClaimed: x.tierClaimed || [], bpPremium: !!x.bpPremium, bpChClaimed: x.bpChClaimed || [], tutDone: !!x.tutDone, owned: x.owned, skin: x.skin, weaponSkins: x.weaponSkins || {}, ownedFinishers: x.ownedFinishers || ['auto'], finisher: x.finisher || 'auto' });
           if (__TP.onAccountChange) __TP.onAccountChange(x.fx || null);
           renderBar();
         }
@@ -11615,7 +11705,7 @@
           drawBp();
         };
         ov.querySelector('#bpChallengesBtn').onclick = () => { __TP.AUDIO.playUiClick(680); openChallengesModal(drawBp); };
-        ov.querySelector('#bpArmoryBtn').onclick = () => { closeBattlePass(); M.openArmory(); };
+        ov.querySelector('#bpArmoryBtn').onclick = () => { closeBattlePass(); M.openArmory(null, 'detail'); };
         ov.querySelector('#bpInfoBtn').onclick = () => {
           modal(head('ℹ 배틀패스 경험치 · 규칙 안내') +
             '<div class="box text-xs text-slate-200 space-y-1.5">' +
@@ -11634,11 +11724,276 @@
     const navBpBtn = $('navBattlePassBtn');
     if (navBpBtn) navBpBtn.addEventListener('click', () => { __TP.AUDIO.init(); __TP.AUDIO.playUiClick(720); battlePassModal(); });
 
+    /* ---------- 경쟁 티어 로드맵 · 배틀패스 스타일 풀스크린 (내 티어 · 상위 티어 · 승급 보상) ---------- */
+    let trOvEl = null, trSelIdx = 0, trSelSub = 0;
+    function closeTierRoad() {
+      window.removeEventListener('keydown', onTrKey, true);
+      if (trOvEl) { trOvEl.remove(); trOvEl = null; }
+    }
+    __TP.closeTierRoad = closeTierRoad;
+    let trDrawFn = null;
+    function onTrKey(e) {
+      if (!trOvEl) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeTierRoad(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); if (trSelIdx < M.TIER_REWARDS.length - 1) { trSelIdx++; trSelSub = 0; trDrawFn && trDrawFn(); } }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); if (trSelIdx > 0) { trSelIdx--; trSelSub = 0; trDrawFn && trDrawFn(); } }
+    }
+
+    function tierRoadModal() {
+      if (__TP.closeOverlays) __TP.closeOverlays();
+      closeBattlePass();
+      closeTierRoad();
+      const firstReady = M.TIER_REWARDS.find((tr) => M.canClaimTierReward(tr.idx));
+      trSelIdx = firstReady ? firstReady.idx : M.tier();
+      trSelSub = 0;
+
+      const ov = document.createElement('div');
+      ov.id = 'trOv';
+      document.body.appendChild(ov);
+      trOvEl = ov;
+      window.addEventListener('keydown', onTrKey, true);
+
+      const rarColor = (r) => r === '신화' ? 'linear-gradient(90deg,#e11d48,#f59e0b)' : r === '전설' ? '#d97706' : r === '에픽' ? '#c026d3' : r === '레어' ? '#0284c7' : '#475569';
+
+      const drawTr = () => {
+        if (!ov.isConnected) return;
+        const st = M.get(), myRp = st.rp || 0, myIdx = M.tier();
+        const myTr = M.TIER_REWARDS[myIdx] || M.TIER_REWARDS[0];
+        const nextTr = M.TIER_REWARDS[myIdx + 1] || null;
+        const selTr = M.TIER_REWARDS[trSelIdx] || M.TIER_REWARDS[0];
+        const acct = __TP.getAccount ? __TP.getAccount() : { name: 'PLAYER' };
+        const claimable = M.TIER_REWARDS.filter((tr) => M.canClaimTierReward(tr.idx));
+        const unlocked = M.isTierUnlocked(selTr.idx);
+        const claimed = (st.tierClaimed || []).includes(selTr.idx);
+        const canClaimSel = M.canClaimTierReward(selTr.idx);
+        const curEquippedBanner = TPFX && TPFX.profile ? TPFX.profile.banner() : 'basic';
+        const isEquippedSel = curEquippedBanner === selTr.id;
+
+        const nextProgressPct = !nextTr ? 100
+          : nextTr.top3 ? Math.min(100, Math.round((myRp / 600) * 100))
+          : Math.max(0, Math.min(100, Math.round(((myRp - myTr.rp) / Math.max(1, nextTr.rp - myTr.rp)) * 100)));
+        const nextHintTxt = !nextTr
+          ? '👑 최고 등급 챔피언 유지 중!'
+          : nextTr.top3
+          ? (myRp >= 600 ? '🔥 600 RP 달성! 랭킹 TOP 3 진입 시 챔피언 승급' : ('챔피언 도전까지 ' + (600 - myRp) + ' RP + TOP 3'))
+          : ('다음 티어 [' + nextTr.name + ']까지 ' + Math.max(0, nextTr.rp - myRp) + ' RP 남음');
+
+        const selItems = [
+          { kind: 'banner', id: selTr.id, name: selTr.bannerName, sub: selTr.name + ' 티어 전용 애니메이션 프로필 배너', col: selTr.col },
+          { kind: 'coins',  amount: selTr.coins, name: selTr.coins.toLocaleString() + ' 코인', sub: selTr.name + ' 티어 최초 달성 승급 보상 재화', col: '#fbbf24' }
+        ];
+        const selItem = selItems[trSelSub] || selItems[0];
+
+        let statusPill = '';
+        if (selTr.idx === myIdx) statusPill = '<span class="bp-org-pill" style="background:#0284c7">★ 현재 내 티어</span>';
+        else if (selTr.idx > myIdx) statusPill = '<span class="bp-org-pill" style="background:#475569">▲ 상위 티어 (+' + (selTr.idx - myIdx) + '단계)</span>';
+        else statusPill = '<span class="bp-org-pill" style="background:#059669">✓ 달성한 티어</span>';
+
+        let rightActionHtml = '';
+        if (selItem.kind === 'coins') {
+          if (canClaimSel) rightActionHtml = '<button id="trClaimOne" type="button" class="bp-btn-org" style="max-width:230px;margin-top:6px">🎁 ' + selTr.name + ' 승급 코인 받기 (+¤' + selTr.coins.toLocaleString() + ')</button>';
+          else if (claimed) rightActionHtml = '<div class="bp-lock-pill" style="margin-top:6px;padding:7px 14px;border-radius:3px;background:rgba(5,150,105,.35);border:1px solid #34d399;font-size:11px;font-weight:900;color:#a7f3d0">✅ 승급 코인 수령 완료</div>';
+          else rightActionHtml = '<div class="bp-lock-pill" style="margin-top:6px;padding:7px 14px;border-radius:3px;background:rgba(15,23,42,.65);border:1px solid rgba(255,255,255,.22);font-size:11px;font-weight:900;color:#cbd5e1">🔒 ' + (selTr.top3 ? '600 RP 이상 · 랭킹 TOP 3 필요' : (Math.max(0, selTr.rp - myRp) + ' RP 더 필요함')) + '</div>';
+        } else {
+          if (unlocked && isEquippedSel) rightActionHtml = '<div class="bp-lock-pill" style="margin-top:6px;padding:7px 14px;border-radius:3px;background:rgba(5,150,105,.35);border:1px solid #34d399;font-size:11px;font-weight:900;color:#a7f3d0">✓ 현재 장착 중인 프로필 배너</div>';
+          else if (unlocked) rightActionHtml = '<button id="trEquipBanner" type="button" class="bp-btn-org done" style="max-width:230px;margin-top:6px">🛡 ' + selTr.bannerName + ' 배너 장착</button>';
+          else rightActionHtml = '<div class="bp-lock-pill" style="margin-top:6px;padding:7px 14px;border-radius:3px;background:rgba(15,23,42,.65);border:1px solid rgba(255,255,255,.22);font-size:11px;font-weight:900;color:#cbd5e1">🔒 ' + (selTr.top3 ? '600 RP 이상 · 랭킹 TOP 3 해금' : (selTr.rp + ' RP 달성 시 해금')) + '</div>';
+        }
+
+        const primaryCtaHtml = claimable.length
+          ? '<button id="trClaimAllBtn" type="button" class="bp-btn-org">🎁 달성 티어 보상 모두 받기 (' + claimable.length + ')</button>'
+          : '<button id="trGoRankedBtn" type="button" class="bp-btn-org" style="background:linear-gradient(180deg,#0284c7,#0369a1);box-shadow:0 6px 18px rgba(2,132,199,.38)">⚔ 경쟁전 모드로 승급 도전</button>';
+
+        ov.innerHTML =
+          '<div class="bp-top-pill">' +
+            '<div class="bp-prof-box"><span class="bp-prof-ic">🏅</span><span>' + esc(acct.name || 'PLAYER') + '</span></div>' +
+            '<div class="bp-coin-pill"><span>¤</span><span>' + (st.coins || 0).toLocaleString() + '</span></div>' +
+            '<div class="bp-tier-pill" style="background:' + myTr.col + ';color:#060a13"><span>' + esc(myTr.name) + '</span><span>' + myRp + ' RP</span></div>' +
+          '</div>' +
+
+          '<div class="bp-main">' +
+            '<div class="bp-left">' +
+              '<div class="bp-brand">' +
+                '<canvas id="trMyBadgeCv" width="66" height="66" style="width:62px;height:62px;flex-shrink:0"></canvas>' +
+                '<div>' +
+                  '<div class="bp-title" style="color:' + myTr.col + '">' + esc(myTr.name) + '</div>' +
+                  '<div class="bp-sub">COMPETITIVE TIER ROAD · ' + myRp + ' RP</div>' +
+                '</div>' +
+              '</div>' +
+              '<div style="width:100%;max-width:240px;padding:8px 10px;border-radius:6px;background:rgba(10,16,28,.72);border:1px solid rgba(255,255,255,.16)">' +
+                '<div style="display:flex;justify-content:space-between;font-size:10px;font-weight:900;color:#e2e8f0;margin-bottom:4px"><span>내 승급 진행도</span><span style="color:' + (nextTr ? nextTr.col : '#fff0a0') + '">' + nextProgressPct + '%</span></div>' +
+                '<div style="height:6px;border-radius:99px;background:#1e293b;overflow:hidden;margin-bottom:5px"><div style="height:100%;width:' + nextProgressPct + '%;background:linear-gradient(90deg,' + myTr.col + ',' + (nextTr ? nextTr.col : '#fff0a0') + ')"></div></div>' +
+                '<div style="font-size:10px;color:#cbd5e1;font-weight:700;line-height:1.3">' + esc(nextHintTxt) + '</div>' +
+              '</div>' +
+              '<div class="bp-cta-stack">' +
+                primaryCtaHtml +
+                '<button id="trArmoryBannerBtn" type="button" class="bp-btn-wht">🛡 무기고 배너 보기</button>' +
+                '<button id="trBpSwitchBtn" type="button" class="bp-btn-wht">🎖 배틀패스 열기</button>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="bp-center">' +
+              '<div id="trStage" class="bp-stage"></div>' +
+              '<div class="bp-subitems">' +
+                selItems.map((it, sIdx) =>
+                  '<button type="button" class="bp-subtile' + (sIdx === trSelSub ? ' on' : '') + '" data-trsub="' + sIdx + '" title="' + esc(it.name) + '">' +
+                    (it.kind === 'banner'
+                      ? '<canvas data-tr-sub-bn="' + esc(it.id) + '" style="width:42px;height:42px;border-radius:3px;border:1px solid rgba(255,255,255,.35)"></canvas>'
+                      : '<div class="bp-coin-ic" style="width:36px;height:36px;border-radius:999px;background:radial-gradient(circle at 35% 30%,#fef08a,#f59e0b 65%,#92400e);border:2px solid #fef9c3;display:grid;place-items:center;font-size:12px;font-weight:900;color:#451a03">¤</div>') +
+                  '</button>'
+                ).join('') +
+              '</div>' +
+            '</div>' +
+
+            '<div class="bp-right">' +
+              '<div class="bp-r-title" style="color:' + selTr.col + '">' + esc(selTr.name) + '</div>' +
+              '<div class="bp-r-bar">' + (selTr.top3 ? '달성 조건 · 600 RP+ 랭킹 TOP 3' : ('달성 조건 · ' + selTr.rp + ' RP 이상')) + ' &nbsp;|&nbsp; ' + esc(selTr.en) + '</div>' +
+              '<div class="bp-r-sub">COMPETITIVE TIER REWARD</div>' +
+              '<div class="bp-r-row" style="margin-top:4px">' +
+                '<span class="bp-rar-tag" style="background:' + rarColor(selTr.rar) + '">' + esc(selTr.rar) + '</span>' +
+                statusPill +
+              '</div>' +
+              '<div class="bp-r-name" style="font-size:17px;font-weight:900;color:#fff;margin-top:2px">' + esc(selItem.name) + '</div>' +
+              '<div class="bp-r-desc" style="font-size:11px;color:#e2e8f0;max-width:250px;line-height:1.35">' + esc(selItem.sub) + '<br><span style="color:#94a3b8">' + esc(selTr.desc) + '</span></div>' +
+              rightActionHtml +
+            '</div>' +
+          '</div>' +
+
+          '<div class="bp-bottom">' +
+            '<div class="bp-strip-wrap">' +
+              '<div class="tr-track">' +
+                M.TIER_REWARDS.map((tr) => {
+                  const isMe = tr.idx === myIdx, isSel = tr.idx === trSelIdx;
+                  const tUnl = M.isTierUnlocked(tr.idx), tClm = (st.tierClaimed || []).includes(tr.idx), tCan = M.canClaimTierReward(tr.idx);
+                  const hdCls = isMe ? 'tr-card-hd-me' : tUnl ? 'tr-card-hd-ok' : 'tr-card-hd-up';
+                  const hdTxt = isMe ? '★ 내 티어' : tUnl ? '달성 완료' : '상위 티어';
+                  const stIcon = tCan ? '🎁' : tClm ? '✓' : tUnl ? '★' : '🔒';
+                  const stCol = tCan ? '#fde047' : tClm ? '#4ade80' : tUnl ? '#38bdf8' : '#94a3b8';
+                  const pPct = tr.top3 ? (myIdx >= 7 ? 100 : Math.min(95, Math.round((myRp / 600) * 100)))
+                    : (tr.rp === 0 ? 100 : Math.max(0, Math.min(100, Math.round((myRp / tr.rp) * 100))));
+                  return '<div class="bp-card' + (isSel ? ' sel' : '') + '" data-tridx="' + tr.idx + '" style="' + (isMe && !isSel ? 'border-color:#22d3ee;box-shadow:0 0 14px rgba(34,211,238,.35)' : '') + '">' +
+                    '<div class="bp-card-hd ' + hdCls + '">' + hdTxt + '</div>' +
+                    '<div class="bp-card-body' + (tUnl ? '' : ' locked') + '">' +
+                      '<span class="bp-card-cnt" style="background:' + tr.col + ';color:#060a13">¤' + tr.coins + '</span>' +
+                      '<span class="bp-card-st" style="color:' + stCol + '">' + stIcon + '</span>' +
+                      '<canvas data-tr-tier-cv="' + esc(tr.id) + '" width="44" height="44" style="width:42px;height:42px"></canvas>' +
+                      '<div class="bp-card-nm" style="color:' + tr.col + '">' + esc(tr.name) + '</div>' +
+                    '</div>' +
+                    '<div class="bp-card-ft">' + (tr.top3 ? 'TOP 3' : (tr.rp + ' RP')) + '<div class="bp-card-prog" style="width:' + pPct + '%;background:' + tr.col + '"></div></div>' +
+                  '</div>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+            '<div class="bp-foot">' +
+              '<div><span class="bp-kcap">← →</span>티어 탐색 &nbsp;<button id="trInfoBtn" type="button" style="background:none;border:0;color:#e2e8f0;font-weight:800;font-size:11px;cursor:pointer"><span class="bp-kcap">i</span>경쟁전 RP · 챔피언 규칙</button></div>' +
+              '<button id="trBackBtn" type="button" class="bp-back-btn"><span class="bp-kcap" style="margin:0">ESC</span>뒤로가기</button>' +
+            '</div>' +
+          '</div>';
+
+        // Render Tier Emblems & Banner Previews
+        if (TPFX && TPFX.tierBadgePreview) {
+          TPFX.tierBadgePreview(ov.querySelector('#trMyBadgeCv'), myTr.id);
+          ov.querySelectorAll('[data-tr-tier-cv]').forEach((cv) => TPFX.tierBadgePreview(cv, cv.dataset.trTierCv));
+        }
+        if (TPFX && TPFX.bannerPreview) {
+          ov.querySelectorAll('[data-tr-sub-bn]').forEach((cv) => TPFX.bannerPreview(cv, cv.dataset.trSubBn, false));
+        }
+
+        // Center Hero Stage
+        const stage = ov.querySelector('#trStage');
+        if (selItem.kind === 'banner') {
+          const cardHost = document.createElement('div');
+          stage.appendChild(cardHost);
+          const cw = window.innerHeight < 560 ? 92 : 162;
+          if (TPFX && TPFX.card) {
+            TPFX.card(cardHost, { me: true, tier: selTr.id, banner: selTr.id }, cw);
+          }
+          const badgeNote = document.createElement('div');
+          badgeNote.style.cssText = 'margin-top:8px;padding:4px 14px;border-radius:4px;background:rgba(9,13,22,.82);border:1.5px solid ' + selTr.col + ';color:' + selTr.col + ';font-size:12px;font-weight:900;letter-spacing:.05em';
+          badgeNote.textContent = '🛡 ' + selTr.name + ' 프로필 카드 & 배너 미리보기';
+          stage.appendChild(badgeNote);
+        } else {
+          stage.innerHTML =
+            '<div class="bp-stage-coin" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 32px;border-radius:12px;background:rgba(10,16,28,.55);border:1px solid ' + selTr.col + '99;backdrop-filter:blur(8px)">' +
+              '<div class="bp-stage-coin-ic" style="width:76px;height:76px;border-radius:999px;background:radial-gradient(circle at 35% 30%,#fef08a,#f59e0b 65%,#92400e);border:4px solid #fef9c3;display:grid;place-items:center;font-size:36px;font-weight:900;color:#451a03;box-shadow:0 0 28px rgba(251,191,36,.6)">¤</div>' +
+              '<div class="bp-stage-coin-amt" style="font-size:26px;font-weight:900;color:#fef08a">+ ' + selTr.coins.toLocaleString() + ' 코인</div>' +
+              '<div class="bp-stage-coin-sub" style="font-size:11px;font-weight:700;color:#e2e8f0">' + esc(selTr.name) + ' 승급 시 최초 1회 지급 (무기고 스킨 구매 가능)</div>' +
+            '</div>';
+        }
+
+        // Bindings
+        ov.querySelector('#trBackBtn').onclick = () => { __TP.AUDIO.playUiClick(520); closeTierRoad(); };
+        ov.querySelectorAll('[data-tridx]').forEach((el) => {
+          el.onclick = () => { __TP.AUDIO.playUiClick(680); trSelIdx = parseInt(el.dataset.tridx, 10) || 0; trSelSub = 0; drawTr(); };
+        });
+        ov.querySelectorAll('[data-trsub]').forEach((el) => {
+          el.onclick = () => { __TP.AUDIO.playUiClick(740); trSelSub = parseInt(el.dataset.trsub, 10) || 0; drawTr(); };
+        });
+        const clOne = ov.querySelector('#trClaimOne');
+        if (clOne) clOne.onclick = () => {
+          const msg = M.claimTierReward(selTr.idx);
+          if (msg) { __TP.AUDIO.playKillChime(2); toast('🎁 ' + msg); drawTr(); }
+        };
+        const clAll = ov.querySelector('#trClaimAllBtn');
+        if (clAll) clAll.onclick = () => {
+          let tot = 0, cnt = 0;
+          claimable.forEach((tr) => { if (M.claimTierReward(tr.idx)) { tot += tr.coins; cnt++; } });
+          if (cnt) { __TP.AUDIO.playKillChime(3); toast('🎉 티어 승급 보상 ' + cnt + '개 (+¤' + tot.toLocaleString() + ')를 모두 수령했습니다!'); drawTr(); }
+        };
+        const eqBn = ov.querySelector('#trEquipBanner');
+        if (eqBn) eqBn.onclick = () => {
+          if (TPFX && TPFX.profile && TPFX.profile.equipBanner(selTr.id)) {
+            __TP.AUDIO.playUiClick(840);
+            toast('🛡 "' + selTr.bannerName + '" 프로필 배너를 장착했습니다!');
+            drawTr();
+          } else {
+            toast('아직 해금되지 않은 티어 배너입니다');
+          }
+        };
+        const goRk = ov.querySelector('#trGoRankedBtn');
+        if (goRk) goRk.onclick = () => {
+          closeTierRoad();
+          const rb = $('modeRankedBtn'); if (rb) rb.click();
+          toast('⚔ 경쟁전 모드로 전환했습니다! [플레이]를 눌러 승급에 도전하세요');
+        };
+        const goArm = ov.querySelector('#trArmoryBannerBtn');
+        if (goArm) goArm.onclick = () => { closeTierRoad(); M.openArmory(null, 'banner'); };
+        const goBp = ov.querySelector('#trBpSwitchBtn');
+        if (goBp) goBp.onclick = () => { closeTierRoad(); battlePassModal(); };
+        ov.querySelector('#trInfoBtn').onclick = () => {
+          modal(head('🏆 경쟁전 티어 · RP · 보상 규칙') +
+            '<div class="box text-xs text-slate-200 space-y-1.5">' +
+              '<div>• <b>경쟁전 RP 변동:</b> 매치 승리 시 <b class="text-emerald-300">+25 RP</b> · 패배 시 <b class="text-rose-300">-15 RP</b> (0 RP 미만 하락 없음)</div>' +
+              '<div>• <b>승급 구간 (100 RP 단위):</b> 브론즈(0) → 실버(100) → 골드(200) → 플래티넘(300) → 다이아몬드(400) → 마스터(500) → 그랜드마스터(600)</div>' +
+              '<div>• <b>👑 챔피언 등급:</b> <b>600 RP 이상</b> 달성자 중 전체 랭킹 <b>TOP 3</b>에게만 부여되며, 오로라 배너와 특별 킬배너 연출이 적용됩니다</div>' +
+              '<div>• <b>티어 보상:</b> 각 티어 달성 시 전용 <b>애니메이션 프로필 배너</b>가 영구 해금되며, 티어 로드맵에서 <b>최초 1회 승급 코인(총 ¤7,550)</b>을 수령할 수 있습니다!</div>' +
+            '</div>');
+        };
+      };
+      trDrawFn = drawTr;
+      if (__TP.refreshLeaderboard) __TP.refreshLeaderboard().then(() => { if (ov.isConnected) drawTr(); });
+      drawTr();
+    }
+    const navTierBtn = $('navTierBtn');
+    if (navTierBtn) navTierBtn.addEventListener('click', () => { __TP.AUDIO.init(); __TP.AUDIO.playUiClick(740); tierRoadModal(); });
+    const topTierBtn = $('tierBadge');
+    if (topTierBtn) topTierBtn.addEventListener('click', () => { __TP.AUDIO.init(); __TP.AUDIO.playUiClick(740); tierRoadModal(); });
+
     /* ---------- 패치노트 모달 ---------- */
     function patchNotesModal() {
       const notes = [
         {
-          ver: 'BETA v0.9.22 · 신규 맵 3종 · 신규 요원 3명(총 12명) · 스킨 가격 대폭 인하', date: '2026.12', tag: 'LATEST', col: '#38bdf8',
+          ver: 'BETA v0.9.24 · 경쟁 티어 로드맵(배틀패스식) · 일반전 대기 스킵 · 스킨 노래 Y키 수정 · PC 자동발사 차단 & 버그 8종 픽스', date: '2026.12', tag: 'LATEST', col: '#34d399',
+          items: [
+            '<b>🏆 배틀패스 스타일 경쟁 티어 로드맵 신설:</b> 로비 <b>[티어 보상]</b> 또는 상단 내 티어 배지를 누르면 <b>브론즈 → 실버 → 골드 → 플래티넘 → 다이아몬드 → 마스터 → 그랜드마스터 → 챔피언(TOP 3)</b> 전체 티어와 내 위치, 상위 티어 승급까지 남은 RP, 각 티어 전용 애니메이션 배너 미리보기·즉시 장착, <b>티어별 승급 코인 보상(총 ¤7,550)</b>을 배틀패스처럼 한눈에 보고 수령할 수 있습니다',
+            '<b>⚡ 일반전 30초 대기 스킵 기능 추가:</b> 일반전 매칭 탐색 화면에서 <b>[⚡ 대기 스킵 · 바로 시작]</b> 버튼을 눌러 30초를 기다리지 않고 즉시 AI 충원 매치(방장일 경우 모인 인원 + AI)로 시작할 수 있습니다 (경쟁전은 공정 매칭을 위해 30초 탐색 유지)',
+            '<b>🎵 스킨 테마곡 [Y] 키 정지 버그 완전 수정:</b> 스킨 음악 시작 시 내부 타이머 초기화 순서 오류로 [Y] 키를 눌러도 꺼지지 않고 재시작되던 치명적 버그를 수정했습니다 (이제 재생 중 [Y]를 누르면 즉시 정지)',
+            '<b>🎯 PC 자동발사 완전 차단 (모바일 전용):</b> PC 환경에서는 자동발사 버튼·[T] 단축키·계정 메뉴 토글 및 자동 사격이 모두 비활성화되어 공정한 수동 에임을 유지합니다',
+            '<b>🐛 멀티플레이 · 튜토리얼 · 신규 요원 버그 8종 수정:</b> 멀티플레이 게스트 화면에 블레이즈 화염 지대/메테오 폭격·워든 중력 역장·발키리 불사조 각성 완벽 동기화, 튜토리얼 메뉴 [배틀패스 열기] 크래시 수정, 튜토리얼 장판·임시장벽 잔류 제거, 발키리 AI 궁극기 이속 보정, 블레이즈 화염 오너 예외 처리, 모바일→PC 전환 시 스틱 고착 방지, 비밀방 비번 변경 Enter 지원 및 비로그인 계정 메뉴 방어를 적용했습니다'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.22 · 신규 맵 3종 · 신규 요원 3명(총 12명) · 스킨 가격 대폭 인하', date: '2026.12', tag: 'UPDATE', col: '#38bdf8',
           items: [
             '<b>🗺 신규 전술 맵 3종 추가 (총 6종 랜덤 로테이션):</b> 쌍둥이 고가 브릿지와 교차 사선이 특징인 <b>[스카이 브릿지]</b>, 컨테이너 근접 엄폐물과 긴 레인이 어우러진 <b>[네온 하버]</b>, 중앙 성채 보루와 빠른 후방 로테이션의 <b>[프로스트 시타델]</b>이 추가되었습니다',
             '<b>🧬 신규 요원 3명 합류 & 요원별 튜토리얼 지원 (총 12명):</b> 화염 장판과 메테오 폭격의 <b>[🔥 블레이즈]</b>, 중력 역장과 EMP 파동으로 전장을 통제하는 <b>[🧲 워든]</b>, 질풍 도약과 처치 시 체력·방어구 흡수(불사조 각성)의 <b>[🪽 발키리]</b>가 추가되었으며, <b>[튜토리얼 → 요원별 스킬 튜토리얼]</b>에서 12명 전원을 직접 체험할 수 있습니다',
@@ -12427,6 +12782,22 @@
       else if (left > 0) status = modeLbl + ' · ' + mem.length + '/' + SEATS + '명 탐색 중';
       else status = host ? (mem.length > 1 ? '참가자 연결 및 AI 충원 중…' : 'AI로 빈자리를 채우는 중…') : '방장과 연결 중…';
       srchEl('srchStatus').textContent = status;
+      const subHint = srchEl('srchSubHint');
+      if (subHint) {
+        subHint.textContent = isRanked
+          ? '6명이 모이면 바로 시작 · 경쟁전은 30초 탐색 후 부족한 자리를 AI로 채워요'
+          : '6명이 모이면 자동 시작 · 일반전은 [⚡ 대기 스킵]으로 즉시 시작할 수 있어요!';
+      }
+      const skipBtn = srchEl('srchSkipBtn');
+      if (skipBtn) {
+        const canSkipNormal = !isRanked && left > 0 && !(room && room.starting);
+        skipBtn.classList.toggle('hidden', !canSkipNormal);
+        if (canSkipNormal) {
+          skipBtn.textContent = (host && mem.length > 1)
+            ? ('⚡ 바로 시작 (' + mem.length + '명 + AI ' + Math.max(0, SEATS - mem.length) + '명)')
+            : '⚡ 대기 스킵 · 바로 시작 (AI 충원)';
+        }
+      }
       const slots = new Array(SEATS).fill(null);
       const balOrder = [0, 3, 1, 4, 2, 5];
       mem.slice(0, SEATS).forEach((m, idx) => { slots[balOrder[idx]] = m; });
@@ -12441,6 +12812,20 @@
       if (srch.key !== key) { srch.key = key; srchEl('srchTeamA').innerHTML = cells.slice(0, 3).join(''); srchEl('srchTeamB').innerHTML = cells.slice(3).join(''); }
     }
     srchEl('srchCancelBtn').onclick = () => cancelSearch(false);
+    const srchSkipBtn = srchEl('srchSkipBtn');
+    if (srchSkipBtn) srchSkipBtn.onclick = async () => {
+      if (!srch || M.get().mode === 'ranked') return;
+      __TP.AUDIO.init(); __TP.AUDIO.playUiClick(780);
+      const d = room && room.data, isHost = !!(d && d.host === me.uid), mem = membersNow();
+      if (room && isHost && mem.length > 1 && !room.starting) {
+        room.starting = true;
+        toast('⚡ 대기를 스킵하고 현재 인원(' + mem.length + '명 + AI)으로 바로 시작합니다!');
+        hostStart();
+      } else {
+        toast('⚡ 일반전 대기를 스킵하고 즉시 매치를 시작합니다!');
+        await cancelSearch(true);
+      }
+    };
     async function autoMatch() {
       if (srch) return;
       if (!isLoggedIn()) { toast('로그인 후 게임을 플레이할 수 있습니다'); authModal(); return; }
@@ -12590,17 +12975,20 @@
               (isLocked ? '<button id="rUnlockDo" type="button" class="abtn bg-slate-700 flex-1 py-2">🔓 잠금 해제</button>' : '') +
               '<button id="rLockSave" type="button" class="abtn bg-amber-600 flex-1 py-2">🔒 비밀번호 저장</button>' +
             '</div>');
+          const pwIn = lm.querySelector('#rSetPwIn');
           const applyPw = async (pwStr) => {
+            if (!room || !room.ref) { lm.close(); return; }
             const p = String(pwStr || '').trim().slice(0, 12);
             try {
               await room.ref.update({ locked: !!p, pwHash: p ? hash('room_' + p) : '' });
-              room.plainPw = p;
+              if (room) room.plainPw = p;
               lm.close();
               toast(p ? '🔒 방 비밀번호가 설정되었습니다' : '🔓 방 비밀번호 잠금이 해제되었습니다');
               drawRoom();
             } catch (e) { toast('변경 실패: ' + (e.code || e.message)); }
           };
-          lm.querySelector('#rLockSave').onclick = () => applyPw(lm.querySelector('#rSetPwIn').value);
+          lm.querySelector('#rLockSave').onclick = () => applyPw(pwIn.value);
+          pwIn.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) applyPw(pwIn.value); });
           const ub = lm.querySelector('#rUnlockDo'); if (ub) ub.onclick = () => applyPw('');
         };
         const send = () => {
@@ -12641,14 +13029,21 @@
     roomBtn.style.display = 'none';
     roomBtn.onclick = roomModal; $('navPartySlot').appendChild(roomBtn);
 
-    /* ---------- 조준 자동 발사 ---------- */
+    /* ---------- 조준 자동 발사 (모바일 터치 전용 · PC 완전 차단) ---------- */
     let AF = lsGet('tp4_autofire') !== '0';
     const afBtn = document.createElement('button');
     afBtn.type = 'button'; afBtn.className = 'tac-btn px-3 py-1.5 rounded-xl border-2 border-slate-700 text-white cursor-pointer';
-    const afDraw = () => { afBtn.textContent = '🎯 자동발사 ' + (AF ? 'ON' : 'OFF'); afBtn.style.background = AF ? '#be123c' : '#0f172a'; };
-    const afSet = (v) => { AF = v; try { localStorage.setItem('tp4_autofire', v ? '1' : '0'); } catch (e) {} afDraw(); };
+    const afDraw = () => {
+      afBtn.style.display = INPUT.isMobileUI ? '' : 'none';
+      afBtn.textContent = '🎯 자동발사 ' + (AF ? 'ON' : 'OFF');
+      afBtn.style.background = AF ? '#be123c' : '#0f172a';
+    };
+    const afSet = (v) => {
+      if (!INPUT.isMobileUI && v) { toast('PC에서는 자동발사를 켤 수 없습니다 (모바일 터치 전용)'); afDraw(); return; }
+      AF = !!v; try { localStorage.setItem('tp4_autofire', AF ? '1' : '0'); } catch (e) {} afDraw();
+    };
+    __TP.onMobileUiToggle = () => { afDraw(); };
     afBtn.onclick = () => afSet(!AF); afDraw(); host.appendChild(afBtn);
-    document.addEventListener('keydown', (e) => { if (e.code === 'KeyT' && !e.repeat && !isBannedSession && !document.querySelector('.mwrap') && !$('bpOv') && !['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) { afSet(!AF); toast('🎯 조준 자동발사 ' + (AF ? 'ON' : 'OFF')); } });
     function aimedAtEnemy(p) {
       const w = G.getWeapon(p), R = Math.min(w.def.range, CONFIG.VISION_RANGE), ca = Math.cos(p.angle), sa = Math.sin(p.angle);
       for (let i = 0; i < G.agents.length; i++) {
@@ -12662,9 +13057,9 @@
     const _upc = G.updatePlayerControl;
     G.updatePlayerControl = function (p) {
       _upc.apply(G, arguments);
-      if (!AF || !p.alive || G.phase !== 'combat') return;
+      if (!INPUT.isMobileUI || !AF || !p.alive || G.phase !== 'combat') return;
       if (!$('buyMenuModal').classList.contains('hidden') || !$('scoreboardModal').classList.contains('hidden') || !$('chatInputWrap').classList.contains('hidden') || !!document.querySelector('.mwrap') || G.spike.activeInteractorId === p.id) return;
-      if (INPUT.isMobileUI && !(INPUT.aimStick.active && INPUT.aimStick.mag > 0.16)) return;
+      if (!(INPUT.aimStick.active && INPUT.aimStick.mag > 0.16)) return;
       if (aimedAtEnemy(p)) G.fireWeapon(p, false);
     };
 
@@ -12676,7 +13071,7 @@
         const bs = getBanState(x);
         if (bs.expired) { x.banned = false; x.banUntil = 0; x.banReason = ''; lsave(u); }
         if (bs.active && id !== ADMIN_ID) { lme = id; myDoc = x; banScreen(bs); }
-        else { lme = id; myDoc = x; const xFx = (x.fx && typeof x.fx === 'object') ? x.fx : {}; M.apply({ coins: x.coins, rp: x.rp, bpXp: x.bpXp || 0, bpClaimed: x.bpClaimed || [], bpPremium: !!x.bpPremium, bpChClaimed: x.bpChClaimed || [], tutDone: !!x.tutDone, owned: x.owned, skin: x.skin, weaponSkins: (x.weaponSkins && typeof x.weaponSkins === 'object') ? x.weaponSkins : (xFx.weaponSkins || {}), ownedFinishers: Array.isArray(x.ownedFinishers) ? x.ownedFinishers : (Array.isArray(xFx.ownedFinishers) ? xFx.ownedFinishers : ['auto']), finisher: typeof x.finisher === 'string' ? x.finisher : (typeof xFx.finisher === 'string' ? xFx.finisher : 'auto'), wins: x.wins, matches: x.matches }); if (isStaffNow()) watchAdminInquiries(); setTimeout(() => checkReconnectOnLogin(), 400); }
+        else { lme = id; myDoc = x; const xFx = (x.fx && typeof x.fx === 'object') ? x.fx : {}; M.apply({ coins: x.coins, rp: x.rp, bpXp: x.bpXp || 0, bpClaimed: x.bpClaimed || [], tierClaimed: x.tierClaimed || [], bpPremium: !!x.bpPremium, bpChClaimed: x.bpChClaimed || [], tutDone: !!x.tutDone, owned: x.owned, skin: x.skin, weaponSkins: (x.weaponSkins && typeof x.weaponSkins === 'object') ? x.weaponSkins : (xFx.weaponSkins || {}), ownedFinishers: Array.isArray(x.ownedFinishers) ? x.ownedFinishers : (Array.isArray(xFx.ownedFinishers) ? xFx.ownedFinishers : ['auto']), finisher: typeof x.finisher === 'string' ? x.finisher : (typeof xFx.finisher === 'string' ? xFx.finisher : 'auto'), wins: x.wins, matches: x.matches }); if (isStaffNow()) watchAdminInquiries(); setTimeout(() => checkReconnectOnLogin(), 400); }
       }
     }
     renderBar();
@@ -12948,7 +13343,7 @@
         const w = G.getWeapon(me);
         if (w.mag <= 0) { if (w.reserve > 0) G.triggerPlayerReload(); return false; }
         const burstN = ((alt && w.def.burstAlt) || w.def.burstFire) ? Math.min(3, w.mag) : 1;
-        const rpmMult = me.overclockTimer > 0 ? 1.38 : 1.0;
+        const rpmMult = me.overclockTimer > 0 ? 1.38 : (me.phoenixTimer > 0 ? 1.25 : 1.0);
         me.fireCooldown = (60 / ((w.def.rpm || 300) * rpmMult)) * (burstN > 1 ? 2.4 : 1.0);
         me.recoil = Math.min(w.def.maxSpread, me.recoil + w.def.recoilPerShot * burstN);
         MP.ff = true; if (alt) MP.fa = true; return true;
@@ -12978,6 +13373,7 @@
     };
     MP.onRemoteHit = (attId, dmg, isCrit, hx, hy) => { if (MP.role === 'host') EV.push(['ht', attId, Math.round(dmg), isCrit ? 1 : 0, r1(hx), r1(hy)]); };
     MP.onSpikeExplode = (x, y) => { if (MP.role === 'host') EV.push(['ex', r1(x), r1(y)]); };
+    MP.onMeteorBlast = (x, y, rad) => { if (MP.role === 'host') EV.push(['mb', r1(x), r1(y), Math.round(rad || 260)]); };
 
     function hostTick() {
       if (MP.role !== 'host') return;
@@ -12987,10 +13383,12 @@
         a.primary ? a.primary.id : 0, a.secondary.id, a.primary ? a.primary.mag : 0, a.primary ? a.primary.reserve : 0, a.secondary.mag, a.secondary.reserve,
         a.reloading ? 1 : 0, r2(a.reloadTimer), a.walking ? 1 : 0, a.credits, r1(a.skillQCd), a.ultPoints, r1(a.overclockTimer), r1(a.flashedTimer), r1(a.revealedTimer), r1(a.slowedTimer),
         a.kills, a.deaths, a.roundKills, Math.round(a.damageDealt), a.side === 'attack' ? 1 : 0, r1(a.vx), r1(a.vy), a.dashTimer > 0 ? 1 : 0,
-        a.primary && a.primary.refund || 0, a.secondary.refund || 0, a.armorRefund || 0, a.armorId || '']);
+        a.primary && a.primary.refund || 0, a.secondary.refund || 0, a.armorRefund || 0, a.armorId || '', r1(a.phoenixTimer || 0)]);
       const trp = G.traps.map((x) => [r1(x.x), r1(x.y), x.team === 'ally' ? 0 : 1]);
+      const hz = G.hazards.map((x) => [r1(x.x), r1(x.y), Math.round(x.radius), r1(x.timer)]);
+      const gf = G.gravFields.map((x) => [r1(x.x), r1(x.y), Math.round(x.radius), r1(x.timer)]);
       const snr = G.sonarWaves.map((x) => [r1(x.x), r1(x.y), r1(x.radius), r1(x.maxRadius), x.isUlt ? 1 : 0]);
-      const s = { t: 's', ph: G.phase, pt: r2(G.phaseTimer), rn: G.roundNum, as: G.allyScore, es: G.enemyScore, ps: G.playerSide, ot: G.isOvertime ? 1 : 0, st: G.state, sp: G.spike, sm: G.smokes, trp, snr, A, ev: EV };
+      const s = { t: 's', ph: G.phase, pt: r2(G.phaseTimer), rn: G.roundNum, as: G.allyScore, es: G.enemyScore, ps: G.playerSide, ot: G.isOvertime ? 1 : 0, st: G.state, sp: G.spike, sm: G.smokes, trp, hz, gf, snr, A, ev: EV };
       const twList = G.map.walls.filter((w) => w.temp);
       const twKey = twList.map((w) => `${Math.round(w.x)},${Math.round(w.y)},${Math.round(w.w)},${Math.round(w.h)}`).join('|');
       if (twKey !== lastTw) { s.tw = twList.map((w) => ({ x: r1(w.x), y: r1(w.y), w: r1(w.w), h: r1(w.h), type: w.type, height: w.height, temp: true, expire: 99 })); lastTw = twKey; }
@@ -13037,6 +13435,8 @@
       G.phase = s.ph; G.phaseTimer = s.pt; G.roundNum = s.rn; G.allyScore = s.as; G.enemyScore = s.es; G.playerSide = s.ps; G.isOvertime = !!s.ot;
       G.spike = s.sp; G.smokes = s.sm || [];
       if (Array.isArray(s.trp)) G.traps = s.trp.map((x) => ({ x: x[0], y: x[1], team: x[2] ? 'enemy' : 'ally', life: 10 }));
+      if (Array.isArray(s.hz)) G.hazards = s.hz.map((x) => ({ x: x[0], y: x[1], radius: x[2], timer: x[3], maxTimer: 5.5, tickAccum: 0, team: 'ally', owner: '' }));
+      if (Array.isArray(s.gf)) G.gravFields = s.gf.map((x) => ({ x: x[0], y: x[1], radius: x[2], timer: x[3], maxTimer: 4.5, team: 'ally', owner: '' }));
       if (Array.isArray(s.snr)) G.sonarWaves = s.snr.map((x) => ({ x: x[0], y: x[1], radius: x[2], maxRadius: x[3], speed: 0, isUlt: !!x[4], team: 'ally', hitIds: new Set() }));
       if (s.tw) { const w = G.map.walls; for (let i = w.length - 1; i >= 0; i--) if (w[i].temp) w.splice(i, 1); s.tw.forEach((x) => w.push(x)); }
       s.A.forEach((r) => {
@@ -13053,10 +13453,11 @@
         a.kills = r[25]; a.deaths = r[26]; a.roundKills = r[27]; a.damageDealt = r[28]; a.side = r[29] ? 'attack' : 'defense';
         if (a.id !== MP.myId) { a.vx = r[30]; a.vy = r[31]; } a.dashTimer = r[32] ? 0.1 : 0;
         a.armorRefund = r[35] || 0; a.armorId = r[36] || (a.shield > 25 ? 'heavy' : (a.shield > 0 ? 'light' : null));
+        a.phoenixTimer = r[37] || 0;
         if (a.alive && r[4] < oldHp) { a.hitFlash = 0.14; if (a.id === MP.myId) G.camera.shake = Math.max(G.camera.shake, 5); }
       });
       if (prev !== 'buy' && s.ph === 'buy') {
-        G.tracers = []; G.particles = []; G.ripples = []; G.traps = []; G.floatingTexts = []; G.finisherWaves = []; G.finisherCam = null; myRK = 0; G.slowMoTimer = 0; G.timeScale = 1; G.camera.targetZoom = G.getBaseZoom();
+        G.tracers = []; G.particles = []; G.ripples = []; G.traps = []; G.hazards = []; G.gravFields = []; G.floatingTexts = []; G.finisherWaves = []; G.finisherCam = null; myRK = 0; G.slowMoTimer = 0; G.timeScale = 1; G.camera.targetZoom = G.getBaseZoom();
         INPUT.mobileSpikeHeld = false;
         const foEl = document.getElementById('flashOverlay'); if (foEl) foEl.style.opacity = '0';
         if (TPFX && TPFX.resetChain) TPFX.resetChain();
@@ -13104,6 +13505,11 @@
         AUDIO.playExplosion(); G.camera.shake = 22;
         G.finisherWaves.push({ x: e[1], y: e[2], r: 10, maxR: 460, color: '#ef4444', life: 1.5, maxLife: 1.5 });
         G.spawnParticles(e[1], e[2], '#f97316', 65, 420);
+      } else if (e[0] === 'mb') {
+        AUDIO.playExplosion(); G.camera.shake = Math.max(G.camera.shake, 10);
+        G.finisherWaves.push({ x: e[1], y: e[2], r: 10, maxR: e[3] || 260, color: '#f97316', life: 0.9, maxLife: 0.9, safe: true, seed: Math.random() * 10 });
+        G.spawnParticles(e[1], e[2], '#f97316', 44, 310);
+        G.spawnParticles(e[1], e[2], '#fde047', 24, 220);
       } else if (e[0] === 'rb') {
         if (!G.introActive) {
           let subTxt = e[1];
@@ -13274,9 +13680,10 @@
     { icon: '🧬', title: '요원 선택', col: '#a855f7', desc: '12명의 요원 중 원하는 역할을 선택합니다. 각 요원은 [Q] 전술 스킬(쿨타임)과 [X] 궁극기(킬·사망·설치·해체로 포인트 충전)를 보유하며, 요원별 튜토리얼에서 미리 써볼 수 있습니다.', actionLabel: '요원 창 열기', action: 'agent' },
     { icon: '🔫', title: '무기고 (총기 성능 · 스킨 구매/장착 · 배너 · 칭호)', col: '#fbbf24', desc: '상점이 무기고로 통합되었습니다! 12종 총기의 피해·정밀도·이동 탄퍼짐을 비교하고, 35종 스킨 구매·피니셔 무료 미리보기·테마곡 듣기, 프로필 [🛡 배너]와 [🏷 칭호] 장착까지 한곳에서 모두 할 수 있습니다.', actionLabel: '무기고 열기', action: 'armory' },
     { icon: '🎖', title: '배틀패스 (BETA 프리시즌)', col: '#f59e0b', desc: '매치와 도전 과제로 BP를 모아 30티어까지 코인·전용 스킨·배너·칭호를 해금합니다. 프리미엄 업그레이드와 티어 스킵도 현질 없이 인게임 코인으로 이용 가능합니다.', actionLabel: '배틀패스 열기', action: 'bp' },
+    { icon: '🏆', title: '티어 보상 로드맵 (브론즈 ~ 챔피언)', col: '#38bdf8', desc: '내 현재 경쟁전 티어와 상위 등급, 승급까지 남은 RP를 배틀패스처럼 한눈에 확인하고 티어별 애니메이션 배너 미리보기·장착 및 승급 코인 보상을 받을 수 있습니다.', actionLabel: '티어 보상 열기', action: 'tier' },
     { icon: '🏠', title: '파티 · 비밀번호 방 & 친구', col: '#34d399', desc: '친구와 같은 방에서 플레이하거나 5자리 방 코드로 초대할 수 있습니다. [🔒 방 비밀번호]를 입력해 비밀방을 만들고 원치 않는 입장을 막을 수 있습니다.', actionLabel: '파티 창 열기', action: 'room' },
     { icon: '📩', title: '문의 (AI 1차 응대 & 관리자 직통 건의)', col: '#60a5fa', desc: '일반 문의는 AI가 즉시 1차 답변해 주며 해결되지 않으면 GM/관리자에게 이관됩니다. [건의사항 (관리자 직통)]을 선택하면 AI를 거치지 않고 관리자에게 직접 전달됩니다.', actionLabel: '문의 창 열기', action: 'inquiry' },
-    { icon: '👤', title: '우측 상단 계정 메뉴 & 조작 안내', col: '#f472b6', desc: '우측 상단 내 닉네임을 누르면 [🎯 자동발사 ON/OFF], [📧 복구 이메일 등록], [🔑 비밀번호 변경], [⚠️ 내 경고·제재 현황]을 확인할 수 있습니다.', actionLabel: '계정 메뉴 열기', action: 'acct' }
+    { icon: '👤', title: '우측 상단 계정 메뉴 & 조작 안내', col: '#f472b6', desc: '우측 상단 내 닉네임을 누르면 [🎯 모바일 자동발사 ON/OFF], [📧 복구 이메일 등록], [🔑 비밀번호 변경], [⚠️ 내 경고·제재 현황]을 확인할 수 있습니다.', actionLabel: '계정 메뉴 열기', action: 'acct' }
   ];
 
   const TOTAL_STEPS = 6;
@@ -13294,7 +13701,7 @@
     },
     {
       title: '3단계 · 이동 탄퍼짐 주의! 정지 정밀 사격 & 헤드샷',
-      pc: '⚠️ 달리면서 쏘면 탄퍼짐이 매우 심해 빗나갑니다! 반드시 멈춰 서거나 [Shift] 걷기로 크로스헤어가 작아졌을 때 표적 중앙 노란 원(헤드샷)을 조준해 2기를 처치하세요! ([R] 장전 · [T] 자동발사)',
+      pc: '⚠️ 달리면서 쏘면 탄퍼짐이 매우 심해 빗나갑니다! 반드시 멈춰 서거나 [Shift] 걷기로 크로스헤어가 작아졌을 때 표적 중앙 노란 원(헤드샷)을 조준해 2기를 처치하세요! ([R] 장전)',
       mob: '⚠️ 움직이며 쏘면 탄퍼짐이 심해 빗나갑니다! 잠시 멈춘 뒤 오른쪽 스틱으로 표적 중앙 노란 원(헤드샷)을 조준해 2기를 처치하세요!'
     },
     {
@@ -13481,6 +13888,7 @@
           if (act === 'agent') { const el = $('navAgentBtn'); if (el) el.click(); }
           else if (act === 'armory' && __TP.openArmory) __TP.openArmory(null, 'detail');
           else if (act === 'bp' && __TP.openBattlePass) __TP.openBattlePass();
+          else if (act === 'tier' && __TP.openTierRoad) __TP.openTierRoad();
           else if (act === 'room' && __TP.openRoom) __TP.openRoom();
           else if (act === 'inquiry' && __TP.openInquiry) __TP.openInquiry();
           else if (act === 'acct' && __TP.openAcctMenu) __TP.openAcctMenu();
@@ -13642,6 +14050,7 @@
     if (__TP.hideSearch) __TP.hideSearch();
     if (__TP.closeOverlays) __TP.closeOverlays();
     if (__TP.closeBattlePass) __TP.closeBattlePass();
+    if (__TP.closeTierRoad) __TP.closeTierRoad();
     if (__TP.closeDrawers) __TP.closeDrawers();
     if (__TP.closeModals) __TP.closeModals(); else document.querySelectorAll('.mwrap').forEach((w) => w.remove());
     if (TPFX) TPFX.closeIntro();
@@ -13665,7 +14074,7 @@
     G.state = 'playing';
     G.roundNum = 1; G.allyScore = 0; G.enemyScore = 0; G.playerSide = 'attack'; G.isOvertime = false;
     G.phase = 'combat'; G.phaseTimer = 999;
-    G.tracers = []; G.particles = []; G.ripples = []; G.smokes = []; G.sonarWaves = []; G.floatingTexts = []; G.finisherWaves = []; G.traps = [];
+    G.tracers = []; G.particles = []; G.ripples = []; G.smokes = []; G.sonarWaves = []; G.floatingTexts = []; G.finisherWaves = []; G.traps = []; G.hazards = []; G.gravFields = [];
     G.slowMoTimer = 0; G.timeScale = 1;
     G.camera.targetZoom = G.getBaseZoom(); G.camera.zoom = G.getBaseZoom();
 
@@ -13703,6 +14112,8 @@
     G.isTutorial = false;
     G.tutZone = null;
     G._tutBuyPrompt = false;
+    G.tracers = []; G.particles = []; G.ripples = []; G.smokes = []; G.sonarWaves = []; G.traps = []; G.hazards = []; G.gravFields = [];
+    if (G.map && Array.isArray(G.map.walls)) G.map.walls = G.map.walls.filter((w) => !w.temp);
     G.finisherCam = null; G.slowMoTimer = 0; G.timeScale = 1;
     G.state = 'menu';
     UI.setBuyMenuVisible(false);
@@ -14731,8 +15142,6 @@ TP.closeIntro = () => { if (cur) cur.finish(false); };
   const T = __TP, FX = TPFX;
   if (!T || !FX) return;
   const { GAME, UI, AUDIO, META } = T;
-  let activeTab = 'skin';
-
   /* 1. 계정 전환 / Firebase 클라우드 동기화 */
   function syncProfileFromAccount(cloudFx) {
     const acct = T.getAccount ? T.getAccount() : { uid: 'guest', name: 'PLAYER' };
