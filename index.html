@@ -795,7 +795,7 @@
         <div class="w-5 h-5 sm:w-6 sm:h-6 rotate-45 rounded-[4px] bg-gradient-to-br from-cyan-400 via-sky-400 to-rose-500 shrink-0"></div>
         <div class="text-[11px] sm:text-sm font-black tracking-[0.28em] uppercase truncate">Tactical <span class="text-rose-400">Pulse</span></div>
         <span class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-black tracking-wider px-1.5 py-0.5 rounded border border-emerald-400/60 bg-emerald-500/15 text-emerald-300 shrink-0">🧪 OPEN BETA</span>
-        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.26 · 3v3</span>
+        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.30 · 3v3</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button id="tierBadge" type="button" title="경쟁 티어 & 보상 보기" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 hover:border-cyan-400/60 text-[11px] font-bold text-cyan-300 cursor-pointer transition"></button>
@@ -825,12 +825,15 @@
         <button id="navTierBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.185s">
           <span class="nav-title" style="color:#38bdf8">티어 보상</span><span class="nav-sub" id="navTierSub">내 티어 · 상위 등급 · 승급 보상</span>
         </button>
+        <button id="navRankBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.188s">
+          <span class="nav-title" style="color:#fde047">순위 · 전적</span><span class="nav-sub" id="navRankSub">실시간 순위 · 내 승률 확인</span>
+        </button>
         <button id="navAchieveBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.192s">
           <span class="nav-title" style="color:#fbbf24">업적</span><span class="nav-sub" id="navAchSub">도전 달성 · 코인 · 배너 · 칭호 보상</span>
         </button>
         <span id="navPartySlot" class="contents"></span>
         <button id="navPatchNotesBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.2s">
-          <span class="nav-title" style="color:#7dd3fc">패치노트</span><span class="nav-sub">BETA v0.9.26 · 전술 핑 · 업적 · 경쟁전 빠른 승급 · Tab 채팅 · 스네어 Q</span>
+          <span class="nav-title" style="color:#7dd3fc">패치노트</span><span class="nav-sub">BETA v0.9.30 · 승률/실시간 순위표 · 파티 복귀 · 솔로/파티 경쟁 난이도 수정</span>
         </button>
         <button id="navInquiryBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.22s">
           <span class="nav-title">문의</span><span class="nav-sub" id="navInquirySub">AI 1차 응대 · 운영자 이관</span>
@@ -876,6 +879,18 @@
             <button id="modeRankedBtn" type="button" class="tac-btn px-2 py-1.5 rounded-xl border-2 cursor-pointer whitespace-nowrap text-xs font-black">경쟁전</button>
           </div>
           <button id="quickAiNormalBtn" type="button" class="tac-btn mt-2 w-full px-2 py-1.5 rounded-xl bg-emerald-600/85 hover:bg-emerald-500 border border-emerald-300/60 text-[11px] font-black text-white cursor-pointer">🤖 30초 스킵 · AI와 바로 시작</button>
+        </div>
+        <div id="lobbyStatsCard" class="glass rounded-xl p-3">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[10px] font-black tracking-[0.22em] text-amber-300 uppercase">내 순위 · 승률</span>
+            <span id="lobbyRankVal" class="text-[11px] font-black text-amber-300 tabular-nums">#-위</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-1">
+            <span class="text-[11px] text-slate-400 font-bold">승률</span>
+            <span id="lobbyWinRateVal" class="text-base font-black text-emerald-300 tabular-nums">0.0%</span>
+          </div>
+          <div id="lobbyRecordVal" class="text-[10px] text-slate-400 font-bold text-right mt-0.5 tabular-nums">0승 0패 · 총 0판</div>
+          <button id="lobbyOpenRankBtn" type="button" class="tac-btn mt-2 w-full px-2 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-[11px] font-black text-amber-200 cursor-pointer">🏆 실시간 순위표</button>
         </div>
         <div class="glass rounded-xl p-3 lobby-rules">
           <div class="text-[10px] font-black tracking-[0.25em] text-slate-400 uppercase mb-2">매치 규칙</div>
@@ -1122,7 +1137,11 @@
     valkyrie: { id: 'valkyrie', name: '발키리', role: '타격대', color: '#facc15', badge: '🪽',
       tip: 'Q 질풍 도약으로 적 코앞에 붙어 충격파로 둔화시킨 뒤, X 불사조 각성을 켜고 킬마다 체력·방어구를 흡수하며 연쇄 돌파하세요!',
       skillQ: { name: '질풍 도약', icon: '🪽', cd: 11, desc: '쿨타임 11초 · 이동/조준 방향으로 초고속 돌진한 뒤 착지 충격파(반경 135)로 주변 적에게 22 피해와 1.5초 이동 둔화를 입힙니다.' },
-      skillX: { name: '불사조 각성', icon: '🦅', cost: 6, duration: 7.5, desc: '궁극기 6pt · 7.5초간 체력을 즉시 +35 회복하고 이동·연사 속도가 +25% 상승하며, 적 처치 시 체력 +40 & 방어구 +25를 흡수합니다.' } }
+      skillX: { name: '불사조 각성', icon: '🦅', cost: 6, duration: 7.5, desc: '궁극기 6pt · 7.5초간 체력을 즉시 +35 회복하고 이동·연사 속도가 +25% 상승하며, 적 처치 시 체력 +40 & 방어구 +25를 흡수합니다.' } },
+    hunter: { id: 'hunter', name: '헌터', role: '척후대', color: '#06b6d4', badge: '🏹',
+      tip: 'Q 정찰 화살로 벽 너머 적을 먼저 포착한 뒤, X 사냥꾼의 분노(벽 관통 3연발 에너지 빔)로 엄폐물 뒤 적을 그대로 관통 저격하세요!',
+      skillQ: { name: '정찰 화살', icon: '🏹', cd: 13, radius: 420, revealDur: 4.5, dmg: 24, desc: '쿨타임 13초 · 조준 지점(최대 거리 680)에 정찰 화살을 쏴 반경 420 벽 뒤 적을 4.5초간 투시하며, 착탄 반경 95 적에게 24 충격 피해를 입힙니다.' },
+      skillX: { name: '사냥꾼의 분노', icon: '⚡', cost: 6, shots: 3, duration: 7.5, dmg: 80, width: 38, range: 2400, desc: '궁극기 6pt · 7.5초간 벽을 모두 관통하는 초장거리 에너지 빔을 최대 3발 발사! 적중 시 피해 80 + 2.5초 위치 노출 (클릭 또는 X키로 연속 발사).' } }
   });
 
   /* Spacious 2600x1800 Map: '네오 아크 (Neo Arc)'
@@ -1613,6 +1632,41 @@
         gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
         noise.connect(filter); filter.connect(gain); gain.connect(out);
         noise.start(now); noise.stop(now + 1.25);
+      } catch (e) {}
+    },
+
+    playSovaBeam(stage = 'fire') {
+      if (!this.enabled || !this.ctx) return;
+      try {
+        const now = this.ctx.currentTime, out = this.dest(0);
+        if (stage === 'charge') {
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(220, now);
+          o.frequency.exponentialRampToValueAtTime(980, now + 0.24);
+          g.gain.setValueAtTime(0.16, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          o.connect(g); g.connect(out); o.start(now); o.stop(now + 0.27);
+          return;
+        }
+        // Thunderous wall-piercing energy beam blast
+        const sub = this.ctx.createOscillator(), sg = this.ctx.createGain();
+        sub.type = 'sine'; sub.frequency.setValueAtTime(170, now); sub.frequency.exponentialRampToValueAtTime(36, now + 0.48);
+        sg.gain.setValueAtTime(0.42, now); sg.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+        sub.connect(sg); sg.connect(out); sub.start(now); sub.stop(now + 0.52);
+
+        const zap = this.ctx.createOscillator(), zg = this.ctx.createGain();
+        zap.type = 'sawtooth'; zap.frequency.setValueAtTime(1180, now); zap.frequency.exponentialRampToValueAtTime(190, now + 0.34);
+        zg.gain.setValueAtTime(0.24, now); zg.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+        zap.connect(zg); zg.connect(out); zap.start(now); zap.stop(now + 0.38);
+
+        if (this.noiseBuffer) {
+          const ns = this.ctx.createBufferSource(); ns.buffer = this.noiseBuffer;
+          const bp = this.ctx.createBiquadFilter(), ng = this.ctx.createGain();
+          bp.type = 'bandpass'; bp.frequency.setValueAtTime(1600, now); bp.frequency.exponentialRampToValueAtTime(320, now + 0.38); bp.Q.value = 1.1;
+          ng.gain.setValueAtTime(0.32, now); ng.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+          ns.connect(bp); bp.connect(ng); ng.connect(out); ns.start(now); ns.stop(now + 0.42);
+        }
       } catch (e) {}
     },
 
@@ -2551,6 +2605,7 @@
     traps: [],
     hazards: [],
     gravFields: [],
+    sovaBeams: [],
     pings: [],
     lastPingTs: 0,
 
@@ -2620,6 +2675,9 @@
         ultMax: def.skillX.cost,
         overclockTimer: 0,
         phoenixTimer: 0,
+        sovaUltShots: 0,
+        sovaUltTimer: 0,
+        sovaUltCd: 0,
         dashTimer: 0,
         dashLanding: null,
         dashVx: 0, dashVy: 0,
@@ -2751,7 +2809,7 @@
       this.smokes = [];
       this.sonarWaves = [];
       this.floatingTexts = [];
-      this.finisherWaves = []; this.traps = []; this.hazards = []; this.gravFields = []; this.pings = []; this.map.walls = this.map.walls.filter(w => !w.temp);
+      this.finisherWaves = []; this.traps = []; this.hazards = []; this.gravFields = []; this.sovaBeams = []; this.pings = []; this.map.walls = this.map.walls.filter(w => !w.temp);
       this.slowMoTimer = 0;
       this.timeScale = 1;
       this.finisherCam = null;
@@ -2799,7 +2857,7 @@
         a.hp = a.maxHp; a.alive = true;
         a.reloading = false; a.reloadTimer = 0;
         a.fireCooldown = 0; a.mobileBurstLeft = 0; a.recoil = 0; a.queuedShot = 0; a.queuedAlt = 0;
-        a.skillQCd = 0; a.overclockTimer = 0; a.phoenixTimer = 0; a.dashTimer = 0; a.dashLanding = null;
+        a.skillQCd = 0; a.overclockTimer = 0; a.phoenixTimer = 0; a.sovaUltShots = 0; a.sovaUltTimer = 0; a.sovaUltCd = 0; a.dashTimer = 0; a.dashLanding = null;
         a.afterimages = []; a.revealedTimer = 0; a.flashedTimer = 0; a.slowedTimer = 0;
         a.roundKills = 0; a.hitFlash = 0;
 
@@ -2833,14 +2891,36 @@
       if (!suppressIntro) AUDIO.playSpikeBeep(520, 0.2, 0.14);
     },
 
+    getBotAiCfg(bot) {
+      const hasEnemyHuman = this.agents.some(a => a.team === 'enemy' && (a.isPlayer || a.isHuman || a.remote));
+      if (!hasEnemyHuman && bot && bot.team === 'ally' && this.aiAllyCfg) return this.aiAllyCfg;
+      if (this.aiEnemyCfg) return this.aiEnemyCfg;
+      return {
+        tier: this.aiTier || 0,
+        react: this.aiReactMult || 1,
+        aim: this.aiAimMult || 1,
+        aimErr: this.aiAimErr || 0,
+        spread: this.aiSpreadAdd || 0,
+        fireCd: this.aiFireCdMult || 1,
+        detect: this.aiDetectRange || 880,
+        skill: this.aiSkillChance == null ? 1 : this.aiSkillChance,
+        strafe: this.aiStrafeMult == null ? 1 : this.aiStrafeMult,
+        critBonus: this.aiCritBonus || 0,
+        recoilMult: this.aiRecoilMult == null ? 1 : this.aiRecoilMult
+      };
+    },
+
     aiBuyGear() {
       const all = Object.values(DATA_WEAPONS);
       const pick = list => list[Math.floor(Math.random() * list.length)];
       this.agents.forEach(a => {
         if (a.isPlayer || a.remote || a.isHuman) return;
+        const aiCfg = this.getBotAiCfg(a);
         // 주무기가 없거나, 저렴한 주무기(SMG/샷건)를 들고 크레드가 충분하면 상위 소총으로 적극 업그레이드 (세이브 방지)
-        if (!a.primary || (a.primary.def.cost < 2000 && a.credits >= 2900)) {
-          const rifles = all.filter(w => w.slot === 'primary' && w.cost >= 2050 && w.cost <= a.credits);
+        const isMasterAi = aiCfg.tier >= 5;
+        if (!a.primary || (a.primary.def.cost < (isMasterAi ? 2400 : 2000) && a.credits >= (isMasterAi ? 2600 : 2900))) {
+          const topRifles = isMasterAi ? all.filter(w => ['titan47', 'ghostm4', 'guardian', 'breaker'].includes(w.id) && w.cost <= a.credits) : [];
+          const rifles = topRifles.length ? topRifles : all.filter(w => w.slot === 'primary' && w.cost >= 2050 && w.cost <= a.credits);
           const pri = rifles.length ? rifles : all.filter(w => w.slot === 'primary' && w.cost <= a.credits);
           const sec = all.filter(w => w.slot === 'secondary' && w.cost > 0 && w.cost <= a.credits);
           if (pri.length && (!a.primary || pri.some(w => w.cost > a.primary.def.cost))) {
@@ -2850,7 +2930,7 @@
             const w = pick(sec); a.credits -= w.cost; a.secondary = this.makeWeaponInstance(w.id); a.activeSlot = 'secondary';
           }
         }
-        const buyHeavyChance = (this.aiSkillChance == null || this.aiSkillChance >= 0.4) ? 1.0 : 0.75;
+        const buyHeavyChance = aiCfg.skill >= 0.4 ? 1.0 : 0.75;
         if (a.shield < 50 && a.credits >= 900 && Math.random() < buyHeavyChance) { a.credits -= 900; a.shield = 50; a.maxShield = 50; a.boughtShield = 50; }
         else if (a.shield < 25 && a.credits >= 400) { a.credits -= 400; a.shield = 25; a.maxShield = 25; a.boughtShield = Math.max(a.boughtShield || 0, 25); }
       });
@@ -3101,8 +3181,41 @@
       } else this.castNewSkill(agent, targetX, targetY, 'Q');
     },
 
+    fireSovaBeam(a, tx, ty) {
+      if (!a || !a.alive || this.phase !== 'combat' || !(a.sovaUltShots > 0) || a.sovaUltCd > 0) return false;
+      const def = DATA_AGENTS.hunter.skillX;
+      const ang = (tx != null && ty != null && (Math.abs(tx - a.x) > 4 || Math.abs(ty - a.y) > 4)) ? Math.atan2(ty - a.y, tx - a.x) : a.angle;
+      a.angle = ang;
+      a.sovaUltShots = Math.max(0, a.sovaUltShots - 1);
+      a.sovaUltCd = 0.62;
+      if (a.sovaUltShots <= 0) a.sovaUltTimer = 0;
+      const len = def.range || 2400;
+      const x1 = a.x + Math.cos(ang) * (a.radius + 8);
+      const y1 = a.y + Math.sin(ang) * (a.radius + 8);
+      const x2 = x1 + Math.cos(ang) * len;
+      const y2 = y1 + Math.sin(ang) * len;
+      this.sovaBeams.push({
+        x1, y1, x2, y2, ang, len, width: def.width || 38,
+        team: a.team, ownerId: a.id,
+        charge: 0.25, maxCharge: 0.25, life: 0.52, maxLife: 0.52, fired: false
+      });
+      // Slight recoil kickback
+      a.x -= Math.cos(ang) * 10;
+      a.y -= Math.sin(ang) * 10;
+      GEOM.resolveCircleWalls(a, this.map.walls);
+      AUDIO.playSovaBeam('charge');
+      this.spawnParticles(x1, y1, '#38bdf8', 16, 180);
+      if (__TP.MP && __TP.MP.onSovaBeam) __TP.MP.onSovaBeam(x1, y1, x2, y2, a.team);
+      return true;
+    },
+
     castSkillX(agent, targetX, targetY) {
-      if (this.phase !== 'combat' || agent.ultPoints < agent.ultMax || this.spike.activeInteractorId === agent.id) return;
+      if (this.phase !== 'combat' || this.spike.activeInteractorId === agent.id) return;
+      if (agent.agentId === 'hunter' && agent.sovaUltShots > 0) {
+        this.fireSovaBeam(agent, targetX, targetY);
+        return;
+      }
+      if (agent.ultPoints < agent.ultMax) return;
       const def = agent.agentDef.skillX;
       agent.ultPoints = 0;
 
@@ -3246,6 +3359,35 @@
           AUDIO.playSkill('overclock');
           this.spawnParticles(a.x, a.y, '#facc15', 30, 250);
         }
+      } else if (id === 'hunter') {
+        if (slot === 'Q') {
+          const wantDist = Math.min(GEOM.dist(a.x, a.y, tx, ty), 680);
+          const dx = Math.cos(ang), dy = Math.sin(ang);
+          const hit = GEOM.raycastWalls(a.x, a.y, dx, dy, Math.max(40, wantDist), M.walls);
+          const landD = Math.max(0, hit.dist - 8);
+          const px = GEOM.clamp(a.x + dx * landD, 60, M.width - 60);
+          const py = GEOM.clamp(a.y + dy * landD, 60, M.height - 60);
+          this.tracers.push({ x1: a.x + dx * 18, y1: a.y + dy * 18, x2: px, y2: py, color: '#38bdf8', life: 0.24, maxLife: 0.24, width: 3.4 });
+          this.sonarWaves.push({ x: px, y: py, radius: 10, maxRadius: d.radius, speed: 920, team: a.team, revealDur: d.revealDur, isUlt: false, hitIds: new Set() });
+          this.spawnParticles(px, py, '#38bdf8', 22, 200);
+          AUDIO.playSkill('sonar');
+          if (__TP.MP && __TP.MP.onTracer) __TP.MP.onTracer(a.x + dx * 18, a.y + dy * 18, px, py, '#38bdf8', 3.4);
+          if (!(__TP.MP && __TP.MP.role === 'guest')) {
+            this.agents.forEach((e) => {
+              if (!e.alive || e.team === a.team) return;
+              if (GEOM.dist(px, py, e.x, e.y) <= 95) {
+                e.revealedTimer = Math.max(e.revealedTimer, d.revealDur);
+                this.applyDamage(a, e, d.dmg || 24, false, e.x, e.y, '정찰 화살');
+              }
+            });
+          }
+        } else {
+          a.sovaUltShots = d.shots || 3;
+          a.sovaUltTimer = d.duration || 7.5;
+          a.sovaUltCd = 0;
+          this.spawnParticles(a.x, a.y, '#38bdf8', 28, 240);
+          this.fireSovaBeam(a, tx, ty);
+        }
       }
     },
 
@@ -3269,13 +3411,20 @@
     /* HARD GUARDED Weapon Fire: Absolutely impossible during Buy Phase */
     fireWeapon(shooter, isBurstAlt = false) {
       if (this.phase === 'buy') return false;
-      if (!shooter.alive || shooter.reloading || shooter.fireCooldown > 0) return false;
+      if (!shooter.alive) return false;
+      if (shooter.agentId === 'hunter' && shooter.sovaUltShots > 0) {
+        return this.fireSovaBeam(shooter, shooter.x + Math.cos(shooter.angle) * 600, shooter.y + Math.sin(shooter.angle) * 600);
+      }
+      if (shooter.reloading || shooter.fireCooldown > 0) return false;
       const w = this.getWeapon(shooter);
       if (w.mag <= 0) { this.startReload(shooter); return false; }
 
       const isAiBot = !shooter.isPlayer && !shooter.remote && !shooter.isHuman;
-      const aiSpreadAdd = isAiBot ? (this.aiSpreadAdd || 0) : 0;
-      const aiFireCdMult = isAiBot ? (this.aiFireCdMult || 1) : 1;
+      const aiCfg = isAiBot ? this.getBotAiCfg(shooter) : null;
+      const aiSpreadAdd = aiCfg ? aiCfg.spread : 0;
+      const aiFireCdMult = aiCfg ? aiCfg.fireCd : 1;
+      const aiRecoilMult = aiCfg ? aiCfg.recoilMult : 1;
+      const aiCritBonus = aiCfg ? aiCfg.critBonus : 0;
 
       const pellets = ((isBurstAlt && w.def.burstAlt) || w.def.burstFire) ? Math.min(3, w.mag) : 1;
       w.mag -= pellets;
@@ -3287,13 +3436,14 @@
       const walkBonus = shooter.walking ? 0.35 : 1.0;
       const flashPenalty = shooter.flashedTimer > 0 ? 0.24 : 0;
       const burstPenalty = pellets > 1 ? 0.08 : 0;
+      const moveSp = moveRatio * w.def.moveSpread * walkBonus * (isAiBot && aiRecoilMult < 1 ? Math.max(0.35, aiRecoilMult) : 1);
       const spread = GEOM.clamp(
-        w.def.baseSpread + moveRatio * w.def.moveSpread * walkBonus + shooter.recoil + flashPenalty + burstPenalty + aiSpreadAdd,
-        w.def.baseSpread,
+        w.def.baseSpread + moveSp + shooter.recoil * aiRecoilMult + flashPenalty + burstPenalty + aiSpreadAdd,
+        w.def.baseSpread * (isAiBot && aiCritBonus > 0 ? 0.65 : 1),
         w.def.maxSpread + flashPenalty + burstPenalty + aiSpreadAdd
       );
 
-      shooter.recoil = Math.min(w.def.maxSpread, shooter.recoil + w.def.recoilPerShot * pellets);
+      shooter.recoil = Math.min(w.def.maxSpread, shooter.recoil + w.def.recoilPerShot * pellets * aiRecoilMult);
 
       const player = this.getPlayer();
       const distToPlayer = player ? GEOM.dist(shooter.x, shooter.y, player.x, player.y) : 0;
@@ -3322,7 +3472,8 @@
             hitTarget = target;
             const perpDist = Math.abs((target.x - muzzleX) * (-dy) + (target.y - muzzleY) * dx);
             const lowAiCrit = (isAiBot && aiSpreadAdd >= 0.09) ? 0.0 : (isAiBot && aiSpreadAdd >= 0.03 ? 0.015 : 0.05);
-            isCrit = (perpDist < 6.5 && spread < 0.058) || (Math.random() < (spread < 0.028 ? 0.24 : lowAiCrit));
+            const critRate = (spread < 0.028 ? 0.24 : lowAiCrit) + aiCritBonus;
+            isCrit = (perpDist < (isAiBot && aiCritBonus > 0 ? 9.5 : 6.5) && spread < 0.058) || (Math.random() < critRate);
           }
         }
 
@@ -3641,6 +3792,11 @@
         if (a.skillQCd > 0) a.skillQCd = Math.max(0, a.skillQCd - dt);
         if (a.overclockTimer > 0) a.overclockTimer = Math.max(0, a.overclockTimer - dt);
         if (a.phoenixTimer > 0) a.phoenixTimer = Math.max(0, a.phoenixTimer - dt);
+        if (a.sovaUltCd > 0) a.sovaUltCd = Math.max(0, a.sovaUltCd - dt);
+        if (a.sovaUltTimer > 0) {
+          a.sovaUltTimer = Math.max(0, a.sovaUltTimer - dt);
+          if (a.sovaUltTimer <= 0) a.sovaUltShots = 0;
+        }
         if (a.revealedTimer > 0) a.revealedTimer = Math.max(0, a.revealedTimer - dt);
         if (a.flashedTimer > 0) a.flashedTimer = Math.max(0, a.flashedTimer - dt);
         if (a.slowedTimer > 0) a.slowedTimer = Math.max(0, a.slowedTimer - dt);
@@ -3896,6 +4052,7 @@
       }
       if (this.spike.activeInteractorId === bot.id) { bot.vx = 0; bot.vy = 0; return; }
 
+      const aiCfg = this.getBotAiCfg(bot);
       // Strictly skip all enemy combat detection/firing during Buy Phase
       let bestEnemy = null, bestDist = Infinity;
       if (this.phase === 'combat') {
@@ -3903,13 +4060,13 @@
           const other = this.agents[i];
           if (!other.alive || other.team === bot.team) continue;
           const d = GEOM.dist(bot.x, bot.y, other.x, other.y);
-          const aiDetect = GAME.aiDetectRange || 880;
+          const aiDetect = aiCfg.detect || 880;
           if (d < aiDetect && GEOM.hasLineOfSight(bot.x, bot.y, other.x, other.y, this.map.walls, this.smokes)) {
             if (d < bestDist) { bestDist = d; bestEnemy = other; }
           }
         }
 
-        const skillChance = GAME.aiSkillChance == null ? 1 : GAME.aiSkillChance;
+        const skillChance = aiCfg.skill;
         if (bot.skillQCd <= 0 && Math.random() < skillChance) {
           if (bot.agentId === 'echo' && (bestEnemy || brain.heardPos || Math.random() < 0.008)) this.castSkillQ(bot, bot.x, bot.y);
           else if (bot.agentId === 'mist' && bestEnemy && bestDist > 280 && bestDist < 620 && Math.random() < 0.035) this.castSkillQ(bot, (bot.x + bestEnemy.x) / 2, (bot.y + bestEnemy.y) / 2);
@@ -3923,8 +4080,18 @@
           else if (bot.agentId === 'blaze' && bestEnemy && bestDist < 540 && Math.random() < 0.04) this.castSkillQ(bot, bestEnemy.x, bestEnemy.y);
           else if (bot.agentId === 'warden' && bestEnemy && bestDist < 520 && Math.random() < 0.04) this.castSkillQ(bot, bestEnemy.x, bestEnemy.y);
           else if (bot.agentId === 'valkyrie' && bestEnemy && bestDist < 320 && Math.random() < 0.04) this.castSkillQ(bot, bestEnemy.x, bestEnemy.y);
+          else if (bot.agentId === 'hunter' && (bestEnemy || brain.heardPos) && Math.random() < 0.045) {
+            const qt = bestEnemy || brain.heardPos;
+            this.castSkillQ(bot, qt.x, qt.y);
+          }
         }
-        if (bot.ultPoints >= bot.ultMax && bestEnemy && Math.random() < skillChance) this.castSkillX(bot, bestEnemy.x, bestEnemy.y);
+        if (bot.agentId === 'hunter' && (bot.ultPoints >= bot.ultMax || (bot.sovaUltShots > 0 && bot.sovaUltCd <= 0))) {
+          const revTarget = this.agents.find((e) => e.alive && e.team !== bot.team && e.revealedTimer > 0);
+          const ultTarget = bestEnemy || revTarget || brain.heardPos;
+          if (ultTarget && (bot.sovaUltShots > 0 || Math.random() < skillChance)) {
+            this.castSkillX(bot, ultTarget.x, ultTarget.y);
+          }
+        } else if (bot.ultPoints >= bot.ultMax && bestEnemy && Math.random() < skillChance) this.castSkillX(bot, bestEnemy.x, bestEnemy.y);
       }
 
       const urgentDefuse = (
@@ -3935,34 +4102,39 @@
         GEOM.dist(bot.x, bot.y, this.spike.x, this.spike.y) <= 150
       );
       if (bestEnemy && this.phase === 'combat' && !urgentDefuse) {
-        // 적 발견 시 팀원에게 위치 콜아웃 (1.2초 간격)
+        const isMasterAi = aiCfg.tier >= 5;
+        const isMidHighAi = aiCfg.tier >= 3;
+        // 적 발견 시 팀원에게 위치 콜아웃 (마스터+는 0.55초 간격 초고속 합류)
         brain._callCd = (brain._callCd || 0) - dt;
         if (brain._callCd <= 0 && this.broadcastTeamAlert) {
-          brain._callCd = 1.2;
-          this.broadcastTeamAlert(bot.team, bestEnemy.x, bestEnemy.y, 5.5);
+          brain._callCd = isMasterAi ? 0.55 : (isMidHighAi ? 0.9 : 1.3);
+          this.broadcastTeamAlert(bot.team, bestEnemy.x, bestEnemy.y, isMasterAi ? 7.5 : 5.5);
         }
-        const errMax = GAME.aiAimErr || 0;
+        const errMax = aiCfg.aimErr || 0;
         brain.aimErrTimer = (brain.aimErrTimer || 0) - dt;
         if (brain.aimErrTimer <= 0) {
           brain.aimErr = errMax > 0 ? (Math.random() * 2 - 1) * errMax : 0;
-          brain.aimErrTimer = 0.45 + Math.random() * 0.55;
+          brain.aimErrTimer = isMasterAi ? (0.22 + Math.random() * 0.22) : (0.42 + Math.random() * 0.48);
         }
-        const targetAng = Math.atan2(bestEnemy.y - bot.y, bestEnemy.x - bot.x) + (brain.aimErr || 0);
+        const leadT = isMasterAi ? Math.min(0.11, bestDist / 4200) : (isMidHighAi ? Math.min(0.06, bestDist / 6000) : 0);
+        const aimX = bestEnemy.x + (bestEnemy.vx || 0) * leadT;
+        const aimY = bestEnemy.y + (bestEnemy.vy || 0) * leadT;
+        const targetAng = Math.atan2(aimY - bot.y, aimX - bot.x) + (brain.aimErr || 0);
         const diff = GEOM.angleDiff(bot.angle, targetAng);
-        bot.angle += GEOM.clamp(diff, -8.5 * dt * (GAME.aiAimMult || 1), 8.5 * dt * (GAME.aiAimMult || 1));
+        bot.angle += GEOM.clamp(diff, -8.5 * dt * (aiCfg.aim || 1), 8.5 * dt * (aiCfg.aim || 1));
 
         if (brain.targetEnemyId !== bestEnemy.id) {
           brain.targetEnemyId = bestEnemy.id;
-          brain.reactionTimer = (0.24 + Math.random() * 0.16) * (GAME.aiReactMult || 1);
+          brain.reactionTimer = (isMasterAi ? (0.14 + Math.random() * 0.08) : (0.22 + Math.random() * 0.14)) * (aiCfg.react || 1);
         }
         brain.reactionTimer = Math.max(0, brain.reactionTimer - dt);
 
-        const strafeMult = GAME.aiStrafeMult == null ? 1 : GAME.aiStrafeMult;
+        const strafeMult = aiCfg.strafe == null ? 1 : aiCfg.strafe;
         brain.strafeTimer -= dt;
         if (brain.strafeTimer <= 0) {
-          const standStillProb = strafeMult < 0.6 ? 0.42 : 0.12;
+          const standStillProb = isMasterAi ? 0 : (strafeMult < 0.6 ? 0.42 : 0.12);
           brain.strafeDir = Math.random() < standStillProb ? 0 : (Math.random() < 0.5 ? -1 : 1);
-          brain.strafeTimer = 0.35 + Math.random() * 0.5;
+          brain.strafeTimer = isMasterAi ? (0.18 + Math.random() * 0.24) : (0.35 + Math.random() * 0.5);
         }
 
         const w = this.getWeapon(bot);
@@ -3973,7 +4145,8 @@
         bot.vy = Math.sin(perpAng) * brain.strafeDir * spd * 0.6 * strafeMult + Math.sin(targetAng) * adv * spd * 0.55 * Math.max(0.55, strafeMult);
         bot.walking = brain.strafeDir === 0 && adv === 0;
 
-        if (brain.reactionTimer <= 0 && Math.abs(diff) < 0.26) this.fireWeapon(bot, false);
+        const fireCone = isMasterAi ? 0.15 : 0.26;
+        if (brain.reactionTimer <= 0 && Math.abs(diff) < fireCone) this.fireWeapon(bot, false);
         return;
       }
 
@@ -4261,6 +4434,39 @@
         }
         if (hz.timer <= 0) this.hazards.splice(i, 1);
       }
+      for (let i = this.sovaBeams.length - 1; i >= 0; i--) {
+        const sb = this.sovaBeams[i];
+        if (!sb.fired) {
+          sb.charge -= dt;
+          if (sb.charge <= 0) {
+            sb.fired = true;
+            AUDIO.playSovaBeam('fire');
+            this.camera.shake = Math.max(this.camera.shake, 11);
+            if (!isGuestEf && this.phase === 'combat') {
+              const owner = this.agents.find((o) => o.id === sb.ownerId) || this.agents.find((o) => o.team === sb.team);
+              if (owner) {
+                const dx = Math.cos(sb.ang), dy = Math.sin(sb.ang);
+                const dmg = (DATA_AGENTS.hunter && DATA_AGENTS.hunter.skillX.dmg) || 80;
+                this.agents.forEach((e) => {
+                  if (!e.alive || e.team === sb.team) return;
+                  const rx = e.x - sb.x1, ry = e.y - sb.y1;
+                  const proj = rx * dx + ry * dy;
+                  if (proj < -e.radius || proj > sb.len + e.radius) return;
+                  const perp = Math.abs(rx * (-dy) + ry * dx);
+                  if (perp <= (sb.width * 0.5) + e.radius) {
+                    e.revealedTimer = Math.max(e.revealedTimer, 2.5);
+                    this.spawnParticles(e.x, e.y, '#38bdf8', 22, 260);
+                    this.applyDamage(owner, e, dmg, false, e.x, e.y, '사냥꾼의 분노');
+                  }
+                });
+              }
+            }
+          }
+        } else {
+          sb.life -= dt;
+          if (sb.life <= 0) this.sovaBeams.splice(i, 1);
+        }
+      }
       for (let i = this.gravFields.length - 1; i >= 0; i--) {
         const gf = this.gravFields[i];
         gf.timer -= dt;
@@ -4424,6 +4630,7 @@
       this.drawFogOfWar();
       this.drawRipples(viewer);
       this.drawSonarWaves();
+      this.drawSovaBeams();
       this.drawPings(viewer);
       this.drawAgents(viewer, true);
       this.drawFinisherWaves(false);
@@ -4950,6 +5157,75 @@
         ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
         ctx.strokeStyle = sw.isUlt ? `rgba(250, 204, 21, ${alpha})` : `rgba(16, 185, 129, ${alpha})`;
         ctx.lineWidth = sw.isUlt ? 6 : 3.5; ctx.stroke();
+        ctx.restore();
+      }
+    },
+
+    drawSovaBeams() {
+      if (!GAME.sovaBeams || !GAME.sovaBeams.length) return;
+      const now = performance.now() * 0.025;
+      for (let i = 0; i < GAME.sovaBeams.length; i++) {
+        const sb = GAME.sovaBeams[i];
+        ctx.save();
+        ctx.translate(sb.x1, sb.y1);
+        ctx.rotate(sb.ang);
+        if (!sb.fired) {
+          // Charge telegraph warning tunnel (visible to all players across walls)
+          const prog = 1 - Math.max(0, sb.charge) / sb.maxCharge;
+          const halfW = sb.width * 0.5;
+          ctx.fillStyle = `rgba(56, 189, 248, ${0.12 + prog * 0.22})`;
+          ctx.fillRect(0, -halfW, sb.len, sb.width);
+          ctx.strokeStyle = `rgba(125, 211, 252, ${0.55 + prog * 0.4})`;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([18, 12]);
+          ctx.lineDashOffset = -now * 16;
+          ctx.beginPath();
+          ctx.moveTo(0, -halfW); ctx.lineTo(sb.len, -halfW);
+          ctx.moveTo(0, halfW); ctx.lineTo(sb.len, halfW);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          // Converging inner focus laser
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.lineWidth = 2 + prog * 5;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(sb.len, 0); ctx.stroke();
+        } else {
+          // Massive wall-piercing Hunter's Fury energy beam blast
+          const fade = Math.max(0, sb.life / sb.maxLife);
+          const wOuter = (sb.width + 14) * (0.55 + 0.55 * fade);
+          const wMid = sb.width * 0.72 * fade;
+          const wCore = sb.width * 0.34 * fade;
+          ctx.globalAlpha = Math.min(1, fade * 1.25);
+          ctx.shadowColor = '#38bdf8';
+          ctx.shadowBlur = 24;
+          const g = ctx.createLinearGradient(0, -wOuter * 0.5, 0, wOuter * 0.5);
+          g.addColorStop(0, 'rgba(37, 99, 235, 0)');
+          g.addColorStop(0.22, 'rgba(56, 189, 248, 0.78)');
+          g.addColorStop(0.5, 'rgba(224, 242, 254, 0.98)');
+          g.addColorStop(0.78, 'rgba(56, 189, 248, 0.78)');
+          g.addColorStop(1, 'rgba(37, 99, 235, 0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, -wOuter * 0.5, sb.len, wOuter);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillRect(0, -wMid * 0.5, sb.len, wMid);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, -wCore * 0.5, sb.len, wCore);
+          // Electric arc lightning helix along the beam
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = '#bae6fd';
+          ctx.lineWidth = 2.4 * fade;
+          ctx.beginPath();
+          for (let x = 0; x <= sb.len; x += 65) {
+            const yOff = Math.sin(x * 0.045 - now * 2.2 + i) * (wMid * 0.65);
+            ctx[x === 0 ? 'moveTo' : 'lineTo'](x, yOff);
+          }
+          ctx.stroke();
+          // Muzzle shock rings
+          [32, 96, 180].forEach((rx) => {
+            ctx.strokeStyle = `rgba(186, 230, 253, ${fade * 0.85})`;
+            ctx.lineWidth = 2.5 * fade;
+            ctx.beginPath(); ctx.ellipse(rx, 0, 8, wOuter * 0.48, 0, 0, Math.PI * 2); ctx.stroke();
+          });
+        }
         ctx.restore();
       }
     },
@@ -6382,6 +6658,23 @@
       const p = GAME.getPlayer();
       if (!p || !p.alive) return;
       const isLocked = GAME.phase === 'buy';
+      if (!isLocked && p.agentId === 'hunter' && p.sovaUltShots > 0) {
+        const dx = Math.cos(p.angle), dy = Math.sin(p.angle);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([16, 10]);
+        ctx.beginPath();
+        ctx.moveTo(p.x + dx * 22, p.y + dy * 22);
+        ctx.lineTo(p.x + dx * 1800, p.y + dy * 1800);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.10)';
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.fillRect(22, -19, 1800, 38);
+        ctx.restore();
+      }
 
       if (INPUT.isMobileUI) {
         const w = GAME.getWeapon(p);
@@ -6563,15 +6856,20 @@
         } catch (err) { console.error(err); __TP.toast && __TP.toast('시작 오류: ' + err.message); }
       });
       document.getElementById('rematchBtn').addEventListener('click', () => {
+        if (__TP && __TP.isInPartyRoom && __TP.isInPartyRoom()) {
+          document.getElementById('backToLobbyBtn').click();
+          return;
+        }
         const mp = __TP && __TP.MP;
         if (mp && mp.role === 'guest') { __TP.toast && __TP.toast('방장이 다시 시작하거나 로비로 나가 새 매치를 시작해 주세요'); return; }
         GAME.startMatch(GAME.selectedAgentId);
       });
       document.getElementById('backToLobbyBtn').addEventListener('click', () => {
+        const inParty = !!(__TP && __TP.isInPartyRoom && __TP.isInPartyRoom());
         if (TPFX) TPFX.closeIntro();
         GAME.introActive = false;
         if (__TP && __TP.MP && __TP.MP.role) __TP.MP.stop();
-        if (__TP && __TP.leaveRoom) __TP.leaveRoom();
+        if (!inParty && __TP && __TP.leaveRoom) __TP.leaveRoom();
         this.hideMatchEnd();
         this.setBuyMenuVisible(false);
         this.setScoreboardVisible(false);
@@ -6581,6 +6879,7 @@
         document.getElementById('hudLayer').classList.add('hidden');
         document.getElementById('startScreen').classList.remove('hidden');
         GAME.state = 'menu';
+        if (inParty && __TP && __TP.returnToParty) __TP.returnToParty();
       });
 
       document.getElementById('openShopHudBtn').addEventListener('click', () => this.toggleBuyMenu());
@@ -6960,13 +7259,16 @@
       document.getElementById('mSkillQIcon').textContent = p.agentDef.skillQ.icon;
       document.getElementById('mSkillQCd').textContent = isQLocked ? '대기' : (p.skillQCd <= 0 ? '준비' : `${Math.ceil(p.skillQCd)}s`);
 
-      const ultReady = p.ultPoints >= p.ultMax && !isLocked;
+      const hunterFury = p.agentId === 'hunter' && p.sovaUltShots > 0 && !isLocked;
+      const ultReady = (p.ultPoints >= p.ultMax || hunterFury) && !isLocked;
       document.getElementById('hudSkillXIcon').textContent = p.agentDef.skillX.icon;
-      document.getElementById('hudSkillXName').textContent = p.agentDef.skillX.name;
-      document.getElementById('hudUltPips').innerHTML = Array.from({ length: p.ultMax }, (_, idx) =>
-        `<span class="w-2.5 h-1.5 rounded-sm ${idx < p.ultPoints ? (ultReady ? 'bg-amber-300 shadow' : 'bg-amber-500') : 'bg-slate-700'}"></span>`
-      ).join('');
-      document.getElementById('mSkillXCd').textContent = ultReady ? '준비!' : `${p.ultPoints}/${p.ultMax}`;
+      document.getElementById('hudSkillXName').textContent = hunterFury ? `빔 ${p.sovaUltShots}발 (${p.sovaUltTimer.toFixed(1)}s)` : p.agentDef.skillX.name;
+      document.getElementById('hudUltPips').innerHTML = hunterFury
+        ? Array.from({ length: 3 }, (_, idx) => `<span class="w-5 h-2 rounded-sm ${idx < p.sovaUltShots ? 'bg-cyan-300 shadow' : 'bg-slate-700'}"></span>`).join('')
+        : Array.from({ length: p.ultMax }, (_, idx) =>
+            `<span class="w-2.5 h-1.5 rounded-sm ${idx < p.ultPoints ? (ultReady ? 'bg-amber-300 shadow' : 'bg-amber-500') : 'bg-slate-700'}"></span>`
+          ).join('');
+      document.getElementById('mSkillXCd').textContent = hunterFury ? `⚡${p.sovaUltShots}발` : (ultReady ? '준비!' : `${p.ultPoints}/${p.ultMax}`);
 
       const hasSpike = GAME.spike.state === 'carried' && GAME.spike.carrierId === p.id;
       document.getElementById('hudSpikeSlot').classList.toggle('hidden', !hasSpike);
@@ -7101,6 +7403,16 @@
       const mvp = [...GAME.agents].sort((a, b) => (b.kills * 120 + b.damageDealt) - (a.kills * 120 + a.damageDealt))[0];
       document.getElementById('matchEndMvp').textContent = mvp ? `🏆 매치 MVP: ${mvp.name} (${mvp.agentDef.name}) · ${mvp.kills}킬 / 피해량 ${mvp.damageDealt}` : '';
       this.renderScoreboard(document.getElementById('matchEndTable'));
+      const inParty = !!(__TP && __TP.isInPartyRoom && __TP.isInPartyRoom());
+      const rmBtn = document.getElementById('rematchBtn');
+      const bkBtn = document.getElementById('backToLobbyBtn');
+      if (rmBtn) rmBtn.classList.toggle('hidden', inParty);
+      if (bkBtn) {
+        bkBtn.textContent = inParty ? '🏠 파티로 돌아가기' : '요원 선택으로';
+        bkBtn.className = inParty
+          ? 'tac-btn px-7 py-2.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-sky-500 text-slate-950 font-black text-sm cursor-pointer shadow-lg'
+          : 'tac-btn px-5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm cursor-pointer';
+      }
       if (__TP && __TP.REC && __TP.REC.hasReport && __TP.REC.hasReport() && (!__TP.MP || __TP.MP.role !== 'guest')) __TP.REC.upload(false, true);
     },
 
@@ -7236,15 +7548,25 @@
     const { GAME, UI, AUDIO } = __TP;
     const TIERS = ['브론즈', '실버', '골드', '플래티넘', '다이아몬드', '마스터', '그랜드마스터', '챔피언'];
     const TIER_COLS = ['#d9904f', '#c9d2de', '#ffd35a', '#45e6d4', '#7fb0ff', '#c866ff', '#ff4d5e', '#fff0a0'];
-    // 8티어 AI 난이도 곡선: 저티어도 에임만 순하게 유지하고 시야·반응·이동은 활발하게 조정 (존버/멍때림 방지)
-    const REACT = [2.1, 1.75, 1.4, 1.15, 0.95, 0.78, 0.62, 0.48];    // 봇 반응 지연
-    const AIM = [0.32, 0.42, 0.54, 0.68, 0.84, 1.02, 1.24, 1.45];    // 봇 조준 추적 속도
-    const AI_AIM_ERR = [0.21, 0.16, 0.11, 0.07, 0.038, 0.018, 0.006, 0]; // 봇 조준 흔들림 오차(rad)
-    const AI_SPREAD = [0.20, 0.15, 0.10, 0.06, 0.03, 0.014, 0.005, 0];   // 봇 추가 탄퍼짐
-    const AI_FIRE_CD = [1.85, 1.6, 1.38, 1.22, 1.1, 1.04, 1.0, 1.0]; // 봇 사격 간격 배율
-    const AI_DETECT = [680, 740, 800, 840, 880, 900, 920, 940];      // 봇 적 감지 거리
-    const AI_SKILL = [0.14, 0.22, 0.34, 0.50, 0.70, 0.86, 0.96, 1.0];// 봇 스킬 활용 빈도
-    const AI_STRAFE = [0.55, 0.64, 0.74, 0.82, 0.90, 0.96, 1.0, 1.06]; // 교전 중 회피 이동 배율
+    // 8티어 정밀 AI 난이도 곡선 (저티어→고티어 뚜렷한 단계적 상승 + 솔로/파티 동일한 적 난이도)
+    const REACT          = [1.70, 1.44, 1.18, 0.92, 0.72, 0.46, 0.34, 0.24];       // 봇 반응 지연
+    const AIM            = [0.42, 0.52, 0.65, 0.82, 1.02, 1.44, 1.76, 2.08];       // 봇 조준 추적 속도
+    const AI_AIM_ERR     = [0.160, 0.120, 0.082, 0.052, 0.028, 0.011, 0.006, 0.002]; // 봇 조준 오차(rad)
+    const AI_SPREAD      = [0.150, 0.110, 0.072, 0.044, 0.022, 0.008, 0.004, 0.001]; // 봇 추가 탄퍼짐
+    const AI_FIRE_CD     = [1.60, 1.40, 1.24, 1.12, 1.04, 0.97, 0.92, 0.87];       // 봇 사격 간격 배율
+    const AI_DETECT      = [725, 780, 830, 870, 905, 945, 975, 1005];              // 봇 적 감지 거리
+    const AI_SKILL       = [0.24, 0.34, 0.46, 0.62, 0.78, 0.92, 0.97, 1.0];        // 봇 스킬 활용 빈도
+    const AI_STRAFE      = [0.65, 0.73, 0.82, 0.90, 0.98, 1.08, 1.15, 1.22];       // 교전 중 회피 이동 배율
+    const AI_CRIT_BONUS  = [0, 0, 0, 0.04, 0.08, 0.12, 0.18, 0.25];                // 중~고티어 추가 헤드샷 확률
+    const AI_RECOIL_MULT = [1.0, 1.0, 0.95, 0.86, 0.76, 0.62, 0.48, 0.35];         // 중~고티어 반동 제어력
+    const makeAiProfile = (idx) => {
+      const k = Math.max(0, Math.min(7, Math.floor(+idx || 0)));
+      return {
+        tier: k, react: REACT[k], aim: AIM[k], aimErr: AI_AIM_ERR[k], spread: AI_SPREAD[k],
+        fireCd: AI_FIRE_CD[k], detect: AI_DETECT[k], skill: AI_SKILL[k], strafe: AI_STRAFE[k],
+        critBonus: AI_CRIT_BONUS[k] || 0, recoilMult: AI_RECOIL_MULT[k] == null ? 1 : AI_RECOIL_MULT[k]
+      };
+    };
     const DATA_WEAPONS = __TP.DATA_WEAPONS;
     const SKINS = [
       { id: 'default', name: '기본 도장', rar: '일반', cost: 0, color: null, w: 1.7, sfx: null, fin: '전술 충격파 + 레티클 버스트' },
@@ -7424,10 +7746,15 @@
     const syncShadow = () => { _shCoins = S.coins; _shRp = S.rp; _shBp = S.bpXp; };
     const bpTier = () => Math.min(BP_MAX_TIER, Math.floor((S.bpXp || 0) / BP_STEP));
     const canClaimBpTier = (r) => !!(r && (S.bpXp || 0) >= r.xp && (r.free || S.bpPremium) && !S.bpClaimed.includes(r.tier));
+    const isEverChampNow = () => !!(
+      tier() >= 7 ||
+      (S.tierClaimed || []).includes(7) ||
+      (TPFX && TPFX.profile && TPFX.profile.data && (TPFX.profile.data.everChamp || TPFX.profile.data.isBetaChamp))
+    );
     const isTierUnlocked = (idx) => {
       const tr = TIER_REWARDS[idx];
       if (!tr) return false;
-      if (tr.top3) return tier() >= 7;
+      if (tr.top3) return isEverChampNow();
       return tier() >= idx || (S.rp || 0) >= tr.rp;
     };
     const canClaimTierReward = (idx) => isTierUnlocked(idx) && !(S.tierClaimed || []).includes(idx);
@@ -7491,6 +7818,12 @@
       if (TPFX && TPFX.rank && TPFX.profile && TPFX.rank.isChamp(TPFX.profile.data.id)) return 7;
       return Math.min(6, Math.floor(S.rp / 100));
     };
+    const calcWinRate = (wins, matches) => {
+      const m = Math.max(0, Math.floor(+matches || 0));
+      const w = Math.max(0, Math.min(m, Math.floor(+wins || 0)));
+      const l = Math.max(0, m - w);
+      return { wins: w, losses: l, matches: m, pct: m > 0 ? ((w / m) * 100).toFixed(1) : '0.0' };
+    };
     const skinById = (id) => SKINS.find(x => x.id === id) || SKINS[0];
     const skinForWeapon = (weaponId) => {
       const reqId = (weaponId && S.weaponSkins && S.weaponSkins[weaponId]) || S.skin || 'default';
@@ -7533,7 +7866,7 @@
       return k.color;
     };
     const $ = (id) => document.getElementById(id);
-    GAME.aiReactMult = 1; GAME.aiAimMult = 1; GAME.aiAimErr = 0; GAME.aiSpreadAdd = 0; GAME.aiFireCdMult = 1; GAME.aiDetectRange = 880; GAME.aiSkillChance = 1; GAME.aiStrafeMult = 1; GAME.matchMode = 'normal';
+    GAME.aiReactMult = 1; GAME.aiAimMult = 1; GAME.aiAimErr = 0; GAME.aiSpreadAdd = 0; GAME.aiFireCdMult = 1; GAME.aiDetectRange = 880; GAME.aiSkillChance = 1; GAME.aiStrafeMult = 1; GAME.aiCritBonus = 0; GAME.aiRecoilMult = 1; GAME.aiTier = 0; GAME.matchMode = 'normal';
     GAME.getWeaponSkin = (weaponId) => skinForWeapon(weaponId);
     GAME.getSkinColor = (weaponId) => {
       const wid = weaponId || (GAME.getPlayer() && GAME.getWeapon(GAME.getPlayer()) && GAME.getWeapon(GAME.getPlayer()).id);
@@ -7589,21 +7922,44 @@
           : `달성 ${aDone}/${ACHIEVEMENTS.length} · 코인 · 배너 · 칭호`;
         achSub.style.color = aUnclaimed > 0 ? '#fde047' : '';
       }
+      const wr = calcWinRate(S.wins, S.matches);
+      const lb = __TP.LB;
+      const rankTxt = (lb && lb.myRank > 0) ? (`#${lb.myRank}위`) : '#-위';
+      const rankSub = $('navRankSub');
+      if (rankSub) rankSub.textContent = `${rankTxt} · 승률 ${wr.pct}% (${wr.wins}승 ${wr.losses}패)`;
+      const lRank = $('lobbyRankVal'); if (lRank) lRank.textContent = (lb && lb.myRank > 0) ? (lb.total > 0 ? `#${lb.myRank}위 / ${lb.total}명` : `#${lb.myRank}위`) : '순위 집계 중';
+      const lWr = $('lobbyWinRateVal'); if (lWr) lWr.textContent = `${wr.pct}%`;
+      const lRec = $('lobbyRecordVal'); if (lRec) lRec.textContent = `${wr.wins}승 ${wr.losses}패 · 총 ${wr.matches}판`;
       const qAiBtn = $('quickAiNormalBtn');
       if (qAiBtn) qAiBtn.classList.toggle('hidden', S.mode === 'ranked');
     }
-    function applyAiDifficulty(modeOverride) {
+    function applyAiDifficulty(modeOverride, tierOverride) {
       const mode = modeOverride || S.mode || 'normal';
-      const ranked = mode === 'ranked', t = tier();
-      const eff = ranked ? t : Math.min(t, 2);
-      GAME.aiReactMult = REACT[eff];
-      GAME.aiAimMult = AIM[eff];
-      GAME.aiAimErr = AI_AIM_ERR[eff];
-      GAME.aiSpreadAdd = AI_SPREAD[eff];
-      GAME.aiFireCdMult = AI_FIRE_CD[eff];
-      GAME.aiDetectRange = AI_DETECT[eff];
-      GAME.aiSkillChance = AI_SKILL[eff];
-      GAME.aiStrafeMult = AI_STRAFE[eff];
+      const ranked = mode === 'ranked';
+      const baseT = (tierOverride != null && Number.isFinite(+tierOverride))
+        ? Math.max(0, Math.min(7, Math.round(+tierOverride)))
+        : tier();
+      const effEnemy = ranked ? baseT : Math.min(baseT, 2);
+      // 핵심 버그 수정: 솔로 경쟁전에서 아군 AI 2명이 고티어 에임봇으로 캐리해 버려 고티어가 쉬워지던 문제 해결!
+      // 적 AI는 현재 티어 실력을 100% 발휘하고, 아군 AI는 고티어에서 1~2단계 낮춰 본인 실력으로 캐리해야 승급하도록 조정
+      const effAlly = ranked
+        ? (effEnemy >= 5 ? effEnemy - 2 : effEnemy >= 3 ? effEnemy - 1 : effEnemy)
+        : effEnemy;
+      const eCfg = makeAiProfile(effEnemy);
+      const aCfg = makeAiProfile(effAlly);
+      GAME.aiEnemyCfg = eCfg;
+      GAME.aiAllyCfg = aCfg;
+      GAME.aiTier = eCfg.tier;
+      GAME.aiReactMult = eCfg.react;
+      GAME.aiAimMult = eCfg.aim;
+      GAME.aiAimErr = eCfg.aimErr;
+      GAME.aiSpreadAdd = eCfg.spread;
+      GAME.aiFireCdMult = eCfg.fireCd;
+      GAME.aiDetectRange = eCfg.detect;
+      GAME.aiSkillChance = eCfg.skill;
+      GAME.aiStrafeMult = eCfg.strafe;
+      GAME.aiCritBonus = eCfg.critBonus;
+      GAME.aiRecoilMult = eCfg.recoilMult;
       GAME.matchMode = mode;
     }
     $('modeNormalBtn').addEventListener('click', () => { S.mode = 'normal'; save(); refresh(); });
@@ -7635,9 +7991,16 @@
         S.mode = 'normal'; save(); refresh();
         __TP.toast && __TP.toast('🏆 경쟁전 제한(소프트밴)으로 일반전으로 시작합니다');
       }
-      applyAiDifficulty(S.mode);
+      const ptOv = GAME._partyTierOverride;
+      GAME._partyTierOverride = null;
+      applyAiDifficulty(S.mode, ptOv);
       GAME._rewarded = false;
-      return _sm.apply(GAME, arguments);
+      const res = _sm.apply(GAME, arguments);
+      if (GAME.matchMode === 'ranked' && !GAME.isTutorial) {
+        const tNm = TIERS[GAME.aiTier] || '브론즈';
+        UI.addChatMessage('시스템', `⚔ 경쟁전 [${tNm}] 티어 난이도 적용 (적 AI: ${tNm})`, 'system');
+      }
+      return res;
     };
 
     /* 매치 종료 보상 (코인 + RP + 배틀패스 XP + 정상 종료 처리) */
@@ -7674,19 +8037,37 @@
         const scDiff = mySc - opSc;
         let deltaRp = 0;
         let detail = '';
-        if (victory) {
-          const baseRp = 35;
-          const killRp = Math.min(35, Math.round(kills * 2.5));
-          const dmgRp = Math.min(18, Math.floor(dmg / 150) * 3);
-          const mvpRp = isMvp ? 18 : 0;
-          const domRp = scDiff >= 4 ? 14 : scDiff >= 3 ? 9 : scDiff >= 2 ? 4 : 0;
-          const stkRp = S.achStats.winStreak >= 2 ? Math.min(20, (S.achStats.winStreak - 1) * 6) : 0;
-          deltaRp = Math.min(130, baseRp + killRp + dmgRp + mvpRp + domRp + stkRp);
+        if (before >= 5) {
+          const isGmPlus = before >= 6;
+          if (victory) {
+            const baseRp = isGmPlus ? 10 : 13;
+            const killRp = Math.min(isGmPlus ? 6 : 8, Math.floor(kills / 2.2));
+            const dmgRp = Math.min(isGmPlus ? 3 : 4, Math.floor(dmg / 400));
+            const mvpRp = isMvp ? (isGmPlus ? 3 : 4) : 0;
+            const domRp = scDiff >= 4 ? 3 : scDiff >= 3 ? 2 : 0;
+            const stkRp = S.achStats.winStreak >= 3 ? Math.min(3, S.achStats.winStreak - 2) : 0;
+            deltaRp = Math.min(isGmPlus ? 22 : 28, baseRp + killRp + dmgRp + mvpRp + domRp + stkRp);
+            const perfRp = deltaRp - baseRp;
+            detail = ` (${isGmPlus ? '그마+ 구간' : '마스터 구간'} · 기본 +${baseRp}${perfRp > 0 ? ' · 활약 +' + perfRp : ''})`;
+          } else {
+            const baseLoss = isGmPlus ? -30 : -24;
+            const perfSave = (isMvp ? 4 : 0) + Math.min(3, Math.floor(kills / 5));
+            deltaRp = Math.min(isGmPlus ? -22 : -17, baseLoss + perfSave);
+            detail = ` (${isGmPlus ? '그마+ 구간' : '마스터 구간'} 감점)`;
+          }
+        } else if (victory) {
+          const baseRp = 24;
+          const killRp = Math.min(18, Math.round(kills * 1.4));
+          const dmgRp = Math.min(10, Math.floor(dmg / 220) * 2);
+          const mvpRp = isMvp ? 10 : 0;
+          const domRp = scDiff >= 4 ? 8 : scDiff >= 3 ? 5 : scDiff >= 2 ? 2 : 0;
+          const stkRp = S.achStats.winStreak >= 2 ? Math.min(12, (S.achStats.winStreak - 1) * 4) : 0;
+          deltaRp = Math.min(68, baseRp + killRp + dmgRp + mvpRp + domRp + stkRp);
           const perfRp = deltaRp - baseRp;
           detail = perfRp > 0 ? ` (기본 +${baseRp} · 활약 보너스 +${perfRp})` : '';
         } else {
-          const perfSave = (isMvp ? 7 : 0) + Math.min(6, Math.floor(kills / 3) * 2) + (dmg >= 700 ? 3 : 0);
-          deltaRp = Math.min(-3, -16 + perfSave);
+          const perfSave = (isMvp ? 6 : 0) + Math.min(5, Math.floor(kills / 3) * 2) + (dmg >= 700 ? 2 : 0);
+          deltaRp = Math.min(-6, -18 + perfSave);
           detail = perfSave > 0 ? ' (활약 감점 완화)' : '';
         }
         S.rp = Math.max(0, S.rp + deltaRp);
@@ -7696,8 +8077,14 @@
       }
       S.coins += coins; S.matches++; if (victory) S.wins++; syncShadow(); save(); refresh(); checkAchNotify();
       let el = $('matchEndReward');
-      if (!el) { el = document.createElement('div'); el.id = 'matchEndReward'; el.className = 'mb-3 text-sm font-black text-amber-300'; $('matchEndMvp').after(el); }
+      if (!el) { el = document.createElement('div'); el.id = 'matchEndReward'; el.className = 'mb-1.5 text-sm font-black text-amber-300'; $('matchEndMvp').after(el); }
       el.textContent = `보상 ¤ +${coins} · 🎖 +${bpGain} BP${newBpT > prevBpT ? ` (배틀패스 T${newBpT} 달성!)` : ''}${isMvp ? ' · MVP' : ''}${rpTxt}`;
+      let stEl = $('matchEndStats');
+      if (!stEl) { stEl = document.createElement('div'); stEl.id = 'matchEndStats'; stEl.className = 'mb-3 text-xs font-bold text-cyan-200'; el.after(stEl); }
+      const wrEnd = calcWinRate(S.wins, S.matches);
+      const lbNow = __TP.LB;
+      const rkStr = (lbNow && lbNow.myRank > 0) ? ` · 현재 순위 #${lbNow.myRank}위` : '';
+      stEl.textContent = `📊 내 누적 전적: 승률 ${wrEnd.pct}% (${wrEnd.wins}승 ${wrEnd.losses}패 · 총 ${wrEnd.matches}판)${rkStr}`;
     };
 
     /* 스킨 적용: 예광탄 색/굵기 + 총성 변조음 (플레이어만) */
@@ -8585,7 +8972,7 @@
       save(); refresh();
       return { ok: true, bought: !own, msg: (!own ? ('💥 "' + f.name + '" 피니셔를 구매하고 장착했습니다!') : ('💥 "' + f.name + '" 피니셔를 장착했습니다!')) };
     }
-    __TP.META = { get: () => S, applyAiDifficulty, TIERS, TIER_COLS, TIER_REWARDS, isTierUnlocked, canClaimTierReward, claimTierReward, ACHIEVEMENTS, getAchProgress, canClaimAch, claimAchievement, addAchStat, hasAchBanner, hasAchTitle, SKINS, FINISHERS, buyOrEquipFinisher, BP_REWARDS, BP_CHALLENGES, BP_STEP, BP_MAX_TIER, BP_PREMIUM_COST, BP_SKIP_COST, bpTier, canClaimBpTier, hasBpBanner, hasBpTitle, claimBpTier, upgradeBpPremium, skipBpTiers, getChallengeProgress, claimChallenge, claimTutorialReward, applyLeaverPenalty, drawWeaponSvg: drawWeaponGraphic, skinById, skinBarBg, refresh, tier, skinForWeapon, setWeaponSkin, openArmory,
+    __TP.META = { get: () => S, calcWinRate, applyAiDifficulty, TIERS, TIER_COLS, TIER_REWARDS, isTierUnlocked, canClaimTierReward, claimTierReward, ACHIEVEMENTS, getAchProgress, canClaimAch, claimAchievement, addAchStat, hasAchBanner, hasAchTitle, SKINS, FINISHERS, buyOrEquipFinisher, BP_REWARDS, BP_CHALLENGES, BP_STEP, BP_MAX_TIER, BP_PREMIUM_COST, BP_SKIP_COST, bpTier, canClaimBpTier, hasBpBanner, hasBpTitle, claimBpTier, upgradeBpPremium, skipBpTiers, getChallengeProgress, claimChallenge, claimTutorialReward, applyLeaverPenalty, drawWeaponSvg: drawWeaponGraphic, skinById, skinBarBg, refresh, tier, skinForWeapon, setWeaponSkin, openArmory,
       checkIntegrity: () => {
         if (typeof S.coins !== 'number' || typeof S.rp !== 'number' || !Number.isFinite(S.coins) || !Number.isFinite(S.rp)) return '재화 수치 변조';
         if (S.coins - _shCoins > 2600 || S.rp - _shRp > 200 || (S.bpXp || 0) - _shBp > 800) return '재화/티어 메모리 변조';
@@ -8723,7 +9110,7 @@
 @media (min-width:640px){.mdl .sm\\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.mdl .sm\\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-height:480px){.mwrap{padding:6px}.mwrap>.mdl{padding:12px;border-radius:16px}.mdl h2{font-size:16px}.mdl .abtn{min-height:32px}.mdl .menubtn{min-height:42px;padding:.45rem .9rem}.tpToast{padding:8px 14px;font-size:13px}}`;
     document.head.appendChild(st2);
-    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.26)';
+    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.30)';
     document.querySelectorAll('#startScreen div').forEach((d) => { if (d.children.length === 0 && /STAGE 3/.test(d.textContent)) d.textContent = 'STAGE 5-2 · REAL MULTIPLAYER · 가로 전용'; });
 
     function toast(t) {
@@ -9676,10 +10063,10 @@
         }
       }
 
-      // OWNER 칭호 무단 위조 시도 확인 (현재 계정 프로필이 동기화된 상태에서만 검사)
+      // OWNER 칭호·프로필카드 무단 위조 시도 확인 (현재 계정 프로필이 동기화된 상태에서만 검사)
       const curUid = me ? me.uid : (lme ? 'local_' + lme : 'guest');
-      if (TPFX && TPFX.profile && TPFX.profile.data && TPFX.profile.data.id === curUid && TPFX.profile.data.title === 'owner') {
-        triggerAutoPermBan('OWNER 권한/칭호 위조'); return;
+      if (TPFX && TPFX.profile && TPFX.profile.data && TPFX.profile.data.id === curUid && (TPFX.profile.data.title === 'owner' || TPFX.profile.data.banner === 'owner')) {
+        triggerAutoPermBan('OWNER 권한/칭호·프로필카드 위조'); return;
       }
     }, 1500);
 
@@ -9717,6 +10104,8 @@
       (d && (d.betaTester === true || (Array.isArray(d.owned) && d.owned.includes('beta_pulse')))) ||
       (nm && BETA_IDS.includes(String(nm).toLowerCase()))
     );
+    const isBetaChampUser = (d) => !!(d && d.betaChampion === true);
+    const isEverChampUser = (d) => !!(d && (d.everChampion === true || d.betaChampion === true || (Array.isArray(d.tierClaimed) && d.tierClaimed.includes(7))));
     function ensureBetaOwned(d, nm) {
       if (!isBetaUser(d, nm)) return;
       const cur = M.get();
@@ -9735,15 +10124,16 @@
             isOwner: isOw,
             isGM: d.isGM === true,
             isPartner: d.isPartner === true,
+            isBetaChamp: d.betaChampion === true,
             chatMuted: !isOw && !!(psb.active && psb.chat)
           };
         }
         const rawKey = String(uid).startsWith('local_') ? String(uid).slice(6) : String(uid);
         const d = lu()[rawKey];
-        if (!d) return { isOwner: false, isGM: false, isPartner: false, chatMuted: false };
+        if (!d) return { isOwner: false, isGM: false, isPartner: false, isBetaChamp: false, chatMuted: false };
         const isOw = isAdminDoc(d, rawKey);
         const psb = isOw ? EMPTY_SB : getSoftBanState(d, rawKey);
-        return { isOwner: isOw, isGM: d.isGM === true, isPartner: d.isPartner === true, chatMuted: !isOw && !!(psb.active && psb.chat) };
+        return { isOwner: isOw, isGM: d.isGM === true, isPartner: d.isPartner === true, isBetaChamp: d.betaChampion === true, chatMuted: !isOw && !!(psb.active && psb.chat) };
       } catch (e) { return { isOwner: false, isGM: false, isPartner: false }; }
     };
     __TP.getAccount = () => {
@@ -9753,45 +10143,104 @@
         name: nm,
         isCloud: !!(me && db),
         isBeta: isBetaUser(myDoc, me || lme ? nm : ''),
+        isBetaChamp: isBetaChampUser(myDoc),
+        isEverChamp: isEverChampUser(myDoc),
         isOwner: isAdminNow(),
         isGM: isGMNow(),
         isPartner: isPartnerNow()
       };
     };
+    __TP.grantMyBetaChamp = () => {
+      if (isBannedSession) return;
+      if (myDoc && myDoc.betaChampion === true && myDoc.everChampion === true) return;
+      if (myDoc) { myDoc.betaChampion = true; myDoc.everChampion = true; }
+      if (lme) { const u = lu(); if (u[lme]) { u[lme].betaChampion = true; u[lme].everChampion = true; lsave(u); } return; }
+      if (me && db) db.collection('users').doc(me.uid).update({ betaChampion: true, everChampion: true }).catch(() => {});
+    };
     __TP.saveFx = (fxData) => {
       if (isBannedSession) return;
       const safeFx = Object.assign({}, fxData || {});
+      const curIsChamp = !!(TPFX && TPFX.rank && TPFX.profile && TPFX.rank.isChamp(TPFX.profile.data.id));
       if (!isAdminNow() && safeFx.title === 'owner') safeFx.title = 'rookie';
       if (!isStaffNow() && safeFx.title === 'gm_staff') safeFx.title = 'rookie';
       if (!isPartnerNow() && !isAdminNow() && safeFx.title === 'partner') safeFx.title = 'rookie';
+      if (!isAdminNow() && !isBetaChampUser(myDoc) && !curIsChamp && safeFx.title === 'beta_champ') safeFx.title = 'rookie';
+      if (!isAdminNow() && safeFx.banner === 'owner') safeFx.banner = 'basic';
+      if (!isStaffNow() && safeFx.banner === 'gm_staff') safeFx.banner = 'basic';
       if (lme) { const u = lu(); if (u[lme]) { u[lme].fx = safeFx; lsave(u); } return; }
       if (!me || !db) return; clearTimeout(fxSyncT);
       const targetUid = me.uid;
       fxSyncT = setTimeout(() => { if (me && me.uid === targetUid && !isBannedSession) db.collection('users').doc(targetUid).update({ fx: safeFx }).catch(() => {}); }, 900);
     };
+    __TP.LB = { list: [], myRank: 0, total: 0, updatedAt: 0 };
     __TP.refreshLeaderboard = async () => {
       const FX = TPFX; if (!FX) return;
-      const acct = __TP.getAccount(), myRp = M.get().rp || 0;
+      const acct = __TP.getAccount(), ms = M.get(), myRp = ms.rp || 0, myWins = ms.wins || 0, myMatches = ms.matches || 0;
       const list = [];
+      let totalUsers = 0;
+      let myRankExact = 0;
       if (me && db) {
         try {
-          const snap = await db.collection('users').orderBy('rp', 'desc').limit(10).get();
+          const snap = await withTimeout(db.collection('users').orderBy('rp', 'desc').limit(100).get(), 8000);
           snap.forEach((doc) => {
             const d = doc.data();
             if (!d || getBanState(d).active) return;
-            list.push({ id: doc.id, name: d.name || 'PLAYER', score: (d.rp || 0) * 10 });
+            const rp = Math.max(0, Math.floor(+d.rp || 0));
+            const wins = Math.max(0, Math.floor(+d.wins || 0));
+            const matches = Math.max(wins, Math.floor(+d.matches || 0));
+            list.push({ id: doc.id, name: d.name || 'PLAYER', rp, score: rp * 10, wins, matches });
           });
+          totalUsers = list.length;
         } catch (e) {}
       } else if (!ENABLED) {
         Object.entries(lu()).forEach(([id, d]) => {
-          if (d && !getBanState(d).active) list.push({ id: 'local_' + id, name: d.name || id, score: (d.rp || 0) * 10 });
+          if (d && !getBanState(d).active) {
+            const rp = Math.max(0, Math.floor(+d.rp || 0));
+            const wins = Math.max(0, Math.floor(+d.wins || 0));
+            const matches = Math.max(wins, Math.floor(+d.matches || 0));
+            list.push({ id: 'local_' + id, name: d.name || id, rp, score: rp * 10, wins, matches });
+          }
         });
+        totalUsers = list.length;
       }
       const meIdx = list.findIndex((x) => x.id === acct.uid);
-      if (meIdx >= 0) list[meIdx] = { id: acct.uid, name: acct.name, score: myRp * 10 };
-      else list.push({ id: acct.uid, name: acct.name, score: myRp * 10 });
+      const myEntry = { id: acct.uid, name: acct.name, rp: myRp, score: myRp * 10, wins: myWins, matches: Math.max(myWins, myMatches) };
+      if (meIdx >= 0) {
+        list[meIdx] = myEntry;
+      } else {
+        // 상위 100위 밖일 경우 rp > myRp 인 유저 수로 정확한 순위 산출
+        if (me && db && list.length >= 100) {
+          try {
+            const higher = await withTimeout(db.collection('users').where('rp', '>', myRp).limit(500).get(), 6000);
+            let above = 0;
+            higher.forEach((doc) => { const d = doc.data(); if (d && !getBanState(d).active) above++; });
+            myRankExact = above + 1;
+          } catch (e) {}
+        }
+        list.push(myEntry);
+        totalUsers = Math.max(totalUsers, list.length);
+      }
+      list.sort((a, b) => (b.rp - a.rp) || (b.wins - a.wins));
+      if (!myRankExact) {
+        const idxNow = list.findIndex((x) => x.id === acct.uid);
+        myRankExact = idxNow >= 0 ? idxNow + 1 : 0;
+      }
       FX.rank.set(list);
+      __TP.LB = { list, myRank: myRankExact, total: Math.max(totalUsers, myRankExact), updatedAt: Date.now() };
+      if (FX.rank.isChamp(acct.uid) && FX.profile && FX.profile.data) {
+        if (!FX.profile.data.everChamp || !FX.profile.data.isBetaChamp) {
+          FX.profile.data.everChamp = true;
+          FX.profile.data.isBetaChamp = true;
+          FX.profile.save(true);
+          if (__TP.grantMyBetaChamp) __TP.grantMyBetaChamp();
+        }
+      }
       M.refresh();
+      const stEnd = $('matchEndStats');
+      if (stEnd && GM.state === 'matchEnd') {
+        const wrNow = M.calcWinRate(ms.wins, ms.matches);
+        stEnd.textContent = `📊 내 누적 전적: 승률 ${wrNow.pct}% (${wrNow.wins}승 ${wrNow.losses}패 · 총 ${wrNow.matches}판)` + (myRankExact > 0 ? ` · 현재 순위 #${myRankExact}위` : '');
+      }
     };
     __TP.onSave = (S) => {
       if (isBannedSession) return;
@@ -10301,7 +10750,14 @@
       const adm = isAdminNow(), gm = isGMNow();
       const mySb = getMySoftBan(), myWarns = Number((myDoc && myDoc.warnCount) || 0);
       const penTag = mySb.active ? ' <span class="px-2 rounded-full bg-violet-600 text-xs">소프트밴</span>' : (myWarns > 0 ? ' <span class="px-2 rounded-full bg-amber-600 text-xs">경고 ' + myWarns + '회</span>' : '');
+      const stA = M.get(), wrA = M.calcWinRate(stA.wins, stA.matches), lbA = __TP.LB || {};
+      const myTA = M.tier(), rkTxtA = lbA.myRank > 0 ? ('#' + lbA.myRank + '위') : '#-위';
       const m = modal(head((adm ? '👑 ' : gm ? '🛡 ' : '👤 ') + esc(who)) +
+        '<div class="box mb-2 text-xs flex items-center justify-between gap-2" style="border-color:rgba(56,189,248,.35)">' +
+          '<div><span class="font-black" style="color:' + (M.TIER_COLS[myTA] || '#fff') + '">' + esc(M.TIERS[myTA] || '브론즈') + ' ' + (stA.rp || 0) + 'RP</span> · <b class="text-amber-300">' + rkTxtA + '</b></div>' +
+          '<div class="font-black text-emerald-300">승률 ' + wrA.pct + '% <span class="text-slate-400 font-bold">(' + wrA.wins + '승 ' + wrA.losses + '패)</span></div>' +
+        '</div>' +
+        '<button class="menubtn" data-g="lb" style="border-color:rgba(250,204,21,.45)">🏆 실시간 순위표 · 내 전적</button>' +
         (me ? '<button class="menubtn" data-g="fr">👥 친구' + (pend ? ' <span class="px-2 rounded-full bg-rose-500 text-xs">' + pend + '</span>' : '') + '</button><button class="menubtn" data-g="rm">🏠 방 · 매칭</button>' : '') +
         (adm ? '<button class="menubtn" data-g="ad" style="border-color:#fb7185">🛠 관리자 패널' + (openInqCount ? ' <span class="px-2 rounded-full bg-rose-500 text-xs">문의 ' + openInqCount + '</span>' : '') + '</button>'
          : gm ? '<button class="menubtn" data-g="ad" style="border-color:#38bdf8">🛡 GM 매니저 패널' + (openInqCount ? ' <span class="px-2 rounded-full bg-rose-500 text-xs">문의 ' + openInqCount + '</span>' : '') + '</button>'
@@ -10328,7 +10784,7 @@
           afSet(!AF); drawAf(); return;
         }
         m.close();
-        if (k === 'fr') friendsModal(); else if (k === 'rm') roomModal(); else if (k === 'ad') adminModal('users'); else if (k === 'iq') inquiryModal(); else if (k === 'pen') myPenaltyStatusModal(); else if (k === 'rec') recoveryEmailModal(); else if (k === 'pw') pwModal(); else if (k === 'out') (me ? auth.signOut() : localLogout());
+        if (k === 'lb') leaderboardModal(); else if (k === 'fr') friendsModal(); else if (k === 'rm') roomModal(); else if (k === 'ad') adminModal('users'); else if (k === 'iq') inquiryModal(); else if (k === 'pen') myPenaltyStatusModal(); else if (k === 'rec') recoveryEmailModal(); else if (k === 'pw') pwModal(); else if (k === 'out') (me ? auth.signOut() : localLogout());
       });
     }
     function recoveryEmailModal() {
@@ -11350,6 +11806,7 @@
       const curTierIdx = isCh ? 7 : Math.min(6, Math.floor(rpNow / 100));
       const tierName = M.TIERS[curTierIdx];
       const hasBeta = isBetaUser(d, d.name);
+      const hasBetaChamp = isBetaChampUser(d);
       const isTargetGM = d.isGM === true;
       const isTargetPartner = d.isPartner === true;
       const bs = getBanState(d);
@@ -11475,7 +11932,7 @@
           softBanBoxHtml +
           warnBoxHtml +
           '<div class="box"><div class="font-black text-white mb-1">④ 티어 조정</div><select id="mTier" class="inp">' + M.TIERS.map((t, i) => '<option value="' + i + '"' + (i === curTierIdx ? ' selected' : '') + '>' + t + '</option>').join('') + '</select><button data-a="tier" type="button" class="abtn bg-cyan-600">적용</button></div>' +
-          '<div class="box" style="border-color:rgba(0,255,184,.45)"><div class="font-black mb-1" style="color:#00ffb8">⑤ 🧪 베타 세트 (' + (hasBeta ? '지급됨' : '미지급') + ')</div><div class="text-[11px] text-slate-300 mb-2">전용 카드·스킨·칭호 일괄 지급/회수</div><button data-a="betaGive" type="button" class="abtn" style="background:#059669">🧪 지급</button> <button data-a="betaTake" type="button" class="abtn bg-rose-600">회수</button></div>' +
+          '<div class="box" style="border-color:rgba(0,255,184,.45)"><div class="font-black mb-1" style="color:#00ffb8">⑤ 🧪 베타 세트 (' + (hasBeta ? '지급됨' : '미지급') + ') · 👑 베타챔피언 (' + (hasBetaChamp ? '보유' : '미보유') + ')</div><div class="text-[11px] text-slate-300 mb-2">베타 전용 세트 및 <b>👑 BETA 챔피언</b> 칭호 지급/회수</div><div class="flex flex-wrap gap-1"><button data-a="betaGive" type="button" class="abtn" style="background:#059669">🧪 베타세트</button> <button data-a="betaTake" type="button" class="abtn bg-rose-600">세트회수</button> <button data-a="betaChampGive" type="button" class="abtn" style="background:linear-gradient(90deg,#059669,#d97706)">👑 베타챔피언 지급</button> <button data-a="betaChampTake" type="button" class="abtn bg-slate-700">회수</button></div></div>' +
           '<div class="box sm:col-span-2" style="border-color:rgba(232,121,249,.55);background:rgba(46,16,66,.45)">' +
             '<div class="font-black mb-1" style="color:#f0abfc">⑥ 🤝 공식 파트너 (PARTNER) 칭호 (' + (isTargetPartner ? '지급됨' : '미지급') + ')</div>' +
             '<div class="text-[11px] text-slate-300 mb-2">파트너·크리에이터 유저에게 전용 그라데이션 <b>🤝 PARTNER</b> 칭호를 지급/회수합니다</div>' +
@@ -11492,7 +11949,7 @@
           pwResetBoxHtml
         : banBoxHtml + softBanBoxHtml + warnBoxHtml + nickBoxHtml;
 
-      box.innerHTML = '<div class="box text-xs text-slate-200 mb-2"><b class="text-white">' + esc(d.name || uid) + (isTargetOwner ? ' 👑 OWNER' : isTargetGM ? ' 🛡 GM' : '') + '</b> · ¤' + coinsNow + ' · ' + tierName + ' (' + rpNow + 'RP · ' + bpNow + 'BP) · ' + banBadge + (warnCnt > 0 ? ' · <b class="text-amber-300">⚠️ 경고 ' + warnCnt + '/3</b>' : '') + (hasBeta ? ' · <b style="color:#00ffb8">🧪 베타 테스터</b>' : '') + (isTargetPartner ? ' · <b style="color:#f0abfc">🤝 PARTNER</b>' : '') +
+      box.innerHTML = '<div class="box text-xs text-slate-200 mb-2"><b class="text-white">' + esc(d.name || uid) + (isTargetOwner ? ' 👑 OWNER' : isTargetGM ? ' 🛡 GM' : '') + '</b> · ¤' + coinsNow + ' · ' + tierName + ' (' + rpNow + 'RP · ' + bpNow + 'BP) · ' + banBadge + (warnCnt > 0 ? ' · <b class="text-amber-300">⚠️ 경고 ' + warnCnt + '/3</b>' : '') + (hasBeta ? ' · <b style="color:#00ffb8">🧪 베타 테스터</b>' : '') + (hasBetaChamp ? ' · <b style="color:#ffd84d">👑 BETA 챔피언</b>' : '') + (isTargetPartner ? ' · <b style="color:#f0abfc">🤝 PARTNER</b>' : '') +
         (bs.active && bs.reason ? '<div class="text-[11px] text-rose-300 mt-0.5">제재 사유: ' + esc(bs.reason) + '</div>' : '') +
         (adm ? '<div class="text-[11px] text-slate-400 mt-0.5">보유 스킨: ' + esc((d.owned || []).join(', ')) + '</div>' : '') + '</div>' +
         '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">' + ownerControlsHtml + '</div>';
@@ -11629,7 +12086,10 @@
           } catch (err) { toast('메일 발송 실패: ' + errMsg(err)); } finally { selBusy = false; }
           return;
         }
-        if (adm && a === 'tier') p = { rp: parseInt(box.querySelector('#mTier').value, 10) * 100 };
+        if (adm && a === 'tier') {
+          const tv = parseInt(box.querySelector('#mTier').value, 10);
+          p = tv >= 7 ? { rp: tv * 100, everChampion: true, betaChampion: true } : { rp: tv * 100 };
+        }
         if (adm && a === 'betaGive') {
           const nextOwned = own.includes('beta_pulse') ? own : own.concat('beta_pulse');
           p = { betaTester: true, owned: nextOwned };
@@ -11646,6 +12106,18 @@
             });
           }
           fbP = { owned: nextOwned, skin: nextSkin };
+        }
+        if (adm && a === 'betaChampGive') {
+          p = { betaChampion: true, everChampion: true };
+          if (!d.fx || !d.fx.title || d.fx.title === 'rookie') {
+            p.fx = Object.assign({}, d.fx || {}, { title: 'beta_champ' });
+          }
+          customMsg = '👑 BETA 챔피언 칭호를 지급했습니다!';
+        }
+        if (adm && a === 'betaChampTake') {
+          p = { betaChampion: false };
+          if (d.fx && d.fx.title === 'beta_champ') p.fx = Object.assign({}, d.fx, { title: 'rookie' });
+          customMsg = '👑 BETA 챔피언 칭호를 회수했습니다';
         }
         if (adm && a === 'partnerGive') {
           p = { isPartner: true };
@@ -12174,16 +12646,18 @@
                 '<canvas id="trMyBadgeCv" width="66" height="66" style="width:62px;height:62px;flex-shrink:0"></canvas>' +
                 '<div>' +
                   '<div class="bp-title" style="color:' + myTr.col + '">' + esc(myTr.name) + '</div>' +
-                  '<div class="bp-sub">COMPETITIVE TIER ROAD · ' + myRp + ' RP</div>' +
+                  '<div class="bp-sub">COMPETITIVE TIER ROAD · ' + myRp + ' RP' + ((__TP.LB && __TP.LB.myRank > 0) ? (' · #' + __TP.LB.myRank + '위') : '') + '</div>' +
                 '</div>' +
               '</div>' +
               '<div style="width:100%;max-width:240px;padding:8px 10px;border-radius:6px;background:rgba(10,16,28,.72);border:1px solid rgba(255,255,255,.16)">' +
                 '<div style="display:flex;justify-content:space-between;font-size:10px;font-weight:900;color:#e2e8f0;margin-bottom:4px"><span>내 승급 진행도</span><span style="color:' + (nextTr ? nextTr.col : '#fff0a0') + '">' + nextProgressPct + '%</span></div>' +
                 '<div style="height:6px;border-radius:99px;background:#1e293b;overflow:hidden;margin-bottom:5px"><div style="height:100%;width:' + nextProgressPct + '%;background:linear-gradient(90deg,' + myTr.col + ',' + (nextTr ? nextTr.col : '#fff0a0') + ')"></div></div>' +
                 '<div style="font-size:10px;color:#cbd5e1;font-weight:700;line-height:1.3">' + esc(nextHintTxt) + '</div>' +
+                (() => { const wrT = M.calcWinRate(st.wins, st.matches); const rkT = (__TP.LB && __TP.LB.myRank > 0) ? ('#' + __TP.LB.myRank + '위') : '#-위'; return '<div style="margin-top:5px;padding-top:5px;border-top:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-between;font-size:10px;font-weight:900"><span style="color:#fde047">🏆 순위 ' + rkT + '</span><span style="color:#6ee7b7">승률 ' + wrT.pct + '% (' + wrT.wins + '승 ' + wrT.losses + '패)</span></div>'; })() +
               '</div>' +
               '<div class="bp-cta-stack">' +
                 primaryCtaHtml +
+                '<button id="trLbBtn" type="button" class="bp-btn-wht">🏆 실시간 순위표</button>' +
                 '<button id="trArmoryBannerBtn" type="button" class="bp-btn-wht">🛡 무기고 배너 보기</button>' +
                 '<button id="trBpSwitchBtn" type="button" class="bp-btn-wht">🎖 배틀패스 열기</button>' +
               '</div>' +
@@ -12313,6 +12787,8 @@
           const rb = $('modeRankedBtn'); if (rb) rb.click();
           toast('⚔ 경쟁전 모드로 전환했습니다! [플레이]를 눌러 승급에 도전하세요');
         };
+        const goLb = ov.querySelector('#trLbBtn');
+        if (goLb) goLb.onclick = () => { closeTierRoad(); leaderboardModal(); };
         const goArm = ov.querySelector('#trArmoryBannerBtn');
         if (goArm) goArm.onclick = () => { closeTierRoad(); M.openArmory(null, 'banner'); };
         const goBp = ov.querySelector('#trBpSwitchBtn');
@@ -12320,9 +12796,10 @@
         ov.querySelector('#trInfoBtn').onclick = () => {
           modal(head('🏆 경쟁전 티어 · RP · 보상 규칙') +
             '<div class="box text-xs text-slate-200 space-y-1.5">' +
-              '<div>• <b>경쟁전 성과형 RP 변동:</b> 승리 기본 <b class="text-emerald-300">+35 RP</b> + 킬·피해량·MVP·압승·연승 보너스(<b class="text-cyan-300">최대 +130 RP</b>, 잘할수록 초고속 승급!) · 패배 <b class="text-rose-300">-16 RP</b> (MVP/고활약 시 <b class="text-amber-300">-3 ~ -6 RP</b>로 감점 대폭 완화)</div>' +
+              '<div>• <b>경쟁전 RP (브론즈~다이아):</b> 승리 기본 <b class="text-emerald-300">+24 RP</b> + 활약 보너스(<b class="text-cyan-300">최대 +68 RP</b>) · 패배 <b class="text-rose-300">-18 RP</b> (고활약 시 -6~-10 RP 완화)</div>' +
+              '<div>• <b>🔥 마스터+ 구간 (500 RP 이상):</b> AI가 상급 반응·예측 에임·반동 제어·고헤드샷으로 강화되며, RP 획득(<b class="text-purple-300">마스터 +13~28 / 그마+ +10~22</b>)과 패배 감점(<b class="text-rose-400">마스터 -17~-24 / 그마+ -22~-30</b>)이 빡빡하게 적용됩니다.</div>' +
               '<div>• <b>승급 구간 (100 RP 단위):</b> 브론즈(0) → 실버(100) → 골드(200) → 플래티넘(300) → 다이아몬드(400) → 마스터(500) → 그랜드마스터(600)</div>' +
-              '<div>• <b>👑 챔피언 등급:</b> <b>600 RP 이상</b> 달성자 중 전체 랭킹 <b>TOP 3</b>에게만 부여되며, 오로라 배너와 특별 킬배너 연출이 적용됩니다</div>' +
+              '<div>• <b>👑 챔피언 등급:</b> <b>600 RP 이상</b> 달성자 중 전체 랭킹 <b>TOP 3</b>에게 부여되며, <b>한 번 달성한 챔피언 프로필 카드는 마스터 등으로 강등되어도 영구 유지</b>됩니다!</div>' +
               '<div>• <b>티어 보상:</b> 각 티어 달성 시 전용 <b>애니메이션 프로필 배너</b>가 영구 해금되며, 티어 로드맵에서 <b>최초 1회 승급 코인(총 ¤7,550)</b>을 수령할 수 있습니다!</div>' +
             '</div>');
         };
@@ -12331,6 +12808,98 @@
       if (__TP.refreshLeaderboard) __TP.refreshLeaderboard().then(() => { if (ov.isConnected) drawTr(); });
       drawTr();
     }
+    /* ---------- 실시간 순위표 · 내 승률/전적 모달 ---------- */
+    function leaderboardModal() {
+      let lbTab = 'rp';
+      const m = modal(head('🏆 실시간 순위표 · 내 전적') + '<div id="lbBody"></div>', true);
+      m.querySelector('.mdl').style.maxWidth = '640px';
+      const body = m.querySelector('#lbBody');
+      const render = (loading = false) => {
+        if (!m.isConnected) return;
+        const acct = __TP.getAccount(), st = M.get(), wr = M.calcWinRate(st.wins, st.matches);
+        const lb = __TP.LB || { list: [], myRank: 0, total: 0 };
+        const myT = M.tier();
+        const myTierNm = M.TIERS[myT] || '브론즈', myTierCol = M.TIER_COLS[myT] || '#cbd5e1';
+        const rankStr = lb.myRank > 0 ? ('#' + lb.myRank + '위' + (lb.total > 0 ? (' / ' + lb.total + '명') : '')) : '집계 중…';
+
+        const rowsBase = (lb.list || []).slice();
+        const champIds = new Set((TPFX && TPFX.rank && TPFX.rank.champs ? TPFX.rank.champs() : []).map((x) => x.id));
+        const rows = lbTab === 'wr'
+          ? rowsBase.slice().sort((a, b) => {
+              const qa = (a.matches || 0) >= 3 ? 1 : 0, qb = (b.matches || 0) >= 3 ? 1 : 0;
+              if (qa !== qb) return qb - qa;
+              const wa = (a.matches || 0) > 0 ? (a.wins || 0) / a.matches : 0;
+              const wb = (b.matches || 0) > 0 ? (b.wins || 0) / b.matches : 0;
+              return (wb - wa) || ((b.wins || 0) - (a.wins || 0)) || ((b.rp || 0) - (a.rp || 0));
+            })
+          : rowsBase;
+
+        body.innerHTML =
+          '<div class="box mb-2.5" style="border-color:rgba(250,204,21,.45);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(30,41,59,.8))">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<div>' +
+                '<div class="text-[11px] font-bold text-slate-400">내 현재 순위 · 전적</div>' +
+                '<div class="flex items-center gap-2 mt-0.5 flex-wrap">' +
+                  '<span class="text-xl font-black text-amber-300 tabular-nums">' + esc(rankStr) + '</span>' +
+                  '<span class="text-xs font-black px-2 py-0.5 rounded-full bg-slate-900 border border-white/15" style="color:' + myTierCol + '">' + (myT === 7 ? '👑 ' : '🏅 ') + esc(myTierNm) + ' · ' + (st.rp || 0) + ' RP</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="text-right">' +
+                '<div class="text-xs font-black text-emerald-300 tabular-nums">승률 ' + wr.pct + '%</div>' +
+                '<div class="text-[11px] text-slate-300 font-bold tabular-nums">' + wr.wins + '승 ' + wr.losses + '패 (총 ' + wr.matches + '판)</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex items-center justify-between gap-2 mb-2 flex-wrap">' +
+            '<div class="flex gap-1.5">' +
+              '<button type="button" data-lbtab="rp" class="abtn ' + (lbTab === 'rp' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300') + '">🏆 RP 순위</button>' +
+              '<button type="button" data-lbtab="wr" class="abtn ' + (lbTab === 'wr' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300') + '">📈 승률 순위</button>' +
+            '</div>' +
+            '<button id="lbRefreshBtn" type="button" class="abtn bg-slate-800 text-cyan-300">' + (loading ? '⏳ 갱신 중…' : '🔄 새로고침') + '</button>' +
+          '</div>' +
+          (lbTab === 'wr' ? '<div class="text-[10px] text-slate-400 mb-1.5">※ 3판 이상 플레이한 유저가 우선 정렬됩니다.</div>' : '<div class="text-[10px] text-slate-400 mb-1.5">※ 600 RP 이상 TOP 3에게 👑 챔피언 등급이 부여됩니다.</div>') +
+          '<div class="space-y-1 max-h-[48vh] overflow-y-auto pr-1">' +
+            (rows.length ? rows.slice(0, 100).map((u, idx) => {
+              const isMe = u.id === acct.uid;
+              const uTier = champIds.has(u.id) ? 7 : Math.min(6, Math.floor((u.rp || 0) / 100));
+              const uTierNm = M.TIERS[uTier] || '브론즈', uTierCol = M.TIER_COLS[uTier] || '#cbd5e1';
+              const uWr = M.calcWinRate(u.wins, u.matches);
+              const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : ('#' + (idx + 1));
+              return '<div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border text-xs ' + (isMe ? 'bg-cyan-500/15 border-cyan-400/70' : 'bg-slate-900/80 border-slate-700/60') + '">' +
+                '<div class="flex items-center gap-2 min-w-0">' +
+                  '<span class="w-8 text-center font-black tabular-nums ' + (idx < 3 ? 'text-base' : 'text-slate-400') + '">' + medal + '</span>' +
+                  '<div class="min-w-0">' +
+                    '<div class="font-black text-white truncate">' + esc(u.name) + (isMe ? ' <span class="text-[10px] text-cyan-300">(나)</span>' : '') + '</div>' +
+                    '<div class="text-[10px] font-bold" style="color:' + uTierCol + '">' + (uTier === 7 ? '👑 ' : '') + esc(uTierNm) + '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="text-right shrink-0 tabular-nums">' +
+                  '<div class="font-black ' + (lbTab === 'wr' ? 'text-emerald-300' : 'text-amber-300') + '">' + (lbTab === 'wr' ? ('승률 ' + uWr.pct + '%') : ((u.rp || 0) + ' RP')) + '</div>' +
+                  '<div class="text-[10px] text-slate-300">' + (lbTab === 'wr' ? ((u.rp || 0) + ' RP · ' + uWr.wins + '승 ' + uWr.losses + '패') : ('승률 ' + uWr.pct + '% (' + uWr.wins + '승 ' + uWr.losses + '패)')) + '</div>' +
+                '</div>' +
+              '</div>';
+            }).join('') : '<div class="text-xs text-slate-400 text-center py-6">랭킹 데이터를 불러오는 중입니다…</div>') +
+          '</div>';
+
+        body.querySelectorAll('[data-lbtab]').forEach((b) => {
+          b.onclick = () => { __TP.AUDIO.playUiClick(680); lbTab = b.dataset.lbtab; render(false); };
+        });
+        const rb = body.querySelector('#lbRefreshBtn');
+        if (rb) rb.onclick = async () => {
+          __TP.AUDIO.playUiClick(740);
+          render(true);
+          if (__TP.refreshLeaderboard) await __TP.refreshLeaderboard();
+          render(false);
+        };
+      };
+      render(true);
+      if (__TP.refreshLeaderboard) __TP.refreshLeaderboard().then(() => render(false));
+    }
+    __TP.openLeaderboard = leaderboardModal;
+    const navRankBtn = $('navRankBtn');
+    if (navRankBtn) navRankBtn.addEventListener('click', () => { __TP.AUDIO.init(); __TP.AUDIO.playUiClick(740); leaderboardModal(); });
+    const lobbyOpenRankBtn = $('lobbyOpenRankBtn');
+    if (lobbyOpenRankBtn) lobbyOpenRankBtn.addEventListener('click', () => { __TP.AUDIO.init(); __TP.AUDIO.playUiClick(740); leaderboardModal(); });
     const navTierBtn = $('navTierBtn');
     if (navTierBtn) navTierBtn.addEventListener('click', () => { __TP.AUDIO.init(); __TP.AUDIO.playUiClick(740); tierRoadModal(); });
     const topTierBtn = $('tierBadge');
@@ -12419,7 +12988,40 @@
     function patchNotesModal() {
       const notes = [
         {
-          ver: 'BETA v0.9.26 · PC 자동발사 완전 차단 · 전술 핑 · 일반전 AI 즉시 시작 · 스네어 Q 준비설치 · 업적 보상 · 경쟁전 초고속 승급 · Tab 채팅 전환', date: '2026.12', tag: 'LATEST', col: '#facc15',
+          ver: 'BETA v0.9.30 · 승률/실시간 순위표 추가 · 파티 자동 복귀 · 솔로/파티 경쟁 난이도 버그 수정', date: '2026.12', tag: 'LATEST', col: '#fde047',
+          items: [
+            '<b>📊 승률 & 실시간 순위표 신설:</b> 로비 우측 전적 카드·왼쪽 <b>[순위 · 전적]</b> 메뉴·티어 보상·계정 메뉴·매치 종료 화면에서 <b>내 현재 순위(#N위)</b>와 <b>승률(W승 L패)</b>을 바로 확인할 수 있으며, <b>RP 순위 / 승률 순위</b> 실시간 리더보드를 제공합니다',
+            '<b>🏠 파티 매치 종료 후 파티 대기방 자동 복귀:</b> 파티 상태에서 경기가 끝나면 <b>[🏠 파티로 돌아가기]</b> 버튼이 표시되며, 클릭 시 파티가 해체되지 않고 곧바로 파티 대기방으로 복귀해 친구들과 연속 플레이할 수 있습니다 (파티 창 내 일반전/경쟁전 모드 전환 추가)',
+            '<b>🛠 솔로 vs 파티 경쟁전 난이도 불일치 버그 수정:</b> 솔로 고티어 경쟁전에서 <b>아군 AI 2명까지 적과 똑같은 고티어 에임봇으로 캐리</b>해 솔로가 지나치게 쉬워지고 파티만 어렵던 구조적 버그를 해결했습니다! 이제 적 AI는 플래티넘·다이아·마스터·그마·챔피언으로 올라갈수록 뚜렷하게 강해지며, 솔로에서도 아군 AI에 기대지 않고 본인 실력으로 고티어를 돌파해야 합니다 (파티는 파티원 평균 티어로 공정하게 매칭)'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.29 · 신규 요원 [헌터] 출시 · 챔피언 카드 영구 유지 · AI/RP 밸런스', date: '2026.12', tag: 'UPDATE', col: '#06b6d4',
+          items: [
+            '<b>🏹 신규 척후대 요원 [헌터] 출시:</b> [Q] <b>정찰 화살</b>(원거리 착탄 스캔 420 + 충격 피해 24)과 [X] <b>사냥꾼의 분노</b>(7.5초간 <b>벽을 모두 관통하는 초장거리 에너지 빔 3연발</b> · 발당 피해 80 + 2.5초 위치 노출)를 구사합니다! (클릭/X키로 연속 발사, 멀티플레이·AI·튜토리얼 완벽 지원)',
+            '<b>👑 챔피언 프로필카드 영구 유지:</b> 한 번이라도 <b>챔피언(600 RP+ TOP 3)</b>을 달성하면 이후 마스터 등으로 티어가 하락하더라도 <b>챔피언 오로라 프로필 카드</b>를 계속 영구 보유·장착할 수 있습니다',
+            '<b>⚖ AI 티어 난이도 미세 밸런싱:</b> 브론즈~골드 저티어 AI는 소폭 상향해 교전감을 높이고, 마스터~챔피언 천상계 AI는 과도한 에임봇 체감을 살짝 완화해 긴장감 있으면서 공정한 난이도로 다듬었습니다',
+            '<b>📈 경쟁전 RP 상승 속도 완만화:</b> 브론즈~다이아 구간 승리 시 1판에 1티어씩 넘어가던 속도를 <b>기본 +24 RP / 활약 최대 +68 RP</b>(마스터 +13~28 / 그마+ +10~22)로 소폭 늦춰 승급 성취감을 높였습니다'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.28 · 마스터+ 하드코어 난이도 개편 · 👑 BETA 챔피언 칭호 추가', date: '2026.12', tag: 'UPDATE', col: '#00ffb8',
+          items: [
+            '<b>🔥 마스터 이상(마스터·그랜드마스터·챔피언) AI 초고난이도 개편:</b> 마스터(500 RP)부터 AI 반응속도·예측 에임·반동 제어·헤드샷 확률·회피 무빙·연사 속도·팀 콜아웃 합류가 프로급으로 급상승하며, 최상위 주무기(타이탄-47/고스트-M4/가디언-R/브레이커)를 우선 구매합니다',
+            '<b>📉 마스터+ 경쟁전 하드코어 RP 구간 적용:</b> 브론즈~다이아 구간은 빠른 승급을 유지하되, <b>마스터(+15~34 / 패배 -18~-25)</b>와 <b>그랜드마스터·챔피언(+11~26 / 패배 -25~-32)</b> 구간은 진정한 최상위 실력자만 돌파할 수 있도록 승급 난이도를 대폭 높였습니다',
+            '<b>👑 오픈 베타 한정 [BETA 챔피언] 영구 칭호 신설:</b> 오픈 베타 기간 중 <b>챔피언(600 RP+ TOP 3)</b>을 달성하면 민트-골드 홀로그램 그라데이션 <b>👑 BETA 챔피언</b> 칭호가 영구 해금되며, 관리자 패널에서도 직접 지급/회수할 수 있습니다'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.27 · 관리자(OWNER / GM) 전용 프로필카드 추가', date: '2026.12', tag: 'UPDATE', col: '#ff3b5c',
+          items: [
+            '<b>👑 최고 관리자 전용 프로필카드 [절대 권좌 (OWNER)]:</b> 최고 관리자(admin) 계정만 장착할 수 있는 황금·진홍 회전 왕관 홀로그램 + 전용 테두리 펄스 + <b>👑 ADMIN</b> 배지 및 킬배너 글로우 연출이 추가되었습니다 (로그인 시 기본 카드 상태면 자동 장착)',
+            '<b>🛡 운영진(GM) 전용 프로필카드 [GM 가디언]:</b> 게임 매니저(GM) 및 최고 관리자가 장착할 수 있는 사이버 블루 방패 홀로그램 + <b>🛡 GM</b> 전용 프로필카드가 추가되었습니다',
+            '<b>🔒 멀티플레이 권한 검증 & 위조 방지 연동:</b> 무기고 배너 갤러리 상단에 배치되며, 일반 유저는 장착 불가하고 WebRTC 멀티플레이 호스트 권한 검증 및 안티치트 위조 감지와 완벽 연동됩니다'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.26 · PC 자동발사 완전 차단 · 전술 핑 · 일반전 AI 즉시 시작 · 스네어 Q 준비설치 · 업적 보상 · 경쟁전 초고속 승급 · Tab 채팅 전환', date: '2026.12', tag: 'UPDATE', col: '#facc15',
           items: [
             '<b>🚫 PC 자동발사 하드웨어 단위 완전 차단:</b> 실제 터치 기기가 아닌 PC 환경에서는 터치 UI를 켜더라도 자동발사 버튼이 노출되지 않으며 자동 사격 로직이 절대 작동하지 않습니다',
             '<b>📍 전술 핑 시스템 추가:</b> PC <b>Z 키 / Alt+좌클릭 / 마우스 휠클릭</b>, 모바일 <b>📍 핑 버튼</b>으로 월드·미니맵에 아군 전용 핑(⚠️ 적 발견 / 💣 스파이크 / 📍 사이트 집결)을 찍을 수 있으며 멀티플레이와 AI 백업에 실시간 연동됩니다',
@@ -12890,8 +13492,11 @@
       });
       return out;
     }
+    function isRoomPrivateParty(d) {
+      return !!(d && (d.isParty === true || (d.open === false && (!d.status || d.status === 'waiting'))));
+    }
     function isPrivatePartyWaiting(d) {
-      return !!(d && d.open === false && (!d.status || d.status === 'waiting'));
+      return !!(d && isRoomPrivateParty(d) && (!d.status || d.status === 'waiting'));
     }
     function getPartyTakenAgents(dataOverride) {
       const d = dataOverride || (room && room.data);
@@ -13086,7 +13691,7 @@
         memberAgents: { [me.uid]: GM.selectedAgentId },
         mode: M.get().mode || 'normal',
         tier: myT, rp: myRp,
-        status: 'waiting', open: !!isPublicMatch,
+        status: 'waiting', open: !!isPublicMatch, isParty: !isPublicMatch,
         locked: !!cleanPw,
         pwHash: cleanPw ? hash('room_' + cleanPw) : '',
         createdAt: now, hostPing: now, hostPingTs: FV().serverTimestamp(), startedAt: 0
@@ -13201,7 +13806,14 @@
       if (!me || !curRoom || !curRoom.data || curRoom.data.host !== me.uid || curRoom.startingHost) return;
       curRoom.startingHost = true;
       const t = serverNow();
-      const isPublic = curRoom.data.open !== false;
+      const isPublic = curRoom.data.isParty === true ? false : (curRoom.data.open !== false);
+      const roomMode = (!isPublic && (curRoom.data.mode === 'ranked' || curRoom.data.mode === 'normal')) ? curRoom.data.mode : (M.get().mode || 'normal');
+      if (M.get().mode !== roomMode) { M.apply({ mode: roomMode }); }
+      let partyTier = M.tier();
+      if (!isPublic && Array.isArray(curRoom.data.members) && curRoom.data.members.length > 0) {
+        const tiers = curRoom.data.members.map((m) => (m.uid === me.uid ? M.tier() : (Number.isFinite(+m.tier) ? +m.tier : M.tier())));
+        partyTier = Math.round(tiers.reduce((s, x) => s + x, 0) / tiers.length);
+      }
       if (!isPublic) {
         const ma = getPartyAgentMap(curRoom.data);
         const seen = {};
@@ -13222,15 +13834,16 @@
       const guests = (curRoom.data.members || []).filter((m) => m.uid !== me.uid), MPn = __TP.MP;
       try {
         if (!guests.length || !MPn) {
-          await curRoom.ref.update({ status: 'playing', open: false, startedAt: t });
+          GM._partyTierOverride = isPublic ? null : partyTier;
+          await curRoom.ref.update({ status: 'playing', open: false, mode: roomMode, startedAt: t });
           if (room !== curRoom || !me || isBannedSession) return;
           curRoom.lastStart = t; curRoom.startingHost = false; startFromRoom(); return;
         }
         toast('🔗 참가자 ' + guests.length + '명과 연결 중…'); MPn.stop();
-        await curRoom.ref.update({ status: 'connecting', open: false, mpToken: t });
+        await curRoom.ref.update({ status: 'connecting', open: false, mode: roomMode, mpToken: t });
         await Promise.all(guests.map(async (m) => {
           const sdp = await MPn.hostOffer(m.uid);
-          if (room === curRoom && me) await curRoom.ref.collection('signals').doc('o_' + m.uid).set({ from: me.uid, to: m.uid, kind: 'offer', sdp, token: t });
+          if (room === curRoom && me) await curRoom.ref.collection('signals').doc('o_' + m.uid + '_' + t).set({ from: me.uid, to: m.uid, kind: 'offer', sdp, token: t });
         }));
         const t0 = Date.now();
         while (Date.now() - t0 < 15000 && room === curRoom && me && !isBannedSession && !guests.every((m) => MPn.ready(m.uid) || MPn.failed(m.uid))) {
@@ -13241,11 +13854,12 @@
         if (connectedCount === 0) {
           MPn.stop();
           toast('연결된 참가자가 없어 AI 봇전으로 시작해요');
-          await curRoom.ref.update({ status: 'playing', startedAt: t }).catch(() => {});
+          GM._partyTierOverride = isPublic ? null : partyTier;
+          await curRoom.ref.update({ status: 'playing', mode: roomMode, startedAt: t }).catch(() => {});
           curRoom.lastStart = t; curRoom.startingHost = false; startFromRoom(); return;
         }
-        MPn.hostBegin({ hostName: myName(), balanceTeams: isPublic });
-        await curRoom.ref.update({ status: 'playing', startedAt: t });
+        MPn.hostBegin({ hostName: myName(), balanceTeams: isPublic, partyTier: isPublic ? null : partyTier });
+        await curRoom.ref.update({ status: 'playing', mode: roomMode, startedAt: t });
         curRoom.lastStart = t; curRoom.startingHost = false; if (rm) { rm.close(); rm = null; }
       } catch (e) {
         curRoom.startingHost = false;
@@ -13481,7 +14095,20 @@
     }
     const pushChat = (text, ch, team) => { if (room && me) room.ref.collection('chat').add({ uid: me.uid, name: myName(), text: clean(text).slice(0, 60), ch, team: team || '', ts: serverNow() }).catch(() => {}); };
 
-    __TP.isInPartyRoom = () => !!(room && room.ref && room.data && room.data.open === false);
+    __TP.isInPartyRoom = () => !!(room && room.ref && room.data && isRoomPrivateParty(room.data));
+    __TP.closeRoomModal = () => { if (rm) { rm.close(); rm = null; } };
+    __TP.returnToParty = async () => {
+      if (!room || !room.ref || !me) return;
+      room.starting = false;
+      room.startingHost = false;
+      if (room.data && room.data.host === me.uid) {
+        try {
+          await room.ref.update({ status: 'waiting', startedAt: 0, mpToken: 0, hostPing: serverNow(), hostPingTs: FV().serverTimestamp() });
+        } catch (e) {}
+      }
+      roomModal();
+      toast('🏠 파티 대기방으로 돌아왔습니다!');
+    };
     /* 인게임 채팅 연동: 파티 채팅은 WebRTC 여부와 무관하게 파티방 전원에게 전달, 팀/전체는 비-WebRTC 시 방 연동 */
     const _acm = UIo.addChatMessage;
     UIo.addChatMessage = function (sender, text, channel) {
@@ -13547,6 +14174,10 @@
             '<div class="text-xs text-slate-400 flex items-center gap-1.5 flex-wrap">방 코드 <span style="font-size:11px">(눌러 복사)</span> <b id="rCodeLbl" class="text-2xl text-amber-300 tracking-widest"></b> <span id="rLockBadge" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200"></span></div>' +
             '<div class="flex items-center gap-1"><button id="rLockBtn" type="button" class="hidden abtn bg-slate-700" style="font-size:11px">🔒 비번 설정</button><button id="rLeave" type="button" class="abtn bg-rose-600">나가기</button></div>' +
           '</div>' +
+          '<div id="rModeBar" class="hidden mb-2 flex items-center justify-between gap-2 box" style="padding:.4rem .6rem">' +
+            '<span class="text-[11px] font-black text-slate-300">⚔ 파티 매치 모드</span>' +
+            '<div class="flex gap-1"><button id="rModeNorm" type="button" class="abtn" style="font-size:11px;padding:.25rem .6rem">일반전</button><button id="rModeRank" type="button" class="abtn" style="font-size:11px;padding:.25rem .6rem">경쟁전</button></div>' +
+          '</div>' +
           '<div id="rMem" class="mb-2 flex flex-wrap gap-1"></div>' +
           '<div id="rAgentBox" class="box mb-2" style="padding:.5rem">' +
             '<div class="flex items-center justify-between gap-1 mb-1.5"><span class="text-[11px] font-black text-cyan-300">🧬 파티 요원 선택 <span class="text-slate-400 font-normal">(파티 내 같은 요원 중복 불가)</span></span><span id="rMyAgLbl" class="text-[11px] font-black text-white"></span></div>' +
@@ -13611,7 +14242,27 @@
       }
       const ma = getPartyAgentMap(d);
       const takenMap = getPartyTakenAgents(d);
-      const isPrivateRoom = d.open === false;
+      const isPrivateRoom = isRoomPrivateParty(d);
+      const rModeBar = b.querySelector('#rModeBar');
+      if (rModeBar) {
+        rModeBar.classList.toggle('hidden', !isPrivateRoom);
+        if (isPrivateRoom) {
+          const curM = d.mode === 'ranked' ? 'ranked' : 'normal';
+          const bn = b.querySelector('#rModeNorm'), br = b.querySelector('#rModeRank');
+          if (bn && br) {
+            bn.className = 'abtn ' + (curM === 'normal' ? 'bg-cyan-600 text-white' : 'bg-slate-800 text-slate-400');
+            br.className = 'abtn ' + (curM === 'ranked' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400');
+            bn.disabled = !isHost; br.disabled = !isHost;
+            bn.onclick = () => { if (!isHost || !room || !room.ref) return; M.apply({ mode: 'normal' }); room.ref.update({ mode: 'normal' }).catch(() => {}); };
+            br.onclick = () => {
+              if (!isHost || !room || !room.ref) return;
+              const sb = getMySoftBan();
+              if (sb.active && sb.ranked) { toast('🏆 경쟁전 제한(소프트밴) 적용 중입니다'); return; }
+              M.apply({ mode: 'ranked' }); room.ref.update({ mode: 'ranked' }).catch(() => {});
+            };
+          }
+        }
+      }
       const myAgObj = __TP.DATA_AGENTS[GM.selectedAgentId] || __TP.DATA_AGENTS.volt;
       b.querySelector('#rMem').innerHTML = d.members.map((m, idx) => {
         const agId = ma[m.uid] || (m.uid === me.uid ? GM.selectedAgentId : '');
@@ -13835,9 +14486,11 @@
       peer.last = performance.now(); let m; try { m = JSON.parse(raw); } catch (e) { return; }
       if (m.t === 'hi') {
         peer.hi = true; peer.name = String(m.name || peer.id).slice(0, 16); peer.agentId = String(m.agent || '');
-        peer.banner = String(m.banner || 'basic');
+        const reqBanner = String(m.banner || 'basic');
+        const privBanners = ['owner', 'gm_staff'];
+        peer.banner = privBanners.includes(reqBanner) ? 'basic' : reqBanner;
         const reqTitle = String(m.title || 'rookie');
-        const privTitles = ['owner', 'gm_staff', 'partner'];
+        const privTitles = ['owner', 'gm_staff', 'partner', 'beta_champ'];
         const checkUid = String(m.uid || peer.id || '');
         peer.title = privTitles.includes(reqTitle) ? 'rookie' : reqTitle;
         peer.chatMuted = false;
@@ -13850,10 +14503,19 @@
             if (privTitles.includes(reqTitle)) {
               const allowed = (reqTitle === 'owner' && role.isOwner) ||
                 (reqTitle === 'gm_staff' && (role.isOwner || role.isGM)) ||
-                (reqTitle === 'partner' && (role.isOwner || role.isPartner));
+                (reqTitle === 'partner' && (role.isOwner || role.isPartner)) ||
+                (reqTitle === 'beta_champ' && (role.isOwner || role.isBetaChamp));
               if (allowed) {
                 peer.title = reqTitle;
                 if (peer.agent) peer.agent.fxTitle = reqTitle;
+              }
+            }
+            if (privBanners.includes(reqBanner)) {
+              const bAllowed = (reqBanner === 'owner' && role.isOwner) ||
+                (reqBanner === 'gm_staff' && (role.isOwner || role.isGM));
+              if (bAllowed) {
+                peer.banner = reqBanner;
+                if (peer.agent) peer.agent.fxBanner = reqBanner;
               }
             }
           }).catch(() => {}).finally(() => { clearTimeout(vTimer); vDone(); });
@@ -13933,6 +14595,7 @@
       MP.role = 'host'; MP.hostName = (opts && opts.hostName) || '방장';
       MP.balanceTeams = !!(opts && opts.balanceTeams);
       MP.guests = Object.values(MP.peers).filter((p) => p.open && p.hi).slice(0, 5);
+      G._partyTierOverride = (opts && opts.partyTier != null) ? opts.partyTier : null;
       __TP.realStart();
       clearInterval(snapTimer); snapTimer = setInterval(hostTick, 50);
       clearInterval(MP._wd); MP.guests.forEach((g) => { g.last = performance.now(); });
@@ -13979,6 +14642,8 @@
         if (aiAg !== a.agentId) {
           const rep = G.createAgent({ id: a.id, name: a.team === 'ally' ? ('아군_' + DATA_AGENTS[aiAg].name) : a.name, isPlayer: false, team: a.team, side: a.side, agentId: aiAg, x: a.x, y: a.y });
           rep.angle = a.angle; rep.ai.goalSite = a.ai.goalSite;
+          rep.credits = a.credits; rep.primary = a.primary; rep.secondary = a.secondary; rep.activeSlot = a.activeSlot;
+          rep.shield = a.shield; rep.maxShield = a.maxShield; rep.boughtShield = a.boughtShield;
           G.agents[idx] = rep;
         }
       });
@@ -14021,7 +14686,16 @@
     const _fw = G.fireWeapon;
     G.fireWeapon = function (sh, alt) {
       if (MP.role === 'guest') {
-        const me = G.getPlayer(); if (!me || sh !== me || !me.alive || me.reloading || G.phase !== 'combat' || me.fireCooldown > 0) return false;
+        const me = G.getPlayer(); if (!me || sh !== me || !me.alive || G.phase !== 'combat') return false;
+        if (me.agentId === 'hunter' && me.sovaUltShots > 0) {
+          if (me.sovaUltCd > 0) return false;
+          me.sovaUltCd = 0.62;
+          const tx = INPUT.isMobileUI ? me.x + Math.cos(me.angle) * 600 : INPUT.mouseWorld.x;
+          const ty = INPUT.isMobileUI ? me.y + Math.sin(me.angle) * 600 : INPUT.mouseWorld.y;
+          send(MP.hostCh, { t: 'r', m: 'x', a: [r1(tx), r1(ty)] });
+          return true;
+        }
+        if (me.reloading || me.fireCooldown > 0) return false;
         const w = G.getWeapon(me);
         if (w.mag <= 0) { if (w.reserve > 0) G.triggerPlayerReload(); return false; }
         const burstN = ((alt && w.def.burstAlt) || w.def.burstFire) ? Math.min(3, w.mag) : 1;
@@ -14056,6 +14730,8 @@
     MP.onRemoteHit = (attId, dmg, isCrit, hx, hy) => { if (MP.role === 'host') EV.push(['ht', attId, Math.round(dmg), isCrit ? 1 : 0, r1(hx), r1(hy)]); };
     MP.onSpikeExplode = (x, y) => { if (MP.role === 'host') EV.push(['ex', r1(x), r1(y)]); };
     MP.onMeteorBlast = (x, y, rad) => { if (MP.role === 'host') EV.push(['mb', r1(x), r1(y), Math.round(rad || 260)]); };
+    MP.onSovaBeam = (x1, y1, x2, y2, team) => { if (MP.role === 'host') EV.push(['sb', r1(x1), r1(y1), r1(x2), r1(y2), team === 'enemy' ? 1 : 0]); };
+    MP.onTracer = (x1, y1, x2, y2, col, w) => { if (MP.role === 'host') EV.push(['tr', r1(x1), r1(y1), r1(x2), r1(y2), col, w]); };
     MP.onHostPing = (x, y, k, team, name, lbl) => { if (MP.role === 'host') EV.push(['pg', r1(x), r1(y), k, team, name, lbl]); };
     MP.sendPing = (x, y, k, lbl) => { if (MP.role === 'guest') send(MP.hostCh, { t: 'pg', x: r1(x), y: r1(y), k, l: lbl }); };
 
@@ -14067,7 +14743,7 @@
         a.primary ? a.primary.id : 0, a.secondary.id, a.primary ? a.primary.mag : 0, a.primary ? a.primary.reserve : 0, a.secondary.mag, a.secondary.reserve,
         a.reloading ? 1 : 0, r2(a.reloadTimer), a.walking ? 1 : 0, a.credits, r1(a.skillQCd), a.ultPoints, r1(a.overclockTimer), r1(a.flashedTimer), r1(a.revealedTimer), r1(a.slowedTimer),
         a.kills, a.deaths, a.roundKills, Math.round(a.damageDealt), a.side === 'attack' ? 1 : 0, r1(a.vx), r1(a.vy), a.dashTimer > 0 ? 1 : 0,
-        a.primary && a.primary.refund || 0, a.secondary.refund || 0, a.armorRefund || 0, a.armorId || '', r1(a.phoenixTimer || 0)]);
+        a.primary && a.primary.refund || 0, a.secondary.refund || 0, a.armorRefund || 0, a.armorId || '', r1(a.phoenixTimer || 0), a.sovaUltShots || 0, r1(a.sovaUltTimer || 0)]);
       const trp = G.traps.map((x) => [r1(x.x), r1(x.y), x.team === 'ally' ? 0 : 1]);
       const hz = G.hazards.map((x) => [r1(x.x), r1(x.y), Math.round(x.radius), r1(x.timer)]);
       const gf = G.gravFields.map((x) => [r1(x.x), r1(x.y), Math.round(x.radius), r1(x.timer)]);
@@ -14090,6 +14766,7 @@
       if (__TP.clearAutoT) __TP.clearAutoT();
       MP.role = 'guest'; MP.myId = m.me; MP.first = true; MP._buySig = ''; myRK = 0; MP._ok = true;
       if (__TP.hideSearch) __TP.hideSearch();
+      if (__TP.closeRoomModal) __TP.closeRoomModal();
       G.isTutorial = false; G.tutZone = null;
       const tHudEl = document.getElementById('tutorialHud'); if (tHudEl) tHudEl.classList.add('hidden');
       const mp = Object.values(MAPS).find((x) => x.name === m.map); if (mp) G.map = mp;
@@ -14141,10 +14818,11 @@
         if (a.id !== MP.myId) { a.vx = r[30]; a.vy = r[31]; } a.dashTimer = r[32] ? 0.1 : 0;
         a.armorRefund = r[35] || 0; a.armorId = r[36] || (a.shield > 25 ? 'heavy' : (a.shield > 0 ? 'light' : null));
         a.phoenixTimer = r[37] || 0;
+        a.sovaUltShots = r[38] || 0; a.sovaUltTimer = r[39] || 0;
         if (a.alive && r[4] < oldHp) { a.hitFlash = 0.14; if (a.id === MP.myId) G.camera.shake = Math.max(G.camera.shake, 5); }
       });
       if (prev !== 'buy' && s.ph === 'buy') {
-        G.tracers = []; G.particles = []; G.ripples = []; G.traps = []; G.hazards = []; G.gravFields = []; G.floatingTexts = []; G.finisherWaves = []; G.finisherCam = null; myRK = 0; G.slowMoTimer = 0; G.timeScale = 1; G.camera.targetZoom = G.getBaseZoom();
+        G.tracers = []; G.particles = []; G.ripples = []; G.traps = []; G.hazards = []; G.gravFields = []; G.sovaBeams = []; G.floatingTexts = []; G.finisherWaves = []; G.finisherCam = null; myRK = 0; G.slowMoTimer = 0; G.timeScale = 1; G.camera.targetZoom = G.getBaseZoom();
         INPUT.mobileSpikeHeld = false;
         const foEl = document.getElementById('flashOverlay'); if (foEl) foEl.style.opacity = '0';
         if (TPFX && TPFX.resetChain) TPFX.resetChain();
@@ -14197,6 +14875,12 @@
         G.finisherWaves.push({ x: e[1], y: e[2], r: 10, maxR: e[3] || 260, color: '#f97316', life: 0.9, maxLife: 0.9, safe: true, seed: Math.random() * 10 });
         G.spawnParticles(e[1], e[2], '#f97316', 44, 310);
         G.spawnParticles(e[1], e[2], '#fde047', 24, 220);
+      } else if (e[0] === 'sb') {
+        const ang = Math.atan2(e[4] - e[2], e[3] - e[1]);
+        const len = Math.hypot(e[3] - e[1], e[4] - e[2]) || 2400;
+        G.sovaBeams.push({ x1: e[1], y1: e[2], x2: e[3], y2: e[4], ang, len, width: 38, team: e[5] ? 'enemy' : 'ally', ownerId: '', charge: 0.25, maxCharge: 0.25, life: 0.52, maxLife: 0.52, fired: false });
+        AUDIO.playSovaBeam('charge');
+        G.spawnParticles(e[1], e[2], '#38bdf8', 16, 180);
       } else if (e[0] === 'rb') {
         if (!G.introActive) {
           let subTxt = e[1];
@@ -14608,8 +15292,8 @@
       e1.isDummy = true;
       G.agents.push(ally, e1);
       if (p) { p.hp = 55; p.shield = 0; }
-    } else if (agentModeId === 'echo' || agentModeId === 'scope') {
-      // 벽 뒤에 숨겨진 표적 배치 -> 소나/위성 스캔 투시 효과 즉시 확인
+    } else if (agentModeId === 'echo' || agentModeId === 'scope' || agentModeId === 'hunter') {
+      // 벽 뒤에 숨겨진 표적 배치 -> 소나/위성 스캔 투시 및 헌터 벽 관통 궁극기 즉시 확인
       const t1 = G.createAgent({ id: 'tut1', name: '벽 뒤 표적 A', isPlayer: false, team: 'enemy', side: 'defense', agentId: 'volt', x: 1300, y: 720 });
       const t2 = G.createAgent({ id: 'tut2', name: '우측 은폐 표적 B', isPlayer: false, team: 'enemy', side: 'defense', agentId: 'mist', x: 1680, y: 500 });
       t1.isDummy = true; t2.isDummy = true;
@@ -15035,7 +15719,9 @@ const SK = TP.skins = {
   bp_eclipse:       { n: '이클립스 노바',    t: 'bp',          c: ['#fbbf24', '#450a0a'], a: '#fb7185', p: 'ring',    fx: 'ember', tr: '#fbbf24', bp: true, bpTier: 28 },
   ach_ace_bn:       { n: '황금 에이스',      t: 'ach',         c: ['#fde047', '#7c2d12'], a: '#facc15', p: 'stripe',  fx: 'spark', tr: '#fde047', ach: true, achName: '에이스 달성' },
   ach_tactician_bn: { n: '전술 지휘관',      t: 'ach',         c: ['#38bdf8', '#1e1b4b'], a: '#67e8f9', p: 'circuit', fx: 'pulse', tr: '#38bdf8', ach: true, achName: '경쟁전 돌파' },
-  beta:        { n: '프로토타입 β',     t: 'beta',        c: ['#00ffb8', '#062c28'], a: '#00ffb8', p: 'circuit', fx: 'beta', tr: '#00ffb8', beta: true }
+  beta:        { n: '프로토타입 β',     t: 'beta',        c: ['#00ffb8', '#062c28'], a: '#00ffb8', p: 'circuit', fx: 'beta', tr: '#00ffb8', beta: true },
+  gm_staff:    { n: '🛡 GM 가디언',     t: 'gm',          c: ['#7dd3fc', '#0b1e48'], a: '#38bdf8', p: 'circuit', fx: 'gm',    tr: '#38bdf8', gm: true },
+  owner:       { n: '👑 절대 권좌 (OWNER)', t: 'owner',    c: ['#ffd84d', '#4a0618'], a: '#ff3b5c', p: 'circuit', fx: 'owner', tr: '#ffd84d', owner: true }
 };
 
 /* 최소 600 RP (score 6000, 그랜드마스터 달성자) 중 상위 3명만 챔피언 해금 */
@@ -15051,11 +15737,13 @@ try { R.list = JSON.parse(localStorage.getItem('tpfx.rank') || '[]'); } catch (e
 TP.canEquip = (skin, id) => {
   const s = SK[skin];
   if (!s) return true;
+  if (s.owner) return !!(__TP.isAdminNow && __TP.isAdminNow());
+  if (s.gm) return !!(__TP.isStaffNow && __TP.isStaffNow());
   if (s.beta) return !!(P && P.data.isBeta);
   if (s.bp) return !!(__TP.META && __TP.META.hasBpBanner && __TP.META.hasBpBanner(skin));
   if (s.ach) return !!(__TP.META && __TP.META.hasAchBanner && __TP.META.hasAchBanner(skin));
   if (!s.t) return true;
-  if (s.t === 'champion') return R.isChamp(id);
+  if (s.t === 'champion') return !!(R.isChamp(id) || (P && P.data.id === id && (P.data.everChamp || P.data.isBetaChamp)) || (__TP.META && __TP.META.get && (__TP.META.get().tierClaimed || []).includes(7)) || (__TP.isAdminNow && __TP.isAdminNow()));
   const reqIdx = tidx(s.t);
   if (reqIdx >= 0) {
     if (R.isChamp(id)) return true;
@@ -15151,6 +15839,9 @@ st.textContent = `
 .tpfx-title.tpfx-partner{background:linear-gradient(135deg,#2a0a36,#1b1033 55%,#0e253d);border-color:#e879f9;box-shadow:0 0 18px -4px rgba(232,121,249,.55)}
 .tpfx-title.tpfx-partner b{background:linear-gradient(90deg,#fde047,#f472b6,#c084fc,#38bdf8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .tpc .tpc-partner-title{background:linear-gradient(90deg,#fde047,#f472b6,#c084fc,#38bdf8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:900!important;filter:drop-shadow(0 0 6px rgba(232,121,249,.68))}
+.tpfx-title.tpfx-betachamp{background:linear-gradient(135deg,#042a26,#171232 52%,#332406);border-color:#00ffb8;box-shadow:0 0 20px -3px rgba(0,255,184,.58),0 0 12px -4px rgba(255,216,77,.5)}
+.tpfx-title.tpfx-betachamp b{background:linear-gradient(90deg,#00ffb8,#fff5b8,#ffd84d,#38bdf8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.tpc .tpc-betachamp-title{background:linear-gradient(90deg,#00ffb8,#fff5b8,#ffd84d,#38bdf8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:900!important;filter:drop-shadow(0 0 7px rgba(0,255,184,.72))}
 .tpc{position:relative;width:var(--cw,150px);flex:none;box-sizing:border-box;overflow:hidden;border-radius:8px;background:#0b111b;border:1.5px solid var(--side,#2c3b54);border-bottom:3px solid var(--tc);color:#fff;font-family:Arial,sans-serif;text-align:center;animation:tpcin .45s cubic-bezier(.15,1.3,.35,1) both}
 .tpc-top{position:relative;width:100%;overflow:hidden}
 .tpc-bn-cv{position:static;display:block;width:100%;max-width:100%;height:auto;aspect-ratio:4/4.6;margin:0}
@@ -15176,7 +15867,19 @@ st.textContent = `
 .tpc.tpc-beta{border-color:#00ffb8;box-shadow:0 0 18px rgba(0,255,184,.42),inset 0 0 12px rgba(0,255,184,.16)}
 .tpc.me.tpc-beta{box-shadow:0 0 0 2px #00ffb8,0 0 24px rgba(0,255,184,.65)}
 .tpc-btag{position:absolute;top:4px;right:4px;z-index:2;padding:1px 5px;border-radius:4px;background:rgba(4,28,24,.9);border:1px solid #00ffb8;color:#00ffb8;font:900 8px/1.2 Arial,sans-serif;letter-spacing:.14em;box-shadow:0 0 8px rgba(0,255,184,.55)}
+.tpc.tpc-owner{border:2px solid #ffd84d;border-bottom:3px solid #ff3b5c;background:linear-gradient(180deg,#2a0612,#0c0712);box-shadow:0 0 28px rgba(255,59,92,.78),0 0 14px rgba(255,216,77,.65),inset 0 0 18px rgba(255,59,92,.28);animation:tpcin .45s cubic-bezier(.15,1.3,.35,1) both,tpcown 2.2s ease-in-out infinite}
+.tpc.me.tpc-owner{box-shadow:0 0 0 2px #ffd84d,0 0 32px rgba(255,59,92,.9),0 0 16px rgba(255,216,77,.75)}
+.tpc.tpc-owner .tpc-info b{background:linear-gradient(90deg,#fff7c2,#ffd84d,#ff6b81);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.tpc-otag{position:absolute;top:4px;right:4px;z-index:2;padding:1.5px 6px;border-radius:4px;background:linear-gradient(90deg,rgba(74,6,24,.96),rgba(120,20,30,.96));border:1px solid #ffd84d;color:#ffd84d;font:900 8px/1.2 Arial,sans-serif;letter-spacing:.14em;box-shadow:0 0 10px rgba(255,59,92,.8)}
+@keyframes tpcown{0%,100%{border-color:#ffd84d;box-shadow:0 0 24px rgba(255,59,92,.72),0 0 12px rgba(255,216,77,.55)}50%{border-color:#ff3b5c;box-shadow:0 0 34px rgba(255,59,92,.98),0 0 18px rgba(255,216,77,.85)}}
+.tpc.tpc-gm{border:1.5px solid #38bdf8;border-bottom:3px solid #7dd3fc;background:linear-gradient(180deg,#081d3d,#09101d);box-shadow:0 0 22px rgba(56,189,248,.62),inset 0 0 14px rgba(56,189,248,.22)}
+.tpc.me.tpc-gm{box-shadow:0 0 0 2px #7dd3fc,0 0 26px rgba(56,189,248,.82)}
+.tpc-gtag{position:absolute;top:4px;right:4px;z-index:2;padding:1.5px 6px;border-radius:4px;background:rgba(7,26,56,.94);border:1px solid #38bdf8;color:#7dd3fc;font:900 8px/1.2 Arial,sans-serif;letter-spacing:.14em;box-shadow:0 0 9px rgba(56,189,248,.65)}
+.tpfx-card.tpfx-owner-bn{background:linear-gradient(135deg,#2b0815,#160d20 55%,#2b1d07);border-color:#ff3b5c;box-shadow:0 0 16px -3px rgba(255,59,92,.58)}
+.tpfx-card.tpfx-gm-bn{background:linear-gradient(135deg,#091e3a,#0f172a 60%,#0a283d);border-color:#38bdf8;box-shadow:0 0 14px -3px rgba(56,189,248,.45)}
 .tpk.bt{box-shadow:0 0 18px rgba(0,255,184,.35)}
+.tpk.ow{box-shadow:0 0 22px rgba(255,59,92,.65),0 0 12px rgba(255,216,77,.5)}
+.tpk.gm{box-shadow:0 0 18px rgba(56,189,248,.52)}
 .tpi{position:absolute;inset:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,2vh,22px);padding:max(8px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));overflow:hidden;pointer-events:auto;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;color:#fff;font-family:Arial,sans-serif;text-align:center;background:linear-gradient(180deg,#0b2a33,#080b11 42%,#080b11 58%,#33101a);animation:tpfade .25s both;--cw:min(30vw,19vh,190px)}
 .tpi *{box-sizing:border-box}
 .tpi-head b{display:block;font:italic 900 clamp(18px,4.5vmin,34px)/1.15 'Arial Black',Arial,sans-serif;letter-spacing:.12em}
@@ -15222,7 +15925,7 @@ TP.kill = function (o) {
   const s = SK[o.skin] || SK.basic, hs = !!o.headshot, ac = hs ? '#ffd35a' : (s.t ? s.a : '#ff4655'), now = Date.now();
   chain.n = now - chain.t < 5000 ? chain.n + 1 : 1; chain.t = now;
   const n = chain.n, ml = ['', '', 'DOUBLE KILL', 'TRIPLE KILL', 'QUADRA KILL', 'PENTA KILL'][Math.min(n, 5)];
-  const d = document.createElement('div'); d.className = 'tpk' + (s.t === 'champion' ? ' ch' : s.beta ? ' bt' : ''); d.style.setProperty('--ac', ac);
+  const d = document.createElement('div'); d.className = 'tpk' + (s.owner ? ' ow' : s.gm ? ' gm' : s.t === 'champion' ? ' ch' : s.beta ? ' bt' : ''); d.style.setProperty('--ac', ac);
   d.innerHTML = (ml ? '<u>' + ml + '</u>' : '') + '<i><b>' + (n > 1 ? n : '✕') + '</b></i><div><span>' + esc(o.victim || 'ENEMY') + '</span><small>' +
     (hs ? 'HEADSHOT' : 'ELIMINATED') + (o.weapon ? ' · ' + esc(o.weapon) : '') + '</small></div><em>+1</em>';
   kb.appendChild(d); while (kb.children.length > 3) kb.firstChild.remove();
@@ -15283,6 +15986,7 @@ const TITLES = TP.titles = {
   ach_centurion: { n: '⚔ 백전노장',     d: '업적 [백전노장] 보상',        col: '#38bdf8', ach: true },
   ach_mvp:       { n: '🌟 팀의 에이스',  d: '업적 [팀의 중심] 보상',       col: '#f472b6', ach: true },
   ach_collector: { n: '🎨 컬렉터',       d: '업적 [무기고 컬렉터] 보상',   col: '#34d399', ach: true },
+  beta_champ: { n: '👑 BETA 챔피언', d: '오픈 베타 챔피언(600RP+ TOP 3) 달성 영구 기념', col: '#00ffb8', betaChamp: true },
   beta_tester:{ n: '베타 테스터',   d: '베타 테스트 참여자 전용',       col: '#00ffb8', beta: true },
   partner:    { n: '🤝 PARTNER',   d: '공식 파트너 · 크리에이터 전용', col: '#e879f9', partner: true },
   gm_staff:   { n: '🛡 GM 매니저',  d: '게임 매니저(GM) 전용 칭호',     col: '#38bdf8', gm: true },
@@ -15291,11 +15995,13 @@ const TITLES = TP.titles = {
 Object.keys(TITLES).forEach(k => Object.freeze(TITLES[k])); Object.freeze(TITLES);
 const tidx = id => TIERS.findIndex(t => t.id === id);
 const scoreIdx = id => { const p = R.list.find(x => x.id === id); return Math.max(0, Math.min(6, Math.floor(((p && p.score) || 0) / R.step))); };
-const blank = () => ({ id: 'guest', name: 'PLAYER', title: 'rookie', banner: 'basic', isBeta: false, isPartner: false, isOwner: false, stats: { kills: 0, hs: 0, triple: 0, ace: 0, clutch: 0, flawless: 0, matches: 0, wins: 0 } });
+const blank = () => ({ id: 'guest', name: 'PLAYER', title: 'rookie', banner: 'basic', isBeta: false, isBetaChamp: false, everChamp: false, isPartner: false, isOwner: false, stats: { kills: 0, hs: 0, triple: 0, ace: 0, clutch: 0, flawless: 0, matches: 0, wins: 0 } });
 function clean(d) {
   const p = blank(); d = d || {};
   ['id', 'name', 'title', 'banner'].forEach(k => { if (typeof d[k] === 'string' && d[k]) p[k] = d[k]; });
   p.isBeta = !!d.isBeta;
+  p.isBetaChamp = !!d.isBetaChamp;
+  p.everChamp = !!(d.everChamp || d.isBetaChamp);
   p.isPartner = !!d.isPartner;
   p.isOwner = !!(__TP.isAdminNow && __TP.isAdminNow());
   Object.keys(p.stats).forEach(k => { p.stats[k] = Math.max(0, Math.floor(+(d.stats && d.stats[k]) || 0)); });
@@ -15329,6 +16035,7 @@ TP.hasTitle = id => {
   if (t.partner) return !!((__TP.isPartnerNow && __TP.isPartnerNow()) || (__TP.isAdminNow && __TP.isAdminNow()) || P.data.isPartner);
   if (t.bp) return !!(__TP.META && __TP.META.hasBpTitle && __TP.META.hasBpTitle(id));
   if (t.ach) return !!(__TP.META && __TP.META.hasAchTitle && __TP.META.hasAchTitle(id));
+  if (t.betaChamp) return !!(P.data.isBetaChamp || R.isChamp(P.data.id) || (__TP.isAdminNow && __TP.isAdminNow()));
   if (t.beta) return !!P.data.isBeta;
   if (t.tier === 'champion') return R.isChamp(P.data.id);
   if (t.tier) return scoreIdx(P.data.id) >= tidx(t.tier);
@@ -15362,6 +16069,12 @@ TP.endMatch = o => {
     P.save();
   });
   const champion = !was && R.isChamp(id);
+  if (R.isChamp(id) && (!P.data.isBetaChamp || !P.data.everChamp)) {
+    P.data.isBetaChamp = true;
+    P.data.everChamp = true;
+    P.save();
+    if (__TP.grantMyBetaChamp) __TP.grantMyBetaChamp();
+  }
   if (champion) { init(); setTimeout(() => TP.lastKill({ type: 'champion' }), bn.children.length ? 3600 : 0); }
   return { tier: R.tier(id), titles, champion };
 };
@@ -15391,6 +16104,15 @@ function crest(c, id, r) {
   else if (id === 'ach_ace_bn') { ngon(10, 1.08, .48); ngon(5, .42); }
   else if (id === 'ach_tactician_bn') { poly([0, -1.06, .88, -.32, .56, .95, -.56, .95, -.88, -.32]); poly([0, -.52, .46, .24, -.46, .24]); }
   else if (id === 'beta') { ngon(6, 1.08); ngon(6, .82); }
+  else if (id === 'owner') {
+    poly([-1.08, -.46, -.54, .06, 0, -1.04, .54, .06, 1.08, -.46, .82, .62, -.82, .62]);
+    poly([-.82, .74, .82, .74, .82, .98, -.82, .98]);
+    poly([0, -.44, .22, -.12, 0, .2, -.22, -.12]);
+  }
+  else if (id === 'gm_staff') {
+    poly([0, -1.08, .92, -.62, .78, .36, 0, 1.08, -.78, .36, -.92, -.62]);
+    poly([0, -.64, .52, -.34, .44, .22, 0, .64, -.44, .22, -.52, -.34]);
+  }
   else { poly([0, -1, 1, 0, 0, 1, -1, 0]); poly([0, -.58, .58, 0, 0, .58, -.58, 0]); }
 }
 TP.drawBanner = function (c, o) {
@@ -15438,15 +16160,45 @@ TP.drawBanner = function (c, o) {
     c.shadowBlur = 0; c.fillStyle = 'rgba(0,255,184,.85)';
     c.font = '800 ' + Math.max(7, Math.round(m * .072)) + 'px Arial, sans-serif';
     c.fillText('BETA TESTER', 0, r * 1.68);
+  } else if (id === 'owner') {
+    c.save();
+    c.rotate(t * .65);
+    c.strokeStyle = 'rgba(255,216,77,.78)'; c.lineWidth = Math.max(1.4, m * .016);
+    c.setLineDash([r * .52, r * .24]);
+    c.beginPath(); c.arc(0, 0, r * 1.38, 0, 6.3); c.stroke();
+    c.rotate(-t * 1.45);
+    c.strokeStyle = 'rgba(255,59,92,.72)'; c.lineWidth = Math.max(1.1, m * .012);
+    c.setLineDash([r * .26, r * .3]);
+    c.beginPath(); c.arc(0, 0, r * 1.56, 0, 6.3); c.stroke();
+    c.setLineDash([]);
+    c.restore();
+    c.shadowColor = '#ff3b5c'; c.shadowBlur = r * .45;
+    c.fillStyle = '#fff5b8';
+    c.font = '900 ' + Math.max(7.5, Math.round(m * .082)) + 'px Arial, sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('ADMIN · OWNER', 0, r * 1.72);
+  } else if (id === 'gm_staff') {
+    c.save();
+    c.rotate(-t * .75);
+    c.strokeStyle = 'rgba(56,189,248,.7)'; c.lineWidth = Math.max(1.3, m * .014);
+    c.setLineDash([r * .48, r * .26]);
+    c.beginPath(); c.arc(0, 0, r * 1.36, 0, 6.3); c.stroke();
+    c.setLineDash([]);
+    c.restore();
+    c.shadowColor = '#38bdf8'; c.shadowBlur = r * .4;
+    c.fillStyle = '#bae6fd';
+    c.font = '900 ' + Math.max(7, Math.round(m * .076)) + 'px Arial, sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('GM · STAFF', 0, r * 1.72);
   }
   c.restore();
-  if (s.fx === 'spark' || s.fx === 'ember' || s.fx === 'beta' || hue) {
-    c.fillStyle = ac;
-    for (let i = 0; i < 12; i++) {
-      const k = (t * (s.fx === 'ember' ? .34 : s.fx === 'beta' ? .28 : .2) + i * .083) % 1, x = ((i * 53 + 7) % 100) / 100 * w, y = (1 - k) * h, z = m * .016 * Math.abs(Math.sin(k * Math.PI)) * (1 + (i % 3) * .45);
+  if (s.fx === 'spark' || s.fx === 'ember' || s.fx === 'beta' || s.fx === 'owner' || s.fx === 'gm' || hue) {
+    for (let i = 0; i < (s.fx === 'owner' ? 16 : 12); i++) {
+      c.fillStyle = s.fx === 'owner' ? (i % 2 ? '#ffd84d' : '#ff3b5c') : ac;
+      const k = (t * (s.fx === 'ember' || s.fx === 'owner' ? .34 : s.fx === 'beta' || s.fx === 'gm' ? .28 : .2) + i * .083) % 1, x = ((i * 53 + 7) % 100) / 100 * w, y = (1 - k) * h, z = m * .016 * Math.abs(Math.sin(k * Math.PI)) * (1 + (i % 3) * .45);
       c.beginPath();
       if (s.fx === 'ember') c.arc(x + Math.sin(t * 2 + i) * m * .03, y, z, 0, 6.3);
-      else if (s.fx === 'beta') c.rect(x - z, y - z, z * 2, z * 2);
+      else if (s.fx === 'beta' || s.fx === 'gm') c.rect(x - z, y - z, z * 2, z * 2);
       else { c.moveTo(x, y - z * 2.2); c.lineTo(x + z, y); c.lineTo(x, y + z * 2.2); c.lineTo(x - z, y); }
       c.fill();
     }
@@ -15737,7 +16489,7 @@ TP.tierBadgePreview = (cv, tierId) => {
 
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 TP.bot = (name, tier) => {
-  const h = hash(String(name)), pool = Object.keys(TITLES).filter(k => !TITLES[k].tier && !TITLES[k].beta && !TITLES[k].owner && !TITLES[k].gm && !TITLES[k].partner && !TITLES[k].bp && !TITLES[k].ach), looks = Object.keys(SK).filter(k => SK[k].t && SK[k].t !== 'champion' && !SK[k].beta && !SK[k].bp && !SK[k].ach);
+  const h = hash(String(name)), pool = Object.keys(TITLES).filter(k => !TITLES[k].tier && !TITLES[k].beta && !TITLES[k].betaChamp && !TITLES[k].owner && !TITLES[k].gm && !TITLES[k].partner && !TITLES[k].bp && !TITLES[k].ach), looks = Object.keys(SK).filter(k => SK[k].t && SK[k].t !== 'champion' && !SK[k].beta && !SK[k].bp && !SK[k].ach && !SK[k].owner && !SK[k].gm);
   const i = Math.max(0, Math.min(6, tier ? tidx(tier) : scoreIdx(P.data.id) + (h % 3) - 1));
   return { name: String(name), bot: true, tier: TIERS[i].id, banner: looks[(h >>> 9) % looks.length], title: pool[(h >>> 3) % pool.length] };
 };
@@ -15747,12 +16499,14 @@ function player(p) {
   return p || {};
 }
 function cardHTML(p) {
-  const tier = own(TC, p.tier) || TIERS[0], t = own(TITLES, p.title), isB = p.banner === 'beta';
-  return '<div class="tpc tier-' + tier.id + (p.me ? ' me' : '') + (isB ? ' tpc-beta' : '') + '" style="--tc:' + (isB ? '#00ffb8' : tier.col) + '">' +
-    '<div class="tpc-top">' + (isB ? '<span class="tpc-btag">BETA</span>' : '') + '<canvas class="tpc-bn-cv"></canvas></div>' +
+  const tier = own(TC, p.tier) || TIERS[0], t = own(TITLES, p.title), isB = p.banner === 'beta', isOwn = p.banner === 'owner', isGm = p.banner === 'gm_staff';
+  const tcCol = isOwn ? '#ffd84d' : isGm ? '#38bdf8' : isB ? '#00ffb8' : tier.col;
+  const topTag = isOwn ? '<span class="tpc-otag">👑 ADMIN</span>' : isGm ? '<span class="tpc-gtag">🛡 GM</span>' : isB ? '<span class="tpc-btag">BETA</span>' : '';
+  return '<div class="tpc tier-' + tier.id + (p.me ? ' me' : '') + (isOwn ? ' tpc-owner' : isGm ? ' tpc-gm' : isB ? ' tpc-beta' : '') + '" style="--tc:' + tcCol + '">' +
+    '<div class="tpc-top">' + topTag + '<canvas class="tpc-bn-cv"></canvas></div>' +
     '<div class="tpc-emblem"><canvas class="tpc-tier-cv"></canvas></div>' +
     '<div class="tpc-info">' +
-    '<b>' + esc(p.name || 'PLAYER') + '</b><span class="' + (p.title === 'owner' ? 'tpc-owner-title' : p.title === 'partner' ? 'tpc-partner-title' : '') + '" style="color:' + (t ? t.col : '#e8eef7') + '">' + esc(t ? t.n : p.title || '') + '</span>' +
+    '<b>' + esc(p.name || 'PLAYER') + '</b><span class="' + (p.title === 'owner' ? 'tpc-owner-title' : p.title === 'partner' ? 'tpc-partner-title' : p.title === 'beta_champ' ? 'tpc-betachamp-title' : '') + '" style="color:' + (t ? t.col : '#e8eef7') + '">' + esc(t ? t.n : p.title || '') + '</span>' +
     '<small class="tpc-tier-lbl">' + tier.n + (p.me ? ' · 나' : p.bot ? ' · AI' : '') + '</small></div></div>';
 }
 TP.card = (el, p, width) => {
@@ -15766,11 +16520,11 @@ TP.card = (el, p, width) => {
 function pick(el, d) { el.querySelectorAll('.on').forEach(x => x.classList.remove('on')); d.classList.add('on'); }
 TP.titleList = function (el, o) {
   o = o || {}; el.innerHTML = '';
-  const prio = (k) => k === 'owner' ? 0 : k === 'gm_staff' ? 1 : k === 'partner' ? 2 : k === 'beta_tester' ? 3 : (TP.hasTitle(k) ? 4 : 5);
+  const prio = (k) => k === 'owner' ? 0 : k === 'gm_staff' ? 1 : k === 'partner' ? 2 : k === 'beta_champ' ? 3 : k === 'beta_tester' ? 4 : (TP.hasTitle(k) ? 5 : 6);
   const orderKeys = Object.keys(TITLES).sort((a, b) => prio(a) - prio(b));
   orderKeys.forEach(id => {
     const t = TITLES[id], has = TP.hasTitle(id), now = t.k ? Math.min(P.data.stats[t.k], t.v) : 0, d = document.createElement('button');
-    d.type = 'button'; d.dataset.id = id; d.className = 'tpfx-title' + (t.owner ? ' tpfx-owner' : t.partner ? ' tpfx-partner' : '') + (id === P.title() ? ' on' : '') + (has ? '' : ' lock'); d.style.setProperty('--tc', t.col);
+    d.type = 'button'; d.dataset.id = id; d.className = 'tpfx-title' + (t.owner ? ' tpfx-owner' : t.partner ? ' tpfx-partner' : t.betaChamp ? ' tpfx-betachamp' : '') + (id === P.title() ? ' on' : '') + (has ? '' : ' lock'); d.style.setProperty('--tc', t.col);
     d.innerHTML = '<b>' + t.n + '</b><em>' + (has ? '' : '🔒 ') + t.d + (t.k && !has ? ' · ' + now + '/' + t.v : '') + '</em>' + (t.k && !has ? '<i style="width:' + now / t.v * 100 + '%"></i>' : '');
     d.onclick = () => { if (!P.equipTitle(id)) { o.onLocked && o.onLocked(id); return; } pick(el, d); o.onPick && o.onPick(id); };
     el.appendChild(d);
@@ -15778,17 +16532,23 @@ TP.titleList = function (el, o) {
 };
 TP.bannerGallery = function (el, o) {
   o = o || {}; el.innerHTML = '';
-  Object.keys(SK).forEach(id => {
+  const prio = (k) => k === 'owner' ? 0 : k === 'gm_staff' ? 1 : (TP.canEquip(k, P.data.id) ? 2 : 3);
+  const keys = Object.keys(SK).sort((a, b) => prio(a) - prio(b));
+  keys.forEach(id => {
     const s = SK[id], t = TC[s.t], lock = !TP.canEquip(id, P.data.id), d = document.createElement('button');
-    const col = s.beta ? '#00ffb8' : (s.bp || s.ach) ? s.a : (t ? t.col : '#6b7686');
-    const tag = s.beta ? 'BETA 한정' : s.bp ? ('🎖 배틀패스 T' + s.bpTier) : s.ach ? '🏆 업적 보상' : (t ? t.n : '기본');
+    const col = s.owner ? '#ffd84d' : s.gm ? '#38bdf8' : s.beta ? '#00ffb8' : (s.bp || s.ach) ? s.a : (t ? t.col : '#6b7686');
+    const tag = s.owner ? '👑 최고 관리자 전용' : s.gm ? '🛡 운영진 전용' : s.beta ? 'BETA 한정' : s.bp ? ('🎖 배틀패스 T' + s.bpTier) : s.ach ? '🏆 업적 보상' : (t ? t.n : '기본');
     const reqIdx = s.t ? tidx(s.t) : -1;
-    const lockTxt = s.beta ? ' · 🔒 베타 테스터 전용'
+    const lockTxt = s.owner ? ' · 🔒 최고 관리자(admin) 전용'
+      : s.gm ? ' · 🔒 운영진(GM · 관리자) 전용'
+      : s.beta ? ' · 🔒 베타 테스터 전용'
       : s.bp ? (' · 🔒 배틀패스 티어 ' + s.bpTier + ' 보상')
       : s.ach ? (' · 🔒 업적 [' + (s.achName || '달성') + '] 보상')
-      : s.t === 'champion' ? ' · 🔒 600RP+ TOP\u00a03'
+      : s.t === 'champion' ? ' · 🔒 600RP+ TOP\u00a03 (달성 시 영구 유지)'
       : (t && reqIdx >= 0) ? (' · 🔒 ' + t.n + ' (' + (reqIdx * 100) + 'RP)') : '';
-    d.type = 'button'; d.dataset.id = id; d.className = 'tpfx-card tpfx-bn' + (id === P.banner() ? ' on' : '') + (lock ? ' lock' : ''); d.style.setProperty('--tc', col);
+    d.type = 'button'; d.dataset.id = id;
+    d.className = 'tpfx-card tpfx-bn' + (s.owner ? ' tpfx-owner-bn' : s.gm ? ' tpfx-gm-bn' : '') + (id === P.banner() ? ' on' : '') + (lock ? ' lock' : '');
+    d.style.setProperty('--tc', col);
     d.innerHTML = '<canvas></canvas><b>' + s.n + '</b><em>' + tag + (lock ? lockTxt : '') + '</em>';
     d.onclick = () => { if (!P.equipBanner(id)) { o.onLocked && o.onLocked(id); return; } pick(el, d); o.onPick && o.onPick(id); };
     el.appendChild(d); TP.bannerPreview(d.firstChild, id);
@@ -15871,18 +16631,26 @@ TP.closeIntro = () => { if (cur) cur.finish(false); };
     }
     const prevSame = FX.profile.data.id === acct.uid;
     const wasBeta = prevSame && !!FX.profile.data.isBeta;
+    const wasBetaChamp = prevSame && !!FX.profile.data.isBetaChamp;
     const wasPartner = prevSame && !!FX.profile.data.isPartner;
     merged.id = acct.uid;
     merged.name = acct.name;
     merged.isBeta = !!acct.isBeta;
+    merged.isBetaChamp = !!(acct.isBetaChamp || FX.rank.isChamp(acct.uid));
+    merged.everChamp = !!(acct.isEverChamp || merged.everChamp || merged.isBetaChamp || FX.rank.isChamp(acct.uid) || (meta.tierClaimed || []).includes(7));
     merged.isOwner = !!acct.isOwner;
     merged.isGM = !!acct.isGM;
     merged.isPartner = !!acct.isPartner;
+    if ((merged.isBetaChamp || merged.everChamp) && (!acct.isBetaChamp || !acct.isEverChamp) && T.grantMyBetaChamp) T.grantMyBetaChamp();
     if (!merged.isOwner && merged.title === 'owner') merged.title = 'rookie';
     if (!merged.isOwner && !merged.isGM && merged.title === 'gm_staff') merged.title = 'rookie';
     if (!merged.isOwner && !merged.isPartner && merged.title === 'partner') merged.title = 'rookie';
+    if (!merged.isOwner && merged.banner === 'owner') merged.banner = 'basic';
+    if (!merged.isOwner && !merged.isGM && merged.banner === 'gm_staff') merged.banner = 'basic';
     if (merged.isOwner && (!merged.title || merged.title === 'rookie')) merged.title = 'owner';
+    if (merged.isOwner && (!merged.banner || merged.banner === 'basic')) merged.banner = 'owner';
     if (merged.isGM && (!merged.title || merged.title === 'rookie')) merged.title = 'gm_staff';
+    if (merged.isGM && !merged.isOwner && (!merged.banner || merged.banner === 'basic')) merged.banner = 'gm_staff';
     if (merged.isPartner && (!merged.title || merged.title === 'rookie')) merged.title = 'partner';
     merged.stats = Object.assign({}, merged.stats, {
       matches: Math.max(+(merged.stats && merged.stats.matches || 0), +(meta.matches || 0)),
@@ -15892,6 +16660,10 @@ TP.closeIntro = () => { if (cur) cur.finish(false); };
     if (prevSame && !wasBeta && merged.isBeta && FX.notifyTitle) {
       FX.notifyTitle('beta_tester', 0);
       if (T.toast) T.toast('🧪 베타 테스터 전용 세트(프로필 카드·스킨·칭호)가 지급되었습니다!');
+    }
+    if (prevSame && !wasBetaChamp && merged.isBetaChamp && FX.notifyTitle) {
+      FX.notifyTitle('beta_champ', 0);
+      if (T.toast) T.toast('👑 오픈 베타 한정 [BETA 챔피언] 영구 칭호가 해금되었습니다!');
     }
     if (prevSame && !wasPartner && merged.isPartner && FX.notifyTitle) {
       FX.notifyTitle('partner', 0);
@@ -15933,9 +16705,12 @@ TP.closeIntro = () => { if (cur) cur.finish(false); };
       onLocked: (id) => {
         const s = FX.skins[id], tr = s && FX.tiers.find(x => x.id === s.t), idx = tr ? FX.tiers.indexOf(tr) : -1;
         T.toast && T.toast(
-          id === 'beta' ? '베타 테스터에게만 지급되는 전용 프로필 카드입니다'
+          id === 'owner' ? '👑 최고 관리자(admin) 전용 프로필 카드입니다'
+          : id === 'gm_staff' ? '🛡 운영진(GM · 관리자) 전용 프로필 카드입니다'
+          : id === 'beta' ? '베타 테스터에게만 지급되는 전용 프로필 카드입니다'
           : (s && s.bp) ? `배틀패스 티어 ${s.bpTier} 달성 후 보상을 수령하면 해금됩니다`
-          : id === 'champion' ? '챔피언 프로필 카드는 600RP 이상 랭킹 TOP 3 전용입니다'
+          : (s && s.ach) ? `🏆 업적 [${s.achName || '달성'}] 완료 후 보상을 수령하면 해금됩니다`
+          : id === 'champion' ? '챔피언 프로필 카드는 600RP 이상 랭킹 TOP 3 최초 달성 시 영구 해금됩니다 (이후 강등되어도 유지)'
           : tr ? `${tr.n} 티어 (${idx * 100}RP) 달성 시 해금되는 경쟁 프로필 카드입니다`
           : '해금 조건을 먼저 달성해 주세요'
         );
@@ -15950,6 +16725,7 @@ TP.closeIntro = () => { if (cur) cur.finish(false); };
           : id === 'gm_staff' ? '🛡 게임 매니저(GM) 전용 칭호입니다'
           : id === 'partner' ? '🤝 공식 파트너(PARTNER)로 지정된 유저 전용 칭호입니다'
           : (tl && tl.bp) ? `🎖 배틀패스 티어 ${tl.bpTier} 달성 후 보상을 수령해 해금하세요`
+          : id === 'beta_champ' ? '👑 오픈 베타 기간 중 챔피언(600RP+ TOP 3) 달성 시 영구 해금되는 한정 칭호입니다'
           : id === 'beta_tester' ? '베타 테스터에게만 지급되는 전용 칭호입니다'
           : '해금 조건을 먼저 달성해 주세요'
         );
