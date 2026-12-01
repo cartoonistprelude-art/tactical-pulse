@@ -179,6 +179,11 @@
       padding: 1px 6px;
       border-radius: 6px;
     }
+    body.mobile-ui-active #fpsModeBar {
+      font-size: 8.5px;
+      padding: 1px 6px;
+      gap: 4px;
+    }
     body.mobile-ui-active #spectatorBanner {
       top: 46px;
       padding: 2px 8px;
@@ -772,11 +777,29 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         </button>
       </div>
 
-      <!-- Right Brawl-Stars Main Aim & Fire Stick -->
+      <!-- Right Brawl-Stars Main Aim & Fire Stick (2D Mode) -->
       <div id="aimStickBase" class="joystick-base pointer-events-auto absolute bottom-4 right-5 w-28 h-28 border-rose-400/70" style="background: radial-gradient(circle, rgba(225,29,72,0.22) 0%, rgba(15,23,42,0.78) 100%);">
         <div class="absolute inset-4 rounded-full border border-dashed border-rose-300/30 pointer-events-none"></div>
         <div id="aimStickKnob" class="joystick-knob w-12 h-12 bg-rose-500/85 border-2 border-rose-100 shadow-xl flex items-center justify-center text-white text-sm font-black">🎯</div>
       </div>
+
+      <!-- 1인칭 Mobile FPS Fire + Drag-Aim Button (Valorant Mobile / CODM Style) -->
+      <button id="mFpsFireBtn" type="button" class="hidden touch-action-btn pointer-events-auto absolute bottom-4 right-5 w-24 h-24 rounded-full border-2 border-rose-300/90 text-white shadow-2xl flex flex-col items-center justify-center leading-tight" style="background: radial-gradient(circle, rgba(244,63,94,0.82) 0%, rgba(159,18,57,0.88) 100%);">
+        <span id="mFpsFireIcon" class="text-2xl leading-none">🔥</span>
+        <span id="mFpsFireLbl" class="text-[10px] font-black tracking-wide mt-0.5">발사·드래그</span>
+      </button>
+
+      <!-- 1인칭 Mobile FPS Left-Hand Secondary Fire Button (Claw / Aim+Fire) -->
+      <button id="mFpsFireLeftBtn" type="button" class="hidden touch-action-btn pointer-events-auto absolute bottom-[7.6rem] left-6 w-12 h-12 rounded-full border-2 border-rose-400/75 text-white shadow-lg flex flex-col items-center justify-center leading-tight" style="background: rgba(190,18,60,0.68);">
+        <span class="text-base leading-none">🔥</span>
+        <span class="text-[8px] font-black">발사</span>
+      </button>
+
+      <!-- 1인칭 Mobile FPS Contextual Alt-Fire Button (칼 강공·백스탭 / 스파크-9 3점사) -->
+      <button id="mFpsAltBtn" type="button" class="hidden touch-action-btn pointer-events-auto absolute bottom-36 w-11 h-11 rounded-full bg-amber-950/90 border-2 border-amber-400 text-[9px] font-black text-amber-200 flex flex-col items-center justify-center shadow-lg leading-tight" style="right: 7.5rem;">
+        <span id="mFpsAltIcon" class="text-sm leading-none">⚡</span>
+        <span id="mFpsAltLbl" class="text-[8.5px]">강공</span>
+      </button>
 
       <!-- Brawl-Stars Arc Skill / Utility Buttons -->
       <button id="mSkillQBtn" type="button" class="touch-action-btn pointer-events-auto absolute bottom-5 right-36 w-12 h-12 rounded-full bg-cyan-950/90 border-2 border-cyan-400 text-[10px] font-black text-cyan-200 flex flex-col items-center justify-center shadow-lg leading-tight">
@@ -1048,7 +1071,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         <div class="w-5 h-5 sm:w-6 sm:h-6 rotate-45 rounded-[4px] bg-gradient-to-br from-cyan-400 via-sky-400 to-rose-500 shrink-0"></div>
         <div class="text-[11px] sm:text-sm font-black tracking-[0.28em] uppercase truncate">Tactical <span class="text-rose-400">Pulse</span></div>
         <span class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-black tracking-wider px-1.5 py-0.5 rounded border border-emerald-400/60 bg-emerald-500/15 text-emerald-300 shrink-0">🧪 OPEN BETA</span>
-        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.43 · 3v3</span>
+        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.44 · 3v3</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button id="tierBadge" type="button" title="경쟁 티어 & 보상 보기" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 hover:border-cyan-400/60 text-[11px] font-bold text-cyan-300 cursor-pointer transition"></button>
@@ -1065,10 +1088,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           <span class="nav-title">플레이</span><span class="nav-sub">3 VS 3 · 최대 30초 탐색</span>
         </button>
         <button id="navFpsBetaBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.046s">
-          <span class="nav-title" style="color:#22d3ee">1인칭 플레이 <span class="text-[9px] sm:text-[10px] align-middle px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-300/60 text-cyan-200 tracking-widest">BETA</span></span><span class="nav-sub">🖥️ PC 전용 일반전 · 12종 고유 총기 · 무기고 스킨 & 3D 피니셔</span>
+          <span class="nav-title" style="color:#22d3ee">1인칭 플레이 <span class="text-[9px] sm:text-[10px] align-middle px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-300/60 text-cyan-200 tracking-widest">BETA</span></span><span class="nav-sub">🖥️📱 PC · 모바일 지원 일반전 · 3D 발로란트 뷰모델 · 전 스킨 & 피니셔</span>
         </button>
         <button id="navFpsRankedBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.051s">
-          <span class="nav-title" style="color:#f472b6">1인칭 경쟁전 <span class="text-[9px] sm:text-[10px] align-middle px-1.5 py-0.5 rounded bg-fuchsia-500/20 border border-fuchsia-300/60 text-fuchsia-200 tracking-widest">RANK</span></span><span class="nav-sub" id="navFpsRankedSub">🏆 PC 전용 · 2D와 별도 티어 · 브론즈 0/100 RP</span>
+          <span class="nav-title" style="color:#f472b6">1인칭 경쟁전 <span class="text-[9px] sm:text-[10px] align-middle px-1.5 py-0.5 rounded bg-fuchsia-500/20 border border-fuchsia-300/60 text-fuchsia-200 tracking-widest">RANK</span></span><span class="nav-sub" id="navFpsRankedSub">🏆 PC · 모바일 지원 · 2D와 별도 티어 · 브론즈 0/100 RP</span>
         </button>
         <button id="navPremierBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.055s">
           <span class="nav-title" style="color:#fb7185">프리미어</span><span class="nav-sub" id="navPremierSub">🏆 팀 토너먼트 · 주간 일정 · 플레이오프</span>
@@ -1096,7 +1119,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         </button>
         <span id="navPartySlot" class="contents"></span>
         <button id="navPatchNotesBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.2s">
-          <span class="nav-title" style="color:#7dd3fc">패치노트</span><span class="nav-sub">BETA v0.9.43 · 🔫 진짜 발로란트 3D 원근 뷰모델 (양손 파지·마우스 스웨이·3D 장전/자세히보기·12종 총기·전 스킨)</span>
+          <span class="nav-title" style="color:#7dd3fc">패치노트</span><span class="nav-sub">BETA v0.9.44 · 📱 1인칭 모바일 완벽 지원 (화면 드래그 시점·발사+추적·좌측 보조발사·강공/점사·자동발사·에임 어시스트)</span>
         </button>
         <button id="navInquiryBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.22s">
           <span class="nav-title">문의</span><span class="nav-sub" id="navInquirySub">AI 1차 응대 · 운영자 이관</span>
@@ -1191,7 +1214,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         </div>
         <div class="px-4 sm:px-8 pb-5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed text-slate-300">
           <div class="glass rounded-xl p-3"><div class="font-black text-white mb-1">PC</div>WASD 이동 · Shift 걷기 · 마우스 조준/클릭 사격(우클릭 점사) · R 장전 · B 상점 · Q/X 스킬(스네어 Q는 준비시간 설치 가능) · <b>Z / Alt+클릭 / 휠클릭 핑</b> · 4/E 설치·해체 · G 스파이크 버리기 · Tab 전적 · Enter 채팅(<b>채팅 중 Tab으로 팀/파티/전체 전환</b>)</div>
-          <div class="glass rounded-xl p-3"><div class="font-black text-amber-300 mb-1">모바일</div>왼쪽 스틱 이동 · 오른쪽 스틱 <b class="text-white">짧게 탭=오토에임</b> · <b class="text-white">드래그 후 떼기=조준사격</b> · <b class="text-white">끝까지 밀어 유지=연사</b></div>
+          <div class="glass rounded-xl p-3"><div class="font-black text-amber-300 mb-1">모바일 (2D · 1인칭 모두 지원!)</div><b>2D:</b> 왼쪽 스틱 이동 · 오른쪽 스틱 짧은 탭=오토에임 · 드래그 후 떼기/유지=사격<br/><b>1인칭:</b> 왼쪽 스틱 이동 · <b class="text-cyan-300">화면 드래그=360° 시점 회전</b> · <b class="text-rose-300">우측 발사 버튼(누른 채 드래그 추적 가능)</b> · 좌측 보조 발사 · ⚡강공(백스탭/점사) · 🎯자동발사 지원</div>
         </div>
       </div>
     </div>
@@ -2788,7 +2811,14 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     fpsDeltaY: 0,
     get fpsSens() { return SETTINGS.sens; },
     set fpsSens(v) { SETTINGS.sens = Math.round(GEOM.clamp(+v || 1.0, 0.1, 5.0) * 100) / 100; SETTINGS.save(); },
-    fpsTouchLook: { active: false, id: null, lastX: 0, lastY: 0 },
+    fpsTouchLook: { active: false, id: null, lastX: 0, lastY: 0, startX: 0, startY: 0, startTime: 0, moved: 0 },
+    mobileFpsFireHeld: false,
+    mobileFpsFireRightId: null,
+    mobileFpsFireRightLastX: 0,
+    mobileFpsFireRightLastY: 0,
+    mobileFpsFireLeftHeld: false,
+    mobileFpsJustPressed: false,
+    mobileFpsAltPressed: false,
     isPcOnlyAllowed() {
       const uaMob = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
       const finePtr = !!(window.matchMedia && window.matchMedia('(any-pointer: fine)').matches);
@@ -2956,33 +2986,50 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         else if (e.button === 2) { this.rightClickJustPressed = true; }
       });
 
-      // Mobile 1인칭: 캔버스 빈 영역을 스와이프해 시점 회전 지원
+      // Mobile 1인칭: 캔버스 빈 영역을 스와이프해 360° 시점 회전 + 관전 중 화면 탭으로 아군 전환
       canvas.addEventListener('touchstart', (e) => {
         if (!GAME.fpsMode || !this.isMobileUI || this.isPortraitBlocked || GAME.state !== 'playing') return;
-        if (this.fpsTouchLook.active) return;
+        AUDIO.init();
+        if (this.fpsTouchLook.active) {
+          const stillDown = Array.prototype.some.call(e.touches, (tt) => tt.identifier === this.fpsTouchLook.id);
+          if (stillDown) return;
+        }
         const t = e.changedTouches[0];
         this.fpsTouchLook.active = true;
         this.fpsTouchLook.id = t.identifier;
         this.fpsTouchLook.lastX = t.clientX;
         this.fpsTouchLook.lastY = t.clientY;
+        this.fpsTouchLook.startX = t.clientX;
+        this.fpsTouchLook.startY = t.clientY;
+        this.fpsTouchLook.startTime = performance.now();
+        this.fpsTouchLook.moved = 0;
       }, { passive: true });
       canvas.addEventListener('touchmove', (e) => {
         if (!GAME.fpsMode || !this.fpsTouchLook.active) return;
         for (let i = 0; i < e.changedTouches.length; i++) {
           const t = e.changedTouches[i];
           if (t.identifier === this.fpsTouchLook.id) {
-            this.fpsDeltaX += (t.clientX - this.fpsTouchLook.lastX) * 1.9;
-            this.fpsDeltaY += (t.clientY - this.fpsTouchLook.lastY) * 1.4;
+            e.preventDefault();
+            const dx = t.clientX - this.fpsTouchLook.lastX;
+            const dy = t.clientY - this.fpsTouchLook.lastY;
+            this.fpsTouchLook.moved += Math.hypot(dx, dy);
+            this.fpsDeltaX += dx * 2.05;
+            this.fpsDeltaY += dy * 1.42;
             this.fpsTouchLook.lastX = t.clientX;
             this.fpsTouchLook.lastY = t.clientY;
             break;
           }
         }
-      }, { passive: true });
+      }, { passive: false });
       const endFpsLook = (e) => {
         if (!this.fpsTouchLook.active) return;
         for (let i = 0; i < e.changedTouches.length; i++) {
           if (e.changedTouches[i].identifier === this.fpsTouchLook.id) {
+            const elapsed = performance.now() - (this.fpsTouchLook.startTime || 0);
+            if (elapsed < 280 && (this.fpsTouchLook.moved || 0) < 16 && GAME.state === 'playing' && !GAME.introActive && GAME.phase !== 'roundEnd') {
+              const pNow = GAME.getPlayer();
+              if (pNow && !pNow.alive && GAME.cycleSpectateTarget) GAME.cycleSpectateTarget(1);
+            }
             this.fpsTouchLook.active = false;
             this.fpsTouchLook.id = null;
             break;
@@ -2991,6 +3038,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       };
       canvas.addEventListener('touchend', endFpsLook, { passive: true });
       canvas.addEventListener('touchcancel', endFpsLook, { passive: true });
+      window.addEventListener('touchend', endFpsLook, { passive: true });
+      window.addEventListener('touchcancel', endFpsLook, { passive: true });
 
       canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
@@ -3032,6 +3081,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         this.aimStick.firing = false;
         this.mouseDown = false;
         this.mobileSpikeHeld = false;
+        this.mobileFpsFireHeld = false;
+        this.mobileFpsFireLeftHeld = false;
+        this.mobileFpsFireRightId = null;
+        this.fpsTouchLook.active = false; this.fpsTouchLook.id = null;
       }
     },
 
@@ -3044,6 +3097,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         this.aimStick.active = false; this.aimStick.id = null; this.aimStick.dx = 0; this.aimStick.dy = 0; this.aimStick.mag = 0;
         this.aimStick.firing = false; this.aimStick.cancelZone = false; this.aimStick.pendingAutoAim = false; this.aimStick.pendingReleaseFire = false;
         this.mobileSpikeHeld = false; this.mobileWalkToggle = false;
+        this.mobileFpsFireHeld = false; this.mobileFpsFireLeftHeld = false; this.mobileFpsFireRightId = null;
+        this.fpsTouchLook.active = false; this.fpsTouchLook.id = null;
         const mwBtn = document.getElementById('mWalkBtn');
         if (mwBtn) mwBtn.classList.remove('border-cyan-400', 'bg-cyan-900/80');
       }
@@ -3188,6 +3243,75 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       bindTap('mChatBtn', () => UI.toggleChatInput());
       bindTap('mPingBtn', () => { if (GAME.triggerPlayerPing) GAME.triggerPlayerPing(); });
       bindTap('mDropSpikeBtn', () => { if (GAME.dropSpike) GAME.dropSpike(); });
+
+      // 1인칭 Mobile FPS Right Fire + Drag-to-Aim Button (Valorant Mobile / CODM Style!)
+      const fpsFireBtn = document.getElementById('mFpsFireBtn');
+      if (fpsFireBtn) {
+        let lastFireTouch = 0;
+        fpsFireBtn.addEventListener('touchstart', (e) => {
+          e.preventDefault(); e.stopPropagation();
+          lastFireTouch = performance.now(); AUDIO.init();
+          const t = e.changedTouches[0];
+          this.mobileFpsFireHeld = true;
+          this.mobileFpsJustPressed = true;
+          this.mobileFpsFireRightId = t.identifier;
+          this.mobileFpsFireRightLastX = t.clientX;
+          this.mobileFpsFireRightLastY = t.clientY;
+          fpsFireBtn.style.transform = 'scale(0.93)';
+        }, { passive: false });
+        fpsFireBtn.addEventListener('touchmove', (e) => {
+          e.preventDefault(); e.stopPropagation();
+          if (this.mobileFpsFireRightId === null) return;
+          for (let i = 0; i < e.changedTouches.length; i++) {
+            const t = e.changedTouches[i];
+            if (t.identifier === this.mobileFpsFireRightId) {
+              this.fpsDeltaX += (t.clientX - this.mobileFpsFireRightLastX) * 1.95;
+              this.fpsDeltaY += (t.clientY - this.mobileFpsFireRightLastY) * 1.35;
+              this.mobileFpsFireRightLastX = t.clientX;
+              this.mobileFpsFireRightLastY = t.clientY;
+              break;
+            }
+          }
+        }, { passive: false });
+        const endFpsFireRight = (e) => {
+          if (this.mobileFpsFireRightId === null) return;
+          for (let i = 0; i < e.changedTouches.length; i++) {
+            if (e.changedTouches[i].identifier === this.mobileFpsFireRightId) {
+              this.mobileFpsFireHeld = false;
+              this.mobileFpsFireRightId = null;
+              fpsFireBtn.style.transform = '';
+              break;
+            }
+          }
+        };
+        fpsFireBtn.addEventListener('touchend', endFpsFireRight, { passive: false });
+        fpsFireBtn.addEventListener('touchcancel', endFpsFireRight, { passive: false });
+        window.addEventListener('touchend', endFpsFireRight, { passive: true });
+        window.addEventListener('touchcancel', endFpsFireRight, { passive: true });
+        // Mouse fallback for PC testing Touch UI
+        fpsFireBtn.addEventListener('mousedown', (e) => {
+          if (performance.now() - lastFireTouch < 450) return;
+          e.preventDefault(); AUDIO.init();
+          this.mobileFpsFireHeld = true; this.mobileFpsJustPressed = true;
+          fpsFireBtn.style.transform = 'scale(0.93)';
+        });
+        window.addEventListener('mouseup', () => {
+          if (this.mobileFpsFireRightId === null && this.mobileFpsFireHeld) {
+            this.mobileFpsFireHeld = false; fpsFireBtn.style.transform = '';
+          }
+        });
+      }
+
+      // 1인칭 Mobile FPS Left Secondary Fire Button
+      bindHold('mFpsFireLeftBtn', () => {
+        this.mobileFpsFireLeftHeld = true;
+        this.mobileFpsJustPressed = true;
+      }, () => {
+        this.mobileFpsFireLeftHeld = false;
+      });
+
+      // 1인칭 Mobile FPS Alt-Fire (Knife Heavy Stab / Spark-9 3-Burst)
+      bindTap('mFpsAltBtn', () => { this.mobileFpsAltPressed = true; });
     }
   };
 
@@ -4973,12 +5097,26 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const setOpen = !document.getElementById('settingsModal').classList.contains('hidden');
       const uiBlocked = buyOpen || sbOpen || setOpen || INPUT.chatOpen || !!document.querySelector('.mwrap');
 
-      // 1) Camera Yaw & Pitch
+      // 1) Camera Yaw & Pitch (with subtle mobile touch aim-assist slowdown over visible enemies)
       if (!uiBlocked) {
         if (INPUT.fpsDeltaX || INPUT.fpsDeltaY) {
+          let aimAssistSlow = 1.0;
+          if (INPUT.isMobileUI && this.phase === 'combat') {
+            for (let i = 0; i < this.agents.length; i++) {
+              const e = this.agents[i];
+              if (!e.alive || e.team === p.team) continue;
+              const d = GEOM.dist(p.x, p.y, e.x, e.y);
+              if (d > 1020) continue;
+              const diff = Math.abs(GEOM.angleDiff(p.angle, Math.atan2(e.y - p.y, e.x - p.x)));
+              if (diff < 0.075 && GEOM.hasLineOfSight(p.x, p.y, e.x, e.y, this.map.walls, this.smokes)) {
+                aimAssistSlow = 0.62;
+                break;
+              }
+            }
+          }
           const ySign = SETTINGS.invertY ? 1 : -1;
-          const dYaw = INPUT.fpsDeltaX * 0.00235 * SETTINGS.sens;
-          const dPit = ySign * INPUT.fpsDeltaY * 0.0019 * SETTINGS.sens;
+          const dYaw = INPUT.fpsDeltaX * 0.00235 * SETTINGS.sens * aimAssistSlow;
+          const dPit = ySign * INPUT.fpsDeltaY * 0.0019 * SETTINGS.sens * aimAssistSlow;
           p.angle += dYaw;
           this.fpsPitch = GEOM.clamp(this.fpsPitch + dPit, -0.35, 0.35);
           this.fpsSwayX = GEOM.clamp((this.fpsSwayX || 0) - dYaw * 0.65, -0.14, 0.14);
@@ -5071,36 +5209,19 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       p.queuedAlt = Math.max(0, (p.queuedAlt || 0) - dt);
 
       if (INPUT.isMobileUI) {
-        const st = INPUT.aimStick;
-        if (st.active && st.mag > 0.12) {
-          p.angle += st.dx * 2.75 * dt * INPUT.fpsSens;
-          this.fpsPitch = GEOM.clamp(this.fpsPitch - st.dy * 1.1 * dt, -0.35, 0.35);
-        }
+        const fireDown = !!(INPUT.mobileFpsFireHeld || INPUT.mobileFpsFireLeftHeld);
         if (canShoot) {
-          if (st.pendingAutoAim) {
-            st.pendingAutoAim = false;
-            const autoTarget = this.findAutoAimTarget(p);
-            if (autoTarget) p.angle = Math.atan2(autoTarget.y - p.y, autoTarget.x - p.x);
-            p.queuedShot = CONFIG.SHOT_BUFFER;
+          if (INPUT.mobileFpsJustPressed) { INPUT.mobileFpsJustPressed = false; p.queuedShot = CONFIG.SHOT_BUFFER; }
+          if (INPUT.mobileFpsAltPressed) {
+            INPUT.mobileFpsAltPressed = false;
+            if (w.def.burstAlt || w.def.isMelee) p.queuedAlt = CONFIG.SHOT_BUFFER;
           }
-          if (st.pendingReleaseFire) {
-            st.pendingReleaseFire = false;
-            if (!(w.def.auto && st.firedThisHold)) p.queuedShot = CONFIG.SHOT_BUFFER;
-            st.firedThisHold = false;
-          }
-          if (w.def.auto && st.active) {
-            if (!st.firing && st.mag >= CONFIG.AIM_FIRE_ON) st.firing = true;
-            else if (st.firing && st.mag < CONFIG.AIM_FIRE_OFF) st.firing = false;
-          } else {
-            st.firing = false;
-          }
-          if (st.firing) {
-            if (this.fireWeapon(p, false)) { st.firedThisHold = true; p.queuedShot = 0; }
-          } else if (p.queuedShot > 0 && this.fireWeapon(p, false)) {
-            p.queuedShot = 0;
-          }
+          if (p.queuedAlt > 0 && this.fireWeapon(p, true)) { p.queuedAlt = 0; p.queuedShot = 0; return; }
+          const holdFire = w.def.auto ? fireDown : (fireDown && p.fireCooldown <= 0);
+          if ((p.queuedShot > 0 || holdFire) && this.fireWeapon(p, false)) p.queuedShot = 0;
         } else {
-          st.pendingAutoAim = false; st.pendingReleaseFire = false; st.firing = false; p.queuedShot = 0;
+          INPUT.mobileFpsJustPressed = false; INPUT.mobileFpsAltPressed = false;
+          p.queuedShot = 0; p.queuedAlt = 0;
         }
       } else {
         if (canShoot) {
@@ -5875,8 +5996,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         }
       }
 
-      // 2) High-Resolution Anti-Shimmer Raycast (w/420 -> 회전 시 세로줄 깜빡임 대폭 제거!)
-      const step = Math.max(2, Math.floor(w / 420));
+      // 2) High-Resolution Anti-Shimmer Raycast (PC w/420, Mobile w/300 for buttery 60FPS!)
+      const step = Math.max(INPUT.isMobileUI ? 3 : 2, Math.floor(w / (INPUT.isMobileUI ? 300 : 420)));
       const nCols = Math.ceil(w / step);
       const zBuf = new Float32Array(nCols);
       const zBufFull = new Float32Array(nCols);
@@ -6408,7 +6529,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       // 10) Smooth AI Spectator Info Pill (when spectating AI teammate)
       if (isSpec) {
         const sw = GAME.getWeapon(viewer);
-        const sTxt = `🎥 AI 관전 시점 · ${viewer.agentDef.badge} ${viewer.name}  |  HP ${Math.ceil(viewer.hp)}  ·  ${sw.def.name}  (클릭/스페이스: 아군 전환)`;
+        const sTxt = `🎥 AI 관전 시점 · ${viewer.agentDef.badge} ${viewer.name}  |  HP ${Math.ceil(viewer.hp)}  ·  ${sw.def.name}  (${INPUT.isMobileUI ? '화면 탭: 아군 전환' : '클릭/스페이스: 아군 전환'})`;
         ctx.save();
         ctx.font = '800 12px Noto Sans KR, sans-serif';
         const tw = ctx.measureText(sTxt).width + 28;
@@ -10192,10 +10313,6 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const launchFpsMatch = (isRanked) => {
         try {
           AUDIO.init(); AUDIO.playUiClick(isRanked ? 820 : 740);
-          if (!INPUT.isPcOnlyAllowed()) {
-            __TP.toast && __TP.toast('🖥️ 1인칭 플레이는 PC(마우스·키보드)에서만 이용할 수 있습니다!');
-            return;
-          }
           if (__TP.isLoggedIn && !__TP.isLoggedIn()) {
             __TP.toast && __TP.toast('로그인 후 1인칭을 플레이할 수 있습니다');
             __TP.openAuth && __TP.openAuth();
@@ -10213,11 +10330,17 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           GAME.premierMatch = null;
           GAME.fpsMode = true;
           GAME.fpsRanked = !!isRanked;
-          INPUT.isMobileUI = false;
+          if (INPUT.isTouchDevice || !INPUT.isPcOnlyAllowed()) {
+            INPUT.isMobileUI = true;
+          }
+          if (INPUT.isMobileUI) INPUT.exitPointerLock();
           INPUT.syncMobileVisibility();
+          const hint = INPUT.isMobileUI
+            ? '화면 드래그로 360° 시점 회전 · 우측 발사 버튼으로 사격+추적!'
+            : '화면을 클릭해 시점을 잠그세요';
           __TP.toast && __TP.toast(isRanked
-            ? '🏆 1인칭 경쟁전 시작! (2D와 별도 티어 · 화면을 클릭해 시점을 잠그세요)'
-            : '🎯 1인칭 일반전(BETA) 시작! 화면을 클릭해 시점을 잠그세요');
+            ? ('🏆 1인칭 경쟁전 시작! (' + hint + ')')
+            : ('🎯 1인칭 일반전(BETA) 시작! ' + hint));
           __TP.realStart();
         } catch (err) { console.error(err); __TP.toast && __TP.toast('1인칭 시작 오류: ' + err.message); }
       };
@@ -10314,12 +10437,13 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           : '🔇<span class="util-btn-label ml-1">음소거</span>';
       });
       document.getElementById('toggleMobileUIBtn').addEventListener('click', () => {
-        if (GAME.fpsMode) {
-          __TP.toast && __TP.toast('🖥️ 1인칭 모드는 PC 전용이라 터치 UI로 전환할 수 없습니다');
-          return;
-        }
         INPUT.isMobileUI = !INPUT.isMobileUI;
+        if (GAME.fpsMode && INPUT.isMobileUI) INPUT.exitPointerLock();
         INPUT.syncMobileVisibility();
+        UI.updateHUD();
+        __TP.toast && __TP.toast(INPUT.isMobileUI
+          ? (GAME.fpsMode ? '📱 1인칭 모바일 터치 UI 활성화 (화면 드래그 시점 + 발사 버튼)' : '📱 모바일 터치 UI 활성화')
+          : '🖥️ PC 키보드/마우스 UI 전환');
       });
 
       document.getElementById('chatSendBtn').addEventListener('click', () => this.toggleChatInput());
@@ -10896,7 +11020,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (!p.alive && GAME.phase !== 'roundEnd') {
         const target = GAME.getSpectateTarget();
         specEl.classList.remove('hidden');
-        document.getElementById('spectateTargetName').textContent = target ? (target.name + (GAME.fpsMode ? ' (클릭/스페이스: 전환)' : '')) : '아군';
+        document.getElementById('spectateTargetName').textContent = target ? (target.name + (GAME.fpsMode ? (INPUT.isMobileUI ? ' (화면 탭: 전환)' : ' (클릭/스페이스: 전환)') : '')) : '아군';
       } else {
         specEl.classList.add('hidden');
       }
@@ -10960,6 +11084,35 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       document.getElementById('mHudCredits').textContent = p.credits;
       document.getElementById('mQuickCredits').textContent = p.credits;
       document.getElementById('mobileBuyQuickBar').classList.toggle('hidden', GAME.phase !== 'buy' && !(GAME.isTutorial && GAME._tutBuyPrompt));
+
+      // 1인칭 Mobile FPS vs 2D Mobile Touch Control Switch
+      const fpsMob = !!(GAME.fpsMode && INPUT.isMobileUI);
+      const aimStEl = document.getElementById('aimStickBase');
+      const mFpsFire = document.getElementById('mFpsFireBtn');
+      const mFpsFireL = document.getElementById('mFpsFireLeftBtn');
+      const mFpsAlt = document.getElementById('mFpsAltBtn');
+      if (aimStEl) aimStEl.classList.toggle('hidden', fpsMob);
+      if (mFpsFire) {
+        mFpsFire.classList.toggle('hidden', !fpsMob);
+        if (fpsMob) {
+          const isK = !!(w && w.def && w.def.isMelee);
+          const fIc = document.getElementById('mFpsFireIcon');
+          const fLb = document.getElementById('mFpsFireLbl');
+          if (fIc) fIc.textContent = isK ? '🔪' : '🔥';
+          if (fLb) fLb.textContent = isK ? '베기·드래그' : '발사·드래그';
+        }
+      }
+      if (mFpsFireL) mFpsFireL.classList.toggle('hidden', !fpsMob);
+      if (mFpsAlt) {
+        const hasAlt = !!(fpsMob && w && w.def && (w.def.isMelee || w.def.burstAlt));
+        mFpsAlt.classList.toggle('hidden', !hasAlt);
+        if (hasAlt) {
+          const aIc = document.getElementById('mFpsAltIcon');
+          const aLb = document.getElementById('mFpsAltLbl');
+          if (aIc) aIc.textContent = w.def.isMelee ? '⚡' : '💥';
+          if (aLb) aLb.textContent = w.def.isMelee ? '강공·백스탭' : '3점사';
+        }
+      }
 
       this.updateActionPrompt(p);
     },
@@ -12445,7 +12598,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         }).join('');
         bodyHtml =
           `<div class="mb-2.5 px-3 py-2 rounded-xl bg-cyan-950/50 border border-cyan-400/50 text-xs text-cyan-100 flex flex-wrap items-center justify-between gap-2">` +
-            `<span>🖥️ <b>1인칭 모드(PC 전용) 근접 무기 스킨</b> · 인게임에서 <b>[3]</b> 키로 칼을 꺼내고 <b>[Y]</b> 키로 전용 자세히보기 모션을 감상하세요!</span>` +
+            `<span>🖥️📱 <b>1인칭 모드(PC · 모바일 지원) 근접 무기 스킨</b> · 인게임에서 <b>[3] / 🔪버튼</b>으로 칼을 꺼내고 <b>[Y] / 🔍버튼</b>으로 전용 자세히보기를 감상하세요!</span>` +
             `<span class="text-[11px] font-black text-amber-300">이속 +14% · 좌클릭 50 · 우클릭 75 / 백스탭 150 즉사</span>` +
           `</div>` +
           `<div class="rounded-2xl p-3.5 bg-slate-950/85 border border-slate-700/70 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center mb-3">` +
@@ -13044,7 +13197,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 @media (min-width:640px){.mdl .sm\\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.mdl .sm\\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-height:480px){.mwrap{padding:6px}.mwrap>.mdl{padding:12px;border-radius:16px}.mdl h2{font-size:16px}.mdl .abtn{min-height:32px}.mdl .menubtn{min-height:42px;padding:.45rem .9rem}.tpToast{padding:8px 14px;font-size:13px}}`;
     document.head.appendChild(st2);
-    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.43)';
+    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.44)';
     document.querySelectorAll('#startScreen div').forEach((d) => { if (d.children.length === 0 && /STAGE 3/.test(d.textContent)) d.textContent = 'STAGE 5-2 · REAL MULTIPLAYER · 가로 전용'; });
 
     function toast(t) {
@@ -16835,7 +16988,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             '</div>' +
             '<button id="lbRefreshBtn" type="button" class="abtn bg-slate-800 text-cyan-300">' + (loading ? '⏳ 갱신 중…' : '🔄 새로고침') + '</button>' +
           '</div>' +
-          (lbTab === 'wr' ? '<div class="text-[10px] text-slate-400 mb-1.5">※ 3판 이상 플레이한 유저가 우선 정렬됩니다.</div>' : isFpsTab ? '<div class="text-[10px] text-fuchsia-300/90 mb-1.5">※ 1인칭 경쟁전 전용 랭킹 (2D 경쟁전 RP와 완전 분리 · PC 전용 · 600RP+ TOP 3 챔피언)</div>' : '<div class="text-[10px] text-slate-400 mb-1.5">※ 600 RP 이상 TOP 3에게 👑 챔피언 등급이 부여됩니다.</div>') +
+          (lbTab === 'wr' ? '<div class="text-[10px] text-slate-400 mb-1.5">※ 3판 이상 플레이한 유저가 우선 정렬됩니다.</div>' : isFpsTab ? '<div class="text-[10px] text-fuchsia-300/90 mb-1.5">※ 1인칭 경쟁전 전용 랭킹 (2D 경쟁전 RP와 완전 분리 · PC·모바일 지원 · 600RP+ TOP 3 챔피언)</div>' : '<div class="text-[10px] text-slate-400 mb-1.5">※ 600 RP 이상 TOP 3에게 👑 챔피언 등급이 부여됩니다.</div>') +
           '<div class="space-y-1 max-h-[48vh] overflow-y-auto pr-1">' +
             (rows.length ? rows.slice(0, 100).map((u, idx) => {
               const isMe = u.id === acct.uid;
@@ -18131,7 +18284,16 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     function patchNotesModal() {
       const notes = [
         {
-          ver: 'BETA v0.9.43 · 🔫 진짜 발로란트 3D 원근 총기 파지 뷰모델 엔진 탑재', date: '2026.12', tag: 'LATEST', col: '#38bdf8',
+          ver: 'BETA v0.9.44 · 📱 1인칭 플레이 · 1인칭 경쟁전 모바일 완벽 지원!', date: '2026.12', tag: 'LATEST', col: '#22d3ee',
+          items: [
+            '<b>📱 모바일 1인칭 일반전 & 1인칭 경쟁전 전면 개방:</b> PC 전용 제한을 해제해 스마트폰·태블릿 가로 화면에서도 1인칭 일반전과 1인칭 경쟁전을 바로 플레이하고 재접속할 수 있습니다',
+            '<b>🎯 발로란트 모바일식 전용 1인칭 터치 조작 탑재:</b> 왼쪽 스틱 360° 이동, 화면 빈 영역 드래그 360° 시점 회전, <b>우측 발사 버튼(누른 채 드래그로 에임 추적 가능)</b>, 좌측 보조 발사 버튼, 그리고 칼 강공격(백스탭)/스파크-9 3점사 전용 버튼을 추가했습니다',
+            '<b>🧲 모바일 1인칭 에임 어시스트 & 자동발사 연동:</b> 모바일 터치로 조준점이 적 위에 올라가면 감도가 부드럽게 안정화(0.62x)되어 정밀 조준이 쉬워지며, 모바일 전용 <b>🎯 자동발사 ON</b> 설정도 1인칭에서 바로 작동합니다',
+            '<b>⚡ 모바일 60FPS 렌더링 최적화 & 관전 탭 전환:</b> 모바일 터치 UI 시 3D 레이캐스트 해상도를 자동 최적화하고, 사망 후 관전 중 화면을 가볍게 탭해 아군 시점을 전환할 수 있습니다'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.43 · 🔫 진짜 발로란트 3D 원근 총기 파지 뷰모델 엔진 탑재', date: '2026.12', tag: 'UPDATE', col: '#38bdf8',
           items: [
             '<b>🔫 진짜 3D 원근 투영(Perspective) 발로란트 파지 자세로 전면 개편:</b> 평면 2D 스티커 방식을 완전히 버리고, 우측 하단 개머리판에서 중앙 조준점 소실점을 향해 3D로 뻗어 나가는 진짜 원근 뷰모델 엔진을 구현했습니다',
             '<b>🙌 3D 양손 파지 & 손가락 그립 디테일:</b> 소총·SMG·샷건·LMG는 왼팔이 화면 좌하단에서 올라와 총열 덮개를 감싸 쥐는 발로란트 자세로, 권총 5종은 왼손이 오른손을 포개고 왼엄지가 프레임을 따라 뻗는 정통 양손 사격 자세로 구현했습니다',
@@ -18551,11 +18713,15 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       GM.isTutorial = false; GM.tutZone = null;
       GM.state = 'playing';
       const sbRec = getMySoftBan();
-      const wantFps = !!snap.fpsMode && (!__TP.INPUT || !__TP.INPUT.isPcOnlyAllowed || __TP.INPUT.isPcOnlyAllowed());
+      const wantFps = !!snap.fpsMode;
       const wantFpsRanked = !!(wantFps && snap.fpsRanked && !(sbRec.active && sbRec.ranked));
       GM.fpsMode = wantFps;
       GM.fpsRanked = wantFpsRanked;
-      if (wantFps && __TP.INPUT) { __TP.INPUT.isMobileUI = false; __TP.INPUT.syncMobileVisibility(); }
+      if (wantFps && __TP.INPUT) {
+        if (__TP.INPUT.isTouchDevice || !__TP.INPUT.isPcOnlyAllowed()) __TP.INPUT.isMobileUI = true;
+        if (__TP.INPUT.isMobileUI && __TP.INPUT.exitPointerLock) __TP.INPUT.exitPointerLock();
+        __TP.INPUT.syncMobileVisibility();
+      }
       const recMode = wantFps
         ? (wantFpsRanked ? 'fps_ranked' : 'normal')
         : ((sbRec.active && sbRec.ranked && snap.mode === 'ranked') ? 'normal' : (snap.mode || 'normal'));
@@ -19618,8 +19784,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     G.updatePlayerControl = function (p) {
       _upc.apply(G, arguments);
       if (!canUseAutoFire() || !AF || !p.alive || G.phase !== 'combat') return;
-      if (!$('buyMenuModal').classList.contains('hidden') || !$('scoreboardModal').classList.contains('hidden') || !$('chatInputWrap').classList.contains('hidden') || !!document.querySelector('.mwrap') || G.spike.activeInteractorId === p.id) return;
-      if (!(INPUT.aimStick.active && INPUT.aimStick.mag > 0.16)) return;
+      if (!$('buyMenuModal').classList.contains('hidden') || !$('scoreboardModal').classList.contains('hidden') || !$('settingsModal').classList.contains('hidden') || !$('chatInputWrap').classList.contains('hidden') || !!document.querySelector('.mwrap') || G.spike.activeInteractorId === p.id) return;
+      if (!G.fpsMode && !(INPUT.aimStick.active && INPUT.aimStick.mag > 0.16)) return;
       if (aimedAtEnemy(p)) G.fireWeapon(p, false);
     };
 
