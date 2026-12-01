@@ -236,43 +236,49 @@
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
     ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.55); border-radius: 999px; }
 
+/* ===== 스킨 구매 확인 팝업 반응형 2열 그리드 (모바일 가로 잘림 방지) ===== */
+.bc-grid{display:grid;grid-template-columns:1fr;gap:10px;align-items:center}
+@media (min-width:500px){.bc-grid{grid-template-columns:1.05fr 1fr}}
+@media (max-height:520px){.bc-grid svg{height:58px!important}}
+
 /* ===== OVERWATCH 2 STYLE FULLSCREEN BATTLE PASS ===== */
-#bpOv{position:fixed;inset:0;z-index:84;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;color:#fff;
+#bpOv{position:fixed;inset:0;height:100dvh;z-index:84;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;color:#fff;
   background:radial-gradient(ellipse 68% 58% at 50% 38%,#7b93b5 0%,#4f6789 38%,#2a3c58 74%,#152033 100%);
   font-family:'Noto Sans KR','Inter',sans-serif}
 #bpOv::before{content:'';position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(112deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,0) 36%,rgba(255,107,26,.06) 68%,rgba(15,23,42,.35) 100%)}
 #bpOv::after{content:'';position:absolute;left:50%;bottom:168px;width:540px;height:140px;transform:translateX(-50%);pointer-events:none;
   background:radial-gradient(ellipse at center,rgba(255,255,255,.22) 0%,rgba(148,197,255,.08) 45%,transparent 75%)}
-.bp-main{position:relative;z-index:2;flex:1;min-height:0;display:grid;grid-template-columns:minmax(210px,275px) 1fr minmax(225px,295px);align-items:center;padding:18px 28px 6px;gap:14px}
+.bp-main{position:relative;z-index:2;flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(210px,275px) 1fr minmax(225px,295px);align-items:center;padding:18px 28px 6px;gap:14px}
 .bp-top-pill{position:absolute;top:14px;right:24px;z-index:5;display:flex;align-items:center;gap:6px}
 .bp-prof-box{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.94);color:#0f172a;padding:5px 12px 5px 6px;border-radius:3px;font-weight:900;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.22)}
 .bp-prof-ic{width:24px;height:24px;border-radius:2px;background:#1e293b;color:#fff;display:grid;place-items:center;font-size:13px}
 .bp-coin-pill{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.94);color:#0f172a;padding:6px 10px;border-radius:3px;font-weight:900;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.22)}
 .bp-tier-pill{display:flex;align-items:center;gap:4px;background:#f06418;color:#fff;padding:6px 11px;border-radius:3px;font-weight:900;font-size:12px;letter-spacing:.04em;box-shadow:0 4px 16px rgba(240,100,24,.38)}
-.bp-left{display:flex;flex-direction:column;align-items:flex-start;gap:10px;align-self:start;padding-top:6px}
-.bp-logo-mark{width:62px;height:62px;filter:drop-shadow(0 6px 16px rgba(240,100,24,.45))}
+.bp-left{display:flex;flex-direction:column;align-items:flex-start;gap:10px;align-self:start;padding-top:6px;min-height:0;max-height:100%;overflow-y:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.bp-brand{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%}
+.bp-logo-mark{width:62px;height:62px;flex-shrink:0;filter:drop-shadow(0 6px 16px rgba(240,100,24,.45))}
 .bp-title{font-size:clamp(20px,2.5vw,32px);font-weight:900;font-style:italic;letter-spacing:.04em;line-height:1.06;text-transform:uppercase;color:#fff;text-shadow:0 3px 14px rgba(10,18,32,.4)}
-.bp-sub{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:rgba(241,245,249,.9);margin-top:-4px}
+.bp-sub{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:rgba(241,245,249,.9);margin-top:-2px}
 .bp-cta-stack{display:flex;flex-direction:column;gap:7px;width:100%;max-width:236px;margin-top:4px}
 .bp-btn-org{width:100%;padding:10px 14px;border:0;border-radius:3px;background:linear-gradient(180deg,#fb7a28,#ea580c);color:#fff;font-weight:900;font-size:12px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;box-shadow:0 6px 18px rgba(234,88,12,.38);transition:transform .12s,filter .12s}
 .bp-btn-org:hover{filter:brightness(1.08);transform:translateY(-1px)}
 .bp-btn-org.done{background:linear-gradient(180deg,#059669,#047857);box-shadow:0 6px 18px rgba(5,150,105,.35)}
 .bp-btn-wht{width:100%;padding:9px 14px;border:0;border-radius:3px;background:rgba(255,255,255,.94);color:#0f172a;font-weight:900;font-size:12px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s,background .12s}
 .bp-btn-wht:hover{background:#fff;transform:translateY(-1px)}
-.bp-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0;height:100%;padding-top:16px}
-.bp-stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:460px;min-height:190px}
-.bp-subitems{display:flex;align-items:center;justify-content:center;gap:8px}
+.bp-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0;min-height:0;max-height:100%;height:100%;padding-top:16px;overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.bp-stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:460px;min-height:160px}
+.bp-subitems{display:flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0}
 .bp-subtile{width:54px;height:54px;border-radius:4px;background:rgba(15,23,42,.72);border:2px solid rgba(255,255,255,.28);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px;position:relative;transition:transform .14s,border-color .14s}
 .bp-subtile.on{border-color:#fff;transform:scale(1.08);box-shadow:0 0 18px rgba(255,255,255,.55);background:rgba(15,23,42,.92)}
-.bp-right{display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:6px;padding-top:26px}
+.bp-right{display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:6px;padding-top:26px;min-height:0;max-height:100%;overflow-y:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .bp-r-title{font-size:clamp(22px,2.7vw,36px);font-weight:900;font-style:italic;letter-spacing:.04em;text-transform:uppercase;line-height:1;text-shadow:0 3px 14px rgba(10,18,32,.4)}
 .bp-r-bar{width:100%;background:rgba(9,13,22,.92);padding:5px 10px;font-size:11px;font-weight:900;letter-spacing:.12em;color:#e2e8f0;border-radius:2px}
 .bp-r-sub{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(226,232,240,.85)}
 .bp-r-row{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;font-size:12px;font-weight:800}
 .bp-rar-tag{padding:2px 8px;border-radius:2px;font-size:10px;font-weight:900;letter-spacing:.08em;color:#fff;text-transform:uppercase}
 .bp-org-pill{background:#f06418;color:#fff;padding:2px 8px;border-radius:2px;font-size:11px;font-weight:900;letter-spacing:.05em}
-.bp-bottom{position:relative;z-index:3;padding:6px 22px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;background:linear-gradient(180deg,transparent,rgba(9,15,27,.68) 38%,rgba(7,12,22,.92))}
+.bp-bottom{position:relative;z-index:3;flex-shrink:0;padding:6px 22px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;background:linear-gradient(180deg,transparent,rgba(9,15,27,.72) 32%,rgba(7,12,22,.94))}
 .bp-strip-wrap{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:1180px}
 .bp-arrow{width:34px;height:34px;border-radius:999px;border:2px solid rgba(255,255,255,.72);background:rgba(15,23,42,.45);color:#fff;font-size:16px;font-weight:900;cursor:pointer;display:grid;place-items:center;flex-shrink:0;transition:background .14s,transform .12s}
 .bp-arrow:hover:not(:disabled){background:rgba(255,255,255,.22);transform:scale(1.06)}
@@ -300,20 +306,61 @@
 .bp-kcap{display:inline-block;padding:1px 6px;border-radius:2px;background:rgba(15,23,42,.75);border:1px solid rgba(255,255,255,.45);color:#fff;font-size:10px;font-weight:900;margin-right:4px}
 .bp-back-btn{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:3px;background:rgba(15,23,42,.55);border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:900;font-size:11px;cursor:pointer}
 .bp-back-btn:hover{background:rgba(255,255,255,.18)}
-@media (max-height:520px){
-  .bp-main{padding:8px 14px 2px;grid-template-columns:180px 1fr 195px;gap:8px}
-  .bp-logo-mark{width:34px;height:34px}
-  .bp-title{font-size:17px}
-  .bp-sub{font-size:9px}
-  .bp-btn-org,.bp-btn-wht{padding:6px 8px;font-size:10px}
-  .bp-stage{min-height:115px}
-  .bp-r-title{font-size:18px}
-  .bp-card-body{height:54px}
-  .bp-bottom{padding:2px 12px 6px;gap:4px}
-  .bp-top-pill{top:6px;right:12px}
-}
 @media (max-width:860px){
-  .bp-main{grid-template-columns:170px 1fr 180px;padding:10px 12px 2px;gap:8px}
+  .bp-main{grid-template-columns:168px 1fr 176px;padding:8px 10px 2px;gap:8px}
+}
+@media (max-height:560px){
+  .bp-top-pill{top:4px;right:10px;gap:4px}
+  .bp-prof-box,.bp-coin-pill,.bp-tier-pill{padding:2px 7px;font-size:10px}
+  .bp-prof-ic{width:17px;height:17px;font-size:10px}
+  .bp-main{padding:6px 10px 2px;grid-template-columns:minmax(160px,205px) 1fr minmax(168px,215px);gap:8px;align-items:stretch}
+  .bp-left{gap:5px;padding-top:2px;align-self:stretch;justify-content:center}
+  .bp-brand{flex-direction:row;align-items:center;gap:7px}
+  .bp-logo-mark{width:28px;height:28px}
+  .bp-title{font-size:13px;line-height:1.05}
+  .bp-sub{display:none}
+  .bp-cta-stack{gap:4px;margin-top:0;max-width:100%}
+  .bp-btn-org,.bp-btn-wht{padding:5px 7px;font-size:9.5px;line-height:1.15;gap:4px}
+  .bp-center{padding-top:2px;gap:4px;justify-content:center}
+  .bp-stage{min-height:0}
+  .bp-stage-box{padding:6px 8px!important}
+  .bp-stage-box svg{height:56px!important}
+  .bp-stage-box canvas#bpFinCv{height:78px!important}
+  .bp-stage-coin{padding:8px 16px!important;gap:3px!important}
+  .bp-stage-coin-ic{width:44px!important;height:44px!important;font-size:22px!important;border-width:2px!important}
+  .bp-stage-coin-amt{font-size:17px!important}
+  .bp-stage-coin-sub{font-size:9px!important}
+  .bp-subitems{gap:5px}
+  .bp-subtile{width:38px;height:38px}
+  .bp-right{padding-top:26px;gap:2.5px;align-self:stretch;justify-content:flex-start}
+  .bp-r-title{font-size:14.5px}
+  .bp-r-bar{padding:2px 6px;font-size:9px}
+  .bp-r-sub{font-size:9px}
+  .bp-r-row{font-size:10px;gap:4px;margin-top:0!important}
+  .bp-r-name{font-size:12.5px!important}
+  .bp-r-desc{font-size:9.5px!important;line-height:1.2}
+  .bp-rar-tag,.bp-org-pill{font-size:9px;padding:1px 5px}
+  .bp-right .bp-btn-org{margin-top:3px!important;padding:5px 8px!important;font-size:9.5px!important}
+  .bp-right .bp-lock-pill{margin-top:2px!important;padding:3px 7px!important;font-size:9.5px!important}
+  .bp-bottom{padding:2px 10px 4px;gap:3px}
+  .bp-strip-wrap{gap:6px}
+  .bp-arrow{width:24px;height:24px;font-size:13px}
+  .bp-track{padding:5px 2px 2px;gap:4px;grid-template-columns:repeat(10,minmax(52px,1fr))}
+  .bp-card.sel{transform:translateY(-4px)}
+  .bp-card-hd{padding:1px 2px;font-size:7.5px}
+  .bp-card-body{height:44px;padding:2px}
+  .bp-card-body canvas{width:26px!important;height:26px!important}
+  .bp-card-body .bp-coin-ic{width:22px!important;height:22px!important;font-size:10px!important}
+  .bp-card-body .bp-skin-ic{width:34px!important;height:22px!important;padding:2px!important}
+  .bp-card-cnt{min-width:13px;height:13px;font-size:8.5px;top:2px;left:2px}
+  .bp-card-st{font-size:9px;top:2px;right:2px}
+  .bp-card-nm{font-size:8px;margin-top:1px}
+  .bp-card-ft{padding:1px 0 2px;font-size:9.5px}
+  .bp-pages{gap:5px}
+  .bp-pg{width:18px;height:18px;font-size:9.5px}
+  .bp-foot{font-size:9.5px;padding:0 2px}
+  .bp-kcap{font-size:8.5px;padding:0 4px}
+  .bp-back-btn{padding:2px 8px;font-size:9.5px}
 }
 
     /* ===== 로비 · 발로란트식 메인 메뉴 ===== */
@@ -727,7 +774,7 @@
         <div class="w-5 h-5 sm:w-6 sm:h-6 rotate-45 rounded-[4px] bg-gradient-to-br from-cyan-400 via-sky-400 to-rose-500 shrink-0"></div>
         <div class="text-[11px] sm:text-sm font-black tracking-[0.28em] uppercase truncate">Tactical <span class="text-rose-400">Pulse</span></div>
         <span class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-black tracking-wider px-1.5 py-0.5 rounded border border-emerald-400/60 bg-emerald-500/15 text-emerald-300 shrink-0">🧪 OPEN BETA</span>
-        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.14 · 3v3</span>
+        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.15 · 3v3</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <span id="tierBadge" class="hidden sm:inline-flex px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-[11px] font-bold text-cyan-300"></span>
@@ -759,7 +806,7 @@
         </button>
         <span id="navPartySlot" class="contents"></span>
         <button id="navPatchNotesBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.2s">
-          <span class="nav-title" style="color:#7dd3fc">패치노트</span><span class="nav-sub">BETA v0.9.14 · 공식 파트너(PARTNER) 칭호</span>
+          <span class="nav-title" style="color:#7dd3fc">패치노트</span><span class="nav-sub">BETA v0.9.15 · 모바일 구매창·배틀패스 레이아웃 픽스</span>
         </button>
         <button id="navInquiryBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.22s">
           <span class="nav-title">문의</span><span class="nav-sub" id="navInquirySub">운영자 1:1 문의 · 신고</span>
@@ -7548,29 +7595,33 @@
       const afterCoins = S.coins - k.cost;
       const prevWep = (shopTargetWeapon && DATA_WEAPONS[shopTargetWeapon]) ? DATA_WEAPONS[shopTargetWeapon] : (DATA_WEAPONS[armWeapon] || DATA_WEAPONS.titan47);
       const ov = document.createElement('div');
-      ov.className = 'fixed inset-0 z-[92] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3';
+      ov.className = 'modal-scroll fixed inset-0 z-[92] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-3 overflow-y-auto';
       ov.innerHTML =
-        '<div class="tac-panel rounded-2xl w-full max-w-sm p-4 border-2 border-amber-400/70 shadow-2xl">' +
-          '<div class="flex items-center justify-between gap-2 mb-2">' +
+        '<div class="tac-panel rounded-2xl w-full max-w-xl p-3 sm:p-4 border-2 border-amber-400/70 shadow-2xl max-h-[94dvh] overflow-y-auto my-auto">' +
+          '<div class="flex items-center justify-between gap-2 mb-1.5">' +
             '<h3 class="text-sm sm:text-base font-black text-white">🛒 스킨 구매 확인</h3>' +
             '<button id="bcClose" type="button" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">✕</button>' +
           '</div>' +
-          '<div class="h-2 rounded mb-2" style="background:' + skinBarBg(k) + '"></div>' +
-          '<div class="rounded-xl bg-slate-950/90 border border-slate-700/80 p-2 mb-2.5 text-center">' +
-            drawWeaponGraphic(prevWep, k) +
-            '<div class="text-sm font-black text-white mt-1">' + k.name + ' <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">' + k.rar + '</span></div>' +
-            '<div class="text-[11px] text-slate-300 mt-0.5">' + (k.fin || '예광탄 · 총성 변조') + '</div>' +
-          '</div>' +
-          '<div class="rounded-xl bg-slate-900/90 border border-slate-700/80 p-2.5 mb-3 text-xs space-y-1">' +
-            '<div class="flex justify-between"><span class="text-slate-400">장착 대상</span><b class="text-cyan-300">' + targetLabel + '</b></div>' +
-            '<div class="flex justify-between"><span class="text-slate-400">가격</span><b class="text-amber-300">¤ ' + k.cost + '</b></div>' +
-            '<div class="flex justify-between"><span class="text-slate-400">보유 코인</span><b class="text-white">¤ ' + S.coins + '</b></div>' +
-            '<div class="flex justify-between border-t border-slate-800 pt-1"><span class="text-slate-400">구매 후 잔액</span><b class="' + (canAfford ? 'text-emerald-300' : 'text-rose-400') + '">' + (canAfford ? ('¤ ' + afterCoins) : ('부족 (-¤' + Math.abs(afterCoins) + ')')) + '</b></div>' +
-          '</div>' +
-          (previewInArmoryFn ? '<button id="bcPreview" type="button" class="tac-btn w-full mb-2 py-2 rounded-xl bg-violet-700 hover:bg-violet-600 text-white text-xs font-black cursor-pointer">🎬 무기고에서 피니셔 먼저 미리보기</button>' : '') +
-          '<div class="flex gap-2">' +
-            '<button id="bcCancel" type="button" class="tac-btn flex-1 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-black cursor-pointer">취소</button>' +
-            '<button id="bcOk" type="button" class="tac-btn flex-1 py-2 rounded-xl text-xs font-black ' + (canAfford ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed') + '"' + (canAfford ? '' : ' disabled') + '>🛒 ¤' + k.cost + ' 구매 확정</button>' +
+          '<div class="h-1.5 rounded mb-2" style="background:' + skinBarBg(k) + '"></div>' +
+          '<div class="bc-grid">' +
+            '<div class="rounded-xl bg-slate-950/90 border border-slate-700/80 p-2 text-center">' +
+              drawWeaponGraphic(prevWep, k) +
+              '<div class="text-xs sm:text-sm font-black text-white mt-1">' + k.name + ' <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">' + k.rar + '</span></div>' +
+              '<div class="text-[10px] sm:text-[11px] text-slate-300 mt-0.5 leading-snug">' + (k.fin || '예광탄 · 총성 변조') + '</div>' +
+            '</div>' +
+            '<div class="flex flex-col gap-2">' +
+              '<div class="rounded-xl bg-slate-900/90 border border-slate-700/80 p-2 text-xs space-y-1">' +
+                '<div class="flex justify-between"><span class="text-slate-400">장착 대상</span><b class="text-cyan-300">' + targetLabel + '</b></div>' +
+                '<div class="flex justify-between"><span class="text-slate-400">가격</span><b class="text-amber-300">¤ ' + k.cost.toLocaleString() + '</b></div>' +
+                '<div class="flex justify-between"><span class="text-slate-400">보유 코인</span><b class="text-white">¤ ' + S.coins.toLocaleString() + '</b></div>' +
+                '<div class="flex justify-between border-t border-slate-800 pt-1"><span class="text-slate-400">구매 후 잔액</span><b class="' + (canAfford ? 'text-emerald-300' : 'text-rose-400') + '">' + (canAfford ? ('¤ ' + afterCoins.toLocaleString()) : ('부족 (-¤' + Math.abs(afterCoins).toLocaleString() + ')')) + '</b></div>' +
+              '</div>' +
+              (previewInArmoryFn ? '<button id="bcPreview" type="button" class="tac-btn w-full py-1.5 rounded-xl bg-violet-700 hover:bg-violet-600 text-white text-[11px] sm:text-xs font-black cursor-pointer">🎬 무기고에서 피니셔 먼저 미리보기</button>' : '') +
+              '<div class="flex gap-2">' +
+                '<button id="bcCancel" type="button" class="tac-btn flex-1 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-black cursor-pointer">취소</button>' +
+                '<button id="bcOk" type="button" class="tac-btn flex-1 py-2 rounded-xl text-xs font-black ' + (canAfford ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed') + '"' + (canAfford ? '' : ' disabled') + '>🛒 ¤' + k.cost.toLocaleString() + ' 구매 확정</button>' +
+              '</div>' +
+            '</div>' +
           '</div>' +
         '</div>';
       ov.addEventListener('click', (e) => { if (e.target === ov) closeBuyConfirm(); });
@@ -7931,7 +7982,7 @@
 @media (min-width:640px){.mdl .sm\\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.mdl .sm\\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-height:480px){.mwrap{padding:6px}.mwrap>.mdl{padding:12px;border-radius:16px}.mdl h2{font-size:16px}.mdl .abtn{min-height:32px}.mdl .menubtn{min-height:42px;padding:.45rem .9rem}.tpToast{padding:8px 14px;font-size:13px}}`;
     document.head.appendChild(st2);
-    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.14)';
+    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.15)';
     document.querySelectorAll('#startScreen div').forEach((d) => { if (d.children.length === 0 && /STAGE 3/.test(d.textContent)) d.textContent = 'STAGE 5-2 · REAL MULTIPLAYER · 가로 전용'; });
 
     function toast(t) {
@@ -10211,14 +10262,14 @@
         if (it.kind === 'banner') return '<canvas data-bp-bn="' + esc(it.id) + '" style="width:46px;height:46px;border-radius:3px;border:1px solid rgba(255,255,255,.35)"></canvas>';
         if (it.kind === 'skin') {
           const sk = M.skinById(it.id);
-          return '<div style="width:52px;height:36px;border-radius:3px;background:rgba(9,13,22,.85);border:1px solid ' + (sk.color || '#38bdf8') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px">' +
-            '<div style="width:100%;height:5px;border-radius:2px;background:' + M.skinBarBg(sk) + ';margin-bottom:3px"></div>' +
-            '<span style="font-size:15px;line-height:1">🔫</span></div>';
+          return '<div class="bp-skin-ic" style="width:52px;height:36px;border-radius:3px;background:rgba(9,13,22,.85);border:1px solid ' + (sk.color || '#38bdf8') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px">' +
+            '<div style="width:100%;height:5px;border-radius:2px;background:' + M.skinBarBg(sk) + ';margin-bottom:2px"></div>' +
+            '<span style="font-size:13px;line-height:1">🔫</span></div>';
         }
         if (it.kind === 'title') {
-          return '<div style="padding:4px 6px;border-radius:3px;background:rgba(9,13,22,.85);border:1px solid ' + it.col + ';color:' + it.col + ';font-size:9px;font-weight:900;max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🏷 ' + esc(it.name) + '</div>';
+          return '<div style="padding:3px 5px;border-radius:3px;background:rgba(9,13,22,.85);border:1px solid ' + it.col + ';color:' + it.col + ';font-size:9px;font-weight:900;max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🏷 ' + esc(it.name) + '</div>';
         }
-        return '<div style="width:40px;height:40px;border-radius:999px;background:radial-gradient(circle at 35% 30%,#fef08a,#f59e0b 65%,#92400e);border:2px solid #fef9c3;display:grid;place-items:center;font-size:13px;font-weight:900;color:#451a03;box-shadow:0 0 12px rgba(251,191,36,.45)">¤</div>';
+        return '<div class="bp-coin-ic" style="width:40px;height:40px;border-radius:999px;background:radial-gradient(circle at 35% 30%,#fef08a,#f59e0b 65%,#92400e);border:2px solid #fef9c3;display:grid;place-items:center;font-size:13px;font-weight:900;color:#451a03;box-shadow:0 0 12px rgba(251,191,36,.45)">¤</div>';
       };
 
       const drawBp = () => {
@@ -10247,14 +10298,14 @@
         } else if (equippableNow) {
           actionBtnHtml = '<button id="bpEquipOne" type="button" class="bp-btn-org done" style="max-width:210px;margin-top:6px">✅ 바로 장착하기</button>';
         } else if (isClaimed) {
-          actionBtnHtml = '<div style="margin-top:6px;padding:7px 14px;border-radius:3px;background:rgba(5,150,105,.35);border:1px solid #34d399;font-size:11px;font-weight:900;color:#a7f3d0">✅ 수령 완료된 보상</div>';
+          actionBtnHtml = '<div class="bp-lock-pill" style="margin-top:6px;padding:7px 14px;border-radius:3px;background:rgba(5,150,105,.35);border:1px solid #34d399;font-size:11px;font-weight:900;color:#a7f3d0">✅ 수령 완료된 보상</div>';
         } else if (tierUnlocked && !trackUnlocked) {
           actionBtnHtml = '<button id="bpUpSide" type="button" class="bp-btn-org" style="max-width:225px;margin-top:6px">🔓 프리미엄 업그레이드 (¤' + M.BP_PREMIUM_COST + ')</button>';
         } else {
           const skipDiff = Math.max(1, tierObj.tier - curT);
           const skipTotal = skipDiff * M.BP_SKIP_COST;
           actionBtnHtml =
-            '<div style="margin-top:4px;padding:6px 12px;border-radius:3px;background:rgba(15,23,42,.65);border:1px solid rgba(255,255,255,.22);font-size:11px;font-weight:900;color:#cbd5e1">🔒 ' + (tierObj.xp - xp) + ' BP 더 필요함</div>' +
+            '<div class="bp-lock-pill" style="margin-top:4px;padding:6px 12px;border-radius:3px;background:rgba(15,23,42,.65);border:1px solid rgba(255,255,255,.22);font-size:11px;font-weight:900;color:#cbd5e1">🔒 ' + (tierObj.xp - xp) + ' BP 더 필요함</div>' +
             '<button id="bpSkipToBtn" type="button" class="bp-btn-org" style="max-width:230px;margin-top:5px;background:linear-gradient(180deg,#7c3aed,#5b21b6);box-shadow:0 6px 18px rgba(124,58,237,.42)">⏩ 티어 ' + tierObj.tier + '까지 스킵 (¤' + skipTotal.toLocaleString() + ')</button>';
         }
 
@@ -10279,13 +10330,15 @@
           '</div>' +
           '<div class="bp-main">' +
             '<div class="bp-left">' +
-              '<svg class="bp-logo-mark" viewBox="0 0 80 80" fill="none">' +
-                '<polygon points="10,12 24,12 56,50 56,12 70,12 70,68 56,68 24,30 24,68 10,68" fill="#f06418"/>' +
-                '<polygon points="36,12 52,12 52,22 44,22" fill="#fb923c"/>' +
-              '</svg>' +
-              '<div>' +
-                '<div class="bp-title">BETA PRESEASON<br>BATTLE PASS</div>' +
-                '<div class="bp-sub">OPEN BETA · 30 TIERS · 현질 없음 (코인 전용)</div>' +
+              '<div class="bp-brand">' +
+                '<svg class="bp-logo-mark" viewBox="0 0 80 80" fill="none">' +
+                  '<polygon points="10,12 24,12 56,50 56,12 70,12 70,68 56,68 24,30 24,68 10,68" fill="#f06418"/>' +
+                  '<polygon points="36,12 52,12 52,22 44,22" fill="#fb923c"/>' +
+                '</svg>' +
+                '<div class="min-w-0">' +
+                  '<div class="bp-title">BETA PRESEASON<br>BATTLE PASS</div>' +
+                  '<div class="bp-sub">OPEN BETA · 30 TIERS · 현질 없음 (코인 전용)</div>' +
+                '</div>' +
               '</div>' +
               '<div class="bp-cta-stack">' +
                 primaryCtaHtml +
@@ -10315,10 +10368,10 @@
               '<div class="bp-r-bar">' + tierObj.items.length + ' ITEM' + (tierObj.items.length > 1 ? 'S' : '') + ' · ' + (tierObj.free ? 'FREE TRACK' : 'PREMIUM TRACK') + '</div>' +
               '<div class="bp-r-sub">' + esc(kindLabel(selItem)) + '</div>' +
               '<div class="bp-r-row">' +
-                '<span style="font-size:16px;font-weight:900;color:#fff">' + esc(selItem.name) + '</span>' +
+                '<span class="bp-r-name" style="font-size:16px;font-weight:900;color:#fff">' + esc(selItem.name) + '</span>' +
                 '<span class="bp-rar-tag" style="background:' + rarColor(selItem.rar) + '">' + esc(selItem.rar) + '</span>' +
               '</div>' +
-              '<div style="font-size:11px;color:#cbd5e1;max-width:260px">' + esc(selItem.sub) + '</div>' +
+              '<div class="bp-r-desc" style="font-size:11px;color:#cbd5e1;max-width:260px">' + esc(selItem.sub) + '</div>' +
               '<div class="bp-r-row" style="margin-top:4px"><span style="color:#cbd5e1">필요 경험치</span><span class="bp-org-pill">' + xpInCurTier + ' / ' + tierObj.xp + ' BP</span></div>' +
               '<div class="bp-r-row"><span style="color:#cbd5e1">필요 티어</span><span class="bp-org-pill">TIER ' + tierObj.tier + '</span></div>' +
               actionBtnHtml +
@@ -10371,7 +10424,7 @@
           const sk = M.skinById(selItem.id);
           const wObj = __TP.DATA_WEAPONS[bpPreviewWep] || __TP.DATA_WEAPONS.titan47;
           stage.innerHTML =
-            '<div style="width:100%;max-width:390px;padding:12px 16px;border-radius:10px;background:rgba(10,16,28,.55);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);text-align:center">' +
+            '<div class="bp-stage-box" style="width:100%;max-width:390px;padding:12px 16px;border-radius:10px;background:rgba(10,16,28,.55);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);text-align:center">' +
               '<div style="position:relative">' + M.drawWeaponSvg(wObj, sk) +
               '<canvas id="bpFinCv" width="320" height="140" style="display:none;width:100%;height:126px;border-radius:8px;margin-top:4px;border:1px solid rgba(255,255,255,.25)"></canvas></div>' +
               '<div style="display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin-top:6px">' +
@@ -10391,7 +10444,7 @@
         } else if (selItem.kind === 'banner' || selItem.kind === 'title') {
           const cardHost = document.createElement('div');
           stage.appendChild(cardHost);
-          const cw = window.innerHeight < 520 ? 115 : 158;
+          const cw = window.innerHeight < 560 ? 86 : 158;
           if (TPFX && TPFX.card) {
             const ovProps = selItem.kind === 'banner' ? { me: true, banner: selItem.id } : { me: true, title: selItem.id };
             TPFX.card(cardHost, ovProps, cw);
@@ -10404,10 +10457,10 @@
           }
         } else {
           stage.innerHTML =
-            '<div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 32px;border-radius:12px;background:rgba(10,16,28,.48);border:1px solid rgba(251,191,36,.45);backdrop-filter:blur(8px)">' +
-              '<div style="width:88px;height:88px;border-radius:999px;background:radial-gradient(circle at 32% 28%,#fef9c3,#fbbf24 55%,#b45309);border:4px solid #fef08a;display:grid;place-items:center;font-size:44px;font-weight:900;color:#451a03;box-shadow:0 0 38px rgba(251,191,36,.65)">¤</div>' +
-              '<div style="font-size:28px;font-weight:900;font-style:italic;color:#fef08a;text-shadow:0 3px 12px rgba(0,0,0,.5)">+' + (selItem.amount || 0) + ' COINS</div>' +
-              '<div style="font-size:11px;color:#e2e8f0;font-weight:700">무기 스킨 구매 및 프리미엄 패스 업그레이드에 사용 가능</div>' +
+            '<div class="bp-stage-coin" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 32px;border-radius:12px;background:rgba(10,16,28,.48);border:1px solid rgba(251,191,36,.45);backdrop-filter:blur(8px)">' +
+              '<div class="bp-stage-coin-ic" style="width:88px;height:88px;border-radius:999px;background:radial-gradient(circle at 32% 28%,#fef9c3,#fbbf24 55%,#b45309);border:4px solid #fef08a;display:grid;place-items:center;font-size:44px;font-weight:900;color:#451a03;box-shadow:0 0 38px rgba(251,191,36,.65)">¤</div>' +
+              '<div class="bp-stage-coin-amt" style="font-size:28px;font-weight:900;font-style:italic;color:#fef08a;text-shadow:0 3px 12px rgba(0,0,0,.5)">+' + (selItem.amount || 0) + ' COINS</div>' +
+              '<div class="bp-stage-coin-sub" style="font-size:11px;color:#e2e8f0;font-weight:700">무기 스킨 구매 및 프리미엄 패스 업그레이드에 사용 가능</div>' +
             '</div>';
         }
 
@@ -10521,7 +10574,14 @@
     function patchNotesModal() {
       const notes = [
         {
-          ver: 'BETA v0.9.14 · 공식 파트너(🤝 PARTNER) 전용 칭호 및 운영자 지급 시스템 추가', date: '2026.12', tag: 'LATEST', col: '#e879f9',
+          ver: 'BETA v0.9.15 · 모바일 가로 화면 구매 확인창·배틀패스 레이아웃 겹침/잘림 완벽 픽스', date: '2026.12', tag: 'LATEST', col: '#22d3ee',
+          items: [
+            '<b>🛒 스킨 구매 확인창 모바일 가로 2열 개편:</b> 좁은 세로 화면에서 하단 취소·구매 확정 버튼이 잘리던 문제를 해결해 <b>좌측 스킨 미리보기 / 우측 가격·버튼 2열 배치 + 안전 스크롤</b>로 한 화면에 모두 보이도록 개선했습니다',
+            '<b>🎖 배틀패스 모바일 레이아웃 겹침 전면 해결:</b> 왼쪽 로고·타이틀 가로 압축 및 버튼 슬림화, 상단 재화 바와 우측 티어 제목 간격 확보, 하단 티어 트랙 경량화 및 상단 영역 오버플로우 차단을 적용해 <b>왼쪽·중앙·오른쪽 창이 하단 카드에 가려지던 버그</b>를 완전히 픽스했습니다'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.14 · 공식 파트너(🤝 PARTNER) 전용 칭호 및 운영자 지급 시스템 추가', date: '2026.12', tag: 'UPDATE', col: '#e879f9',
           items: [
             '<b>🤝 공식 파트너(PARTNER) 전용 칭호 추가:</b> 화려한 홀로그램 그라데이션 효과가 적용된 <b>🤝 PARTNER</b> 칭호가 추가되어 매치 인트로 카드와 상점 프로필 카드에서 돋보이게 표시됩니다',
             '<b>👑 관리자(OWNER) 파트너 지급/회수 패널:</b> 최고 관리자 패널 → 유저 관리에서 파트너 유저에게 클릭 한 번으로 즉시 칭호를 지급하거나 회수할 수 있으며, 접속 중인 파트너에게는 실시간 해금 알림이 뜹니다'
