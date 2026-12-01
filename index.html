@@ -563,9 +563,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       <div id="fpsModeBar" class="hidden pointer-events-auto flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-950/85 border border-cyan-400/60 text-[10px] font-black text-cyan-200 shadow">
         <span>🎯 1인칭 BETA</span>
         <span class="text-slate-400">·</span>
-        <span id="fpsSensLabel">감도 1.0</span>
+        <span id="fpsSensLabel">감도 1.00</span>
         <button id="fpsSensDownBtn" type="button" class="px-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white cursor-pointer">-</button>
         <button id="fpsSensUpBtn" type="button" class="px-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white cursor-pointer">+</button>
+        <button id="fpsKnifeHudBtn" type="button" title="택티컬 나이프 꺼내기 (3)" class="px-1.5 rounded bg-sky-700/85 hover:bg-sky-600 text-white cursor-pointer">🔪3</button>
+        <button id="fpsInspectHudBtn" type="button" title="무기 자세히보기 (Y)" class="px-1.5 rounded bg-fuchsia-700/80 hover:bg-fuchsia-600 text-white cursor-pointer">🔍Y</button>
       </div>
     </div>
 
@@ -574,7 +576,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       <div class="tac-panel rounded-2xl px-5 py-3 border border-cyan-400/70 shadow-2xl">
         <div class="text-sm sm:text-base font-black text-cyan-300 mb-0.5">🎯 1인칭 시점 (BETA)</div>
         <div class="text-xs sm:text-sm font-bold text-white">화면을 클릭해 마우스 360° 시점을 잠그세요</div>
-        <div class="text-[10px] text-slate-300 mt-1">WASD 이동 · 마우스 조준/사격 · B 상점 · [ / ] 감도 · ESC 커서 해제</div>
+        <div class="text-[10px] text-slate-300 mt-1">WASD 이동 · 3번 칼(이속↑·우클릭 백스탭 즉사) · Y 자세히보기 · ESC 2회 설정</div>
       </div>
     </div>
 
@@ -592,6 +594,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         </button>
         <button id="toggleSkinMusicBtn" type="button" title="스킨 테마곡 켜기/끄기 (Y)" class="hidden tac-btn tac-panel rounded-lg px-2 py-1 text-xs font-bold text-fuchsia-300 border-fuchsia-400/60 hover:border-fuchsia-300 cursor-pointer">
           🎵<span class="util-btn-label ml-1">비트(Y)</span>
+        </button>
+        <button id="openSettingsHudBtn" type="button" title="설정 · 감도 & 발로란트 조준점 (ESC)" class="tac-btn tac-panel rounded-lg px-2 py-1 text-xs font-bold text-cyan-200 border-cyan-400/50 hover:border-cyan-300 cursor-pointer">
+          ⚙️<span class="util-btn-label ml-1">설정</span>
         </button>
         <button id="toggleSoundBtn" type="button" title="사운드 켜기/끄기" class="tac-btn tac-panel rounded-lg px-2 py-1 text-xs font-bold text-slate-200 hover:border-cyan-400 cursor-pointer">
           🔊<span class="util-btn-label ml-1">SFX</span>
@@ -843,6 +848,180 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     </div>
   </div>
 
+  <!-- ===================== ESC SETTINGS MODAL (감도 & 발로란트 호환 조준점) ===================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/82 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
+    <div class="modal-scroll tac-panel rounded-2xl sm:rounded-3xl w-full max-w-3xl max-h-[92vh] overflow-y-auto p-3.5 sm:p-5 border-cyan-400/55">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-700/80 pb-2.5 mb-3">
+        <div>
+          <h2 class="text-base sm:text-xl font-black text-white tracking-wide">⚙️ 게임 설정 <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 ml-1">VALORANT CROSSHAIR COMPATIBLE</span></h2>
+          <p class="text-[11px] text-slate-400 mt-0.5">감도·시야각(FOV)과 발로란트 프로파일 코드 호환 조준점을 실시간으로 설정하세요 (자동 저장)</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="settingsLeaveMatchBtn" type="button" class="hidden tac-btn px-2.5 py-1.5 rounded-xl bg-rose-800/85 hover:bg-rose-700 text-rose-100 text-xs font-black cursor-pointer">🚪 경기 나가기</button>
+          <button id="closeSettingsBtn" type="button" class="tac-btn px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-black cursor-pointer">적용 / 닫기 (ESC)</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <!-- Left Column: Preview + Valorant Code + Controls -->
+        <div class="flex flex-col gap-3">
+          <!-- Crosshair Live Preview -->
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-700/70 p-2.5">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-black text-cyan-300">🎯 조준점 실시간 미리보기</span>
+              <div class="flex items-center gap-1">
+                <button id="xhBgDarkBtn" type="button" class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-slate-200 cursor-pointer">어두운 맵</button>
+                <button id="xhBgLightBtn" type="button" class="px-2 py-0.5 rounded bg-slate-700 text-[10px] font-bold text-slate-200 cursor-pointer">밝은 벽</button>
+                <button id="xhBgSkyBtn" type="button" class="px-2 py-0.5 rounded bg-sky-900 text-[10px] font-bold text-sky-200 cursor-pointer">하늘</button>
+              </div>
+            </div>
+            <canvas id="xhPreviewCanvas" width="320" height="128" class="w-full h-[112px] sm:h-[124px] rounded-xl block border border-slate-700/60"></canvas>
+          </div>
+
+          <!-- Valorant Profile Code Import / Export -->
+          <div class="rounded-2xl bg-slate-900/85 border border-rose-400/35 p-3">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-black text-rose-300">📋 발로란트 조준점 코드 (Import / Export)</span>
+              <button id="xhExportBtn" type="button" class="tac-btn px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-black text-cyan-300 cursor-pointer">📤 코드 복사</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input id="xhCodeInput" type="text" placeholder="예: 0;s;1;P;c;5;h;0;0l;4;0o;2;0a;1;0f;0;1b;0" class="inp flex-1 min-w-0 bg-slate-950/90 border border-slate-700 focus:border-cyan-400 rounded-xl px-2.5 py-1.5 text-[11px] text-white font-mono outline-none" />
+              <button id="xhImportBtn" type="button" class="tac-btn px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black shrink-0 cursor-pointer">불러오기</button>
+            </div>
+            <div class="flex flex-wrap gap-1 mt-2">
+              <button type="button" data-xh-preset="tenz" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-cyan-300 cursor-pointer">TenZ 시안</button>
+              <button type="button" data-xh-preset="dot" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-white cursor-pointer">화이트 도트</button>
+              <button type="button" data-xh-preset="csgreen" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-emerald-300 cursor-pointer">카스 그린</button>
+              <button type="button" data-xh-preset="smallred" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-rose-300 cursor-pointer">레드 초소형</button>
+              <button type="button" data-xh-preset="dynamic" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-amber-300 cursor-pointer">동적 이중</button>
+            </div>
+          </div>
+
+          <!-- Mouse Sensitivity & Camera Controls -->
+          <div class="rounded-2xl bg-slate-900/85 border border-slate-700/70 p-3 space-y-2.5">
+            <div class="text-xs font-black text-amber-300">🖱 마우스 감도 & 시점 (1인칭)</div>
+            <div>
+              <div class="flex items-center justify-between text-[11px] font-bold text-slate-200 mb-1">
+                <span>마우스 감도 (Sensitivity)</span>
+                <input id="setSensNum" type="number" min="0.1" max="5" step="0.05" value="1.00" class="inp w-16 bg-slate-950 border border-slate-700 rounded px-1.5 py-0.5 text-right text-xs font-black text-cyan-300 outline-none" />
+              </div>
+              <input id="setSensRange" type="range" min="0.1" max="5" step="0.05" value="1.00" class="w-full accent-cyan-400 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-[11px] font-bold text-slate-200 mb-1">
+                <span>1인칭 시야각 (FOV)</span>
+                <span id="setFovVal" class="text-xs font-black text-cyan-300">74°</span>
+              </div>
+              <input id="setFovRange" type="range" min="60" max="100" step="1" value="74" class="w-full accent-cyan-400 cursor-pointer" />
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px] font-bold text-slate-300">
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="setEyeComfort" type="checkbox" class="accent-emerald-400" checked /> 👁 눈 편안함 모드 (흔들림·번쩍임 완화)</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="setInvertY" type="checkbox" class="accent-cyan-400" /> Y축 반전</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="setApply2D" type="checkbox" class="accent-cyan-400" checked /> 2D 조준점 적용</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Detailed Valorant Crosshair Sliders -->
+        <div class="rounded-2xl bg-slate-900/85 border border-slate-700/70 p-3 space-y-2.5 text-[11px]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-cyan-300">🎨 조준점 세부 설정</span>
+            <button id="xhResetBtn" type="button" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-300 cursor-pointer">기본값 초기화</button>
+          </div>
+
+          <!-- Color -->
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="font-bold text-slate-300">색상</span>
+            <div class="flex items-center gap-1.5" id="xhColorSwatches">
+              <button type="button" data-xh-col="0" title="화이트" class="w-5 h-5 rounded-full border-2 border-slate-500 cursor-pointer" style="background:#FFFFFF"></button>
+              <button type="button" data-xh-col="1" title="그린" class="w-5 h-5 rounded-full border-2 border-slate-500 cursor-pointer" style="background:#00FF00"></button>
+              <button type="button" data-xh-col="2" title="옐로그린" class="w-5 h-5 rounded-full border-2 border-slate-500 cursor-pointer" style="background:#7FFF00"></button>
+              <button type="button" data-xh-col="4" title="옐로" class="w-5 h-5 rounded-full border-2 border-slate-500 cursor-pointer" style="background:#FFFF00"></button>
+              <button type="button" data-xh-col="5" title="시안" class="w-5 h-5 rounded-full border-2 border-slate-500 cursor-pointer" style="background:#00FFFF"></button>
+              <button type="button" data-xh-col="6" title="핑크" class="w-5 h-5 rounded-full border-2 border-slate-500 cursor-pointer" style="background:#FF00FF"></button>
+              <button type="button" data-xh-col="7" title="레드" class="w-5 h-5 rounded-full border-2 border-slate-500 cursor-pointer" style="background:#FF0000"></button>
+              <input id="xhCustomColor" type="color" value="#00FFFF" title="커스텀 색상" class="w-6 h-5 rounded bg-transparent border-0 cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Outlines & Center Dot -->
+          <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800">
+            <label class="flex items-center gap-1.5 font-bold text-slate-200 cursor-pointer"><input id="xhOutlineOn" type="checkbox" class="accent-cyan-400" /> 윤곽선 (Outline)</label>
+            <label class="flex items-center gap-1.5 font-bold text-slate-200 cursor-pointer"><input id="xhDotOn" type="checkbox" class="accent-cyan-400" /> 중앙 점 (Center Dot)</label>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <div class="flex justify-between text-slate-400"><span>윤곽선 두께</span><span id="xhOutlineTVal" class="text-white font-bold">1</span></div>
+              <input id="xhOutlineT" type="range" min="1" max="5" step="1" value="1" class="w-full accent-cyan-400" />
+            </div>
+            <div>
+              <div class="flex justify-between text-slate-400"><span>중앙 점 크기</span><span id="xhDotZVal" class="text-white font-bold">2</span></div>
+              <input id="xhDotZ" type="range" min="1" max="6" step="1" value="2" class="w-full accent-cyan-400" />
+            </div>
+          </div>
+
+          <!-- Inner Lines -->
+          <div class="pt-1 border-t border-slate-800 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="flex items-center gap-1.5 font-black text-cyan-200 cursor-pointer"><input id="xhInnerOn" type="checkbox" class="accent-cyan-400" checked /> 내부 선 (Inner Lines)</label>
+              <div class="flex items-center gap-2 text-[10px] text-slate-300">
+                <label class="flex items-center gap-1 cursor-pointer"><input id="xhInnerMoveErr" type="checkbox" class="accent-cyan-400" /> 이동 오차</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input id="xhInnerFireErr" type="checkbox" class="accent-cyan-400" /> 사격 오차</label>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-x-2.5 gap-y-1">
+              <div>
+                <div class="flex justify-between text-slate-400"><span>길이 (0l)</span><span id="xhInLVal" class="text-white font-bold">4</span></div>
+                <input id="xhInL" type="range" min="0" max="20" step="1" value="4" class="w-full accent-cyan-400" />
+              </div>
+              <div>
+                <div class="flex justify-between text-slate-400"><span>두께 (0t)</span><span id="xhInTVal" class="text-white font-bold">2</span></div>
+                <input id="xhInT" type="range" min="1" max="10" step="1" value="2" class="w-full accent-cyan-400" />
+              </div>
+              <div>
+                <div class="flex justify-between text-slate-400"><span>간격 (0o)</span><span id="xhInOVal" class="text-white font-bold">2</span></div>
+                <input id="xhInO" type="range" min="0" max="20" step="1" value="2" class="w-full accent-cyan-400" />
+              </div>
+              <div>
+                <div class="flex justify-between text-slate-400"><span>불투명도 (0a)</span><span id="xhInAVal" class="text-white font-bold">1.0</span></div>
+                <input id="xhInA" type="range" min="0.1" max="1" step="0.05" value="1" class="w-full accent-cyan-400" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Outer Lines -->
+          <div class="pt-1 border-t border-slate-800 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="flex items-center gap-1.5 font-black text-amber-200 cursor-pointer"><input id="xhOuterOn" type="checkbox" class="accent-amber-400" /> 외부 선 (Outer Lines)</label>
+              <div class="flex items-center gap-2 text-[10px] text-slate-300">
+                <label class="flex items-center gap-1 cursor-pointer"><input id="xhOuterMoveErr" type="checkbox" class="accent-amber-400" /> 이동 오차</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input id="xhOuterFireErr" type="checkbox" class="accent-amber-400" /> 사격 오차</label>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-x-2.5 gap-y-1">
+              <div>
+                <div class="flex justify-between text-slate-400"><span>길이 (1l)</span><span id="xhOutLVal" class="text-white font-bold">2</span></div>
+                <input id="xhOutL" type="range" min="0" max="10" step="1" value="2" class="w-full accent-amber-400" />
+              </div>
+              <div>
+                <div class="flex justify-between text-slate-400"><span>두께 (1t)</span><span id="xhOutTVal" class="text-white font-bold">2</span></div>
+                <input id="xhOutT" type="range" min="1" max="10" step="1" value="2" class="w-full accent-amber-400" />
+              </div>
+              <div>
+                <div class="flex justify-between text-slate-400"><span>간격 (1o)</span><span id="xhOutOVal" class="text-white font-bold">6</span></div>
+                <input id="xhOutO" type="range" min="0" max="30" step="1" value="6" class="w-full accent-amber-400" />
+              </div>
+              <div>
+                <div class="flex justify-between text-slate-400"><span>불투명도 (1a)</span><span id="xhOutAVal" class="text-white font-bold">0.5</span></div>
+                <input id="xhOutA" type="range" min="0.1" max="1" step="0.05" value="0.5" class="w-full accent-amber-400" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================== SCOREBOARD MODAL (TAB) ===================== -->
   <div id="scoreboardModal" class="hidden fixed inset-0 z-30 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="modal-scroll tac-panel rounded-2xl w-full max-w-2xl max-h-[88vh] overflow-y-auto p-4 sm:p-5 border-slate-600/60">
@@ -869,11 +1048,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         <div class="w-5 h-5 sm:w-6 sm:h-6 rotate-45 rounded-[4px] bg-gradient-to-br from-cyan-400 via-sky-400 to-rose-500 shrink-0"></div>
         <div class="text-[11px] sm:text-sm font-black tracking-[0.28em] uppercase truncate">Tactical <span class="text-rose-400">Pulse</span></div>
         <span class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-black tracking-wider px-1.5 py-0.5 rounded border border-emerald-400/60 bg-emerald-500/15 text-emerald-300 shrink-0">🧪 OPEN BETA</span>
-        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.35 · 3v3</span>
+        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.37 · 3v3</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button id="tierBadge" type="button" title="경쟁 티어 & 보상 보기" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 hover:border-cyan-400/60 text-[11px] font-bold text-cyan-300 cursor-pointer transition"></button>
         <span id="coinBadge" class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-[11px] font-bold text-amber-300"></span>
+        <button id="lobbySettingsBtn" type="button" title="감도 & 발로란트 조준점 설정" class="px-2 py-1 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 hover:border-cyan-400/60 text-[11px] font-bold text-slate-200 cursor-pointer transition">⚙️ 설정</button>
         <div id="lobbyTools" class="flex items-center gap-2"></div>
         <div id="acctBar" class="flex items-center gap-2"></div>
       </div>
@@ -913,7 +1093,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         </button>
         <span id="navPartySlot" class="contents"></span>
         <button id="navPatchNotesBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.2s">
-          <span class="nav-title" style="color:#7dd3fc">패치노트</span><span class="nav-sub">BETA v0.9.35 · 🎯 1인칭 플레이(BETA) 3D 시점 모드 신규 출시</span>
+          <span class="nav-title" style="color:#7dd3fc">패치노트</span><span class="nav-sub">BETA v0.9.37 · 🔪 1인칭 택티컬 나이프(3번) · 눈 편안함 고해상도 개선 · AI 관전/시야 개선</span>
         </button>
         <button id="navInquiryBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.22s">
           <span class="nav-title">문의</span><span class="nav-sub" id="navInquirySub">AI 1차 응대 · 운영자 이관</span>
@@ -1154,6 +1334,15 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     bulldog: mkW('bulldog', '불독-B3', '점사 소총', 'primary', 2050, 30, 2.1, 330, 24, 72, 2.0, 0.008, 0.14, 0.03, 0.17, 0.93, true, 1000, '#fb7185', '3점사 · 중거리 정밀 소총', { burstFire: true }),
     guardian: mkW('guardian', '가디언-R', '단발 정밀 소총', 'primary', 2400, 70, 2.25, 155, 10, 30, 2.4, 0.004, 0.22, 0.095, 0.18, 0.9, false, 1100, '#67e8f9', '원샷 정밀 · 헤드샷 즉사')
   });
+
+  /* 1인칭 BETA 전용 근접 무기 (상점/무기고 목록과 분리 유지) */
+  const KNIFE_DEF = {
+    id: 'knife', name: '택티컬 나이프', type: '근접 무기 (이속 +14%)', slot: 'melee', isMelee: true, cost: 0,
+    dmg: 50, altDmg: 75, backstabDmg: 150, critMult: 2.0, rpm: 145, mag: 1, reserve: 0, reloadTime: 0.5,
+    baseSpread: 0.004, moveSpread: 0.004, recoilPerShot: 0, maxSpread: 0.01,
+    speedMult: 1.14, auto: false, burstAlt: true, range: 94, tracerColor: '#38bdf8', silenced: true,
+    desc: '이동속도 +14% · 좌클릭 빠른 베기(50) · 우클릭 강공격(75 / 등 뒤 백스탭 150 즉사!)'
+  };
 
   const DATA_ARMOR = {
     light: { id: 'light', name: '경형 갑옷', shield: 25, cost: 400, desc: '방어구 +25 · 초반/이코 추천' },
@@ -1768,6 +1957,49 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       } catch (e) {}
     },
 
+    playKnifeSwing(isHeavy = false) {
+      if (!this.enabled || !this.ctx) return;
+      try {
+        const now = this.ctx.currentTime, out = this.dest(0);
+        const n = this.ctx.createBufferSource(); n.buffer = this.crispNoiseBuffer || this.noiseBuffer;
+        const bp = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+        bp.type = 'bandpass'; bp.Q.value = 1.9;
+        bp.frequency.setValueAtTime(isHeavy ? 1450 : 2100, now);
+        bp.frequency.exponentialRampToValueAtTime(isHeavy ? 340 : 620, now + (isHeavy ? 0.16 : 0.11));
+        g.gain.setValueAtTime(isHeavy ? 0.32 : 0.22, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + (isHeavy ? 0.17 : 0.12));
+        n.connect(bp); bp.connect(g); g.connect(out);
+        n.start(now); n.stop(now + 0.19);
+      } catch (e) {}
+    },
+
+    playKnifeHit(isBackstab = false, isWall = false) {
+      if (!this.enabled || !this.ctx) return;
+      try {
+        const now = this.ctx.currentTime, out = this.dest(0);
+        if (isWall) {
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(1950, now); o.frequency.exponentialRampToValueAtTime(980, now + 0.08);
+          g.gain.setValueAtTime(0.18, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          o.connect(g); g.connect(out); o.start(now); o.stop(now + 0.1);
+          return;
+        }
+        const sub = this.ctx.createOscillator(), sg = this.ctx.createGain();
+        sub.type = 'sine'; sub.frequency.setValueAtTime(isBackstab ? 240 : 185, now); sub.frequency.exponentialRampToValueAtTime(52, now + 0.14);
+        sg.gain.setValueAtTime(isBackstab ? 0.42 : 0.28, now); sg.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        sub.connect(sg); sg.connect(out); sub.start(now); sub.stop(now + 0.16);
+
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(isBackstab ? 2600 : 1520, now);
+        o.frequency.exponentialRampToValueAtTime(isBackstab ? 1320 : 620, now + (isBackstab ? 0.22 : 0.11));
+        g.gain.setValueAtTime(isBackstab ? 0.26 : 0.18, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + (isBackstab ? 0.24 : 0.12));
+        o.connect(g); g.connect(out); o.start(now); o.stop(now + 0.25);
+      } catch (e) {}
+    },
+
     playUiClick(freq = 680) {
       if (!this.enabled || !this.ctx) return;
       try {
@@ -2372,6 +2604,162 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
   /* ============================================================================
    * 6. INPUT MANAGER (PC + Brawl-Stars Mobile + Landscape Enforcement)
    * ========================================================================== */
+  /* ============================================================================
+   * 5.5 SETTINGS & VALORANT-COMPATIBLE CROSSHAIR ENGINE
+   * ========================================================================== */
+  const VAL_XH_COLORS = ['#FFFFFF', '#00FF00', '#7FFF00', '#DFFF00', '#FFFF00', '#00FFFF', '#FF00FF', '#FF0000'];
+  const DEFAULT_XH = () => ({
+    colorIdx: 5,
+    customColor: '#00FFFF',
+    outlines: true,
+    outlineOpacity: 0.75,
+    outlineThickness: 1,
+    centerDot: false,
+    centerDotOpacity: 1,
+    centerDotThickness: 2,
+    innerShow: true,
+    innerOpacity: 1,
+    innerLength: 5,
+    innerLengthV: null,
+    innerThickness: 2,
+    innerOffset: 2,
+    innerMoveErr: false,
+    innerFireErr: true,
+    outerShow: false,
+    outerOpacity: 0.55,
+    outerLength: 2,
+    outerThickness: 2,
+    outerOffset: 6,
+    outerMoveErr: true,
+    outerFireErr: true
+  });
+
+  const SETTINGS = {
+    sens: 1.0,
+    fov: 74,
+    eyeComfort: true,
+    invertY: false,
+    apply2D: true,
+    xhBg: 'dark',
+    xh: DEFAULT_XH(),
+
+    load() {
+      try {
+        const raw = localStorage.getItem('tp_settings_v1');
+        if (raw) {
+          const d = JSON.parse(raw);
+          if (typeof d.sens === 'number' && d.sens >= 0.1 && d.sens <= 5.0) this.sens = d.sens;
+          if (typeof d.fov === 'number' && d.fov >= 60 && d.fov <= 100) this.fov = d.fov;
+          this.eyeComfort = d.eyeComfort !== false;
+          this.invertY = !!d.invertY;
+          this.apply2D = d.apply2D !== false;
+          if (d.xh && typeof d.xh === 'object') this.xh = Object.assign(DEFAULT_XH(), d.xh);
+        } else {
+          const oldSens = parseFloat(localStorage.getItem('tp_fps_sens') || '1.0');
+          if (oldSens >= 0.1 && oldSens <= 5.0) this.sens = oldSens;
+        }
+      } catch (e) {}
+    },
+
+    save() {
+      try {
+        localStorage.setItem('tp_settings_v1', JSON.stringify({
+          sens: this.sens, fov: this.fov, eyeComfort: this.eyeComfort, invertY: this.invertY, apply2D: this.apply2D, xh: this.xh
+        }));
+        localStorage.setItem('tp_fps_sens', String(this.sens));
+      } catch (e) {}
+    },
+
+    getCrosshairHex() {
+      if (this.xh.colorIdx === 8) return this.xh.customColor || '#00FFFF';
+      return VAL_XH_COLORS[this.xh.colorIdx] || '#00FFFF';
+    },
+
+    /* Parse real VALORANT crosshair profile codes (e.g. 0;s;1;P;c;5;h;0;0l;4;0o;2;0a;1;0f;0;1b;0) */
+    parseValorantCode(rawCode) {
+      const code = String(rawCode || '').trim();
+      if (!code || !code.includes(';')) return false;
+      const parts = code.split(';');
+      // Valorant default values before overrides in P section
+      const xh = {
+        colorIdx: 0, customColor: '#FFFFFF',
+        outlines: true, outlineOpacity: 0.5, outlineThickness: 1,
+        centerDot: false, centerDotOpacity: 1, centerDotThickness: 2,
+        innerShow: true, innerOpacity: 0.8, innerLength: 6, innerLengthV: null, innerThickness: 2, innerOffset: 3,
+        innerMoveErr: false, innerFireErr: true,
+        outerShow: true, outerOpacity: 0.35, outerLength: 2, outerThickness: 2, outerOffset: 10,
+        outerMoveErr: true, outerFireErr: true
+      };
+      let sec = 'root';
+      let foundP = false;
+      for (let i = 0; i < parts.length; i++) {
+        const k = parts[i];
+        if (k === 'P' || k === 'p') { sec = 'P'; foundP = true; continue; }
+        if (k === 'A' || k === 'S') { sec = k; continue; }
+        if (k === '0' && i === 0) continue;
+        if (i + 1 >= parts.length) break;
+        const v = parts[++i];
+        if (sec !== 'P' && !(sec === 'root' && !foundP)) continue;
+        const num = parseFloat(v);
+        if (k === 'c') xh.colorIdx = GEOM.clamp(Math.round(num) || 0, 0, 8);
+        else if (k === 'u') {
+          const hex = v.replace(/[^0-9a-fA-F]/g, '').slice(0, 6);
+          if (hex.length === 6) { xh.customColor = '#' + hex.toUpperCase(); xh.colorIdx = 8; }
+        }
+        else if (k === 'h') xh.outlines = v !== '0';
+        else if (k === 'o') xh.outlineOpacity = GEOM.clamp(Number.isFinite(num) ? num : 0.5, 0, 1);
+        else if (k === 't') xh.outlineThickness = GEOM.clamp(Math.round(num) || 1, 1, 6);
+        else if (k === 'd') xh.centerDot = v === '1';
+        else if (k === 'a') xh.centerDotOpacity = GEOM.clamp(Number.isFinite(num) ? num : 1, 0, 1);
+        else if (k === 'z') xh.centerDotThickness = GEOM.clamp(Math.round(num) || 2, 1, 6);
+        else if (k === '0b') xh.innerShow = v !== '0';
+        else if (k === '0l') xh.innerLength = GEOM.clamp(Math.round(num) || 0, 0, 20);
+        else if (k === '0v') xh.innerLengthV = GEOM.clamp(Math.round(num) || 0, 0, 20);
+        else if (k === '0t') xh.innerThickness = GEOM.clamp(Math.round(num) || 1, 1, 10);
+        else if (k === '0o') xh.innerOffset = GEOM.clamp(Math.round(num) || 0, 0, 20);
+        else if (k === '0a') xh.innerOpacity = GEOM.clamp(Number.isFinite(num) ? num : 1, 0, 1);
+        else if (k === '0m') xh.innerMoveErr = v === '1';
+        else if (k === '0f') xh.innerFireErr = v !== '0';
+        else if (k === '1b') xh.outerShow = v !== '0';
+        else if (k === '1l') xh.outerLength = GEOM.clamp(Math.round(num) || 0, 0, 10);
+        else if (k === '1t') xh.outerThickness = GEOM.clamp(Math.round(num) || 1, 1, 10);
+        else if (k === '1o') xh.outerOffset = GEOM.clamp(Math.round(num) || 0, 0, 40);
+        else if (k === '1a') xh.outerOpacity = GEOM.clamp(Number.isFinite(num) ? num : 0.35, 0, 1);
+        else if (k === '1m') xh.outerMoveErr = v === '1';
+        else if (k === '1f') xh.outerFireErr = v !== '0';
+      }
+      if (!foundP) return false;
+      this.xh = xh;
+      this.save();
+      return true;
+    },
+
+    exportValorantCode() {
+      const x = this.xh;
+      const out = ['0', 'P'];
+      if (x.colorIdx === 8) {
+        out.push('c', '8', 'u', (x.customColor || '#00FFFF').replace('#', '').toUpperCase() + 'FF');
+      } else {
+        out.push('c', String(x.colorIdx));
+      }
+      out.push('h', x.outlines ? '1' : '0');
+      if (x.outlines) { out.push('o', String(Number(x.outlineOpacity.toFixed(2))), 't', String(x.outlineThickness)); }
+      if (x.centerDot) { out.push('d', '1', 'z', String(x.centerDotThickness), 'a', String(Number(x.centerDotOpacity.toFixed(2)))); }
+      out.push('0b', x.innerShow ? '1' : '0');
+      if (x.innerShow) {
+        out.push('0t', String(x.innerThickness), '0l', String(x.innerLength));
+        if (x.innerLengthV != null && x.innerLengthV !== x.innerLength) out.push('0v', String(x.innerLengthV));
+        out.push('0o', String(x.innerOffset), '0a', String(Number(x.innerOpacity.toFixed(2))), '0m', x.innerMoveErr ? '1' : '0', '0f', x.innerFireErr ? '1' : '0');
+      }
+      out.push('1b', x.outerShow ? '1' : '0');
+      if (x.outerShow) {
+        out.push('1t', String(x.outerThickness), '1l', String(x.outerLength), '1o', String(x.outerOffset), '1a', String(Number(x.outerOpacity.toFixed(2))), '1m', x.outerMoveErr ? '1' : '0', '1f', x.outerFireErr ? '1' : '0');
+      }
+      return out.join(';');
+    }
+  };
+  SETTINGS.load();
+
   const INPUT = {
     keys: {},
     mouseScreen: { x: 0, y: 0 },
@@ -2395,7 +2783,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     pointerLocked: false,
     fpsDeltaX: 0,
     fpsDeltaY: 0,
-    fpsSens: (function () { try { const v = parseFloat(localStorage.getItem('tp_fps_sens') || '1.0'); return (v >= 0.3 && v <= 3.0) ? v : 1.0; } catch (e) { return 1.0; } })(),
+    get fpsSens() { return SETTINGS.sens; },
+    set fpsSens(v) { SETTINGS.sens = Math.round(GEOM.clamp(+v || 1.0, 0.1, 5.0) * 100) / 100; SETTINGS.save(); },
     fpsTouchLook: { active: false, id: null, lastX: 0, lastY: 0 },
     exitPointerLock() {
       try { if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock(); } catch (e) {}
@@ -2403,11 +2792,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       this.fpsDeltaX = 0; this.fpsDeltaY = 0;
     },
     adjustFpsSens(delta) {
-      this.fpsSens = Math.round(GEOM.clamp(this.fpsSens + delta, 0.3, 3.0) * 10) / 10;
-      try { localStorage.setItem('tp_fps_sens', String(this.fpsSens)); } catch (e) {}
+      this.fpsSens = Math.round(GEOM.clamp(SETTINGS.sens + delta, 0.1, 5.0) * 100) / 100;
       const lbl = document.getElementById('fpsSensLabel');
-      if (lbl) lbl.textContent = '감도 ' + this.fpsSens.toFixed(1);
-      __TP.toast && __TP.toast('🎯 1인칭 마우스 감도: ' + this.fpsSens.toFixed(1));
+      if (lbl) lbl.textContent = '감도 ' + SETTINGS.sens.toFixed(2);
+      __TP.toast && __TP.toast('🎯 1인칭 마우스 감도: ' + SETTINGS.sens.toFixed(2));
     },
 
     init(canvas) {
@@ -2429,6 +2817,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const isChatField = e.target && e.target.id === 'chatInput';
         if (e.code === 'Escape') {
           if (this.chatOpen) { UI.closeChatInput(); return; }
+          const setMod = document.getElementById('settingsModal');
+          if (setMod && !setMod.classList.contains('hidden')) { UI.setSettingsVisible(false); return; }
           const wraps = document.querySelectorAll('.mwrap');
           if (wraps.length) {
             const top = wraps[wraps.length - 1];
@@ -2436,10 +2826,18 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             if (xb && xb.style.display !== 'none') xb.click();
             return;
           }
-          UI.setBuyMenuVisible(false);
-          UI.setScoreboardVisible(false);
+          const buyOpen = !document.getElementById('buyMenuModal').classList.contains('hidden');
+          const sbOpen = !document.getElementById('scoreboardModal').classList.contains('hidden');
+          if (buyOpen || sbOpen) {
+            UI.setBuyMenuVisible(false);
+            UI.setScoreboardVisible(false);
+            return;
+          }
           if (__TP && __TP.closeOverlays) __TP.closeOverlays();
           if (__TP && __TP.closeDrawers) __TP.closeDrawers();
+          if (GAME.state === 'playing' && !GAME.introActive && document.getElementById('matchEndModal').classList.contains('hidden')) {
+            UI.setSettingsVisible(true);
+          }
           return;
         }
         if (inField && !isChatField) return;
@@ -2447,6 +2845,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           if (e.isComposing || e.keyCode === 229) return;
           const modalOpen = !document.getElementById('buyMenuModal').classList.contains('hidden') ||
             !document.getElementById('scoreboardModal').classList.contains('hidden') ||
+            !document.getElementById('settingsModal').classList.contains('hidden') ||
             !document.getElementById('matchEndModal').classList.contains('hidden') ||
             !!document.querySelector('.mwrap');
           if (GAME.state === 'playing' && !GAME.introActive && (!modalOpen || this.chatOpen)) { e.preventDefault(); UI.toggleChatInput(); }
@@ -2472,9 +2871,17 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           if (e.code === 'KeyR') GAME.triggerPlayerReload();
           if (e.code === 'Digit1') GAME.switchPlayerSlot('primary');
           if (e.code === 'Digit2') GAME.switchPlayerSlot('secondary');
+          if (e.code === 'Digit3' && GAME.fpsMode) GAME.switchPlayerSlot('melee');
+          if (e.code === 'Space' && GAME.fpsMode) {
+            const pNow = GAME.getPlayer();
+            if (pNow && !pNow.alive && GAME.cycleSpectateTarget) { e.preventDefault(); GAME.cycleSpectateTarget(1); }
+          }
           if (e.code === 'KeyQ') GAME.triggerPlayerSkillQ();
           if (e.code === 'KeyX') GAME.triggerPlayerSkillX();
-          if (e.code === 'KeyY' && !e.repeat && GAME.toggleHeldSkinMusic) GAME.toggleHeldSkinMusic();
+          if (e.code === 'KeyY' && !e.repeat) {
+            if (GAME.fpsMode && GAME.triggerWeaponInspect) GAME.triggerWeaponInspect();
+            else if (GAME.toggleHeldSkinMusic) GAME.toggleHeldSkinMusic();
+          }
           if (e.code === 'KeyG' && GAME.dropSpike) GAME.dropSpike();
           if (e.code === 'KeyZ' && !e.repeat && GAME.triggerPlayerPing) GAME.triggerPlayerPing();
           if (GAME.fpsMode && e.code === 'BracketLeft') this.adjustFpsSens(-0.1);
@@ -2513,6 +2920,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         if (GAME.fpsMode && GAME.state === 'playing' && !GAME.introActive && !this.chatOpen) {
           const modalOpen = !document.getElementById('buyMenuModal').classList.contains('hidden') ||
             !document.getElementById('scoreboardModal').classList.contains('hidden') ||
+            !document.getElementById('settingsModal').classList.contains('hidden') ||
             !document.getElementById('matchEndModal').classList.contains('hidden') ||
             !!document.querySelector('.mwrap');
           if (!modalOpen && !this.pointerLocked && canvas.requestPointerLock) {
@@ -2524,6 +2932,13 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           e.preventDefault();
           if (GAME.state === 'playing' && !GAME.introActive && GAME.triggerPlayerPing) GAME.triggerPlayerPing();
           return;
+        }
+        if (GAME.state === 'playing' && !GAME.introActive && GAME.phase !== 'roundEnd') {
+          const pNow = GAME.getPlayer();
+          if (pNow && !pNow.alive && GAME.cycleSpectateTarget && (e.button === 0 || e.button === 2)) {
+            GAME.cycleSpectateTarget(e.button === 0 ? 1 : -1);
+            return;
+          }
         }
         if (e.button === 0) { this.mouseDown = true; this.mouseJustPressed = true; }
         else if (e.button === 2) { this.rightClickJustPressed = true; }
@@ -2572,10 +2987,19 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       });
       window.addEventListener('blur', () => { if (this.keys['Tab']) UI.setScoreboardVisible(false); this.mouseDown = false; this.keys = {}; });
 
-      canvas.addEventListener('wheel', () => {
+      canvas.addEventListener('wheel', (e) => {
         if (GAME.state !== 'playing') return;
         const p = GAME.getPlayer();
         if (!p || !p.alive) return;
+        if (GAME.fpsMode) {
+          const slots = [];
+          if (p.primary) slots.push('primary');
+          slots.push('secondary', 'melee');
+          const cur = Math.max(0, slots.indexOf(p.activeSlot));
+          const stepDir = (e.deltaY || 0) >= 0 ? 1 : -1;
+          GAME.switchPlayerSlot(slots[(cur + stepDir + slots.length) % slots.length]);
+          return;
+        }
         GAME.switchPlayerSlot(p.activeSlot === 'primary' ? 'secondary' : 'primary');
       }, { passive: true });
 
@@ -2738,7 +3162,16 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       bindTap('mReloadBtn', () => GAME.triggerPlayerReload());
       bindTap('mSwitchBtn', () => {
         const p = GAME.getPlayer();
-        if (p) GAME.switchPlayerSlot(p.activeSlot === 'primary' ? 'secondary' : 'primary');
+        if (!p) return;
+        if (GAME.fpsMode) {
+          const slots = [];
+          if (p.primary) slots.push('primary');
+          slots.push('secondary', 'melee');
+          const cur = Math.max(0, slots.indexOf(p.activeSlot));
+          GAME.switchPlayerSlot(slots[(cur + 1) % slots.length]);
+        } else {
+          GAME.switchPlayerSlot(p.activeSlot === 'primary' ? 'secondary' : 'primary');
+        }
       });
       bindTap('mChatBtn', () => UI.toggleChatInput());
       bindTap('mPingBtn', () => { if (GAME.triggerPlayerPing) GAME.triggerPlayerPing(); });
@@ -2788,6 +3221,71 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     fpsMuzzleTimer: 0,
     fpsHitMarker: { timer: 0, crit: false },
     fpsHurtFlash: 0,
+    fpsEquipTimer: 0,
+    fpsPumpTimer: 0,
+    fpsSmoothKick: 0,
+    spectateIdx: 0,
+    spectateYaw: null,
+    fpsKnifeAnim: { active: false, heavy: false, side: 1, time: 0, duration: 0.32, backstab: false },
+    fpsInspect: { active: false, time: 0, duration: 3.3, weaponId: null, musicMode: false },
+    fpsSkillAnim: { active: false, kind: null, agentId: null, slot: 'Q', color: '#38bdf8', time: 0, duration: 0.55 },
+
+    triggerWeaponInspect() {
+      const p = this.getPlayer();
+      if (!p || !p.alive || this.spike.activeInteractorId === p.id) return;
+      if (p.reloading) return;
+      const w = this.getWeapon(p);
+      if (!w) return;
+      const skId = this.getAgentSkinId ? this.getAgentSkinId(p, w.id) : 'default';
+      const musicSkins = ['pulse_beat', 'prism_wave', 'neo_arcade', 'cyber_rgx', 'star_idol'];
+      const hasMusic = musicSkins.includes(skId);
+
+      // 이미 음악 스킨 자세히보기 + 음악 재생 중이면 Y로 깔끔하게 종료
+      if (this.fpsInspect.active && this.fpsInspect.musicMode && AUDIO.isMusicPlaying(skId)) {
+        this.fpsInspect.active = false;
+        AUDIO.stopSkinMusic();
+        __TP.toast && __TP.toast('🔇 스킨 테마곡 및 자세히보기 종료');
+        UI.updateHUD();
+        return;
+      }
+
+      this.fpsInspect = {
+        active: true,
+        time: 0,
+        duration: hasMusic ? 6.8 : (w.id === 'knife' ? 4.2 : 3.3),
+        weaponId: w.id,
+        musicMode: hasMusic
+      };
+      AUDIO.playUiClick(hasMusic ? 860 : 640);
+      if (hasMusic) {
+        if (!AUDIO.isMusicPlaying(skId)) {
+          AUDIO.startSkinMusic(skId, 0.54);
+        }
+        __TP.toast && __TP.toast('🎵 ' + w.def.name + ' 자세히보기 · 스펙트럼 비트 재생! (Y로 정지)');
+      }
+      UI.updateHUD();
+    },
+
+    triggerFpsSkillAnim(agent, slot) {
+      if (!this.fpsMode || !agent || !agent.isPlayer) return;
+      this.fpsInspect.active = false;
+      const id = agent.agentId;
+      const kindMap = {
+        volt: 'dash', rift: 'dash', valkyrie: 'dash',
+        mist: 'orb', nova: 'orb', medic: 'orb', blaze: 'orb',
+        echo: 'pulse', scope: 'pulse', warden: 'pulse',
+        aegis: 'wall',
+        snare: 'trap',
+        hunter: 'bow'
+      };
+      const kind = kindMap[id] || 'orb';
+      const dur = kind === 'bow' ? 0.62 : (kind === 'dash' ? 0.42 : 0.56);
+      this.fpsSkillAnim = {
+        active: true, kind, agentId: id, slot,
+        color: (agent.agentDef && agent.agentDef.color) || '#38bdf8',
+        time: 0, duration: dur
+      };
+    },
 
     isPremierMode() {
       return !!(this.premierMatch || this.matchMode === 'premier' || this._guestPremierLabel);
@@ -2902,7 +3400,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         credits: CONFIG.START_CREDITS,
         primary: null,
         secondary: this.makeWeaponInstance('spark9'),
+        melee: this.makeKnifeInstance(),
         activeSlot: 'secondary',
+        fpsRecoil: 0,
+        fpsMuzzle: 0,
         fireCooldown: 0,
         mobileBurstLeft: 0,
         reloading: false,
@@ -2948,7 +3449,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       return { id: def.id, def, mag: def.mag, reserve: def.reserve };
     },
 
+    makeKnifeInstance() {
+      return { id: 'knife', def: KNIFE_DEF, mag: 1, reserve: 0 };
+    },
+
     getWeapon(agent) {
+      if (agent.activeSlot === 'melee') return agent.melee || (agent.melee = this.makeKnifeInstance());
       return (agent.activeSlot === 'primary' && agent.primary) ? agent.primary : agent.secondary;
     },
 
@@ -3013,6 +3519,14 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       this.fpsMuzzleTimer = 0;
       this.fpsHitMarker = { timer: 0, crit: false };
       this.fpsHurtFlash = 0;
+      this.fpsEquipTimer = 0.34;
+      this.fpsPumpTimer = 0;
+      this.fpsSmoothKick = 0;
+      this.spectateIdx = 0;
+      this.spectateYaw = null;
+      this.fpsKnifeAnim = { active: false, heavy: false, side: 1, time: 0, duration: 0.32, backstab: false };
+      this.fpsInspect = { active: false, time: 0, duration: 3.3, weaponId: null, musicMode: false };
+      this.fpsSkillAnim = { active: false, kind: null, agentId: null, slot: 'Q', color: '#38bdf8', time: 0, duration: 0.55 };
       this.agents = [];
 
       const pm = this.premierMatch || null;
@@ -3290,10 +3804,16 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const p = this.getPlayer();
       if (!p || !p.alive) return;
       if (slot === 'primary' && !p.primary) return;
+      if (slot === 'melee' && !this.fpsMode) return;
       if (p.activeSlot === slot) return;
       p.activeSlot = slot;
       p.reloading = false; p.reloadTimer = 0; p.fireCooldown = 0.16; p.mobileBurstLeft = 0; p.queuedShot = 0; p.queuedAlt = 0;
-      if (!this._remoteRpc) AUDIO.playUiClick(520);
+      if (this.fpsMode && p.isPlayer) {
+        this.fpsInspect.active = false;
+        this.fpsEquipTimer = 0.34;
+        if (slot === 'melee') AUDIO.playKnifeSwing(false);
+      }
+      if (!this._remoteRpc && slot !== 'melee') AUDIO.playUiClick(520);
     },
 
     dropSpike(agent) {
@@ -3336,11 +3856,15 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
     startReload(agent) {
       const w = this.getWeapon(agent);
+      if (w.def.isMelee) return;
       if (agent.reloading || w.mag >= w.def.mag || w.reserve <= 0) return;
       agent.reloading = true;
       agent.reloadDur = w.def.reloadTime * (agent.overclockTimer > 0 ? 0.65 : 1.0);
       agent.reloadTimer = agent.reloadDur;
-      if (agent.isPlayer) AUDIO.playReload();
+      if (agent.isPlayer) {
+        if (this.fpsMode) this.fpsInspect.active = false;
+        AUDIO.playReload();
+      }
     },
 
     triggerPlayerSkillQ() {
@@ -3433,6 +3957,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if ((this.phase !== 'combat' && !canBuyQ) || agent.skillQCd > 0 || this.spike.activeInteractorId === agent.id) return;
       const def = agent.agentDef.skillQ;
       agent.skillQCd = def.cd;
+      if (agent.isPlayer) this.triggerFpsSkillAnim(agent, 'Q');
 
       if (agent.agentId === 'volt') {
         let dirAng = agent.angle;
@@ -3464,6 +3989,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       a.angle = ang;
       a.sovaUltShots = Math.max(0, a.sovaUltShots - 1);
       a.sovaUltCd = 0.62;
+      if (a.isPlayer && this.fpsMode) {
+        this.fpsRecoilKick = 1.0;
+        this.fpsInspect.active = false;
+        this.triggerFpsSkillAnim(a, 'X');
+      }
       if (a.sovaUltShots <= 0) a.sovaUltTimer = 0;
       const len = def.range || 2400;
       const x1 = a.x + Math.cos(ang) * (a.radius + 8);
@@ -3494,6 +4024,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (agent.ultPoints < agent.ultMax) return;
       const def = agent.agentDef.skillX;
       agent.ultPoints = 0;
+      if (agent.isPlayer) this.triggerFpsSkillAnim(agent, 'X');
 
       if (agent.agentId === 'volt') {
         agent.overclockTimer = def.duration;
@@ -3684,15 +4215,65 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       }
     },
 
+    /* 근접 칼 공격 (좌클릭 빠른 베기 50 / 우클릭 강공격 75 · 백스탭 150 즉사!) */
+    fireKnife(shooter, isHeavy = false) {
+      if (!shooter.alive || shooter.fireCooldown > 0) return false;
+      shooter.fireCooldown = isHeavy ? 0.70 : 0.40;
+      if (shooter.isPlayer && this.fpsMode) {
+        this.fpsInspect.active = false;
+        const nextSide = isHeavy ? 1 : -(this.fpsKnifeAnim.side || 1);
+        this.fpsKnifeAnim = {
+          active: true, heavy: !!isHeavy, side: nextSide,
+          time: 0, duration: isHeavy ? 0.42 : 0.28, backstab: false
+        };
+      }
+      AUDIO.playKnifeSwing(isHeavy);
+      // 구매 페이즈 중에는 칼 휘두르기 연습 모션만 재생 (피해/교전 완전 차단!)
+      if (this.phase === 'buy') return true;
+
+      const reach = isHeavy ? 98 : 88;
+      const cone = isHeavy ? 0.58 : 0.76;
+      let best = null, bestD = Infinity;
+      for (let i = 0; i < this.agents.length; i++) {
+        const target = this.agents[i];
+        if (!target.alive || target.team === shooter.team) continue;
+        const d = GEOM.dist(shooter.x, shooter.y, target.x, target.y);
+        if (d > reach + target.radius) continue;
+        const angTo = Math.atan2(target.y - shooter.y, target.x - shooter.x);
+        if (Math.abs(GEOM.angleDiff(shooter.angle, angTo)) > cone) continue;
+        if (!GEOM.hasLineOfSight(shooter.x, shooter.y, target.x, target.y, this.map.walls)) continue;
+        if (d < bestD) { bestD = d; best = target; }
+      }
+
+      if (best) {
+        // 등 뒤(같은 시선 방향 ±68°)에서 우클릭 강공격 적중 시 백스탭 150 즉사!
+        const isBackstab = !!(isHeavy && Math.abs(GEOM.angleDiff(shooter.angle, best.angle)) < 1.18);
+        const dmg = isBackstab ? KNIFE_DEF.backstabDmg : (isHeavy ? KNIFE_DEF.altDmg : KNIFE_DEF.dmg);
+        if (shooter.isPlayer && this.fpsMode && isBackstab) this.fpsKnifeAnim.backstab = true;
+        AUDIO.playKnifeHit(isBackstab, false);
+        this.applyDamage(shooter, best, dmg, isBackstab, best.x, best.y, isBackstab ? '택티컬 나이프 (백스탭)' : '택티컬 나이프');
+      } else {
+        const dx = Math.cos(shooter.angle), dy = Math.sin(shooter.angle);
+        const wh = GEOM.raycastWalls(shooter.x, shooter.y, dx, dy, 80, this.map.walls);
+        if (wh.hit) {
+          this.spawnParticles(wh.x, wh.y, '#cbd5e1', 7, 130);
+          AUDIO.playKnifeHit(false, true);
+        }
+      }
+      return true;
+    },
+
     /* HARD GUARDED Weapon Fire: Absolutely impossible during Buy Phase */
     fireWeapon(shooter, isBurstAlt = false) {
-      if (this.phase === 'buy') return false;
       if (!shooter.alive) return false;
+      const wCheck = this.getWeapon(shooter);
+      if (wCheck && wCheck.def && wCheck.def.isMelee) return this.fireKnife(shooter, isBurstAlt);
+      if (this.phase === 'buy') return false;
       if (shooter.agentId === 'hunter' && shooter.sovaUltShots > 0) {
         return this.fireSovaBeam(shooter, shooter.x + Math.cos(shooter.angle) * 600, shooter.y + Math.sin(shooter.angle) * 600);
       }
       if (shooter.reloading || shooter.fireCooldown > 0) return false;
-      const w = this.getWeapon(shooter);
+      const w = wCheck;
       if (w.mag <= 0) { this.startReload(shooter); return false; }
 
       const isAiBot = !shooter.isPlayer && !shooter.remote && !shooter.isHuman;
@@ -3720,9 +4301,14 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       );
 
       shooter.recoil = Math.min(w.def.maxSpread, shooter.recoil + w.def.recoilPerShot * pellets * aiRecoilMult);
+      const kickAmt = (w.id === 'eagle50' || w.id === 'pump' || w.id === 'guardian') ? 0.82 : (w.def.slot === 'primary' ? 0.50 : 0.40);
+      shooter.fpsRecoil = Math.min(1.0, (shooter.fpsRecoil || 0) + kickAmt);
+      shooter.fpsMuzzle = 0.055;
       if (shooter.isPlayer && this.fpsMode) {
-        this.fpsRecoilKick = Math.min(1.0, (this.fpsRecoilKick || 0) + (w.def.slot === 'primary' ? 0.52 : 0.42));
+        this.fpsInspect.active = false;
+        this.fpsRecoilKick = Math.min(1.0, (this.fpsRecoilKick || 0) + kickAmt);
         this.fpsMuzzleTimer = 0.055;
+        if (w.id === 'pump') this.fpsPumpTimer = 0.34;
       }
 
       const player = this.getPlayer();
@@ -4099,6 +4685,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         if (a.flashedTimer > 0) a.flashedTimer = Math.max(0, a.flashedTimer - dt);
         if (a.slowedTimer > 0) a.slowedTimer = Math.max(0, a.slowedTimer - dt);
         if (a.hitFlash > 0) a.hitFlash = Math.max(0, a.hitFlash - dt);
+        if (a.fpsRecoil > 0) a.fpsRecoil = Math.max(0, a.fpsRecoil - dt * 4.4);
+        if (a.fpsMuzzle > 0) a.fpsMuzzle = Math.max(0, a.fpsMuzzle - dt);
         if (a.spikeDropCd > 0) a.spikeDropCd = Math.max(0, a.spikeDropCd - dt);
         a.recoil = Math.max(0, a.recoil - dt * 0.28);
 
@@ -4215,8 +4803,14 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       }
 
       const p = this.getPlayer();
-      document.getElementById('flashOverlay').style.opacity = (p && p.alive && p.flashedTimer > 0)
-        ? String(Math.min(0.88, p.flashedTimer * 0.55)) : '0';
+      const foEl = document.getElementById('flashOverlay');
+      if (foEl) {
+        const comfortFlash = !!(this.fpsMode && SETTINGS.eyeComfort);
+        foEl.style.backgroundColor = comfortFlash ? '#cbd5e1' : '#d1fae5';
+        const maxOp = comfortFlash ? 0.62 : 0.88;
+        foEl.style.opacity = (p && p.alive && p.flashedTimer > 0)
+          ? String(Math.min(maxOp, p.flashedTimer * (comfortFlash ? 0.42 : 0.55))) : '0';
+      }
 
       if (__TP && __TP.REC) __TP.REC.tick(dt);
       INPUT.mouseJustPressed = false;
@@ -4326,13 +4920,15 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     updatePlayerControlFPS(p, dt) {
       const buyOpen = !document.getElementById('buyMenuModal').classList.contains('hidden');
       const sbOpen = !document.getElementById('scoreboardModal').classList.contains('hidden');
-      const uiBlocked = buyOpen || sbOpen || INPUT.chatOpen || !!document.querySelector('.mwrap');
+      const setOpen = !document.getElementById('settingsModal').classList.contains('hidden');
+      const uiBlocked = buyOpen || sbOpen || setOpen || INPUT.chatOpen || !!document.querySelector('.mwrap');
 
       // 1) Camera Yaw & Pitch
       if (!uiBlocked) {
         if (INPUT.fpsDeltaX || INPUT.fpsDeltaY) {
-          p.angle += INPUT.fpsDeltaX * 0.00235 * INPUT.fpsSens;
-          this.fpsPitch = GEOM.clamp(this.fpsPitch - INPUT.fpsDeltaY * 0.0019 * INPUT.fpsSens, -0.35, 0.35);
+          const ySign = SETTINGS.invertY ? 1 : -1;
+          p.angle += INPUT.fpsDeltaX * 0.00235 * SETTINGS.sens;
+          this.fpsPitch = GEOM.clamp(this.fpsPitch + ySign * INPUT.fpsDeltaY * 0.0019 * SETTINGS.sens, -0.35, 0.35);
           INPUT.fpsDeltaX = 0; INPUT.fpsDeltaY = 0;
         }
         if (!INPUT.isMobileUI) {
@@ -4377,13 +4973,33 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (p.slowedTimer > 0) spd *= 0.65;
       p.vx = mx * spd; p.vy = my * spd;
 
-      // Viewmodel walk bob & visual kick decay
+      // Viewmodel walk bob, inspect, equip, pump & skill animation timers
       const curSpd = Math.hypot(p.vx, p.vy);
       if (curSpd > 20) this.fpsBobPhase += dt * (walking ? 5.8 : 9.8);
       this.fpsRecoilKick = Math.max(0, (this.fpsRecoilKick || 0) - dt * 4.4);
       this.fpsMuzzleTimer = Math.max(0, (this.fpsMuzzleTimer || 0) - dt);
+      this.fpsEquipTimer = Math.max(0, (this.fpsEquipTimer || 0) - dt);
+      this.fpsPumpTimer = Math.max(0, (this.fpsPumpTimer || 0) - dt);
       if (this.fpsHitMarker && this.fpsHitMarker.timer > 0) this.fpsHitMarker.timer = Math.max(0, this.fpsHitMarker.timer - dt);
       this.fpsHurtFlash = Math.max(0, (this.fpsHurtFlash || 0) - dt * 2.1);
+      if (isInteracting) this.fpsInspect.active = false;
+      if (this.fpsInspect && this.fpsInspect.active) {
+        if (this.fpsInspect.weaponId !== w.id) {
+          this.fpsInspect.active = false;
+        } else {
+          this.fpsInspect.time += dt;
+          if (this.fpsInspect.time >= this.fpsInspect.duration) this.fpsInspect.active = false;
+        }
+      }
+      this.fpsSmoothKick += ((this.fpsRecoilKick || 0) - this.fpsSmoothKick) * Math.min(1, dt * 16);
+      if (this.fpsKnifeAnim && this.fpsKnifeAnim.active) {
+        this.fpsKnifeAnim.time += dt;
+        if (this.fpsKnifeAnim.time >= this.fpsKnifeAnim.duration) this.fpsKnifeAnim.active = false;
+      }
+      if (this.fpsSkillAnim && this.fpsSkillAnim.active) {
+        this.fpsSkillAnim.time += dt;
+        if (this.fpsSkillAnim.time >= this.fpsSkillAnim.duration) this.fpsSkillAnim.active = false;
+      }
 
       // Update forward world point so Q/X skills aim where the 1인칭 crosshair looks
       const skillHit = GEOM.raycastWalls(p.x, p.y, cosA, sinA, 500, this.map.walls);
@@ -4391,7 +5007,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       INPUT.mouseWorld.x = p.x + cosA * targetD;
       INPUT.mouseWorld.y = p.y + sinA * targetD;
 
-      const canShoot = !uiBlocked && !isInteracting && this.phase === 'combat';
+      const canShoot = !uiBlocked && !isInteracting && (this.phase === 'combat' || (this.phase === 'buy' && w.def.isMelee));
       p.queuedShot = Math.max(0, (p.queuedShot || 0) - dt);
       p.queuedAlt = Math.max(0, (p.queuedAlt || 0) - dt);
 
@@ -4430,7 +5046,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       } else {
         if (canShoot) {
           if (INPUT.mouseJustPressed) p.queuedShot = CONFIG.SHOT_BUFFER;
-          if (INPUT.rightClickJustPressed && w.def.burstAlt) p.queuedAlt = CONFIG.SHOT_BUFFER;
+          if (INPUT.rightClickJustPressed && (w.def.burstAlt || w.def.isMelee)) p.queuedAlt = CONFIG.SHOT_BUFFER;
           if (p.queuedAlt > 0 && this.fireWeapon(p, true)) { p.queuedAlt = 0; p.queuedShot = 0; return; }
           const holdFire = w.def.auto ? INPUT.mouseDown : (INPUT.mouseDown && p.fireCooldown <= 0);
           if ((p.queuedShot > 0 || holdFire) && this.fireWeapon(p, false)) p.queuedShot = 0;
@@ -4481,6 +5097,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           const d = GEOM.dist(bot.x, bot.y, other.x, other.y);
           const aiDetect = aiCfg.detect || 880;
           if (d < aiDetect && GEOM.hasLineOfSight(bot.x, bot.y, other.x, other.y, this.map.walls, this.smokes)) {
+            // 1인칭 BETA: AI도 전방 140° 시야각을 적용 (초근접·이미 교전중·소음 감지 시에만 뒤돌아봄 -> 뒤치기·백스탭 플레이 가능!)
+            if (this.fpsMode && d > 125 && brain.targetEnemyId !== other.id) {
+              const angTo = Math.atan2(other.y - bot.y, other.x - bot.x);
+              const heardNear = !!(brain.heardPos && GEOM.dist(brain.heardPos.x, brain.heardPos.y, other.x, other.y) < 160);
+              if (!heardNear && Math.abs(GEOM.angleDiff(bot.angle, angTo)) > 1.24) continue;
+            }
             if (d < bestDist) { bestDist = d; bestEnemy = other; }
           }
         }
@@ -4712,7 +5334,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const spd = CONFIG.BASE_SPEED * w.def.speedMult * 0.92 * ((bot.overclockTimer > 0 || bot.phoenixTimer > 0) ? 1.25 : 1) * (bot.slowedTimer > 0 ? 0.65 : 1);
       bot.walking = false;
       bot.vx = Math.cos(moveAng) * spd; bot.vy = Math.sin(moveAng) * spd;
-      bot.angle += GEOM.clamp(GEOM.angleDiff(bot.angle, moveAng), -7 * dt, 7 * dt);
+      let lookAng = moveAng;
+      if (this.fpsMode && brain.heardPos && GEOM.dist(bot.x, bot.y, brain.heardPos.x, brain.heardPos.y) < 520) {
+        lookAng = Math.atan2(brain.heardPos.y - bot.y, brain.heardPos.x - bot.x);
+      }
+      const turnRate = this.fpsMode ? 4.8 : 7.0;
+      bot.angle += GEOM.clamp(GEOM.angleDiff(bot.angle, lookAng), -turnRate * dt, turnRate * dt);
     },
 
     updateSpikeInteraction(dt) {
@@ -4963,14 +5590,42 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
     getSpectateTarget() {
       const p = this.getPlayer();
-      if (p && p.alive) return p;
+      if (p && p.alive) {
+        this.spectateYaw = p.angle;
+        return p;
+      }
       const myTeam = p ? p.team : 'ally';
-      return this.agents.find(a => a.team === myTeam && a.alive) || p;
+      const aliveAllies = this.agents.filter(a => a.team === myTeam && a.alive);
+      if (!aliveAllies.length) return p;
+      const idx = ((this.spectateIdx || 0) % aliveAllies.length + aliveAllies.length) % aliveAllies.length;
+      return aliveAllies[idx];
+    },
+
+    cycleSpectateTarget(dir = 1) {
+      const p = this.getPlayer();
+      if (!p || p.alive) return;
+      const aliveAllies = this.agents.filter(a => a.team === p.team && a.alive);
+      if (aliveAllies.length <= 1) return;
+      this.spectateIdx = ((this.spectateIdx || 0) + dir + aliveAllies.length) % aliveAllies.length;
+      const next = aliveAllies[this.spectateIdx];
+      if (next) {
+        this.spectateYaw = next.angle;
+        AUDIO.playUiClick(680);
+        UI.updateHUD();
+      }
     },
 
     updateCamera(realDt) {
       const target = this.getSpectateTarget();
       if (!target) return;
+      if (this.fpsMode) {
+        if (target.isPlayer) {
+          this.spectateYaw = target.angle;
+        } else {
+          if (this.spectateYaw == null) this.spectateYaw = target.angle;
+          this.spectateYaw += GEOM.angleDiff(this.spectateYaw, target.angle) * Math.min(1, realDt * 8.5);
+        }
+      }
       let goalX = target.x, goalY = target.y;
       if (this.spike && this.spike.state === 'planted' && this.phase === 'combat') {
         this.finisherCam = null;
@@ -5096,56 +5751,61 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     },
 
     renderFirstPerson(w, h, viewer) {
-      const vx = viewer.x, vy = viewer.y, va = viewer.angle;
+      const vx = viewer.x, vy = viewer.y;
+      const isSpec = !viewer.isPlayer;
+      const va = (isSpec && GAME.spectateYaw != null) ? GAME.spectateYaw : viewer.angle;
       const now = performance.now() * 0.001;
-      const shakeX = (Math.random() - 0.5) * GAME.camera.shake * 0.9;
-      const shakeY = (Math.random() - 0.5) * GAME.camera.shake * 0.9;
+      const comfort = !!SETTINGS.eyeComfort;
+
+      // 눈 편안함 모드: 무작위 픽셀 흔들림 제거 → 부드러운 감쇠 사인 파동 + 지평선 고정!
+      const rawShake = GAME.camera.shake || 0;
+      const shakeX = comfort ? Math.sin(now * 26) * rawShake * 0.26 : (Math.random() - 0.5) * rawShake * 0.72;
+      const shakeY = comfort ? Math.cos(now * 22) * rawShake * 0.20 : (Math.random() - 0.5) * rawShake * 0.72;
       const moveRatio = GEOM.clamp(Math.hypot(viewer.vx || 0, viewer.vy || 0) / CONFIG.BASE_SPEED, 0, 1);
-      const walkBobY = viewer.isPlayer ? Math.sin(GAME.fpsBobPhase * 2) * 3.8 * moveRatio : 0;
-      const pitchShift = (viewer.isPlayer ? (GAME.fpsPitch || 0) : 0) * h * 0.72 + (GAME.fpsRecoilKick || 0) * 14;
+      const walkBobY = (!comfort && viewer.isPlayer) ? Math.sin(GAME.fpsBobPhase * 2) * 2.4 * moveRatio : 0;
+      const smoothKick = viewer.isPlayer ? (GAME.fpsSmoothKick || 0) : ((viewer.fpsRecoil || 0) * 0.45);
+      const pitchShift = (viewer.isPlayer ? (GAME.fpsPitch || 0) : 0) * h * 0.72 + smoothKick * (comfort ? 6.5 : 12);
       const horizonY = h * 0.5 + pitchShift + walkBobY + shakeY;
 
-      const fov = 1.24; // ~71 deg crisp tactical FOV
+      const fov = GEOM.clamp(SETTINGS.fov || 74, 60, 100) * (Math.PI / 180);
       const tanHalf = Math.tan(fov * 0.5);
       const projDist = (w * 0.5) / tanHalf;
       const EYE_H = 56;
       const WALL_H = 122;
       const CRATE_H = 66;
-      const MAX_VIEW = 1550;
+      const MAX_VIEW = 1580;
 
-      // 1) Stylized Sky & Tactical Floor
+      // 1) Calm Matte Sky & Soft Floor (눈 피로도를 낮춘 부드러운 톤 그라데이션)
       const skyG = ctx.createLinearGradient(0, 0, 0, Math.max(10, horizonY));
-      skyG.addColorStop(0, '#071124');
-      skyG.addColorStop(0.55, '#102344');
-      skyG.addColorStop(0.88, '#1e3a5f');
-      skyG.addColorStop(1, '#2b4d78');
+      skyG.addColorStop(0, '#131d2e');
+      skyG.addColorStop(0.55, '#1e2f47');
+      skyG.addColorStop(0.88, '#2d435e');
+      skyG.addColorStop(1, '#3a5370');
       ctx.fillStyle = skyG;
       ctx.fillRect(0, 0, w, Math.max(0, horizonY + 2));
 
-      // Subtle futuristic sky bands & horizon glow
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
-      ctx.fillRect(0, horizonY - 26, w, 26);
-
       const floorG = ctx.createLinearGradient(0, Math.max(0, horizonY), 0, h);
-      floorG.addColorStop(0, '#0b1220');
-      floorG.addColorStop(0.28, '#152035');
-      floorG.addColorStop(0.7, '#1d2b44');
-      floorG.addColorStop(1, '#263754');
+      floorG.addColorStop(0, '#182130');
+      floorG.addColorStop(0.32, '#222e40');
+      floorG.addColorStop(0.72, '#2a374b');
+      floorG.addColorStop(1, '#324156');
       ctx.fillStyle = floorG;
       ctx.fillRect(0, Math.max(0, horizonY), w, Math.max(0, h - horizonY + 2));
 
-      // Subtle floor distance bands
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
-      ctx.lineWidth = 1;
-      for (let dStep = 140; dStep <= 980; dStep += 140) {
-        const fy = horizonY + (EYE_H * projDist) / dStep;
-        if (fy > horizonY + 2 && fy < h) {
-          ctx.beginPath(); ctx.moveTo(0, fy); ctx.lineTo(w, fy); ctx.stroke();
+      // Gentle low-contrast floor depth lines (no harsh flicker)
+      if (!comfort) {
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.055)';
+        ctx.lineWidth = 1;
+        for (let dStep = 180; dStep <= 900; dStep += 180) {
+          const fy = horizonY + (EYE_H * projDist) / dStep;
+          if (fy > horizonY + 2 && fy < h) {
+            ctx.beginPath(); ctx.moveTo(0, fy); ctx.lineTo(w, fy); ctx.stroke();
+          }
         }
       }
 
-      // 2) Raycast Walls, Crates & Buy-Phase Barriers
-      const step = Math.max(2, Math.floor(w / 240));
+      // 2) High-Resolution Anti-Shimmer Raycast (w/420 -> 회전 시 세로줄 깜빡임 대폭 제거!)
+      const step = Math.max(2, Math.floor(w / 420));
       const nCols = Math.ceil(w / step);
       const zBuf = new Float32Array(nCols);
       const zBufFull = new Float32Array(nCols);
@@ -5154,6 +5814,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         ? (viewer.side === 'attack' ? GAME.map.attackerBarrierY : GAME.map.defenderBarrierY)
         : null;
       const buyBarCol = viewer.side === 'attack' ? '244, 63, 94' : '56, 189, 248';
+      const fogR = 30, fogG = 42, fogB = 58; // Soft horizon mist blend
 
       for (let col = 0; col < nCols; col++) {
         const sx = col * step;
@@ -5180,42 +5841,46 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         zBufFull[col] = wallPerp;
         let minOccPerp = wallPerp;
 
-        // Draw Full Wall Column
+        // Draw Full Wall Column (Smooth Matte Shading — NO strobing thin seams!)
         if (bestWall) {
           const botY = horizonY + (EYE_H * projDist) / wallPerp;
           const topY = botY - (WALL_H * projDist) / wallPerp;
           const wallH = botY - topY;
-          const fog = GEOM.clamp(1 - wallPerp / MAX_VIEW, 0.14, 1);
+          const fogT = GEOM.clamp(wallPerp / MAX_VIEW, 0, 0.82);
+          const vis = 1 - fogT;
           const isTemp = !!bestWall.wall.temp;
-          const shade = bestWall.side === 0 ? 0.80 : 1.0;
+          const shade = bestWall.side === 0 ? 0.87 : 1.0;
 
           if (isTemp) {
-            ctx.fillStyle = `rgba(${Math.round(56 * shade)}, ${Math.round(170 * shade)}, ${Math.round(248 * shade)}, ${(0.58 * fog).toFixed(2)})`;
-            ctx.fillRect(sx, topY, step + 0.5, wallH);
-            ctx.fillStyle = `rgba(186, 230, 253, ${(0.72 * fog).toFixed(2)})`;
-            ctx.fillRect(sx, topY, step + 0.5, Math.max(2, wallH * 0.04));
+            ctx.fillStyle = `rgba(${Math.round(56 * shade)}, ${Math.round(168 * shade)}, ${Math.round(238 * shade)}, ${(0.52 * vis).toFixed(2)})`;
+            ctx.fillRect(sx, topY, step + 0.6, wallH);
+            ctx.fillStyle = `rgba(186, 230, 253, ${(0.55 * vis).toFixed(2)})`;
+            ctx.fillRect(sx, topY, step + 0.6, Math.max(2, wallH * 0.035));
           } else {
-            const seam = (Math.floor(bestWall.u) % 88 + 88) % 88 < 3;
-            const br = (seam ? 0.72 : 1.0) * shade * fog;
-            const cr = Math.round(28 + 38 * br);
-            const cg = Math.round(40 + 54 * br);
-            const cb = Math.round(62 + 74 * br);
+            // Very subtle wide architectural panel tone (fades out at distance -> zero moiré flicker!)
+            const panelFade = GEOM.clamp(1 - wallPerp / 620, 0, 1);
+            const panelTone = (Math.floor(bestWall.u / 110) % 2 === 0 ? 1.0 : 0.965);
+            const br = shade * (1 - (1 - panelTone) * panelFade);
+            const baseR = 72 * br, baseG = 88 * br, baseB = 112 * br;
+            const cr = Math.round(baseR * vis + fogR * fogT);
+            const cg = Math.round(baseG * vis + fogG * fogT);
+            const cb = Math.round(baseB * vis + fogB * fogT);
             ctx.fillStyle = `rgb(${cr},${cg},${cb})`;
-            ctx.fillRect(sx, topY, step + 0.5, wallH);
+            ctx.fillRect(sx, topY, step + 0.6, wallH);
 
-            // Top cyan architectural trim & tactical mid-line
-            if (wallH > 14) {
-              ctx.fillStyle = `rgba(103, 232, 249, ${(0.34 * fog).toFixed(2)})`;
-              ctx.fillRect(sx, topY, step + 0.5, Math.max(1.5, wallH * 0.032));
-              ctx.fillStyle = `rgba(15, 23, 42, ${(0.45 * fog).toFixed(2)})`;
-              ctx.fillRect(sx, topY + wallH * 0.58, step + 0.5, Math.max(1.5, wallH * 0.03));
-              ctx.fillStyle = `rgba(7, 11, 22, ${(0.55 * fog).toFixed(2)})`;
-              ctx.fillRect(sx, botY - Math.max(2, wallH * 0.05), step + 0.5, Math.max(2, wallH * 0.05));
+            // Soft horizontal trim bands (never shimmer during horizontal turns!)
+            if (wallH > 16) {
+              ctx.fillStyle = `rgba(125, 211, 252, ${(0.18 * vis).toFixed(2)})`;
+              ctx.fillRect(sx, topY, step + 0.6, Math.max(1.5, wallH * 0.025));
+              ctx.fillStyle = `rgba(15, 23, 42, ${(0.24 * vis).toFixed(2)})`;
+              ctx.fillRect(sx, topY + wallH * 0.62, step + 0.6, Math.max(1.5, wallH * 0.025));
+              ctx.fillStyle = `rgba(10, 16, 28, ${(0.36 * vis).toFixed(2)})`;
+              ctx.fillRect(sx, botY - Math.max(2, wallH * 0.05), step + 0.6, Math.max(2, wallH * 0.05));
             }
           }
         }
 
-        // Draw Crates in front of the Full Wall (sorted far -> near)
+        // Draw Crates in front of the Full Wall (warm matte tactical cover, zero flicker)
         if (crateHits.length) {
           crateHits.sort((a, b) => b.dist - a.dist);
           for (let k = 0; k < crateHits.length; k++) {
@@ -5226,33 +5891,34 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             const botY = horizonY + (EYE_H * projDist) / cPerp;
             const topY = botY - (CRATE_H * projDist) / cPerp;
             const cH = botY - topY;
-            const fog = GEOM.clamp(1 - cPerp / MAX_VIEW, 0.16, 1);
-            const shade = ch.side === 0 ? 0.78 : 1.0;
-            const seam = (Math.floor(ch.u) % 44 + 44) % 44 < 3;
-            const br = (seam ? 0.78 : 1.0) * shade * fog;
-            ctx.fillStyle = `rgb(${Math.round(44 + 98 * br)},${Math.round(34 + 68 * br)},${Math.round(26 + 38 * br)})`;
-            ctx.fillRect(sx, topY, step + 0.5, cH);
+            const fogT = GEOM.clamp(cPerp / MAX_VIEW, 0, 0.80);
+            const vis = 1 - fogT;
+            const shade = ch.side === 0 ? 0.85 : 1.0;
+            const cr = Math.round((132 * shade) * vis + fogR * fogT);
+            const cg = Math.round((102 * shade) * vis + fogG * fogT);
+            const cb = Math.round((74 * shade) * vis + fogB * fogT);
+            ctx.fillStyle = `rgb(${cr},${cg},${cb})`;
+            ctx.fillRect(sx, topY, step + 0.6, cH);
             if (cH > 10) {
-              ctx.fillStyle = `rgba(251, 191, 36, ${(0.55 * fog).toFixed(2)})`;
-              ctx.fillRect(sx, topY, step + 0.5, Math.max(2, cH * 0.06));
-              ctx.fillStyle = `rgba(251, 191, 36, ${(0.22 * fog).toFixed(2)})`;
-              ctx.fillRect(sx, topY + cH * 0.45, step + 0.5, Math.max(1.5, cH * 0.08));
+              ctx.fillStyle = `rgba(245, 196, 81, ${(0.34 * vis).toFixed(2)})`;
+              ctx.fillRect(sx, topY, step + 0.6, Math.max(2, cH * 0.055));
+              ctx.fillStyle = `rgba(18, 22, 30, ${(0.28 * vis).toFixed(2)})`;
+              ctx.fillRect(sx, botY - Math.max(2, cH * 0.06), step + 0.6, Math.max(2, cH * 0.06));
             }
           }
         }
 
-        // Draw Buy Phase Holographic Forcefield Curtain
+        // Draw Buy Phase Calm Translucent Barrier (no strobing scanline flicker!)
         if (buyBarrierY !== null && Math.abs(rdy) > 1e-6) {
           const bt = (buyBarrierY - vy) / rdy;
           if (bt > 6 && bt < wallDist) {
             const bPerp = bt * cosFix;
             const botY = horizonY + (EYE_H * projDist) / bPerp;
             const topY = botY - (WALL_H * 0.96 * projDist) / bPerp;
-            const scan = ((col + Math.floor(now * 28)) % 8 < 2) ? 0.44 : 0.24;
-            ctx.fillStyle = `rgba(${buyBarCol}, ${scan})`;
-            ctx.fillRect(sx, topY, step + 0.5, botY - topY);
-            ctx.fillStyle = `rgba(255, 255, 255, 0.55)`;
-            ctx.fillRect(sx, topY, step + 0.5, 2.5);
+            ctx.fillStyle = `rgba(${buyBarCol}, 0.20)`;
+            ctx.fillRect(sx, topY, step + 0.6, botY - topY);
+            ctx.fillStyle = `rgba(255, 255, 255, 0.42)`;
+            ctx.fillRect(sx, topY, step + 0.6, 2);
           }
         }
 
@@ -5462,13 +6128,29 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             ctx.roundRect ? ctx.roundRect(sx - torsoW * 0.5, torsoY, torsoW, torsoH, Math.max(2, charW * 0.14)) : ctx.rect(sx - torsoW * 0.5, torsoY, torsoW, torsoH);
             ctx.fill(); ctx.stroke();
 
-            // Tactical Chest Harness
+            // Calculate relative AI facing direction vs viewer (Front / Side / Back!)
+            const toViewerAng = Math.atan2(vy - a.y, vx - a.x);
+            const faceDiff = GEOM.angleDiff(toViewerAng, a.angle);
+            const absFace = Math.abs(faceDiff);
+            const isFacingBack = absFace > 2.05;
+            const isFacingSide = !isFacingBack && absFace > 0.85;
+            const sideSign = faceDiff >= 0 ? -1 : 1; // +1 = looking right on screen, -1 = looking left
+
+            // Tactical Chest Harness (front) OR Tactical Backpack (back — clear backstab cue!)
             if (!it.revealed) {
-              ctx.fillStyle = 'rgba(15, 23, 42, 0.58)';
-              ctx.fillRect(sx - torsoW * 0.36, torsoY + torsoH * 0.16, torsoW * 0.72, torsoH * 0.52);
+              if (isFacingBack) {
+                ctx.fillStyle = '#0f172a';
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+                ctx.lineWidth = Math.max(1, charH * 0.018);
+                ctx.fillRect(sx - torsoW * 0.34, torsoY + torsoH * 0.12, torsoW * 0.68, torsoH * 0.64);
+                ctx.strokeRect(sx - torsoW * 0.34, torsoY + torsoH * 0.12, torsoW * 0.68, torsoH * 0.64);
+              } else {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.58)';
+                ctx.fillRect(sx - torsoW * 0.36, torsoY + torsoH * 0.16, torsoW * 0.72, torsoH * 0.52);
+              }
             }
 
-            // Head & Glowing Visor (Clear Headshot Target)
+            // Head & Directional Visor (Front = centered, Side = shifted, Back = dark helmet back!)
             const headR = charH * 0.135;
             const headY = topY + headR * 1.15;
             ctx.fillStyle = it.revealed ? 'rgba(52,211,153,0.72)' : (a.hitFlash > 0 ? '#ffffff' : '#0f172a');
@@ -5476,16 +6158,32 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             ctx.lineWidth = Math.max(1.5, charH * 0.026);
             ctx.beginPath(); ctx.arc(sx, headY, headR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-            // Visor glow
-            ctx.fillStyle = it.isAlly ? '#67e8f9' : '#fda4af';
-            ctx.fillRect(sx - headR * 0.55, headY - headR * 0.18, headR * 1.1, Math.max(2, headR * 0.34));
+            if (!isFacingBack) {
+              ctx.fillStyle = it.isAlly ? '#67e8f9' : '#fda4af';
+              if (isFacingSide) {
+                const vxOff = sideSign * headR * 0.34;
+                ctx.fillRect(sx + vxOff - headR * 0.32, headY - headR * 0.18, headR * 0.64, Math.max(2, headR * 0.34));
+              } else {
+                ctx.fillRect(sx - headR * 0.55, headY - headR * 0.18, headR * 1.1, Math.max(2, headR * 0.34));
+              }
+            }
 
-            // Held Weapon Silhouette
+            // Directional Held Weapon Silhouette
             if (!it.revealed) {
-              ctx.fillStyle = '#0f172a';
-              ctx.fillRect(sx + torsoW * 0.2, torsoY + torsoH * 0.34, charW * 0.45, Math.max(3, charH * 0.08));
-              ctx.fillStyle = teamCol;
-              ctx.fillRect(sx + torsoW * 0.25, torsoY + torsoH * 0.37, charW * 0.34, Math.max(1.5, charH * 0.03));
+              const gunY = torsoY + torsoH * 0.36;
+              const gunH = Math.max(3, charH * 0.085);
+              if (isFacingSide) {
+                const gw = charW * 0.68;
+                const gx0 = sideSign > 0 ? (sx + torsoW * 0.05) : (sx - torsoW * 0.05 - gw);
+                ctx.fillStyle = '#0f172a'; ctx.fillRect(gx0, gunY, gw, gunH);
+                ctx.fillStyle = teamCol; ctx.fillRect(gx0 + gw * 0.12, gunY + gunH * 0.3, gw * 0.76, Math.max(1.5, gunH * 0.32));
+              } else if (!isFacingBack) {
+                // Aiming straight at viewer: foreshortened barrel + subtle sight glint
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(sx + torsoW * 0.12, gunY, charW * 0.28, gunH);
+                ctx.fillStyle = it.isAlly ? '#67e8f9' : '#fb7185';
+                ctx.beginPath(); ctx.arc(sx + torsoW * 0.26, gunY + gunH * 0.5, Math.max(2, charH * 0.03), 0, Math.PI * 2); ctx.fill();
+              }
             }
 
             // Overhead HP / Shield Bar & Name Tag
@@ -5611,174 +6309,939 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         ctx.fillStyle = `rgba(59, 7, 100, ${(insideSmokeAlpha * 0.85).toFixed(2)})`;
         ctx.fillRect(0, 0, w, h);
       }
-      if (GAME.fpsHurtFlash > 0.01) {
-        const hg = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.25, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+      if (GAME.fpsHurtFlash > 0.01 && viewer.isPlayer) {
+        const hAlpha = GAME.fpsHurtFlash * (comfort ? 0.30 : 0.52);
+        const hg = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.28, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
         hg.addColorStop(0, 'rgba(244,63,94,0)');
-        hg.addColorStop(1, `rgba(225,29,72,${(GAME.fpsHurtFlash * 0.55).toFixed(2)})`);
+        hg.addColorStop(1, `rgba(225,29,72,${hAlpha.toFixed(2)})`);
         ctx.fillStyle = hg; ctx.fillRect(0, 0, w, h);
       }
 
-      // 8) First-Person 3D Weapon Viewmodel (Bottom-Right)
+      // 8) First-Person 3D Weapon / Knife Viewmodel (works for both Player & Spectated AI!)
       this.drawFpsViewmodel(w, h, viewer, moveRatio);
 
       // 9) Center FPS Tactical Crosshair & Hitmarker
       this.drawFpsCrosshair(w, h, viewer);
+
+      // 10) Smooth AI Spectator Info Pill (when spectating AI teammate)
+      if (isSpec) {
+        const sw = GAME.getWeapon(viewer);
+        const sTxt = `🎥 AI 관전 시점 · ${viewer.agentDef.badge} ${viewer.name}  |  HP ${Math.ceil(viewer.hp)}  ·  ${sw.def.name}  (클릭/스페이스: 아군 전환)`;
+        ctx.save();
+        ctx.font = '800 12px Noto Sans KR, sans-serif';
+        const tw = ctx.measureText(sTxt).width + 28;
+        const bx = w * 0.5 - tw * 0.5, by = h - 104;
+        ctx.fillStyle = 'rgba(8, 13, 24, 0.84)';
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)'; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(bx, by, tw, 28, 10) : ctx.rect(bx, by, tw, 28);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e0f2fe'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(sTxt, w * 0.5, by + 14);
+        ctx.restore();
+      }
     },
 
+    /* ===================== 1인칭 뷰모델: 12종 고유 총기 + 자세히보기(Y) + 스파이크 설치/해체 + 전 요원 스킬 모션 ===================== */
     drawFpsViewmodel(w, h, viewer, moveRatio) {
       if (!viewer || !viewer.alive) return;
-      const wep = GAME.getWeapon(viewer);
-      const skCol = (GAME.getAgentSkinColor ? GAME.getAgentSkinColor(viewer, wep.id) : null) || wep.def.tracerColor || '#38bdf8';
-      const isPri = wep.def.slot === 'primary';
-      const bobX = Math.cos(GAME.fpsBobPhase) * 9 * moveRatio;
-      const bobY = Math.abs(Math.sin(GAME.fpsBobPhase)) * 10 * moveRatio;
-      const kick = (GAME.fpsRecoilKick || 0);
-      const relDrop = viewer.reloading ? Math.sin(Math.min(1, 1 - (viewer.reloadTimer / Math.max(0.2, viewer.reloadDur || 1.5))) * Math.PI) * 95 : 0;
-      const relTilt = viewer.reloading ? -0.35 : 0;
+      const now = performance.now() * 0.001;
+      const sc = GEOM.clamp(Math.min(w / 1080, h / 620), 0.60, 1.18);
+      const agCol = (viewer.agentDef && viewer.agentDef.color) || '#38bdf8';
 
-      const sc = GEOM.clamp(Math.min(w / 1080, h / 620), 0.62, 1.18);
-      const gx = w * 0.68 + bobX + kick * 22;
-      const gy = h * 0.96 + bobY + kick * 28 + relDrop;
+      // 1) 스파이크 설치 / 해체 모션 (최우선 — 발로란트 코어 + 카스 C4 키패드 느낌!)
+      if (GAME.spike.activeInteractorId === viewer.id) {
+        if (GAME.spike.state === 'carried') {
+          this.drawFpsSpikePlant(w, h, sc, agCol, GAME.spike.plantProgress, now);
+          return;
+        } else if (GAME.spike.state === 'planted') {
+          this.drawFpsSpikeDefuse(w, h, sc, agCol, GAME.spike.defuseProgress, GAME.spike.defuseHalfReached, now);
+          return;
+        }
+      }
+
+      // 2) 헌터 궁극기 활성 중 (사냥꾼의 분노): 빛나는 1인칭 에너지 활 유지!
+      if (viewer.agentId === 'hunter' && viewer.sovaUltShots > 0) {
+        this.drawFpsHunterBow(w, h, sc, agCol, true, viewer.sovaUltShots, now, moveRatio);
+        return;
+      }
+
+      // 3) 스킬 시전 모션 (Q / X 발로란트식 핸드 캐스팅 & 오브/장벽/스캐너/덫/활)
+      const sa = GAME.fpsSkillAnim;
+      if (viewer.isPlayer && sa && sa.active) {
+        const sp = GEOM.clamp(sa.time / Math.max(0.1, sa.duration), 0, 1);
+        if (sa.kind === 'dash') {
+          this.drawFpsDashOverlay(w, h, sa.color, sp);
+        } else {
+          this.drawFpsSkillCast(w, h, sc, sa, sp, now);
+          if (sa.kind === 'bow' || sa.kind === 'wall' || sa.kind === 'pulse') return;
+        }
+      }
+
+      // 4) 12종 총기별 고유 1인칭 모델 + 자세히보기(Y) + 스펙트럼 비트 LED + 장전/꺼내기 모션
+      const wep = GAME.getWeapon(viewer);
+      const skId = (GAME.getAgentSkinId ? GAME.getAgentSkinId(viewer, wep.id) : 'default') || 'default';
+      const skCol = (GAME.getAgentSkinColor ? GAME.getAgentSkinColor(viewer, wep.id) : null) || wep.def.tracerColor || '#38bdf8';
+      const musicSkins = ['pulse_beat', 'prism_wave', 'neo_arcade', 'cyber_rgx', 'star_idol'];
+      const isMusicSkin = musicSkins.includes(skId);
+      const musicOn = AUDIO.isMusicPlaying(skId);
+      const beatPulse = musicOn ? Math.max(0, 1 - (performance.now() - AUDIO.musicBeatTs) / 360) : 0;
+
+      const bobScale = SETTINGS.eyeComfort ? 0.45 : 1.0;
+      const bobPhase = viewer.isPlayer ? GAME.fpsBobPhase : (now * 7.5);
+      const bobX = Math.cos(bobPhase) * 8 * moveRatio * bobScale;
+      const bobY = Math.abs(Math.sin(bobPhase)) * 8.5 * moveRatio * bobScale;
+      const kick = viewer.isPlayer ? (GAME.fpsRecoilKick || 0) : (viewer.fpsRecoil || 0);
+      const muzTimer = viewer.isPlayer ? (GAME.fpsMuzzleTimer || 0) : (viewer.fpsMuzzle || 0);
+      const equipFrac = viewer.isPlayer ? GEOM.clamp((GAME.fpsEquipTimer || 0) / 0.34, 0, 1) : 0;
+      const equipDrop = equipFrac * equipFrac * 155;
+      const equipRot = equipFrac * (wep.id === 'knife' ? -1.4 : 0.36);
+
+      // Reload animation (distinct magazine drop + slide tilt)
+      let relDrop = 0, relTilt = 0, relX = 0;
+      if (viewer.reloading) {
+        const rp = GEOM.clamp(1 - (viewer.reloadTimer / Math.max(0.2, viewer.reloadDur || 1.5)), 0, 1);
+        relDrop = Math.sin(rp * Math.PI) * 115;
+        relTilt = -Math.sin(rp * Math.PI) * 0.42;
+        relX = -Math.sin(rp * Math.PI) * 28;
+      }
+
+      // Weapon Inspect (Y key — Valorant / CS / Spectrum showcase)
+      let inspX = 0, inspY = 0, inspRot = 0, inspScaleX = 1, inspSpin = 0;
+      const ins = GAME.fpsInspect;
+      const inspecting = !!(viewer.isPlayer && ins && ins.active && ins.weaponId === wep.id);
+      if (inspecting) {
+        const ip = GEOM.clamp(ins.time / Math.max(0.5, ins.duration), 0, 1);
+        const env = ip < 0.14 ? (ip / 0.14) : (ip > 0.86 ? (1 - ip) / 0.14 : 1);
+        const ease = env * env * (3 - 2 * env);
+        if (wep.id === 'knife') {
+          // 발로란트/카스 카람빗 핑거링 연속 스핀 자세히보기!
+          inspX = -w * 0.14 * ease;
+          inspY = -h * 0.11 * ease;
+          inspSpin = ip * Math.PI * 6;
+        } else if (wep.id === 'eagle50') {
+          // 셰리프/데글 스타일 360° 권총 돌리기 후 측면 감상!
+          inspX = -w * 0.12 * ease;
+          inspY = -h * 0.11 * ease;
+          if (ip < 0.36) {
+            inspSpin = (ip / 0.36) * Math.PI * 2;
+          } else {
+            inspRot = 0.28 * ease + Math.sin(ip * Math.PI * 3.5) * 0.16 * ease;
+            inspScaleX = 1 - Math.abs(Math.sin(ip * Math.PI * 2)) * 0.12 * ease;
+          }
+        } else if (ins.musicMode) {
+          // 스펙트럼/음악 스킨: 중앙으로 들어올려 비트에 맞춰 리듬 바운스 + 좌우 쇼케이스!
+          inspX = -w * 0.15 * ease + Math.sin(now * 2.1) * 16 * ease;
+          inspY = -h * 0.11 * ease - beatPulse * 14 * ease;
+          inspRot = 0.30 * ease + Math.sin(now * 2.4) * 0.14 * ease;
+          inspScaleX = 1 - Math.abs(Math.sin(now * 1.4)) * 0.10 * ease;
+        } else {
+          // 발로란트/카스 일반 총기: 가슴 앞으로 들어올려 좌우 측면 & 각인 확인
+          inspX = -w * 0.14 * ease;
+          inspY = -h * 0.10 * ease + Math.sin(ip * Math.PI * 2) * 10 * ease;
+          inspRot = 0.34 * ease + Math.sin(ip * Math.PI * 2.6) * 0.22 * ease;
+          inspScaleX = 1 - Math.sin(ip * Math.PI) * 0.14 * ease;
+        }
+      }
+
+      // Skill cast slight off-hand dip
+      const skillDip = (viewer.isPlayer && sa && sa.active && sa.kind !== 'dash') ? Math.sin(GEOM.clamp(sa.time / sa.duration, 0, 1) * Math.PI) * 72 : 0;
+
+      // Knife Slash & Heavy Stab Swing Offset
+      let knX = 0, knY = 0, knRot = 0, knArc = 0;
+      const ka = GAME.fpsKnifeAnim;
+      if (wep.id === 'knife' && viewer.isPlayer && ka && ka.active) {
+        const kp = GEOM.clamp(ka.time / Math.max(0.08, ka.duration), 0, 1);
+        const swing = Math.sin(kp * Math.PI);
+        knArc = swing;
+        if (ka.heavy) {
+          // Heavy forward lunge stab
+          knX = -w * 0.16 * swing;
+          knY = -h * 0.15 * swing;
+          knRot = -0.58 * swing;
+        } else {
+          // Fast alternating diagonal slash
+          knX = (-w * 0.14 - ka.side * w * 0.10 * Math.cos(kp * Math.PI)) * swing;
+          knY = -h * 0.08 * swing;
+          knRot = -ka.side * 0.95 * swing;
+        }
+      }
+
+      const gx = w * 0.67 + bobX + kick * 22 + relX + inspX + knX;
+      const gy = h * 0.96 + bobY + kick * 26 + relDrop + equipDrop + inspY + skillDip + knY;
 
       ctx.save();
       ctx.translate(gx, gy);
-      ctx.scale(sc, sc);
-      ctx.rotate(relTilt - kick * 0.14);
+      ctx.scale(sc * inspScaleX, sc);
+      ctx.rotate(relTilt + equipRot + inspRot - kick * 0.14 + inspSpin + knRot);
 
-      // Muzzle Flash Burst
-      if (GAME.fpsMuzzleTimer > 0 && GAME.phase === 'combat') {
-        const mx = isPri ? -158 : -118, my = isPri ? -188 : -160;
-        const mg = ctx.createRadialGradient(mx, my, 4, mx, my, 74);
+      // Spectrum-style Beat Aura behind gun when inspecting or playing music skin
+      if (isMusicSkin && (musicOn || inspecting)) {
+        const h0 = (now * 130) % 360;
+        const glowCol = skId === 'prism_wave' ? `hsla(${h0},96%,64%,${(0.18 + beatPulse * 0.28).toFixed(2)})` : skCol;
+        ctx.save();
+        ctx.globalAlpha = 0.22 + beatPulse * 0.38;
+        const ag = ctx.createRadialGradient(-55, -125, 10, -55, -125, 155 + beatPulse * 35);
+        ag.addColorStop(0, glowCol);
+        ag.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = ag;
+        ctx.beginPath(); ctx.arc(-55, -125, 155 + beatPulse * 35, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // Draw unique 1st-person model for all 12 weapons
+      const muzzle = this.drawUniqueFpsWeapon(wep.id, skId, skCol, agCol, now, beatPulse, isMusicSkin && (musicOn || inspecting), viewer.roundKills || 0);
+
+      // Muzzle Flash Burst (softened in Eye Comfort mode, skipped for knife)
+      if (!wep.def.isMelee && muzTimer > 0 && GAME.phase === 'combat') {
+        const mx = muzzle.x, my = muzzle.y;
+        const rad = (wep.def.silenced ? 38 : (wep.id === 'pump' || wep.id === 'sting' ? 84 : 64)) * (SETTINGS.eyeComfort ? 0.76 : 1.0);
+        ctx.save();
+        ctx.globalAlpha = SETTINGS.eyeComfort ? 0.56 : 0.92;
+        const mg = ctx.createRadialGradient(mx, my, 4, mx, my, rad);
         mg.addColorStop(0, '#ffffff');
-        mg.addColorStop(0.35, '#fef08a');
-        mg.addColorStop(0.7, skCol);
+        mg.addColorStop(0.32, '#fef08a');
+        mg.addColorStop(0.68, skCol);
         mg.addColorStop(1, 'rgba(255,255,255,0)');
         ctx.fillStyle = mg;
-        ctx.beginPath(); ctx.arc(mx, my, 74, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(mx, my, rad, 0, Math.PI * 2); ctx.fill();
+        if (!wep.def.silenced) {
+          ctx.fillStyle = '#fffbeb';
+          ctx.beginPath();
+          ctx.moveTo(mx - rad * 0.68, my); ctx.lineTo(mx - 5, my - 6); ctx.lineTo(mx, my - rad * 0.68);
+          ctx.lineTo(mx + 5, my - 6); ctx.lineTo(mx + rad * 0.68, my); ctx.lineTo(mx + 5, my + 6);
+          ctx.lineTo(mx, my + rad * 0.68); ctx.lineTo(mx - 5, my + 6); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
       }
 
-      // Tactical Gloves / Forearm
-      ctx.fillStyle = '#0f172a';
-      ctx.strokeStyle = viewer.agentDef.color || '#38bdf8';
-      ctx.lineWidth = 2.5;
+      ctx.restore();
+
+      // Knife Slash Arc Trail Effect across center-right screen!
+      if (wep.id === 'knife' && knArc > 0.08) {
+        const ka = GAME.fpsKnifeAnim;
+        ctx.save();
+        ctx.globalAlpha = knArc * (SETTINGS.eyeComfort ? 0.55 : 0.82);
+        ctx.strokeStyle = ka.backstab ? '#fde047' : agCol;
+        ctx.shadowColor = ka.backstab ? '#f59e0b' : agCol;
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = ka.heavy ? 9 * knArc : 5.5 * knArc;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        if (ka.heavy) {
+          ctx.moveTo(w * 0.64, h * 0.72);
+          ctx.quadraticCurveTo(w * 0.54, h * 0.56, w * 0.48, h * 0.48);
+        } else if (ka.side > 0) {
+          ctx.moveTo(w * 0.74, h * 0.36);
+          ctx.quadraticCurveTo(w * 0.53, h * 0.50, w * 0.32, h * 0.68);
+        } else {
+          ctx.moveTo(w * 0.30, h * 0.38);
+          ctx.quadraticCurveTo(w * 0.52, h * 0.50, w * 0.74, h * 0.66);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Inspect Weapon / Skin Nameplate Banner
+      if (inspecting) {
+        const ip = GEOM.clamp(ins.time / Math.max(0.5, ins.duration), 0, 1);
+        const a = ip < 0.12 ? ip / 0.12 : (ip > 0.85 ? (1 - ip) / 0.15 : 1);
+        ctx.save();
+        ctx.globalAlpha = a * 0.92;
+        const txt = (ins.musicMode ? '🎵 ' : '🔍 ') + wep.def.name + ' · ' + wep.def.type;
+        ctx.font = '900 13px Noto Sans KR, sans-serif';
+        const tw = ctx.measureText(txt).width + 26;
+        const bx = w * 0.5 - tw * 0.5, by = h - 108;
+        ctx.fillStyle = 'rgba(7, 12, 24, 0.82)';
+        ctx.strokeStyle = skCol; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(bx, by, tw, 26, 9) : ctx.rect(bx, by, tw, 26);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(txt, w * 0.5, by + 13);
+        ctx.restore();
+      }
+    },
+
+    drawUniqueFpsWeapon(wid, skId, skCol, agCol, now, beatPulse, showEq, roundKills) {
+      const gunBodyG = ctx.createLinearGradient(-170, -220, 90, 20);
+      gunBodyG.addColorStop(0, '#273549');
+      gunBodyG.addColorStop(0.5, '#131d31');
+      gunBodyG.addColorStop(1, '#040814');
+
+      const drawRightArm = (x0 = 26, y0 = -56) => {
+        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = agCol; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(x0 - 8, 55); ctx.lineTo(x0 + 115, 55); ctx.lineTo(x0 + 68, y0 - 16); ctx.lineTo(x0 - 14, y0 + 8);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Knuckle trim
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath(); ctx.arc(x0 + 10, y0 - 6, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      };
+
+      const drawSupportHand = (hx, hy) => {
+        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = agCol; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(hx - 24, hy + 110); ctx.lineTo(hx + 28, hy + 110); ctx.lineTo(hx + 20, hy); ctx.lineTo(hx - 14, hy - 8);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      };
+
+      // Spectrum-style 8-band animated equalizer bars mounted directly onto the weapon receiver!
+      const drawSpectrumEq = (x1, y1, x2, y2) => {
+        if (!showEq) return;
+        const bands = 8;
+        const h0 = (now * 150) % 360;
+        const dx = (x2 - x1) / bands, dy = (y2 - y1) / bands;
+        const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+        const nx = -(y2 - y1) / len, ny = (x2 - x1) / len; // normal pointing upward from receiver
+        ctx.save();
+        for (let i = 0; i < bands; i++) {
+          const bx = x1 + dx * (i + 0.5), by = y1 + dy * (i + 0.5);
+          const wave = 0.25 + 0.75 * Math.abs(Math.sin(now * 9.5 + i * 0.9 + beatPulse * 4));
+          const bh = (8 + 22 * wave + beatPulse * 14);
+          const col = skId === 'prism_wave' || skId === 'cyber_rgx'
+            ? `hsl(${(h0 + i * 38) % 360}, 98%, 64%)`
+            : (skId === 'neo_arcade' ? (i % 2 ? '#facc15' : '#22d3ee') : skCol);
+          ctx.strokeStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 12;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(bx, by);
+          ctx.lineTo(bx + nx * bh, by + ny * bh);
+          ctx.stroke();
+        }
+        ctx.restore();
+      };
+
+      const accentLine = (x1, y1, x2, y2, lw = 4.5) => {
+        const useCol = skId === 'cyber_rgx'
+          ? ['#22c55e', '#38bdf8', '#a855f7', '#f43f5e', '#facc15'][Math.min(4, roundKills)]
+          : (skId === 'prism_wave' ? `hsl(${(now * 140) % 360}, 96%, 64%)` : skCol);
+        ctx.save();
+        ctx.strokeStyle = useCol; ctx.shadowColor = useCol; ctx.shadowBlur = 14; ctx.lineWidth = lw;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.restore();
+      };
+
+      let muzzle = { x: -165, y: -195 };
+
+      if (wid === 'knife') {
+        // 택티컬 카람빗 나이프 (발로란트/카스 감성: 곡선 흑강 칼날 + 발광 엣지 + 핑거링 + 카본 그립)
+        drawRightArm(22, -48);
+        // Finger ring at pommel
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(46, -24, 15, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = agCol; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(46, -24, 15, 0, Math.PI * 2); ctx.stroke();
+        // Ergonomic curved carbon handle
+        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(36, -34); ctx.quadraticCurveTo(-4, -56, -24, -92);
+        ctx.lineTo(-4, -106); ctx.quadraticCurveTo(18, -72, 48, -46);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Grip rivets
+        ctx.fillStyle = agCol;
+        ctx.beginPath(); ctx.arc(16, -60, 3.2, 0, Math.PI * 2); ctx.arc(2, -78, 3.2, 0, Math.PI * 2); ctx.fill();
+        // Curved Karambit Obsidian Steel Blade
+        const bladeG = ctx.createLinearGradient(-130, -210, 0, -90);
+        bladeG.addColorStop(0, '#f8fafc');
+        bladeG.addColorStop(0.32, '#94a3b8');
+        bladeG.addColorStop(0.7, '#1e293b');
+        bladeG.addColorStop(1, '#090f1d');
+        ctx.fillStyle = bladeG; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-22, -92);
+        ctx.quadraticCurveTo(-78, -142, -138, -172);
+        ctx.quadraticCurveTo(-84, -196, -2, -104);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Glowing tactical energy edge along inner blade curve
+        ctx.save();
+        ctx.strokeStyle = agCol; ctx.shadowColor = agCol; ctx.shadowBlur = 14; ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(-18, -98); ctx.quadraticCurveTo(-74, -145, -134, -171);
+        ctx.stroke();
+        ctx.restore();
+        return { x: -136, y: -172 };
+      } else if (wid === 'spark9') {
+        // 스파크-9 (클래식/글록 스타일): 슬림 사각 슬라이드 + 트리튬 3점 가늠쇠
+        drawRightArm(28, -50);
+        ctx.fillStyle = gunBodyG; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(56, -24); ctx.lineTo(-98, -148); ctx.lineTo(-76, -172); ctx.lineTo(74, -64); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Under-rail
+        ctx.fillStyle = '#090f1d';
+        ctx.beginPath(); ctx.moveTo(12, -48); ctx.lineTo(-82, -124); ctx.lineTo(-74, -135); ctx.lineTo(22, -62); ctx.closePath(); ctx.fill();
+        // Slide serrations
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+        for (let i = 0; i < 4; i++) { const k = i * 9; ctx.beginPath(); ctx.moveTo(40 - k, -66 - k * 0.7); ctx.lineTo(52 - k, -78 - k * 0.7); ctx.stroke(); }
+        accentLine(44, -56, -84, -158, 4);
+        drawSpectrumEq(34, -70, -70, -152);
+        // Iron sight dots
+        ctx.fillStyle = '#22d3ee'; ctx.fillRect(36, -86, 4, 4); ctx.fillRect(50, -76, 4, 4);
+        muzzle = { x: -96, y: -166 };
+      } else if (wid === 'eagle50') {
+        // 이글-50 (셰리프 + 데저트이글 핸드캐논): 크고 묵직한 은빛 대구경 배럴 + 통풍 리브
+        drawRightArm(32, -48);
+        const deagG = ctx.createLinearGradient(-140, -210, 75, -20);
+        deagG.addColorStop(0, '#cbd5e1'); deagG.addColorStop(0.45, '#475569'); deagG.addColorStop(1, '#0f172a');
+        ctx.fillStyle = deagG; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.moveTo(64, -18); ctx.lineTo(-132, -176); ctx.lineTo(-100, -208); ctx.lineTo(86, -68); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Heavy triangular barrel muzzle & vented rib
+        ctx.fillStyle = '#020617';
+        ctx.beginPath(); ctx.moveTo(-124, -178); ctx.lineTo(-108, -195); ctx.lineTo(-116, -202); ctx.lineTo(-132, -186); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        for (let i = 0; i < 3; i++) { const t = i * 24; ctx.fillRect(-35 - t, -135 - t * 0.78, 12, 5); }
+        accentLine(56, -54, -112, -188, 5.5);
+        drawSpectrumEq(38, -76, -90, -178);
+        muzzle = { x: -126, y: -196 };
+      } else if (wid === 'sting') {
+        // 스팅 산탄 (쇼티 더블배럴 소드오프): 쌍열 총열 + 우드/카본 핸드가드
+        drawRightArm(34, -46);
+        // Wood/tactical forend grip
+        ctx.fillStyle = '#5c3a21'; ctx.strokeStyle = '#b48a5a'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(32, -26); ctx.lineTo(-56, -98); ctx.lineTo(-34, -120); ctx.lineTo(52, -52); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Twin side-by-side barrels!
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(58, -36); ctx.lineTo(-118, -178); ctx.lineTo(-102, -196); ctx.lineTo(72, -58); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(72, -52); ctx.lineTo(-100, -192); ctx.lineTo(-84, -208); ctx.lineTo(86, -72); ctx.closePath(); ctx.fill(); ctx.stroke();
+        accentLine(48, -56, -104, -182, 4.5);
+        drawSpectrumEq(30, -76, -82, -168);
+        muzzle = { x: -108, y: -194 };
+      } else if (wid === 'rapid') {
+        // 래피드-7 (프렌지/CZ75 기관권총): 돌출된 전방 확장 탄창 + 고속 슬라이드
+        drawRightArm(28, -50);
+        // Extended angled front magazine
+        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = skCol; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-26, -95); ctx.lineTo(-68, -42); ctx.lineTo(-48, -30); ctx.lineTo(-8, -82); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Boxy machine pistol body
+        ctx.fillStyle = gunBodyG; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(58, -22); ctx.lineTo(-108, -154); ctx.lineTo(-80, -182); ctx.lineTo(80, -64); ctx.closePath(); ctx.fill(); ctx.stroke();
+        accentLine(50, -54, -92, -166, 4.5);
+        drawSpectrumEq(36, -70, -74, -158);
+        muzzle = { x: -104, y: -172 };
+      } else if (wid === 'hush') {
+        // 허시-S (고스트/USP-S 소음기 권총): 길게 뻗은 매트 원통 소음기
+        drawRightArm(30, -50);
+        ctx.fillStyle = gunBodyG; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(60, -24); ctx.lineTo(-82, -138); ctx.lineTo(-62, -162); ctx.lineTo(78, -60); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Long cylindrical matte suppressor
+        ctx.fillStyle = '#1e1b4b'; ctx.strokeStyle = skCol; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(-74, -142); ctx.lineTo(-162, -214); ctx.lineTo(-148, -230); ctx.lineTo(-58, -158); ctx.closePath(); ctx.fill(); ctx.stroke();
+        accentLine(48, -54, -152, -216, 4);
+        drawSpectrumEq(28, -72, -126, -196);
+        muzzle = { x: -162, y: -224 };
+      } else if (wid === 'vectorx') {
+        // 벡터-X (스펙터/크리스 벡터 SMG): 각진 전방 슈라우드 + 수직 탄창 + 컴팩트 도트
+        drawSupportHand(-44, -92);
+        drawRightArm(38, -42);
+        // Angled SMG magazine
+        ctx.fillStyle = '#090f1d'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-36, -92); ctx.lineTo(-62, -14); ctx.lineTo(-42, -8); ctx.lineTo(-16, -82); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Compact futuristic receiver
+        ctx.fillStyle = gunBodyG; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(78, -16); ctx.lineTo(-124, -172); ctx.lineTo(-96, -200); ctx.lineTo(100, -62); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Short suppressor/shroud
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath(); ctx.moveTo(-110, -180); ctx.lineTo(-152, -214); ctx.lineTo(-138, -228); ctx.lineTo(-96, -194); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Compact reflex sight
+        ctx.fillStyle = '#090f1d'; ctx.strokeStyle = skCol; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-6, -116); ctx.lineTo(-36, -140); ctx.lineTo(-24, -156); ctx.lineTo(8, -132); ctx.closePath(); ctx.fill(); ctx.stroke();
+        accentLine(66, -48, -132, -202, 4.8);
+        drawSpectrumEq(46, -68, -94, -178);
+        muzzle = { x: -152, y: -222 };
+      } else if (wid === 'pump') {
+        // 펌프-12 (버키/노바 샷건): 상단 배럴 + 하단 튜브 + 펌프 핸드가드(발사 후 철컥 슬라이드!)
+        const rack = Math.sin(GEOM.clamp((GAME.fpsPumpTimer || 0) / 0.34, 0, 1) * Math.PI) * 26;
+        drawSupportHand(-58 + rack * 0.8, -104 + rack * 0.62);
+        drawRightArm(42, -40);
+        // Under-barrel tube magazine
+        ctx.fillStyle = '#334155'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(26, -34); ctx.lineTo(-154, -178); ctx.lineTo(-144, -190); ctx.lineTo(36, -46); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Main heavy shotgun barrel + receiver
+        ctx.fillStyle = gunBodyG; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(86, -12); ctx.lineTo(-170, -216); ctx.lineTo(-152, -234); ctx.lineTo(104, -52); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Ribbed pump forend (animates back & forth!)
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = skCol; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-18 + rack, -82 + rack * 0.78); ctx.lineTo(-84 + rack, -134 + rack * 0.78);
+        ctx.lineTo(-70 + rack, -150 + rack * 0.78); ctx.lineTo(-4 + rack, -98 + rack * 0.78);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Side red shotgun shell holder
+        ctx.fillStyle = '#ef4444';
+        for (let i = 0; i < 3; i++) { ctx.fillRect(14 + i * 10, -68 + i * 7, 7, 13); }
+        accentLine(76, -46, -156, -222, 4.5);
+        drawSpectrumEq(52, -68, -110, -196);
+        muzzle = { x: -168, y: -228 };
+      } else if (wid === 'bulldog') {
+        // 불독-B3 (불독/FAMAS 3점사 불펍): 높은 상단 캐리 레일 + 내장형 사각 홀로사이트
+        drawSupportHand(-42, -96);
+        drawRightArm(42, -40);
+        // Bulky bullpup chassis
+        ctx.fillStyle = gunBodyG; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(92, -10); ctx.lineTo(-144, -192); ctx.lineTo(-116, -218); ctx.lineTo(114, -56); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Tall FAMAS/Bulldog carry-handle rail bridge
+        ctx.fillStyle = '#090f1d'; ctx.strokeStyle = skCol; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(54, -84); ctx.lineTo(-86, -192); ctx.lineTo(-72, -212); ctx.lineTo(68, -104); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Extended barrel tip
+        ctx.fillStyle = '#334155';
+        ctx.beginPath(); ctx.moveTo(-132, -200); ctx.lineTo(-172, -230); ctx.lineTo(-162, -242); ctx.lineTo(-122, -212); ctx.closePath(); ctx.fill(); ctx.stroke();
+        accentLine(78, -46, -126, -204, 5);
+        drawSpectrumEq(46, -98, -74, -192);
+        muzzle = { x: -172, y: -236 };
+      } else if (wid === 'guardian') {
+        // 가디언-R (가디언/M14 DMR): 초장거리 슬림 정밀 배럴 + 머즐 브레이크 + 원통 정밀 스코프
+        drawSupportHand(-56, -104);
+        drawRightArm(42, -40);
+        // Slim precision receiver + long barrel
+        ctx.fillStyle = gunBodyG; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(86, -14); ctx.lineTo(-194, -234); ctx.lineTo(-178, -250); ctx.lineTo(104, -52); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Muzzle brake
+        ctx.fillStyle = '#475569'; ctx.strokeStyle = skCol; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(-182, -236); ctx.lineTo(-206, -255); ctx.lineTo(-196, -266); ctx.lineTo(-172, -247); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Tubular precision marksman scope with glowing lens
+        ctx.fillStyle = '#090f1d'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(24, -84); ctx.lineTo(-74, -162); ctx.lineTo(-56, -182); ctx.lineTo(42, -104); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = skCol; ctx.beginPath(); ctx.ellipse(32, -94, 7, 10, -0.6, 0, Math.PI * 2); ctx.fill();
+        accentLine(76, -46, -180, -242, 4.2);
+        drawSpectrumEq(48, -68, -122, -202);
+        muzzle = { x: -204, y: -260 };
+      } else if (wid === 'titan47') {
+        // 타이탄-47 (밴달/AK-47 돌격소총): 휜 곡선 바나나 탄창 + 상단 가스튜브 + 삼각 프론트 사이트
+        drawSupportHand(-48, -96);
+        drawRightArm(42, -40);
+        // Iconic curved AK/Vandal banana magazine
+        ctx.fillStyle = '#090f1d'; ctx.strokeStyle = skCol; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-24, -92); ctx.quadraticCurveTo(-48, -42, -74, -10);
+        ctx.lineTo(-52, 2); ctx.quadraticCurveTo(-24, -34, -2, -76);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Heavy angular Vandal/AK receiver
+        ctx.fillStyle = gunBodyG; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(86, -12); ctx.lineTo(-148, -196); ctx.lineTo(-120, -222); ctx.lineTo(108, -56); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Gas tube & bare rifle barrel + triangle front sight
+        ctx.fillStyle = '#334155';
+        ctx.beginPath(); ctx.moveTo(-136, -202); ctx.lineTo(-184, -240); ctx.lineTo(-174, -252); ctx.lineTo(-126, -214); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#475569';
+        ctx.beginPath(); ctx.moveTo(-152, -228); ctx.lineTo(-168, -256); ctx.lineTo(-142, -238); ctx.closePath(); ctx.fill();
+        // Vandal top holographic optic
+        ctx.fillStyle = '#090f1d'; ctx.strokeStyle = skCol; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(2, -104); ctx.lineTo(-40, -138); ctx.lineTo(-26, -156); ctx.lineTo(16, -122); ctx.closePath(); ctx.fill(); ctx.stroke();
+        accentLine(74, -48, -134, -208, 5.2);
+        drawSpectrumEq(52, -70, -102, -192);
+        muzzle = { x: -184, y: -248 };
+      } else if (wid === 'ghostm4') {
+        // 고스트-M4 (팬텀/M4A1-S 소음 소총): 매끈한 일체형 유선형 바디 + 두툼한 대형 소음기
+        drawSupportHand(-50, -98);
+        drawRightArm(42, -40);
+        // Sleek streamlined Phantom receiver
+        ctx.fillStyle = gunBodyG; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(84, -14); ctx.lineTo(-126, -180); ctx.lineTo(-100, -206); ctx.lineTo(106, -54); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Thick integrated cylindrical suppressor
+        const supG = ctx.createLinearGradient(-195, -245, -105, -180);
+        supG.addColorStop(0, '#1e1b4b'); supG.addColorStop(0.5, '#0f172a'); supG.addColorStop(1, '#312e81');
+        ctx.fillStyle = supG; ctx.strokeStyle = skCol; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(-116, -184); ctx.lineTo(-194, -246); ctx.lineTo(-176, -266); ctx.lineTo(-98, -204); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Low-profile Phantom optic
+        ctx.fillStyle = '#090f1d'; ctx.strokeStyle = skCol; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-4, -106); ctx.lineTo(-46, -140); ctx.lineTo(-34, -156); ctx.lineTo(8, -122); ctx.closePath(); ctx.fill(); ctx.stroke();
+        accentLine(72, -48, -180, -248, 4.8);
+        drawSpectrumEq(48, -70, -110, -194);
+        muzzle = { x: -192, y: -256 };
+      } else {
+        // 브레이커 (오딘/네게브 LMG): 거대한 박스 탄창 + 노출 황금 탄띠 + 방열구 슈라우드 + 캐리핸들
+        drawSupportHand(-60, -86);
+        drawRightArm(48, -32);
+        // Huge ammo drum / box magazine underneath
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(-4, -76); ctx.lineTo(-86, -40); ctx.lineTo(-66, 22); ctx.lineTo(18, -16); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Exposed golden ammo belt feeding into receiver
+        ctx.fillStyle = '#fbbf24';
+        for (let i = 0; i < 5; i++) {
+          ctx.fillRect(-38 + i * 9, -74 - i * 4, 6, 13);
+        }
+        // Massive heavy LMG chassis + vented barrel shroud
+        ctx.fillStyle = gunBodyG; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.moveTo(98, -6); ctx.lineTo(-162, -204); ctx.lineTo(-126, -240); ctx.lineTo(122, -56); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Barrel cooling vent holes
+        ctx.fillStyle = skCol;
+        for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(-74 - i * 20, -162 - i * 16, 4.2, 0, Math.PI * 2); ctx.fill(); }
+        // Heavy carry handle loop
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(46, -98); ctx.lineTo(24, -124); ctx.lineTo(-42, -174); ctx.lineTo(-32, -148); ctx.stroke();
+        accentLine(86, -42, -146, -220, 6);
+        drawSpectrumEq(56, -74, -108, -198);
+        muzzle = { x: -162, y: -226 };
+      }
+
+      return muzzle;
+    },
+
+    /* ---------- 스파이크 설치 모션 (발로란트 스파이크 코어 + 카스 C4 키패드 타이핑!) ---------- */
+    drawFpsSpikePlant(w, h, sc, agCol, progress, now) {
+      const p = GEOM.clamp(progress || 0, 0, 1);
+      const pulse = 0.5 + 0.5 * Math.sin(now * (10 + p * 16));
+      const keyTap = Math.sin(now * 28) * 9;
+      ctx.save();
+      ctx.translate(w * 0.5, h * 0.86);
+      ctx.scale(sc, sc);
+
+      // Left arm holding Spike chassis
+      ctx.fillStyle = '#0f172a'; ctx.strokeStyle = agCol; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(-210, 110); ctx.lineTo(-120, 110); ctx.lineTo(-68, -48); ctx.lineTo(-132, -32); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Central Spike Device (Valorant triangular unfolding panels + CS C4 keypad)
+      const openSpread = p * 22;
+      // Glowing energy core inside
+      const cg = ctx.createRadialGradient(0, -105, 6, 0, -105, 62 + p * 30);
+      cg.addColorStop(0, '#ffffff');
+      cg.addColorStop(0.35, p > 0.7 ? '#ef4444' : '#f59e0b');
+      cg.addColorStop(1, 'rgba(239,68,68,0)');
+      ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, -105, 62 + p * 30, 0, Math.PI * 2); ctx.fill();
+
+      // Side unfolding armor wings
+      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(-48 - openSpread, -152); ctx.lineTo(-18 - openSpread * 0.4, -172); ctx.lineTo(-22, -40); ctx.lineTo(-62 - openSpread * 0.6, -54); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(48 + openSpread, -152); ctx.lineTo(18 + openSpread * 0.4, -172); ctx.lineTo(22, -40); ctx.lineTo(62 + openSpread * 0.6, -54); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Main keypad body
+      ctx.fillStyle = '#0b1222'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-48, -142, 96, 114, 12) : ctx.rect(-48, -142, 96, 114); ctx.fill(); ctx.stroke();
+
+      // CS-style LED code display (7355608!)
+      const codeFull = '7355608';
+      const typed = codeFull.slice(0, Math.min(7, Math.floor(p * 7.5) + 1));
+      ctx.fillStyle = '#041418'; ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 1.6;
+      ctx.fillRect(-36, -130, 72, 22); ctx.strokeRect(-36, -130, 72, 22);
+      ctx.font = '900 13px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = p > 0.8 ? '#f87171' : '#34d399';
+      ctx.fillText(typed.padEnd(7, '_'), 0, -119);
+
+      // 3x3 Keypad buttons
+      const activeKey = Math.floor(now * 9) % 9;
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const idx = r * 3 + c;
+          const kx = -30 + c * 22, ky = -98 + r * 20;
+          ctx.fillStyle = idx === activeKey ? '#f59e0b' : '#1e293b';
+          ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.2;
+          ctx.fillRect(kx, ky, 16, 14); ctx.strokeRect(kx, ky, 16, 14);
+        }
+      }
+
+      // Right hand tapping keypad!
+      ctx.fillStyle = '#0f172a'; ctx.strokeStyle = agCol; ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(20, 45); ctx.lineTo(130, 45); ctx.lineTo(86, -75); ctx.lineTo(12, -55);
+      ctx.moveTo(210, 110); ctx.lineTo(118, 110);
+      ctx.lineTo(42 + keyTap * 0.5, -52 + Math.abs(keyTap) * 0.7);
+      ctx.lineTo(14 + keyTap * 0.8, -74 + keyTap * 0.6);
+      ctx.lineTo(86, -42);
       ctx.closePath(); ctx.fill(); ctx.stroke();
 
-      // Main 3D Perspective Gun Chassis
-      const bodyG = ctx.createLinearGradient(-150, -195, 70, 0);
-      bodyG.addColorStop(0, '#1e293b');
-      bodyG.addColorStop(0.5, '#0f172a');
-      bodyG.addColorStop(1, '#020617');
-      ctx.fillStyle = bodyG;
-      ctx.strokeStyle = '#475569';
-      ctx.lineWidth = 2.5;
-
-      if (isPri) {
-        // Rifle / SMG / LMG / Shotgun 3D Perspective Silhouette
-        ctx.beginPath();
-        ctx.moveTo(75, -18);
-        ctx.lineTo(-142, -184);
-        ctx.lineTo(-116, -206);
-        ctx.lineTo(96, -68);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-
-        // Barrel / Suppressor extension
-        ctx.fillStyle = wep.def.silenced ? '#1e1b4b' : '#334155';
-        ctx.beginPath();
-        ctx.moveTo(-124, -194);
-        ctx.lineTo(-168, -228);
-        ctx.lineTo(-155, -240);
-        ctx.lineTo(-110, -205);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-
-        // Glowing Skin Accent Rail & Core Strip
-        ctx.strokeStyle = skCol;
-        ctx.shadowColor = skCol; ctx.shadowBlur = 16;
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(64, -52); ctx.lineTo(-124, -188);
-        ctx.stroke();
-
-        // Holographic Optic Sight
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = '#090f1d';
-        ctx.strokeStyle = skCol; ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(-18, -118); ctx.lineTo(-56, -148); ctx.lineTo(-42, -166); ctx.lineTo(-2, -135);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-      } else {
-        // Sidearm Pistol 3D Perspective Silhouette
-        ctx.beginPath();
-        ctx.moveTo(58, -22);
-        ctx.lineTo(-104, -158);
-        ctx.lineTo(-80, -180);
-        ctx.lineTo(74, -62);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-
-        // Glowing Skin Slide Trim
-        ctx.strokeStyle = skCol;
-        ctx.shadowColor = skCol; ctx.shadowBlur = 14;
-        ctx.lineWidth = 4.5;
-        ctx.beginPath();
-        ctx.moveTo(46, -54); ctx.lineTo(-88, -164);
-        ctx.stroke();
-      }
-
-      // Hunter Ult Energy Aura on Viewmodel
-      if (viewer.agentId === 'hunter' && viewer.sovaUltShots > 0) {
-        ctx.strokeStyle = '#38bdf8'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 20;
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(-70, -140, 38 + Math.sin(performance.now() * 0.015) * 6, 0, Math.PI * 2); ctx.stroke();
-      }
-
+      // Status caption
+      ctx.font = '900 12px Noto Sans KR, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#fde047';
+      ctx.fillText('💣 스파이크 암호 입력 및 설치 중... ' + Math.round(p * 100) + '%', 0, -184 - pulse * 3);
       ctx.restore();
     },
 
-    drawFpsCrosshair(w, h, viewer) {
-      const cx = w * 0.5, cy = h * 0.5;
-      const isLocked = GAME.phase === 'buy';
-      const spread = viewer ? viewer.currentSpread : 0.02;
-      const gap = 5 + spread * 140;
-      const len = 9;
-
+    /* ---------- 스파이크 해체 모션 (발로란트 에너지 빔 테더 + 50% 체크포인트 컬러 전환!) ---------- */
+    drawFpsSpikeDefuse(w, h, sc, agCol, progress, halfReached, now) {
+      const p = GEOM.clamp(progress || 0, 0, 1);
+      const beamCol = halfReached ? '#34d399' : '#22d3ee';
       ctx.save();
-      // Outer dark outline for crisp contrast against bright sky/walls
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.78)';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(cx - gap - len, cy); ctx.lineTo(cx - gap, cy);
-      ctx.moveTo(cx + gap, cy); ctx.lineTo(cx + gap + len, cy);
-      ctx.moveTo(cx, cy - gap - len); ctx.lineTo(cx, cy - gap);
-      ctx.moveTo(cx, cy + gap); ctx.lineTo(cx, cy + gap + len);
-      ctx.stroke();
+      ctx.translate(w * 0.5, h * 0.88);
+      ctx.scale(sc, sc);
 
-      ctx.strokeStyle = isLocked ? '#fbbf24' : (spread < 0.03 ? '#22d3ee' : '#f8fafc');
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      // Forward Spike core being defused
+      const sy = -175;
+      const sg = ctx.createRadialGradient(0, sy, 4, 0, sy, 52);
+      sg.addColorStop(0, '#ffffff');
+      sg.addColorStop(0.4, halfReached ? '#34d399' : '#f43f5e');
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, sy, 52, 0, Math.PI * 2); ctx.fill();
 
-      ctx.fillStyle = isLocked ? '#fbbf24' : '#22d3ee';
-      ctx.fillRect(cx - 1.5, cy - 1.5, 3, 3);
+      ctx.fillStyle = '#0f172a'; ctx.strokeStyle = halfReached ? '#34d399' : '#ef4444'; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.moveTo(0, sy - 34); ctx.lineTo(28, sy); ctx.lineTo(0, sy + 26); ctx.lineTo(-28, sy); ctx.closePath(); ctx.fill(); ctx.stroke();
 
-      // Hitmarker X Flash
-      if (GAME.fpsHitMarker && GAME.fpsHitMarker.timer > 0) {
-        const hm = GAME.fpsHitMarker;
-        const a = Math.min(1, hm.timer / 0.14);
-        const s0 = hm.crit ? 8 : 6, s1 = hm.crit ? 18 : 13;
-        ctx.globalAlpha = a;
-        ctx.strokeStyle = hm.crit ? '#fde047' : '#ffffff';
-        ctx.lineWidth = hm.crit ? 3 : 2;
-        ctx.beginPath();
-        ctx.moveTo(cx - s1, cy - s1); ctx.lineTo(cx - s0, cy - s0);
-        ctx.moveTo(cx + s0, cy - s0); ctx.lineTo(cx + s1, cy - s1);
-        ctx.moveTo(cx - s1, cy + s1); ctx.lineTo(cx - s0, cy + s0);
-        ctx.moveTo(cx + s0, cy + s0); ctx.lineTo(cx + s1, cy + s1);
+      // Valorant-style dual energy tether beams from both hands to Spike core
+      ctx.save();
+      ctx.strokeStyle = beamCol; ctx.shadowColor = beamCol; ctx.shadowBlur = 18; ctx.lineWidth = 4;
+      [-74, 74].forEach((hx, idx) => {
+        ctx.beginPath(); ctx.moveTo(hx, -58);
+        for (let s = 1; s <= 5; s++) {
+          const t = s / 5;
+          const bx = hx * (1 - t) + Math.sin(now * 24 + s * 3 + idx) * (s < 5 ? 9 : 0);
+          const by = -58 + (sy + 58) * t;
+          ctx.lineTo(bx, by);
+        }
         ctx.stroke();
+      });
+      ctx.restore();
+
+      // Both tactical hands channeling defuser device
+      [-1, 1].forEach((side) => {
+        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = agCol; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(side * 210, 95); ctx.lineTo(side * 126, 95);
+        ctx.lineTo(side * 66, -62); ctx.lineTo(side * 108, -50);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Defuser emitter glow on palm
+        ctx.fillStyle = beamCol; ctx.beginPath(); ctx.arc(side * 74, -58, 9, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Circular holographic defuse ring
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(0, sy, 44, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = beamCol; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(0, sy, 44, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); ctx.stroke();
+
+      ctx.font = '900 12px Noto Sans KR, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = beamCol;
+      ctx.fillText((halfReached ? '✅ 50% 확보 · 해체 중 ' : '🔧 스파이크 해체 중... ') + Math.round(p * 100) + '%', 0, sy - 54);
+      ctx.restore();
+    },
+
+    /* ---------- 1인칭 헌터 에너지 활 (Q 정찰 화살 & X 사냥꾼의 분노 궁극기!) ---------- */
+    drawFpsHunterBow(w, h, sc, agCol, isUlt, shotsLeft, now, moveRatio) {
+      const bobX = Math.cos(GAME.fpsBobPhase) * 8 * moveRatio;
+      const bobY = Math.abs(Math.sin(GAME.fpsBobPhase)) * 8 * moveRatio;
+      const kick = (GAME.fpsRecoilKick || 0);
+      const drawPull = isUlt ? (0.65 + 0.12 * Math.sin(now * 9)) : 0.85;
+      ctx.save();
+      ctx.translate(w * 0.56 + bobX + kick * 24, h * 0.82 + bobY + kick * 34);
+      ctx.scale(sc, sc);
+      ctx.rotate(-0.18 - kick * 0.22);
+
+      // Left arm gripping bow riser
+      ctx.fillStyle = '#0f172a'; ctx.strokeStyle = agCol; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(-220, 140); ctx.lineTo(-140, 140); ctx.lineTo(-68, -56); ctx.lineTo(-120, -48); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Bow Limbs (high-tech Valorant Sova-style recurve energy bow)
+      ctx.strokeStyle = '#38bdf8'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = isUlt ? 24 : 14; ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(-36, -245); ctx.quadraticCurveTo(-112, -130, -82, -52);
+      ctx.quadraticCurveTo(-104, 30, -28, 120);
+      ctx.stroke();
+      ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 3; ctx.stroke();
+
+      // Energy Bowstring pulled back
+      const pullX = 48 * drawPull;
+      ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(-36, -245); ctx.lineTo(pullX, -58); ctx.lineTo(-28, 120); ctx.stroke();
+
+      // Glowing Arrow / Hunter's Fury Energy Bolt
+      ctx.strokeStyle = '#ffffff'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 22; ctx.lineWidth = isUlt ? 7 : 4.5;
+      ctx.beginPath(); ctx.moveTo(pullX, -58); ctx.lineTo(-175, -92); ctx.stroke();
+      // Arrowhead surge
+      ctx.fillStyle = '#e0f2fe';
+      ctx.beginPath(); ctx.moveTo(-195, -96); ctx.lineTo(-162, -108); ctx.lineTo(-166, -78); ctx.closePath(); ctx.fill();
+
+      // Right hand drawing bowstring
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#0f172a'; ctx.strokeStyle = agCol; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(190, 150); ctx.lineTo(115, 150); ctx.lineTo(pullX - 10, -58); ctx.lineTo(pullX + 34, -42); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      if (isUlt) {
+        ctx.font = '900 13px Noto Sans KR, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#7dd3fc'; ctx.shadowColor = '#0284c7'; ctx.shadowBlur = 12;
+        ctx.fillText(`🏹 사냥꾼의 분노 · 남은 발사 ${shotsLeft}/3 (좌클릭 또는 X)`, -35, -264);
       }
       ctx.restore();
+    },
+
+    /* ---------- 대시/블링크/질풍 도약 1인칭 고속 스피드라인 + 왼손 가속 모션 ---------- */
+    drawFpsDashOverlay(w, h, col, sp) {
+      const env = Math.sin(sp * Math.PI);
+      if (env <= 0.02) return;
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = env * 0.58;
+      ctx.lineWidth = 3;
+      const cx = w * 0.5, cy = h * 0.5;
+      for (let i = 0; i < 16; i++) {
+        const ang = (i / 16) * Math.PI * 2;
+        const r1 = Math.min(w, h) * (0.32 + sp * 0.08);
+        const r2 = Math.max(w, h) * 0.72;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+        ctx.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2);
+        ctx.stroke();
+      }
+      // Left-hand wind/phase push gesture
+      ctx.globalAlpha = env * 0.92;
+      ctx.fillStyle = '#0f172a'; ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.08, h); ctx.lineTo(w * 0.24, h);
+      ctx.lineTo(w * 0.30 + sp * 40, h * 0.68 - sp * 35);
+      ctx.lineTo(w * 0.16 + sp * 30, h * 0.66 - sp * 35);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    },
+
+    /* ---------- 전 요원 1인칭 스킬 시전 모션 (오브 투척 / 홀로그램 스캐너 / 장벽 전개 / 덫 투척 / 활) ---------- */
+    drawFpsSkillCast(w, h, sc, sa, sp, now) {
+      const col = sa.color || '#38bdf8';
+      const arc = Math.sin(sp * Math.PI);
+      if (sa.kind === 'bow') {
+        this.drawFpsHunterBow(w, h, sc, col, false, 1, now, 0);
+        return;
+      }
+      ctx.save();
+      if (sa.kind === 'orb') {
+        // 왼손에 에너지 오브 소환 → 전방 투척! (미스트/노바/리브/블레이즈)
+        const ox = w * 0.28 + sp * w * 0.16;
+        const oy = h * 0.78 - arc * h * 0.22;
+        // Left hand
+        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = col; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.05, h + 20); ctx.lineTo(w * 0.22, h + 20);
+        ctx.lineTo(ox + 26 * sc, oy + 24 * sc); ctx.lineTo(ox - 24 * sc, oy + 14 * sc);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Glowing Energy Orb (shrinks as it releases forward)
+        const orbR = (38 * sc) * (1 - sp * 0.55);
+        const og = ctx.createRadialGradient(ox, oy - 22 * sc, 3, ox, oy - 22 * sc, orbR * 1.45);
+        og.addColorStop(0, '#ffffff');
+        og.addColorStop(0.45, col);
+        og.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = og; ctx.beginPath(); ctx.arc(ox, oy - 22 * sc, orbR * 1.45, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(ox, oy - 22 * sc, orbR * 0.65, now * 6, now * 6 + Math.PI * 1.4); ctx.stroke();
+      } else if (sa.kind === 'wall') {
+        // 이지스: 양손 전방 전개 + 육각 에너지 장벽 펼쳐짐
+        ctx.translate(w * 0.5, h * 0.84);
+        ctx.scale(sc, sc);
+        const push = arc * 85;
+        ctx.strokeStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 22; ctx.lineWidth = 4;
+        ctx.globalAlpha = arc * 0.8;
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = (k * Math.PI) / 3 + Math.PI / 6;
+          const r = 60 + sp * 110;
+          ctx[k ? 'lineTo' : 'moveTo'](Math.cos(a) * r, -110 + Math.sin(a) * r * 0.72);
+        }
+        ctx.closePath(); ctx.stroke();
+        ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+        [-1, 1].forEach((side) => {
+          ctx.fillStyle = '#0f172a'; ctx.strokeStyle = col; ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(side * 220, 120); ctx.lineTo(side * 120, 120);
+          ctx.lineTo(side * (72 + push * 0.45), -85 - push * 0.35);
+          ctx.lineTo(side * (126 + push * 0.45), -68 - push * 0.35);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        });
+      } else if (sa.kind === 'pulse') {
+        // 에코/스코프/워든: 손목 홀로그램 스캐너 들어올려 파동 방출!
+        ctx.translate(w * 0.42, h * 0.86 - arc * 120 * sc);
+        ctx.scale(sc, sc);
+        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = col; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(-160, 140); ctx.lineTo(-65, 140); ctx.lineTo(35, -30); ctx.lineTo(-30, -52); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Wrist scanner core + expanding rings
+        ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 20;
+        ctx.beginPath(); ctx.arc(4, -44, 16, 0, Math.PI * 2); ctx.fill();
+        [1, 0.65].forEach((m) => {
+          ctx.strokeStyle = col; ctx.lineWidth = 3 * (1 - sp); ctx.globalAlpha = 1 - sp;
+          ctx.beginPath(); ctx.arc(4, -44, (24 + sp * 145) * m, 0, Math.PI * 2); ctx.stroke();
+        });
+      } else if (sa.kind === 'trap') {
+        // 스네어: 사이퍼/킬조이 스타일 덫 원반 투척 모션
+        ctx.translate(w * 0.32 + sp * 90 * sc, h * 0.84 - arc * 95 * sc);
+        ctx.scale(sc, sc);
+        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(-150, 120); ctx.lineTo(-65, 120); ctx.lineTo(18, -28); ctx.lineTo(-26, -40); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Spinning trap disc
+        ctx.save(); ctx.translate(16, -42 - sp * 40); ctx.rotate(sp * 8);
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(0, 0, 26, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    },
+
+    /* ===================== VALORANT-COMPATIBLE CROSSHAIR RENDERER ===================== */
+    drawCrosshairCustom(c, cx, cy, spread, moveRatio, isLocked, hitMarker) {
+      const x = SETTINGS.xh;
+      const baseCol = isLocked ? '#fbbf24' : SETTINGS.getCrosshairHex();
+      const drawSegs = (lenH, lenV, thick, gap, alpha, color) => {
+        if (alpha <= 0.01 || thick <= 0 || (lenH <= 0 && lenV <= 0)) return;
+        const hL = Math.max(0, lenH), vL = Math.max(0, lenV);
+        const halfT = thick * 0.5;
+        if (x.outlines && x.outlineOpacity > 0.01) {
+          const ot = x.outlineThickness;
+          c.save();
+          c.globalAlpha = alpha * x.outlineOpacity;
+          c.fillStyle = '#000000';
+          if (hL > 0) {
+            c.fillRect(cx - gap - hL - ot, cy - halfT - ot, hL + ot * 2, thick + ot * 2);
+            c.fillRect(cx + gap - ot, cy - halfT - ot, hL + ot * 2, thick + ot * 2);
+          }
+          if (vL > 0) {
+            c.fillRect(cx - halfT - ot, cy - gap - vL - ot, thick + ot * 2, vL + ot * 2);
+            c.fillRect(cx - halfT - ot, cy + gap - ot, thick + ot * 2, vL + ot * 2);
+          }
+          c.restore();
+        }
+        c.save();
+        c.globalAlpha = alpha;
+        c.fillStyle = color;
+        if (hL > 0) {
+          c.fillRect(cx - gap - hL, cy - halfT, hL, thick);
+          c.fillRect(cx + gap, cy - halfT, hL, thick);
+        }
+        if (vL > 0) {
+          c.fillRect(cx - halfT, cy - gap - vL, thick, vL);
+          c.fillRect(cx - halfT, cy + gap, thick, vL);
+        }
+        c.restore();
+      };
+
+      const fireDyn = Math.max(0, (spread - 0.018) * 115);
+      const moveDyn = moveRatio * 8;
+
+      if (x.outerShow) {
+        const dyn = (x.outerFireErr ? fireDyn : 0) + (x.outerMoveErr ? moveDyn : 0);
+        drawSegs(x.outerLength, x.outerLength, x.outerThickness, x.outerOffset + dyn, x.outerOpacity, baseCol);
+      }
+      if (x.innerShow) {
+        const dyn = (x.innerFireErr ? fireDyn * 0.72 : 0) + (x.innerMoveErr ? moveDyn * 0.65 : 0);
+        const vLen = (x.innerLengthV != null) ? x.innerLengthV : x.innerLength;
+        drawSegs(x.innerLength, vLen, x.innerThickness, x.innerOffset + dyn, x.innerOpacity, baseCol);
+      }
+      if (x.centerDot && x.centerDotOpacity > 0.01) {
+        const dz = x.centerDotThickness;
+        if (x.outlines && x.outlineOpacity > 0.01) {
+          const ot = x.outlineThickness;
+          c.save();
+          c.globalAlpha = x.centerDotOpacity * x.outlineOpacity;
+          c.fillStyle = '#000000';
+          c.fillRect(cx - dz * 0.5 - ot, cy - dz * 0.5 - ot, dz + ot * 2, dz + ot * 2);
+          c.restore();
+        }
+        c.save();
+        c.globalAlpha = x.centerDotOpacity;
+        c.fillStyle = baseCol;
+        c.fillRect(cx - dz * 0.5, cy - dz * 0.5, dz, dz);
+        c.restore();
+      }
+
+      if (hitMarker && hitMarker.timer > 0) {
+        const a = Math.min(1, hitMarker.timer / 0.14);
+        const s0 = hitMarker.crit ? 8 : 6, s1 = hitMarker.crit ? 18 : 13;
+        c.save();
+        c.globalAlpha = a;
+        c.strokeStyle = hitMarker.crit ? '#fde047' : '#ffffff';
+        c.lineWidth = hitMarker.crit ? 3 : 2;
+        c.beginPath();
+        c.moveTo(cx - s1, cy - s1); c.lineTo(cx - s0, cy - s0);
+        c.moveTo(cx + s0, cy - s0); c.lineTo(cx + s1, cy - s1);
+        c.moveTo(cx - s1, cy + s1); c.lineTo(cx - s0, cy + s0);
+        c.moveTo(cx + s0, cy + s0); c.lineTo(cx + s1, cy + s1);
+        c.stroke();
+        c.restore();
+      }
+    },
+
+    drawFpsCrosshair(w, h, viewer) {
+      const moveRatio = viewer ? GEOM.clamp(Math.hypot(viewer.vx || 0, viewer.vy || 0) / CONFIG.BASE_SPEED, 0, 1) : 0;
+      this.drawCrosshairCustom(ctx, w * 0.5, h * 0.5, viewer ? viewer.currentSpread : 0.02, moveRatio, GAME.phase === 'buy', GAME.fpsHitMarker);
     },
 
     /* 발로란트식 전체 화면 하늘·분위기 변화 + 시네마틱 레터박스 + 임팩트 플래시 */
@@ -6172,9 +7635,15 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
         ctx.save();
         ctx.rotate(a.angle);
-        const barrelLen = w.def.slot === 'primary' ? 28 : 21;
-        ctx.fillStyle = '#0f172a'; ctx.fillRect(6, -4, barrelLen, 8);
-        ctx.fillStyle = sk || w.def.tracerColor; ctx.fillRect(10, -2.5, barrelLen - 6, 5);
+        if (w.def.isMelee) {
+          ctx.fillStyle = '#e2e8f0';
+          ctx.beginPath(); ctx.moveTo(10, -3); ctx.lineTo(29, 0); ctx.lineTo(10, 4); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5; ctx.stroke();
+        } else {
+          const barrelLen = w.def.slot === 'primary' ? 28 : 21;
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(6, -4, barrelLen, 8);
+          ctx.fillStyle = sk || w.def.tracerColor; ctx.fillRect(10, -2.5, barrelLen - 6, 5);
+        }
         ctx.restore();
 
         ctx.beginPath(); ctx.arc(0, 0, a.radius, 0, Math.PI * 2);
@@ -7867,19 +9336,24 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         }
       } else {
         const mx = INPUT.mouseWorld.x, my = INPUT.mouseWorld.y;
-        const gap = 5 + p.currentSpread * 115, len = 8;
-        ctx.save();
-        ctx.strokeStyle = isLocked ? '#fbbf24' : (p.currentSpread < 0.03 ? '#22d3ee' : '#f8fafc');
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(mx - gap - len, my); ctx.lineTo(mx - gap, my);
-        ctx.moveTo(mx + gap, my); ctx.lineTo(mx + gap + len, my);
-        ctx.moveTo(mx, my - gap - len); ctx.lineTo(mx, my - gap);
-        ctx.moveTo(mx, my + gap); ctx.lineTo(mx, my + gap + len);
-        ctx.stroke();
-        ctx.fillStyle = isLocked ? '#fbbf24' : '#22d3ee';
-        ctx.fillRect(mx - 1.5, my - 1.5, 3, 3);
-        ctx.restore();
+        if (SETTINGS.apply2D) {
+          const moveRatio = GEOM.clamp(Math.hypot(p.vx || 0, p.vy || 0) / CONFIG.BASE_SPEED, 0, 1);
+          this.drawCrosshairCustom(ctx, mx, my, p.currentSpread, moveRatio, isLocked, null);
+        } else {
+          const gap = 5 + p.currentSpread * 115, len = 8;
+          ctx.save();
+          ctx.strokeStyle = isLocked ? '#fbbf24' : (p.currentSpread < 0.03 ? '#22d3ee' : '#f8fafc');
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(mx - gap - len, my); ctx.lineTo(mx - gap, my);
+          ctx.moveTo(mx + gap, my); ctx.lineTo(mx + gap + len, my);
+          ctx.moveTo(mx, my - gap - len); ctx.lineTo(mx, my - gap);
+          ctx.moveTo(mx, my + gap); ctx.lineTo(mx, my + gap + len);
+          ctx.stroke();
+          ctx.fillStyle = isLocked ? '#fbbf24' : '#22d3ee';
+          ctx.fillRect(mx - 1.5, my - 1.5, 3, 3);
+          ctx.restore();
+        }
       }
     },
 
@@ -8051,6 +9525,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         this.hideMatchEnd();
         this.setBuyMenuVisible(false);
         this.setScoreboardVisible(false);
+        this.setSettingsVisible(false);
         this.closeChatInput();
         AUDIO.stopSkinMusic();
         const fo = document.getElementById('flashOverlay'); if (fo) fo.style.opacity = '0';
@@ -8074,6 +9549,24 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (fsDn) fsDn.addEventListener('click', () => { AUDIO.init(); INPUT.adjustFpsSens(-0.1); });
       const fsUp = document.getElementById('fpsSensUpBtn');
       if (fsUp) fsUp.addEventListener('click', () => { AUDIO.init(); INPUT.adjustFpsSens(0.1); });
+      const fpsKnifeBtn = document.getElementById('fpsKnifeHudBtn');
+      if (fpsKnifeBtn) fpsKnifeBtn.addEventListener('click', () => { AUDIO.init(); if (GAME.fpsMode) GAME.switchPlayerSlot('melee'); });
+      const fpsInspBtn = document.getElementById('fpsInspectHudBtn');
+      if (fpsInspBtn) fpsInspBtn.addEventListener('click', () => { AUDIO.init(); if (GAME.triggerWeaponInspect) GAME.triggerWeaponInspect(); });
+      const openSetHud = document.getElementById('openSettingsHudBtn');
+      if (openSetHud) openSetHud.addEventListener('click', () => { AUDIO.init(); this.setSettingsVisible(true); });
+      const openSetLobby = document.getElementById('lobbySettingsBtn');
+      if (openSetLobby) openSetLobby.addEventListener('click', () => { AUDIO.init(); this.setSettingsVisible(true); });
+      const closeSetBtn = document.getElementById('closeSettingsBtn');
+      if (closeSetBtn) closeSetBtn.addEventListener('click', () => { AUDIO.init(); this.setSettingsVisible(false); });
+      const setLeaveBtn = document.getElementById('settingsLeaveMatchBtn');
+      if (setLeaveBtn) setLeaveBtn.addEventListener('click', () => {
+        this.setSettingsVisible(false);
+        const lm = document.getElementById('leaveMatchBtn');
+        if (lm && !lm.classList.contains('hidden')) lm.click();
+        else document.getElementById('backToLobbyBtn').click();
+      });
+      this.initSettingsModal();
       document.getElementById('mQuickShopBtn').addEventListener('click', () => this.toggleBuyMenu());
       document.getElementById('closeBuyMenuBtn').addEventListener('click', () => this.setBuyMenuVisible(false));
       document.getElementById('openScoreboardBtn').addEventListener('click', () => this.setScoreboardVisible(true));
@@ -8208,6 +9701,184 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     },
     hideMatchEnd() {
       document.getElementById('matchEndModal').classList.add('hidden');
+    },
+
+    setSettingsVisible(show) {
+      const modal = document.getElementById('settingsModal');
+      if (!modal) return;
+      if (show) {
+        INPUT.mouseDown = false; INPUT.aimStick.firing = false;
+        if (GAME.fpsMode) INPUT.exitPointerLock();
+        const lv = document.getElementById('settingsLeaveMatchBtn');
+        if (lv) lv.classList.toggle('hidden', GAME.state !== 'playing' || GAME.isTutorial);
+        this.syncSettingsUI();
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+        SETTINGS.save();
+        UI.updateHUD();
+      }
+    },
+
+    renderCrosshairPreview() {
+      const cv = document.getElementById('xhPreviewCanvas');
+      if (!cv) return;
+      const c = cv.getContext('2d');
+      const w = cv.width, h = cv.height;
+      if (SETTINGS.xhBg === 'light') {
+        const g = c.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#cbd5e1'); g.addColorStop(1, '#94a3b8');
+        c.fillStyle = g;
+      } else if (SETTINGS.xhBg === 'sky') {
+        const g = c.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#0c4a6e'); g.addColorStop(1, '#38bdf8');
+        c.fillStyle = g;
+      } else {
+        const g = c.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#0b1224'); g.addColorStop(1, '#1e293b');
+        c.fillStyle = g;
+      }
+      c.fillRect(0, 0, w, h);
+      // Subtle wall grid for scale reference
+      c.strokeStyle = SETTINGS.xhBg === 'light' ? 'rgba(15,23,42,0.12)' : 'rgba(255,255,255,0.06)';
+      c.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 32) { c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx, h); c.stroke(); }
+      for (let gy = 0; gy < h; gy += 32) { c.beginPath(); c.moveTo(0, gy); c.lineTo(w, gy); c.stroke(); }
+      RENDERER.drawCrosshairCustom(c, w * 0.5, h * 0.5, 0.02, 0, false, null);
+    },
+
+    syncSettingsUI() {
+      const x = SETTINGS.xh;
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      const setC = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+      const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+      setV('setSensRange', SETTINGS.sens.toFixed(2));
+      setV('setSensNum', SETTINGS.sens.toFixed(2));
+      setV('setFovRange', String(SETTINGS.fov));
+      setT('setFovVal', SETTINGS.fov + '°');
+      setC('setEyeComfort', SETTINGS.eyeComfort);
+      setC('setInvertY', SETTINGS.invertY);
+      setC('setApply2D', SETTINGS.apply2D);
+
+      setV('xhCustomColor', SETTINGS.getCrosshairHex());
+      document.querySelectorAll('#xhColorSwatches [data-xh-col]').forEach((b) => {
+        const active = Number(b.dataset.xhCol) === x.colorIdx;
+        b.style.borderColor = active ? '#ffffff' : '#64748b';
+        b.style.transform = active ? 'scale(1.18)' : '';
+      });
+
+      setC('xhOutlineOn', x.outlines);
+      setC('xhDotOn', x.centerDot);
+      setV('xhOutlineT', String(x.outlineThickness)); setT('xhOutlineTVal', String(x.outlineThickness));
+      setV('xhDotZ', String(x.centerDotThickness)); setT('xhDotZVal', String(x.centerDotThickness));
+
+      setC('xhInnerOn', x.innerShow);
+      setC('xhInnerMoveErr', x.innerMoveErr);
+      setC('xhInnerFireErr', x.innerFireErr);
+      setV('xhInL', String(x.innerLength)); setT('xhInLVal', String(x.innerLength));
+      setV('xhInT', String(x.innerThickness)); setT('xhInTVal', String(x.innerThickness));
+      setV('xhInO', String(x.innerOffset)); setT('xhInOVal', String(x.innerOffset));
+      setV('xhInA', String(x.innerOpacity)); setT('xhInAVal', Number(x.innerOpacity).toFixed(2));
+
+      setC('xhOuterOn', x.outerShow);
+      setC('xhOuterMoveErr', x.outerMoveErr);
+      setC('xhOuterFireErr', x.outerFireErr);
+      setV('xhOutL', String(x.outerLength)); setT('xhOutLVal', String(x.outerLength));
+      setV('xhOutT', String(x.outerThickness)); setT('xhOutTVal', String(x.outerThickness));
+      setV('xhOutO', String(x.outerOffset)); setT('xhOutOVal', String(x.outerOffset));
+      setV('xhOutA', String(x.outerOpacity)); setT('xhOutAVal', Number(x.outerOpacity).toFixed(2));
+
+      const codeEl = document.getElementById('xhCodeInput');
+      if (codeEl && document.activeElement !== codeEl) codeEl.value = SETTINGS.exportValorantCode();
+      this.renderCrosshairPreview();
+    },
+
+    initSettingsModal() {
+      const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
+      const updateAndSave = () => { SETTINGS.save(); this.syncSettingsUI(); UI.updateHUD(); };
+
+      on('setSensRange', 'input', (e) => { SETTINGS.sens = GEOM.clamp(parseFloat(e.target.value) || 1, 0.1, 5); updateAndSave(); });
+      on('setSensNum', 'change', (e) => { SETTINGS.sens = Math.round(GEOM.clamp(parseFloat(e.target.value) || 1, 0.1, 5) * 100) / 100; updateAndSave(); });
+      on('setFovRange', 'input', (e) => { SETTINGS.fov = GEOM.clamp(parseInt(e.target.value, 10) || 74, 60, 100); updateAndSave(); });
+      on('setEyeComfort', 'change', (e) => { SETTINGS.eyeComfort = !!e.target.checked; updateAndSave(); });
+      on('setInvertY', 'change', (e) => { SETTINGS.invertY = !!e.target.checked; updateAndSave(); });
+      on('setApply2D', 'change', (e) => { SETTINGS.apply2D = !!e.target.checked; updateAndSave(); });
+
+      on('xhBgDarkBtn', 'click', () => { SETTINGS.xhBg = 'dark'; this.renderCrosshairPreview(); });
+      on('xhBgLightBtn', 'click', () => { SETTINGS.xhBg = 'light'; this.renderCrosshairPreview(); });
+      on('xhBgSkyBtn', 'click', () => { SETTINGS.xhBg = 'sky'; this.renderCrosshairPreview(); });
+
+      document.querySelectorAll('#xhColorSwatches [data-xh-col]').forEach((b) => {
+        b.addEventListener('click', () => { SETTINGS.xh.colorIdx = Number(b.dataset.xhCol); updateAndSave(); });
+      });
+      on('xhCustomColor', 'input', (e) => { SETTINGS.xh.colorIdx = 8; SETTINGS.xh.customColor = e.target.value.toUpperCase(); updateAndSave(); });
+
+      on('xhOutlineOn', 'change', (e) => { SETTINGS.xh.outlines = !!e.target.checked; updateAndSave(); });
+      on('xhDotOn', 'change', (e) => { SETTINGS.xh.centerDot = !!e.target.checked; updateAndSave(); });
+      on('xhOutlineT', 'input', (e) => { SETTINGS.xh.outlineThickness = parseInt(e.target.value, 10) || 1; updateAndSave(); });
+      on('xhDotZ', 'input', (e) => { SETTINGS.xh.centerDotThickness = parseInt(e.target.value, 10) || 2; updateAndSave(); });
+
+      on('xhInnerOn', 'change', (e) => { SETTINGS.xh.innerShow = !!e.target.checked; updateAndSave(); });
+      on('xhInnerMoveErr', 'change', (e) => { SETTINGS.xh.innerMoveErr = !!e.target.checked; updateAndSave(); });
+      on('xhInnerFireErr', 'change', (e) => { SETTINGS.xh.innerFireErr = !!e.target.checked; updateAndSave(); });
+      on('xhInL', 'input', (e) => { SETTINGS.xh.innerLength = parseInt(e.target.value, 10) || 0; SETTINGS.xh.innerLengthV = null; updateAndSave(); });
+      on('xhInT', 'input', (e) => { SETTINGS.xh.innerThickness = parseInt(e.target.value, 10) || 1; updateAndSave(); });
+      on('xhInO', 'input', (e) => { SETTINGS.xh.innerOffset = parseInt(e.target.value, 10) || 0; updateAndSave(); });
+      on('xhInA', 'input', (e) => { SETTINGS.xh.innerOpacity = parseFloat(e.target.value) || 1; updateAndSave(); });
+
+      on('xhOuterOn', 'change', (e) => { SETTINGS.xh.outerShow = !!e.target.checked; updateAndSave(); });
+      on('xhOuterMoveErr', 'change', (e) => { SETTINGS.xh.outerMoveErr = !!e.target.checked; updateAndSave(); });
+      on('xhOuterFireErr', 'change', (e) => { SETTINGS.xh.outerFireErr = !!e.target.checked; updateAndSave(); });
+      on('xhOutL', 'input', (e) => { SETTINGS.xh.outerLength = parseInt(e.target.value, 10) || 0; updateAndSave(); });
+      on('xhOutT', 'input', (e) => { SETTINGS.xh.outerThickness = parseInt(e.target.value, 10) || 1; updateAndSave(); });
+      on('xhOutO', 'input', (e) => { SETTINGS.xh.outerOffset = parseInt(e.target.value, 10) || 0; updateAndSave(); });
+      on('xhOutA', 'input', (e) => { SETTINGS.xh.outerOpacity = parseFloat(e.target.value) || 0.5; updateAndSave(); });
+
+      on('xhImportBtn', 'click', () => {
+        const inp = document.getElementById('xhCodeInput');
+        if (!inp) return;
+        if (SETTINGS.parseValorantCode(inp.value)) {
+          AUDIO.playUiClick(820);
+          this.syncSettingsUI();
+          __TP.toast && __TP.toast('✅ 발로란트 조준점 코드가 적용되었습니다!');
+        } else {
+          AUDIO.playUiClick(280);
+          __TP.toast && __TP.toast('❌ 올바른 발로란트 조준점 코드(0;P;... 또는 0;s;1;P;...)를 입력해 주세요');
+        }
+      });
+      on('xhExportBtn', 'click', () => {
+        const code = SETTINGS.exportValorantCode();
+        const inp = document.getElementById('xhCodeInput');
+        if (inp) inp.value = code;
+        try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code); } catch (e) {}
+        AUDIO.playUiClick(780);
+        __TP.toast && __TP.toast('📋 발로란트 호환 조준점 코드가 복사되었습니다!');
+      });
+      on('xhResetBtn', 'click', () => {
+        SETTINGS.xh = DEFAULT_XH();
+        AUDIO.playUiClick(520);
+        updateAndSave();
+        __TP.toast && __TP.toast('🔄 조준점을 기본값으로 초기화했습니다');
+      });
+
+      const PRESETS = {
+        tenz: '0;s;1;P;c;5;h;0;0l;4;0t;2;0o;2;0a;1;0f;0;1b;0',
+        dot: '0;P;c;0;h;1;o;1;t;1;d;1;z;3;a;1;0b;0;1b;0',
+        csgreen: '0;P;c;1;h;1;o;0.85;t;1;0l;5;0t;2;0o;2;0a;1;0f;1;1b;0',
+        smallred: '0;P;c;7;h;0;0l;3;0t;2;0o;1;0a;1;0f;0;1b;0',
+        dynamic: '0;P;c;5;h;1;o;0.65;t;1;0l;4;0t;2;0o;2;0a;1;0f;1;1b;1;1l;3;1t;2;1o;6;1a;0.55;1m;1;1f;1'
+      };
+      document.querySelectorAll('[data-xh-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const code = PRESETS[btn.dataset.xhPreset];
+          if (code && SETTINGS.parseValorantCode(code)) {
+            AUDIO.playUiClick(760);
+            this.syncSettingsUI();
+            __TP.toast && __TP.toast('🎯 프리셋 [' + btn.textContent + '] 적용 완료!');
+          }
+        });
+      });
     },
 
     toggleBuyMenu() {
@@ -8420,11 +10091,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (fpsBar) {
         fpsBar.classList.toggle('hidden', !GAME.fpsMode || GAME.isTutorial);
         const fsl = document.getElementById('fpsSensLabel');
-        if (fsl && GAME.fpsMode) fsl.textContent = '감도 ' + INPUT.fpsSens.toFixed(1);
+        if (fsl && GAME.fpsMode) fsl.textContent = '감도 ' + SETTINGS.sens.toFixed(2);
       }
       if (fpsPrompt) {
         const anyModal = !document.getElementById('buyMenuModal').classList.contains('hidden') ||
           !document.getElementById('scoreboardModal').classList.contains('hidden') ||
+          !document.getElementById('settingsModal').classList.contains('hidden') ||
           !document.getElementById('matchEndModal').classList.contains('hidden') ||
           !!document.querySelector('.mwrap');
         const showHint = !!(GAME.fpsMode && GAME.state === 'playing' && !GAME.introActive && !INPUT.isMobileUI && !INPUT.pointerLocked && !INPUT.chatOpen && !anyModal);
@@ -8490,7 +10162,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (!p.alive && GAME.phase !== 'roundEnd') {
         const target = GAME.getSpectateTarget();
         specEl.classList.remove('hidden');
-        document.getElementById('spectateTargetName').textContent = target ? target.name : '아군';
+        document.getElementById('spectateTargetName').textContent = target ? (target.name + (GAME.fpsMode ? ' (클릭/스페이스: 전환)' : '')) : '아군';
       } else {
         specEl.classList.add('hidden');
       }
@@ -8533,22 +10205,23 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const mDrop = document.getElementById('mDropSpikeBtn');
       if (mDrop) mDrop.classList.toggle('hidden', !(hasSpike && p.alive && !GAME.isTutorial && INPUT.isMobileUI));
 
-      const w = GAME.getWeapon(p);
+      const hudTarget = (GAME.fpsMode && !p.alive && GAME.phase !== 'roundEnd') ? (GAME.getSpectateTarget() || p) : p;
+      const w = GAME.getWeapon(hudTarget);
       document.getElementById('hudCredits').textContent = p.credits;
       document.getElementById('hudWeaponName').textContent = w.def.name;
-      document.getElementById('hudWeaponSlotBadge').textContent = p.activeSlot === 'primary' ? '1: 주무기' : '2: 보조무기';
-      document.getElementById('hudAmmoMag').textContent = w.mag;
-      document.getElementById('hudAmmoReserve').textContent = w.reserve;
-      document.getElementById('hudReloadingBadge').classList.toggle('hidden', !p.reloading);
+      document.getElementById('hudWeaponSlotBadge').textContent = hudTarget.activeSlot === 'primary' ? '1: 주무기' : (hudTarget.activeSlot === 'melee' ? '3: 근접무기' : '2: 보조무기');
+      document.getElementById('hudAmmoMag').textContent = w.def.isMelee ? '∞' : w.mag;
+      document.getElementById('hudAmmoReserve').textContent = w.def.isMelee ? '근접' : w.reserve;
+      document.getElementById('hudReloadingBadge').classList.toggle('hidden', !hudTarget.reloading);
 
       // Mobile Slim Unified Center HUD
-      document.getElementById('mHudBadge').textContent = p.agentDef.badge;
-      document.getElementById('mHudHp').textContent = Math.ceil(p.hp);
-      document.getElementById('mHudShield').textContent = Math.ceil(p.shield);
-      document.getElementById('mHudHpBar').style.width = `${(p.hp / p.maxHp) * 100}%`;
+      document.getElementById('mHudBadge').textContent = hudTarget.agentDef.badge;
+      document.getElementById('mHudHp').textContent = Math.ceil(hudTarget.hp);
+      document.getElementById('mHudShield').textContent = Math.ceil(hudTarget.shield);
+      document.getElementById('mHudHpBar').style.width = `${(hudTarget.hp / hudTarget.maxHp) * 100}%`;
       document.getElementById('mHudWeapon').textContent = w.def.name;
-      document.getElementById('mHudMag').textContent = w.mag;
-      document.getElementById('mHudRes').textContent = w.reserve;
+      document.getElementById('mHudMag').textContent = w.def.isMelee ? '∞' : w.mag;
+      document.getElementById('mHudRes').textContent = w.def.isMelee ? '근접' : w.reserve;
       document.getElementById('mHudCredits').textContent = p.credits;
       document.getElementById('mQuickCredits').textContent = p.credits;
       document.getElementById('mobileBuyQuickBar').classList.toggle('hidden', GAME.phase !== 'buy' && !(GAME.isTutorial && GAME._tutBuyPrompt));
@@ -9271,7 +10944,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       GAME._rewarded = false;
       const res = _sm.apply(GAME, arguments);
       if (GAME.fpsMode && !GAME.isTutorial) {
-        UI.addChatMessage('시스템', '🎯 [1인칭 BETA] 화면 클릭: 시점 잠금 · WASD 이동 · 마우스 조준/사격 · [ / ] 감도 조절 · B 상점 · ESC 해제', 'system');
+        UI.addChatMessage('시스템', '🎯 [1인칭 BETA] 화면 클릭: 시점 잠금 · Y: 무기 자세히보기(음악 스킨은 스펙트럼 비트!) · ESC(2회) 또는 ⚙️: 감도 & 발로란트 조준점 설정', 'system');
       } else if (pmCtx && !GAME.isTutorial) {
         UI.addChatMessage('시스템', `🏆 PREMIER [${pmCtx.divName}] ${pmCtx.label} · [${pmCtx.teamTag}] vs [${pmCtx.rivalTag}] (${GAME.map.name})`, 'system');
       } else if (GAME.matchMode === 'ranked' && !GAME.isTutorial) {
@@ -10417,7 +12090,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 @media (min-width:640px){.mdl .sm\\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.mdl .sm\\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-height:480px){.mwrap{padding:6px}.mwrap>.mdl{padding:12px;border-radius:16px}.mdl h2{font-size:16px}.mdl .abtn{min-height:32px}.mdl .menubtn{min-height:42px;padding:.45rem .9rem}.tpToast{padding:8px 14px;font-size:13px}}`;
     document.head.appendChild(st2);
-    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.35)';
+    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.37)';
     document.querySelectorAll('#startScreen div').forEach((d) => { if (d.children.length === 0 && /STAGE 3/.test(d.textContent)) d.textContent = 'STAGE 5-2 · REAL MULTIPLAYER · 가로 전용'; });
 
     function toast(t) {
@@ -15467,7 +17140,24 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     function patchNotesModal() {
       const notes = [
         {
-          ver: 'BETA v0.9.35 · 🎯 1인칭 플레이 (BETA) 3D 시점 모드 신규 출시', date: '2026.12', tag: 'LATEST', col: '#22d3ee',
+          ver: 'BETA v0.9.37 · 🔪 1인칭 택티컬 나이프(3번) · 눈 편안함 고해상도 · AI 시점/시야 개선', date: '2026.12', tag: 'LATEST', col: '#22d3ee',
+          items: [
+            '<b>🔪 1인칭 택티컬 카람빗 나이프 추가 (3번 키 / 마우스 휠):</b> 장착 시 <b>이동속도 +14%</b> 보너스! 좌클릭 빠른 베기(50), 우클릭 강공격(75 · <b>적 등 뒤 백스탭 150 즉사!</b>), <b>Y 키 카람빗 핑거링 연속 스핀</b> 자세히보기를 지원합니다 (구매 페이즈 연습 스윙 가능)',
+            '<b>👁 1인칭 눈 아픔 대폭 개선 (고해상도 안티-플리커):</b> 레이캐스팅 해상도를 약 2배(420열)로 높이고 회전 시 눈을 피로하게 하던 세로 줄무늬·지평선 흔들림·랜덤 화면 떨림·과도한 섬광/총구 번쩍임을 제거한 <b>눈 편안함 모드</b>(ESC 설정에서 전환 가능, 기본 ON)를 적용했습니다',
+            '<b>🎥 AI 관전 시점 & 3D 시선 방향 개선:</b> 사망 후 아군 AI 관전 시 시점 회전을 부드럽게 보간하고 <b>클릭/스페이스바로 아군 전환</b> 및 AI 총기 반동·화염을 실시간 표시합니다. 또한 3D AI 캐릭터의 <b>정면(바이저)·측면(총구)·후면(백팩)</b> 방향이 구분되며, 1인칭에서는 AI도 전방 140° 시야각을 적용해 뒤치기·백스탭 전술이 가능해졌습니다'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.36 · 🔫 1인칭 12종 총기 모델 · 자세히보기(Y) · ESC 발로란트 조준점 · 설치/스킬 모션', date: '2026.12', tag: 'UPDATE', col: '#38bdf8',
+          items: [
+            '<b>🔫 12종 총기별 고유 1인칭 모델:</b> 스파크-9, 이글-50(데글/셰리프), 스팅 산탄(쌍열), 래피드-7(확장 탄창), 허시-S(소음기), 벡터-X(SMG), 펌프-12(사격 후 펌프 액션), 불독-B3(불펍 레일), 가디언-R(장거리 스코프), 타이탄-47(곡선 탄창), 고스트-M4(일체형 소음기), 브레이커(박스 탄창+황금 탄띠)를 모두 다른 디자인으로 구현했습니다',
+            '<b>🔍 무기 자세히보기 (Y 키 · 스펙트럼 비트 연동):</b> 1인칭에서 <b>Y</b>를 누르면 총기별 전용 자세히보기 모션(이글-50 360° 스핀 포함)이 재생되며, 음악 지원 스킨은 스펙트럼 스타일 <b>실시간 8밴드 LED 이퀄라이저 + 테마곡</b>이 함께 작동합니다',
+            '<b>⚙️ ESC 설정 (감도 · FOV · 발로란트 조준점 코드 호환):</b> 인게임 <b>ESC</b> 또는 <b>⚙️ 설정</b>에서 감도·시야각(FOV)과 실제 <b>발로란트 조준점 코드(0;P;...) 불러오기/복사하기</b>, 실시간 미리보기, 프로 프리셋 5종을 지원합니다 (2D 모드에도 적용 가능)',
+            '<b>💣 스파이크 설치/해체 & 전 요원 스킬 모션:</b> 발로란트 코어+카스 C4 키패드(7355608) 설치 모션, 에너지 빔 해체 모션, 요원별 오브 투척·장벽 전개·스캐너·덫·질풍 스피드라인·헌터 1인칭 에너지 활 모션을 추가했습니다'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.35 · 🎯 1인칭 플레이 (BETA) 3D 시점 모드 신규 출시', date: '2026.12', tag: 'UPDATE', col: '#38bdf8',
           items: [
             '<b>🎯 1인칭 플레이 (BETA) 전용 모드 추가:</b> 기존 탑다운(2.5D) 일반전·경쟁전·프리미어는 그대로 유지하면서, 로비 메뉴에 <b>[1인칭 플레이 BETA]</b> 버튼을 새로 추가했습니다',
             '<b>🧊 실시간 3D 레이캐스팅 엔진:</b> 기존 6개 맵의 벽·엄폐물(상자 너머 시야 지원)·구매 장벽·스파이크·연막·스킬 이펙트·3D 요원 캐릭터를 1인칭 3D 시점으로 구현했습니다',
