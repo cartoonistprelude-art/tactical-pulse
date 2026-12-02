@@ -727,6 +727,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       <div class="flex items-center justify-between gap-1 mb-0.5">
         <span id="tutStepBadge" class="text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 truncate">🎓 튜토리얼 1/6</span>
         <div class="flex items-center gap-1 shrink-0">
+          <button id="tutViewBtn" type="button" title="2D / 1인칭 시점 전환" class="tac-btn text-[9px] font-black px-1.5 py-0.5 rounded-md bg-sky-600 hover:bg-sky-500 text-white cursor-pointer">🎯 1인칭</button>
           <button id="tutChargeBtn" type="button" class="hidden tac-btn text-[9px] font-black px-1.5 py-0.5 rounded-md bg-amber-600 hover:bg-amber-500 text-white cursor-pointer">⚡ 충전</button>
           <button id="tutWepBtn" type="button" class="tac-btn text-[9px] font-black px-1.5 py-0.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">📖 무기</button>
           <button id="tutAgentBtn" type="button" class="hidden tac-btn text-[9px] font-black px-1.5 py-0.5 rounded-md bg-fuchsia-600 hover:bg-fuchsia-500 text-white cursor-pointer">🧬 요원</button>
@@ -1190,7 +1191,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         <div class="w-5 h-5 sm:w-6 sm:h-6 rotate-45 rounded-[4px] bg-gradient-to-br from-cyan-400 via-sky-400 to-rose-500 shrink-0"></div>
         <div class="text-[11px] sm:text-sm font-black tracking-[0.28em] uppercase truncate">Tactical <span class="text-rose-400">Pulse</span></div>
         <span class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-black tracking-wider px-1.5 py-0.5 rounded border border-emerald-400/60 bg-emerald-500/15 text-emerald-300 shrink-0">🧪 OPEN BETA</span>
-        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.51 · 3v3~5v5</span>
+        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.52 · 3v3~5v5</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button id="tierBadge" type="button" title="경쟁 티어 & 보상 보기" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 hover:border-cyan-400/60 text-[11px] font-bold text-cyan-300 cursor-pointer transition"></button>
@@ -1231,8 +1232,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           <button id="navAchieveBtn" type="button" class="dock-pill" title="업적 & 도전과제">
             <span class="text-sm leading-none">🏅</span><span class="nav-title text-yellow-300">업적</span><span class="nav-sub" id="navAchSub"></span>
           </button>
-          <button id="navPatchNotesBtn" type="button" class="dock-pill" title="BETA v0.9.51 패치노트">
-            <span class="text-sm leading-none">📋</span><span class="nav-title text-cyan-300">패치</span><span class="nav-sub">v0.9.51</span>
+          <button id="navPatchNotesBtn" type="button" class="dock-pill" title="BETA v0.9.52 패치노트">
+            <span class="text-sm leading-none">📋</span><span class="nav-title text-cyan-300">패치</span><span class="nav-sub">v0.9.52</span>
           </button>
           <button id="navInquiryBtn" type="button" class="dock-pill" title="AI 1차 문의 · 운영자 이관">
             <span class="text-sm leading-none">💬</span><span class="nav-title text-slate-200">문의</span><span class="nav-sub" id="navInquirySub"></span>
@@ -7642,6 +7643,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const isPl = GAME.spike.state === 'planted' && GAME.spike.siteId === s.id;
         draw3dMarker(s.x + s.w * 0.5, s.y + s.h * 0.5, s.id, isPl ? '💣 설치됨' : '사이트', isPl ? '#ef4444' : '#fbbf24', 102);
       });
+      if (GAME.isTutorial && GAME.tutZone) {
+        const tz = GAME.tutZone;
+        draw3dMarker(tz.x, tz.y, '★', tz.label || '목표 지점', tz.color || '#34d399', 82);
+      }
       if (GAME.spike.state === 'planted' || GAME.spike.state === 'dropped') {
         draw3dMarker(GAME.spike.x, GAME.spike.y, '💣', GAME.spike.state === 'planted' ? '해체 필요' : '스파이크', GAME.spike.state === 'planted' ? '#ef4444' : '#f59e0b', 58);
       }
@@ -13298,13 +13303,13 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const fpsBar = document.getElementById('fpsModeBar');
       const fpsPrompt = document.getElementById('fpsLockPrompt');
       if (fpsBar) {
-        fpsBar.classList.toggle('hidden', !GAME.fpsMode || GAME.isTutorial);
+        fpsBar.classList.toggle('hidden', !GAME.fpsMode);
         const fsl = document.getElementById('fpsSensLabel');
         if (fsl && GAME.fpsMode) fsl.textContent = '감도 ' + SETTINGS.sens.toFixed(2);
         const ftl = document.getElementById('fpsModeTitleLbl');
         if (ftl && GAME.fpsMode) {
-          ftl.textContent = GAME.fpsRanked ? '🏆 1인칭 경쟁전' : '🎯 1인칭 일반전 BETA';
-          ftl.style.color = GAME.fpsRanked ? '#f0abfc' : '#a5f3fc';
+          ftl.textContent = GAME.isTutorial ? '🎓 1인칭 튜토리얼' : (GAME.fpsRanked ? '🏆 1인칭 경쟁전' : '🎯 1인칭 일반전 BETA');
+          ftl.style.color = GAME.isTutorial ? '#6ee7b7' : (GAME.fpsRanked ? '#f0abfc' : '#a5f3fc');
         }
       }
       if (fpsPrompt) {
@@ -13312,7 +13317,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           !document.getElementById('scoreboardModal').classList.contains('hidden') ||
           !document.getElementById('settingsModal').classList.contains('hidden') ||
           !document.getElementById('matchEndModal').classList.contains('hidden') ||
-          !!document.querySelector('.mwrap');
+          !!document.querySelector('.mwrap') ||
+          !!document.querySelector('.tut-ov');
         const showHint = !!(GAME.fpsMode && GAME.state === 'playing' && !GAME.introActive && p.alive && !INPUT.isMobileUI && !INPUT.pointerLocked && !INPUT.chatOpen && !anyModal);
         fpsPrompt.classList.toggle('hidden', !showHint);
       }
@@ -13984,7 +13990,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       { id: 'kuro_chain',         name: '쿠로나미 사슬 단검',  sub: '흔들리는 은빛 사슬 · 뇌전 수풍 단검',rar: '신화', cost: 2600, color: '#38bdf8', color2: '#1d4ed8', inspectStyle: 'kunai',     desc: '링 아래로 실시간 흔들리는 사슬과 푸른 뇌전 아크가 휘감기는 시노비 단검!' },
       { id: 'crown_sword',        name: '임페리얼 크라운 소드',sub: '루비 폼멜 · 황금 날개 가드 대검',    rar: '신화', cost: 2800, color: '#fde047', color2: '#f59e0b', inspectStyle: 'sword',     desc: '사파이어·루비 보석 세팅, 날개형 황금 가드와 백금·황금 빛나는 성검!' },
       { id: 'singularity_edge',   name: '블랙홀 특이점 블레이드',sub: '부유하는 흑요석 파편 · 중력 코어',  rar: '신화', cost: 2900, color: '#a855f7', color2: '#22d3ee', inspectStyle: 'sword',     desc: '중력 특이점 코어가 3개로 갈라진 흑요석 칼날 파편을 공중에 띄워 유지합니다!' },
-      { id: 'champions_balisong', name: '서버오픈 2026 발리송',sub: '24K 챔피언스 골드 · 블랙 에디션',    rar: '신화', cost: 3000, color: '#ffd84d', color2: '#f59e0b', inspectStyle: 'butterfly', desc: '무광 블랙 & 24K 챔피언스 골드 발리송 · 황금 광택 스윕과 승리 불꽃 VFX!' }
+      { id: 'champions_balisong', name: '서버오픈 2026 발리송',sub: '24K 챔피언스 골드 · 블랙 에디션',    rar: 'OPEN 2026 한정', cost: 3000, limitedOnly: true, color: '#ffd84d', color2: '#f59e0b', inspectStyle: 'butterfly', desc: '무광 블랙 & 24K 챔피언스 골드 한정 발리송 · 황금 광택 스윕과 승리 불꽃 VFX!' }
     ];
     KNIFE_SKINS.forEach(k => Object.freeze(k)); Object.freeze(KNIFE_SKINS);
 
@@ -15128,6 +15134,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const pvOwn = S.owned.includes(pvK.id);
       const st = weaponStats(curW);
       const champSale = getLimitedInfo('serveropen2026');
+      const baliSale = getLimitedInfo('champions_balisong');
 
       const statBar = (label, valText, pct, col) =>
         `<div><div class="flex justify-between text-[11px] mb-0.5"><span class="text-slate-400 font-bold">${label}</span><span class="font-black text-white tabular-nums">${valText}</span></div>` +
@@ -15135,8 +15142,14 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
       const limBannerHtml = champSale.active
         ? `<div class="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border border-amber-400/70 text-xs" style="background:linear-gradient(90deg,rgba(7,16,34,0.96),rgba(14,74,110,0.6),rgba(120,84,12,0.45),rgba(7,16,34,0.96))">` +
-            `<span class="font-black text-amber-300">🏆 SERVER OPEN 2026 한정 판매 진행 중! (스킨 목록에서 바로 구매 가능)</span>` +
+            `<span class="font-black text-amber-300">🏆 SERVER OPEN 2026 총기 스킨 한정 판매 진행 중! (스킨 목록에서 바로 구매 가능)</span>` +
             `<span class="font-black text-white tabular-nums" data-lim-cd="serveropen2026">남은 시간 ${fmtSaleLeft(champSale.remainMs)}</span>` +
+          `</div>`
+        : '';
+      const baliBannerHtml = baliSale.active
+        ? `<div class="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border border-amber-400/80 text-xs" style="background:linear-gradient(90deg,rgba(26,18,6,0.96),rgba(146,64,14,0.65),rgba(180,83,9,0.45),rgba(16,12,24,0.96))">` +
+            `<span class="font-black text-amber-300">🏆 서버오픈 2026 발리송 (한정 칼 스킨) 판매 진행 중!</span>` +
+            `<span class="font-black text-white tabular-nums" data-lim-cd="champions_balisong">남은 시간 ${fmtSaleLeft(baliSale.remainMs)}</span>` +
           `</div>`
         : '';
 
@@ -15145,21 +15158,34 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const eqKn = currentKnifeSkin();
         const pvKn = armKnifePreview ? knifeSkinById(armKnifePreview) : eqKn;
         const ownKn = S.ownedKnives.includes(pvKn.id);
+        const pvKnLim = pvKn.limitedOnly ? getLimitedInfo(pvKn.id) : null;
+        const pvKnLimOpen = !!(pvKnLim && pvKnLim.active);
         const knAction = ownKn
           ? (eqKn.id === pvKn.id
             ? `<span class="px-3 py-1 rounded-lg bg-emerald-950/70 border border-emerald-400/50 text-emerald-300 text-xs font-black">✅ 현재 장착 중</span>`
             : `<button id="armEquipKnifeBtn" type="button" class="tac-btn px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black cursor-pointer">✅ ${pvKn.name} 장착</button>`)
-          : `<button id="armBuyKnifeBtn" type="button" class="tac-btn px-3 py-1.5 rounded-lg ${S.coins >= pvKn.cost ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-300'} text-xs font-black cursor-pointer">🛒 구매 & 장착 (¤${pvKn.cost.toLocaleString()})</button>`;
+          : (pvKn.limitedOnly && !pvKnLimOpen)
+          ? `<span class="px-3 py-1.5 rounded-lg bg-rose-950/75 border border-rose-500/45 text-rose-300 text-xs font-black">🔒 한정 판매 기간 외 (미리보기 전용)</span>`
+          : `<button id="armBuyKnifeBtn" type="button" class="tac-btn px-3 py-1.5 rounded-lg ${S.coins >= pvKn.cost ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-300'} text-xs font-black cursor-pointer">🛒 ${pvKn.limitedOnly ? '한정 구매 & 장착' : '구매 & 장착'} (¤${pvKn.cost.toLocaleString()})</button>`;
         const knCards = KNIFE_SKINS.map(k => {
-          const own = S.ownedKnives.includes(k.id), eq = eqKn.id === k.id, isPv = pvKn.id === k.id;
-          return `<button type="button" data-selknife="${k.id}" class="tac-btn text-left p-2.5 rounded-xl border-2 cursor-pointer ${isPv ? 'border-fuchsia-400 bg-fuchsia-950/35 ring-1 ring-fuchsia-400/60' : eq ? 'border-cyan-400 bg-cyan-950/40' : 'border-slate-700 bg-slate-900/85 hover:border-slate-400'}">` +
+          const own = S.ownedKnives.includes(k.id), eq = eqKn.id === k.id, isPv = pvKn.id === k.id, isLim = !!k.limitedOnly;
+          const limI = isLim ? getLimitedInfo(k.id) : null;
+          const limOn = !!(limI && limI.active);
+          const knPriceTxt = eq ? '장착 중' : own ? '보유 · 장착 가능'
+            : isLim ? (limOn ? `🏆 한정 ¤${k.cost.toLocaleString()} · ${fmtSaleLeft(limI.remainMs)}` : '🔒 한정 판매 종료 · 미리보기')
+            : ('¤ ' + k.cost.toLocaleString());
+          const knBorder = isPv ? 'border-fuchsia-400 bg-fuchsia-950/35 ring-1 ring-fuchsia-400/60'
+            : eq ? (isLim ? 'border-amber-300 bg-amber-950/45' : 'border-cyan-400 bg-cyan-950/40')
+            : isLim ? (limOn ? 'border-amber-400/80 bg-amber-950/25 hover:border-amber-300' : 'border-amber-700/45 bg-slate-900/85 hover:border-amber-500/60')
+            : 'border-slate-700 bg-slate-900/85 hover:border-slate-400';
+          return `<button type="button" data-selknife="${k.id}" class="tac-btn text-left p-2.5 rounded-xl border-2 cursor-pointer ${knBorder}">` +
             `<div class="h-1.5 rounded mb-1.5" style="background:linear-gradient(90deg,${k.color},${k.color2})"></div>` +
-            `<div class="flex items-center justify-between gap-1"><span class="text-xs font-black text-white truncate">🔪 ${k.name}</span><span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 shrink-0">${k.rar}</span></div>` +
+            `<div class="flex items-center justify-between gap-1"><span class="text-xs font-black text-white truncate">${isLim ? '🏆 ' : '🔪 '}${k.name}</span><span class="text-[9px] font-black px-1.5 py-0.5 rounded ${isLim ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-amber-300'} shrink-0">${k.rar}</span></div>` +
             `<div class="text-[10px] text-slate-400 truncate mt-0.5">${k.sub}</div>` +
-            `<div class="text-[10px] font-black mt-1 ${eq || own ? 'text-cyan-300' : 'text-amber-300'}">${eq ? '장착 중' : own ? '보유 · 장착 가능' : ('¤ ' + k.cost.toLocaleString())}</div>` +
+            `<div class="text-[10px] font-black mt-1 truncate ${eq || own ? (isLim ? 'text-amber-300' : 'text-cyan-300') : (isLim && !limOn ? 'text-rose-300' : 'text-amber-300')}"${isLim && limOn && !own ? ' data-lim-card="champions_balisong"' : ''}>${knPriceTxt}</div>` +
           `</button>`;
         }).join('');
-        bodyHtml =
+        bodyHtml = baliBannerHtml +
           `<div class="mb-2.5 px-3 py-2 rounded-xl bg-cyan-950/50 border border-cyan-400/50 text-xs text-cyan-100 flex flex-wrap items-center justify-between gap-2">` +
             `<span>🖥️📱 <b>1인칭 모드(PC · 모바일 지원) 근접 무기 스킨</b> · 인게임에서 <b>[3] / 🔪버튼</b>으로 칼을 꺼내고 <b>[Y] / 🔍버튼</b>으로 전용 자세히보기를 감상하세요!</span>` +
             `<span class="text-[11px] font-black text-amber-300">이속 +14% · 좌클릭 50 · 우클릭 75 / 백스탭 150 즉사</span>` +
@@ -15476,8 +15502,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         if (buyKnBtn) buyKnBtn.onclick = () => {
           const pvKn = armKnifePreview ? knifeSkinById(armKnifePreview) : currentKnifeSkin();
           if (S.ownedKnives.includes(pvKn.id)) return;
+          if (pvKn.limitedOnly && !getLimitedInfo(pvKn.id).active) { __TP.toast && __TP.toast('🏆 한정 판매가 종료되었습니다 (관리자 오픈 시 구매 가능)'); renderArmory(); return; }
           const fakeSkin = { id: pvKn.id, name: pvKn.name, rar: pvKn.rar, cost: pvKn.cost, color: pvKn.color, fin: pvKn.sub, customSvg: drawKnifeGraphic(pvKn) };
-          openBuyConfirmModal(fakeSkin, '1인칭 전용 근접 무기 (3번)', () => {
+          openBuyConfirmModal(fakeSkin, '근접 무기 (3번)', () => {
+            if (pvKn.limitedOnly && !getLimitedInfo(pvKn.id).active) { __TP.toast && __TP.toast('🏆 한정 판매가 종료되었습니다'); renderArmory(); return; }
             if (S.coins < pvKn.cost) { __TP.toast && __TP.toast('코인이 부족합니다'); return; }
             S.coins -= pvKn.cost;
             if (!S.ownedKnives.includes(pvKn.id)) S.ownedKnives.push(pvKn.id);
@@ -15559,30 +15587,47 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (!armory.classList.contains('hidden')) closeArmory();
     };
     refresh();
-    __TP.onLimitedSaleUpdate = () => {
+    const syncArmoryLimitedNav = () => {
       const armSub = document.querySelector('#openArmoryBtn .nav-sub');
-      const info = getLimitedInfo('serveropen2026');
-      if (armSub) {
-        armSub.textContent = info.active ? ('🏆 서버오픈 2026 한정 판매 (' + fmtSaleLeft(info.remainMs) + ')') : '총기 성능 · 스킨 · 배너 · 칭호';
-        armSub.style.color = info.active ? '#fcd34d' : '';
+      const gInfo = getLimitedInfo('serveropen2026');
+      const kInfo = getLimitedInfo('champions_balisong');
+      if (!armSub) return { gInfo, kInfo };
+      if (gInfo.active && kInfo.active) {
+        armSub.textContent = '🏆 2026 총기·발리송 한정 판매 중!';
+        armSub.style.color = '#fcd34d';
+      } else if (gInfo.active) {
+        armSub.textContent = '🏆 서버오픈 2026 한정 판매 (' + fmtSaleLeft(gInfo.remainMs) + ')';
+        armSub.style.color = '#fcd34d';
+      } else if (kInfo.active) {
+        armSub.textContent = '🏆 2026 발리송 한정 판매 (' + fmtSaleLeft(kInfo.remainMs) + ')';
+        armSub.style.color = '#fcd34d';
+      } else if (armSub.style.color) {
+        armSub.textContent = '총기 · 스킨 · 나이프 · 배너 · 칭호';
+        armSub.style.color = '';
       }
-      if (!armory.classList.contains('hidden') && !prevRaf && armView === 'detail') renderArmory();
+      return { gInfo, kInfo };
+    };
+    __TP.onLimitedSaleUpdate = () => {
+      syncArmoryLimitedNav();
+      if (!armory.classList.contains('hidden') && !prevRaf && (armView === 'detail' || armView === 'knife')) renderArmory();
     };
     setInterval(() => {
-      const info = getLimitedInfo('serveropen2026');
-      const armSub = document.querySelector('#openArmoryBtn .nav-sub');
-      if (armSub) {
-        if (info.active) { armSub.textContent = '🏆 서버오픈 2026 한정 판매 (' + fmtSaleLeft(info.remainMs) + ')'; armSub.style.color = '#fcd34d'; }
-        else if (armSub.style.color) { armSub.textContent = '총기 성능 · 스킨 · 배너 · 칭호'; armSub.style.color = ''; }
-      }
-      if (!armory.classList.contains('hidden') && armView === 'detail') {
-        const cd = armory.querySelector('[data-lim-cd="serveropen2026"]');
-        const crd = armory.querySelector('[data-lim-card="serveropen2026"]');
-        if (info.active) {
-          if (cd) cd.textContent = '남은 시간 ' + fmtSaleLeft(info.remainMs);
-          if (crd) crd.textContent = '🏆 한정 ¤3200 · ' + fmtSaleLeft(info.remainMs);
-        } else if (cd || crd) {
-          renderArmory();
+      const { gInfo, kInfo } = syncArmoryLimitedNav();
+      if (!armory.classList.contains('hidden')) {
+        if (armView === 'detail') {
+          const cd = armory.querySelector('[data-lim-cd="serveropen2026"]');
+          const crd = armory.querySelector('[data-lim-card="serveropen2026"]');
+          if (gInfo.active) {
+            if (cd) cd.textContent = '남은 시간 ' + fmtSaleLeft(gInfo.remainMs);
+            if (crd) crd.textContent = '🏆 한정 ¤3200 · ' + fmtSaleLeft(gInfo.remainMs);
+          } else if (cd || crd) renderArmory();
+        } else if (armView === 'knife') {
+          const cd = armory.querySelector('[data-lim-cd="champions_balisong"]');
+          const crd = armory.querySelector('[data-lim-card="champions_balisong"]');
+          if (kInfo.active) {
+            if (cd) cd.textContent = '남은 시간 ' + fmtSaleLeft(kInfo.remainMs);
+            if (crd) crd.textContent = '🏆 한정 ¤3,000 · ' + fmtSaleLeft(kInfo.remainMs);
+          } else if (cd || crd) renderArmory();
         }
       }
     }, 1000);
@@ -15827,7 +15872,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 @media (min-width:640px){.mdl .sm\\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.mdl .sm\\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-height:480px){.mwrap{padding:6px}.mwrap>.mdl{padding:12px;border-radius:16px}.mdl h2{font-size:16px}.mdl .abtn{min-height:32px}.mdl .menubtn{min-height:42px;padding:.45rem .9rem}.tpToast{padding:8px 14px;font-size:13px}}`;
     document.head.appendChild(st2);
-    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.51)';
+    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.52)';
     document.querySelectorAll('#startScreen div').forEach((d) => { if (d.children.length === 0 && /STAGE 3/.test(d.textContent)) d.textContent = 'STAGE 5-2 · REAL MULTIPLAYER · 가로 전용'; });
 
     function toast(t) {
@@ -17677,10 +17722,14 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     setInterval(() => { if (fm) drawFriends(); }, 30000);
     setInterval(() => {
       if (am && am.isConnected && adminTab === 'limited') {
-        const cd = am.querySelector('#admLimCd');
-        const info = getLimitedSale('serveropen2026');
-        if (cd && info.active) cd.textContent = fmtRemain(info.remainMs);
-        else if (cd && !info.active) { const b = am.querySelector('#mTabBody'); if (b) renderAdminLimited(b); }
+        let needRerender = false;
+        ['serveropen2026', 'champions_balisong'].forEach((sid) => {
+          const cd = am.querySelector('[data-adm-lim-cd="' + sid + '"]');
+          const info = getLimitedSale(sid);
+          if (cd && info.active) cd.textContent = fmtRemain(info.remainMs);
+          else if (cd && !info.active) needRerender = true;
+        });
+        if (needRerender) { const b = am.querySelector('#mTabBody'); if (b) renderAdminLimited(b); }
       }
     }, 1000);
 
@@ -17832,61 +17881,108 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     }
     function renderAdminLimited(body) {
       if (!isAdminNow()) return;
-      const info = getLimitedSale('serveropen2026');
-      const statusHtml = info.active
-        ? '<b class="text-amber-300">🟢 현재 한정 판매 진행 중</b> · 남은 시간: <b id="admLimCd" class="text-white">' + esc(fmtRemain(info.remainMs)) + '</b><div class="text-[11px] text-slate-400 mt-0.5">시작: ' + esc(fmtDate(info.startAt)) + ' · 종료 예정: ' + esc(fmtDate(info.endAt)) + '</div>'
-        : '<b class="text-rose-400">🔴 현재 판매 비활성 (구매 잠금)</b><div class="text-[11px] text-slate-400 mt-0.5">아래에서 기간을 선택해 시작하면 모든 유저의 상점·무기고에 실시간 카운트다운과 함께 오픈됩니다.</div>';
-      body.innerHTML =
-        '<div class="box mb-2 text-xs" style="border-color:rgba(56,189,248,.6);background:linear-gradient(135deg,rgba(7,16,34,.96),rgba(14,74,110,.45),rgba(110,78,12,.35))">' +
+      const LIM_CATALOG = [
+        {
+          id: 'serveropen2026',
+          title: '🏆 서버오픈 2026 (총기 스킨 · ¤3,200)',
+          desc: '2026 런칭 궤도 암전 · 승천 빛기둥 · 신화 킬 배너 & 전용 킬 로그 포함',
+          bg: 'linear-gradient(135deg,rgba(7,16,34,.96),rgba(14,74,110,.45),rgba(110,78,12,.35))',
+          border: 'rgba(56,189,248,.6)'
+        },
+        {
+          id: 'champions_balisong',
+          title: '🔪 서버오픈 2026 발리송 (근접 칼 스킨 · ¤3,000)',
+          desc: '24K 챔피언스 골드 · 블랙 에디션 발리송 · 720° 하이토스 모션 & 전용 킬 로그 포함',
+          bg: 'linear-gradient(135deg,rgba(26,16,6,.96),rgba(146,64,14,.52),rgba(180,83,9,.32))',
+          border: 'rgba(251,191,36,.7)'
+        }
+      ];
+      const presets = [['10:m','10분'],['30:m','30분'],['1:h','1시간'],['6:h','6시간'],['12:h','12시간'],['24:h','24시간'],['3:d','3일'],['7:d','7일']];
+
+      const cardsHtml = LIM_CATALOG.map((item) => {
+        const info = getLimitedSale(item.id);
+        const statusHtml = info.active
+          ? '<b class="text-amber-300">🟢 현재 한정 판매 진행 중</b> · 남은 시간: <b data-adm-lim-cd="' + item.id + '" class="text-white">' + esc(fmtRemain(info.remainMs)) + '</b><div class="text-[11px] text-slate-400 mt-0.5">시작: ' + esc(fmtDate(info.startAt)) + ' · 종료 예정: ' + esc(fmtDate(info.endAt)) + '</div>'
+          : '<b class="text-rose-400">🔴 현재 판매 비활성 (구매 잠금)</b><div class="text-[11px] text-slate-400 mt-0.5">기간을 선택해 시작하면 모든 유저의 무기고에 실시간 카운트다운과 함께 오픈됩니다.</div>';
+        return '<div class="box mb-2.5 text-xs" style="border-color:' + item.border + ';background:' + item.bg + '">' +
           '<div class="flex items-center justify-between gap-2 mb-1.5">' +
-            '<div class="font-black text-amber-300 text-sm">🏆 서버오픈 2026 (OPEN 2026 한정 · ¤5,500)</div>' +
+            '<div class="font-black text-amber-300 text-sm">' + item.title + '</div>' +
             '<span class="px-2 py-0.5 rounded-full text-[10px] font-black ' + (info.active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300') + '">' + (info.active ? '판매 중' : '종료됨') + '</span>' +
           '</div>' +
-          '<div class="text-slate-200 mb-2">2026 런칭 궤도 암전 · 승천 빛기둥 · 오비탈 펄스 엠블럼 피니셔 포함</div>' +
-          '<div class="p-2 rounded-lg bg-slate-950/75 border border-slate-700/70 mb-2.5">' + statusHtml + '</div>' +
-          '<div class="font-black text-white mb-1">판매 시간 프리셋</div>' +
+          '<div class="text-slate-200 mb-2">' + item.desc + '</div>' +
+          '<div class="p-2 rounded-lg bg-slate-950/75 border border-slate-700/70 mb-2">' + statusHtml + '</div>' +
           '<div class="flex flex-wrap gap-1 mb-2">' +
-            '<button type="button" data-lp="10:m" class="abtn bg-slate-700" style="padding:.25rem .55rem;min-height:28px;font-size:11px">10분</button>' +
-            '<button type="button" data-lp="30:m" class="abtn bg-slate-700" style="padding:.25rem .55rem;min-height:28px;font-size:11px">30분</button>' +
-            '<button type="button" data-lp="1:h" class="abtn bg-slate-700" style="padding:.25rem .55rem;min-height:28px;font-size:11px">1시간</button>' +
-            '<button type="button" data-lp="6:h" class="abtn bg-slate-700" style="padding:.25rem .55rem;min-height:28px;font-size:11px">6시간</button>' +
-            '<button type="button" data-lp="12:h" class="abtn bg-slate-700" style="padding:.25rem .55rem;min-height:28px;font-size:11px">12시간</button>' +
-            '<button type="button" data-lp="24:h" class="abtn bg-slate-700" style="padding:.25rem .55rem;min-height:28px;font-size:11px">24시간</button>' +
-            '<button type="button" data-lp="3:d" class="abtn bg-slate-700" style="padding:.25rem .55rem;min-height:28px;font-size:11px">3일</button>' +
-            '<button type="button" data-lp="7:d" class="abtn bg-slate-700" style="padding:.25rem .55rem;min-height:28px;font-size:11px">7일</button>' +
+            presets.map(([val, lbl]) => '<button type="button" data-lp="' + item.id + '|' + val + '" class="abtn bg-slate-700" style="padding:.22rem .5rem;min-height:26px;font-size:11px">' + lbl + '</button>').join('') +
           '</div>' +
-          '<div class="flex gap-1 mb-2">' +
-            '<input id="limNum" class="inp" style="margin:0;max-width:110px" type="number" min="1" value="24">' +
-            '<select id="limUnit" class="inp" style="margin:0;max-width:120px"><option value="m">분</option><option value="h" selected>시간</option><option value="d">일</option></select>' +
-          '</div>' +
-          '<div class="flex flex-wrap gap-1.5">' +
-            '<button id="limStartBtn" type="button" class="abtn bg-amber-500" style="color:#0f172a">🚀 지금부터 한정 판매 시작</button>' +
-            '<button id="limStopBtn" type="button" class="abtn bg-rose-600">⛔ 한정 판매 즉시 종료</button>' +
+          '<div class="flex flex-wrap items-center gap-1.5">' +
+            '<input data-lim-num="' + item.id + '" class="inp" style="margin:0;max-width:92px" type="number" min="1" value="24">' +
+            '<select data-lim-unit="' + item.id + '" class="inp" style="margin:0;max-width:96px"><option value="m">분</option><option value="h" selected>시간</option><option value="d">일</option></select>' +
+            '<button type="button" data-lim-start="' + item.id + '" class="abtn bg-amber-500" style="color:#0f172a">🚀 판매 시작</button>' +
+            '<button type="button" data-lim-stop="' + item.id + '" class="abtn bg-rose-600">⛔ 즉시 종료</button>' +
           '</div>' +
         '</div>';
+      }).join('');
+
+      body.innerHTML =
+        '<div class="box mb-2.5 text-xs flex flex-wrap items-center justify-between gap-2" style="border-color:rgba(250,204,21,.45);background:rgba(30,22,8,.55)">' +
+          '<div class="font-black text-amber-200">⚡ SERVER OPEN 2026 세트 (총기 + 발리송) 일괄 제어</div>' +
+          '<div class="flex flex-wrap gap-1.5">' +
+            '<button id="limAllStart24" type="button" class="abtn bg-amber-500" style="color:#0f172a;padding:.28rem .65rem;min-height:28px;font-size:11px">🚀 둘 다 24시간 오픈</button>' +
+            '<button id="limAllStop" type="button" class="abtn bg-rose-700" style="padding:.28rem .65rem;min-height:28px;font-size:11px">⛔ 전체 즉시 종료</button>' +
+          '</div>' +
+        '</div>' +
+        cardsHtml;
 
       body.querySelectorAll('[data-lp]').forEach((b) => {
         b.onclick = () => {
-          const [num, unit] = b.dataset.lp.split(':');
-          body.querySelector('#limNum').value = num;
-          body.querySelector('#limUnit').value = unit;
+          const [sid, val] = b.dataset.lp.split('|');
+          const [num, unit] = val.split(':');
+          const ni = body.querySelector('[data-lim-num="' + sid + '"]');
+          const ui = body.querySelector('[data-lim-unit="' + sid + '"]');
+          if (ni) ni.value = num;
+          if (ui) ui.value = unit;
         };
       });
-      body.querySelector('#limStartBtn').onclick = async () => {
-        const num = Math.max(1, parseInt(body.querySelector('#limNum').value, 10) || 1);
-        const unit = body.querySelector('#limUnit').value;
-        const mult = unit === 'd' ? 86400000 : (unit === 'h' ? 3600000 : 60000);
-        const now = Date.now();
+      body.querySelectorAll('[data-lim-start]').forEach((b) => {
+        b.onclick = async () => {
+          const sid = b.dataset.limStart;
+          const item = LIM_CATALOG.find((x) => x.id === sid);
+          const num = Math.max(1, parseInt((body.querySelector('[data-lim-num="' + sid + '"]') || {}).value, 10) || 1);
+          const unit = (body.querySelector('[data-lim-unit="' + sid + '"]') || {}).value || 'h';
+          const mult = unit === 'd' ? 86400000 : (unit === 'h' ? 3600000 : 60000);
+          const now = Date.now();
+          try {
+            await saveLimitedSale(sid, now, now + num * mult);
+            toast('🏆 ' + (item ? item.title : sid) + ' 한정 판매 시작! (' + num + (unit === 'd' ? '일' : unit === 'h' ? '시간' : '분') + ')');
+            renderAdminLimited(body);
+          } catch (e) { toast('설정 실패: ' + (e.code || e.message)); }
+        };
+      });
+      body.querySelectorAll('[data-lim-stop]').forEach((b) => {
+        b.onclick = async () => {
+          const sid = b.dataset.limStop;
+          const item = LIM_CATALOG.find((x) => x.id === sid);
+          try {
+            await saveLimitedSale(sid, 0, 0);
+            toast('⛔ ' + (item ? item.title : sid) + ' 한정 판매를 종료했습니다');
+            renderAdminLimited(body);
+          } catch (e) { toast('종료 실패: ' + (e.code || e.message)); }
+        };
+      });
+      body.querySelector('#limAllStart24').onclick = async () => {
+        const now = Date.now(), end = now + 24 * 3600000;
         try {
-          await saveLimitedSale('serveropen2026', now, now + num * mult);
-          toast('🏆 서버오픈 2026 한정 판매를 시작했습니다! (' + num + (unit === 'd' ? '일' : unit === 'h' ? '시간' : '분') + ')');
+          await saveLimitedSale('serveropen2026', now, end);
+          await saveLimitedSale('champions_balisong', now, end);
+          toast('🏆 서버오픈 2026 총기 + 발리송 24시간 동시 오픈 완료!');
           renderAdminLimited(body);
-        } catch (e) { toast('설정 실패: ' + (e.code || e.message)); }
+        } catch (e) { toast('오픈 실패: ' + (e.code || e.message)); }
       };
-      body.querySelector('#limStopBtn').onclick = async () => {
+      body.querySelector('#limAllStop').onclick = async () => {
         try {
           await saveLimitedSale('serveropen2026', 0, 0);
-          toast('🏆 서버오픈 2026 한정 판매를 즉시 종료했습니다');
+          await saveLimitedSale('champions_balisong', 0, 0);
+          toast('⛔ 모든 한정 판매를 즉시 종료했습니다');
           renderAdminLimited(body);
         } catch (e) { toast('종료 실패: ' + (e.code || e.message)); }
       };
@@ -18558,10 +18654,13 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         return;
       }
       const adm = isAdminNow();
-      const coinsNow = +(d.coins || 0), rpNow = +(d.rp || 0), bpNow = +(d.bpXp || 0);
+      const coinsNow = +(d.coins || 0), rpNow = +(d.rp || 0), fpsRpNow = +(d.fpsRp || 0), bpNow = +(d.bpXp || 0);
       const isCh = !!(TPFX && TPFX.rank.isChamp(uid));
       const curTierIdx = isCh ? 7 : Math.min(6, Math.floor(rpNow / 100));
       const tierName = M.TIERS[curTierIdx];
+      const isFpsCh = !!(__TP.FPS_LB && Array.isArray(__TP.FPS_LB.champs) && __TP.FPS_LB.champs.includes(uid) && fpsRpNow >= 600);
+      const curFpsTierIdx = isFpsCh ? 7 : Math.min(6, Math.floor(fpsRpNow / 100));
+      const fpsTierName = M.TIERS[curFpsTierIdx];
       const hasBeta = isBetaUser(d, d.name);
       const hasBetaChamp = isBetaChampUser(d);
       const isTargetGM = d.isGM === true;
@@ -18683,12 +18782,20 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         : '';
 
       const ownerControlsHtml = adm
-        ? '<div class="box"><div class="font-black text-white mb-1">① 스킨 지급/회수</div><select id="mSk" class="inp">' + M.SKINS.filter((k) => k.id !== 'default').map((k) => '<option value="' + k.id + '">' + k.name + (k.devGiftOnly ? ' [👊운영자 선물]' : k.limitedOnly ? ' [한정]' : k.bpOnly ? ' [BP]' : k.betaOnly ? ' [BETA]' : '') + '</option>').join('') + '</select><div class="flex flex-wrap gap-1"><button data-a="give" type="button" class="abtn bg-emerald-600">지급</button><button data-a="take" type="button" class="abtn bg-rose-600">회수</button><button data-a="fistGift" type="button" class="abtn" style="background:linear-gradient(90deg,#be123c,#d97706)">👊 주먹인사 선물</button></div></div>' +
+        ? '<div class="box"><div class="font-black text-white mb-1">① 스킨 지급/회수</div><select id="mSk" class="inp">' + M.SKINS.filter((k) => k.id !== 'default').map((k) => '<option value="' + k.id + '">' + k.name + (k.devGiftOnly ? ' [👊운영자 선물]' : k.limitedOnly ? ' [한정]' : k.bpOnly ? ' [BP]' : k.betaOnly ? ' [BETA]' : '') + '</option>').join('') + '</select><div class="flex flex-wrap gap-1"><button data-a="give" type="button" class="abtn bg-emerald-600">지급</button><button data-a="take" type="button" class="abtn bg-rose-600">회수</button><button data-a="fistGift" type="button" class="abtn" style="background:linear-gradient(90deg,#be123c,#d97706)">👊 주먹인사 선물</button><button data-a="baliGive" type="button" class="abtn bg-amber-600">🔪 2026 발리송 지급</button><button data-a="baliTake" type="button" class="abtn bg-slate-700">회수</button></div></div>' +
           '<div class="box"><div class="font-black text-white mb-1">② 재화 (음수=차감)</div><input id="mCoin" class="inp" type="number" value="500"><button data-a="coin" type="button" class="abtn bg-amber-600">적용</button></div>' +
           banBoxHtml +
           softBanBoxHtml +
           warnBoxHtml +
-          '<div class="box"><div class="font-black text-white mb-1">④ 티어 조정</div><select id="mTier" class="inp">' + M.TIERS.map((t, i) => '<option value="' + i + '"' + (i === curTierIdx ? ' selected' : '') + '>' + t + '</option>').join('') + '</select><button data-a="tier" type="button" class="abtn bg-cyan-600">적용</button></div>' +
+          '<div class="box"><div class="font-black text-white mb-1.5">④ 티어 조정 (2D / 1인칭 분리)</div>' +
+            '<div class="space-y-1.5">' +
+              '<div><div class="text-[10px] font-bold text-cyan-300 mb-0.5">🕹 2D 경쟁전 (현재: ' + esc(tierName) + ' · ' + rpNow + 'RP)</div>' +
+                '<div class="flex gap-1"><select id="mTier" class="inp" style="margin:0">' + M.TIERS.map((t, i) => '<option value="' + i + '"' + (i === curTierIdx ? ' selected' : '') + '>' + t + ' (' + (i * 100) + 'RP)</option>').join('') + '</select>' +
+                '<button data-a="tier" type="button" class="abtn bg-cyan-600 shrink-0">2D 적용</button></div></div>' +
+              '<div><div class="text-[10px] font-bold text-fuchsia-300 mb-0.5">🎯 1인칭 경쟁전 (현재: ' + esc(fpsTierName) + ' · ' + fpsRpNow + 'RP)</div>' +
+                '<div class="flex gap-1"><select id="mFpsTier" class="inp" style="margin:0">' + M.TIERS.map((t, i) => '<option value="' + i + '"' + (i === curFpsTierIdx ? ' selected' : '') + '>' + t + ' (' + (i * 100) + 'RP)</option>').join('') + '</select>' +
+                '<button data-a="fpsTier" type="button" class="abtn bg-fuchsia-600 shrink-0">1인칭 적용</button></div></div>' +
+            '</div></div>' +
           '<div class="box" style="border-color:rgba(0,255,184,.45)"><div class="font-black mb-1" style="color:#00ffb8">⑤ 🧪 베타 세트 (' + (hasBeta ? '지급됨' : '미지급') + ') · 👑 베타챔피언 (' + (hasBetaChamp ? '보유' : '미보유') + ')</div><div class="text-[11px] text-slate-300 mb-2">베타 전용 세트 및 <b>👑 BETA 챔피언</b> 칭호 지급/회수</div><div class="flex flex-wrap gap-1"><button data-a="betaGive" type="button" class="abtn" style="background:#059669">🧪 베타세트</button> <button data-a="betaTake" type="button" class="abtn bg-rose-600">세트회수</button> <button data-a="betaChampGive" type="button" class="abtn" style="background:linear-gradient(90deg,#059669,#d97706)">👑 베타챔피언 지급</button> <button data-a="betaChampTake" type="button" class="abtn bg-slate-700">회수</button></div></div>' +
           '<div class="box sm:col-span-2" style="border-color:rgba(232,121,249,.55);background:rgba(46,16,66,.45)">' +
             '<div class="font-black mb-1" style="color:#f0abfc">⑥ 🤝 공식 파트너 (PARTNER) 칭호 (' + (isTargetPartner ? '지급됨' : '미지급') + ')</div>' +
@@ -18706,7 +18813,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           pwResetBoxHtml
         : banBoxHtml + softBanBoxHtml + warnBoxHtml + nickBoxHtml;
 
-      box.innerHTML = '<div class="box text-xs text-slate-200 mb-2"><b class="text-white">' + esc(d.name || uid) + (isTargetOwner ? ' 👑 OWNER' : isTargetGM ? ' 🛡 GM' : '') + '</b> · ¤' + coinsNow + ' · ' + tierName + ' (' + rpNow + 'RP · ' + bpNow + 'BP) · ' + banBadge + (warnCnt > 0 ? ' · <b class="text-amber-300">⚠️ 경고 ' + warnCnt + '/3</b>' : '') + (hasBeta ? ' · <b style="color:#00ffb8">🧪 베타 테스터</b>' : '') + (hasBetaChamp ? ' · <b style="color:#ffd84d">👑 BETA 챔피언</b>' : '') + (isTargetPartner ? ' · <b style="color:#f0abfc">🤝 PARTNER</b>' : '') +
+      box.innerHTML = '<div class="box text-xs text-slate-200 mb-2"><b class="text-white">' + esc(d.name || uid) + (isTargetOwner ? ' 👑 OWNER' : isTargetGM ? ' 🛡 GM' : '') + '</b> · ¤' + coinsNow + ' · 🕹2D ' + tierName + '(' + rpNow + 'RP) · 🎯1인칭 ' + fpsTierName + '(' + fpsRpNow + 'RP) · ' + bpNow + 'BP · ' + banBadge + (warnCnt > 0 ? ' · <b class="text-amber-300">⚠️ 경고 ' + warnCnt + '/3</b>' : '') + (hasBeta ? ' · <b style="color:#00ffb8">🧪 베타 테스터</b>' : '') + (hasBetaChamp ? ' · <b style="color:#ffd84d">👑 BETA 챔피언</b>' : '') + (isTargetPartner ? ' · <b style="color:#f0abfc">🤝 PARTNER</b>' : '') +
         (bs.active && bs.reason ? '<div class="text-[11px] text-rose-300 mt-0.5">제재 사유: ' + esc(bs.reason) + '</div>' : '') +
         (adm ? '<div class="text-[11px] text-slate-400 mt-0.5">보유 스킨: ' + esc((d.owned || []).join(', ')) + '</div>' : '') + '</div>' +
         '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">' + ownerControlsHtml + '</div>';
@@ -18743,6 +18850,16 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         let customMsg = '';
         if (adm && a === 'give') p = { owned: own.includes(sk) ? own : own.concat(sk) };
         if (adm && a === 'fistGift') p = { owned: own.includes('dev_fist') ? own : own.concat('dev_fist') };
+        if (adm && a === 'baliGive') {
+          const ownKn = Array.isArray(d.ownedKnives) ? d.ownedKnives : ['default_knife'];
+          p = { ownedKnives: ownKn.includes('champions_balisong') ? ownKn : ownKn.concat('champions_balisong') };
+          customMsg = '🔪 서버오픈 2026 발리송 지급 완료!';
+        }
+        if (adm && a === 'baliTake') {
+          const ownKn = Array.isArray(d.ownedKnives) ? d.ownedKnives : ['default_knife'];
+          p = { ownedKnives: ownKn.filter((x) => x !== 'champions_balisong'), knifeSkin: d.knifeSkin === 'champions_balisong' ? 'default_knife' : (d.knifeSkin || 'default_knife') };
+          customMsg = '🔪 서버오픈 2026 발리송 회수 완료';
+        }
         if (adm && a === 'take') p = { owned: own.filter((x) => x !== sk), skin: d.skin === sk ? 'default' : d.skin };
         if (adm && a === 'coin') p = { coins: Math.max(0, coinsNow + (parseInt(box.querySelector('#mCoin').value, 10) || 0)) };
         if (a === 'banApply') {
@@ -18846,6 +18963,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         if (adm && a === 'tier') {
           const tv = parseInt(box.querySelector('#mTier').value, 10);
           p = tv >= 7 ? { rp: tv * 100, everChampion: true, betaChampion: true } : { rp: tv * 100 };
+          customMsg = '🕹 2D 경쟁전 티어를 [' + (M.TIERS[tv] || '') + ' (' + (tv * 100) + 'RP)]로 조정했습니다!';
+        }
+        if (adm && a === 'fpsTier') {
+          const ftv = parseInt(box.querySelector('#mFpsTier').value, 10);
+          p = { fpsRp: ftv * 100 };
+          customMsg = '🎯 1인칭 경쟁전 티어를 [' + (M.TIERS[ftv] || '') + ' (' + (ftv * 100) + 'RP)]로 조정했습니다!';
         }
         if (adm && a === 'betaGive') {
           const nextOwned = own.includes('beta_pulse') ? own : own.concat('beta_pulse');
@@ -18895,7 +19018,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         selBusy = true;
         try {
           await updU(uid, p, fbP);
-          if ((a === 'tier' || a === 'forceNick') && __TP.refreshLeaderboard) await __TP.refreshLeaderboard();
+          if ((a === 'tier' || a === 'fpsTier' || a === 'forceNick') && __TP.refreshLeaderboard) await __TP.refreshLeaderboard();
           if (['forceNick', 'banApply', 'unban', 'sbApply', 'sbLift', 'warnAdd', 'warnSub', 'warnClear', 'gmGrant', 'gmRevoke', 'partnerGive', 'partnerTake'].includes(a) && typeof refreshAdminUserList === 'function') {
             refreshAdminUserList();
           }
@@ -20917,7 +21040,15 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     function patchNotesModal() {
       const notes = [
         {
-          ver: 'BETA v0.9.51 · 🏆 에이스 / 클러치 / 무결점 라운드 배너 전원 동기화 버그 픽스', date: '2026.12', tag: 'LATEST', col: '#34d399',
+          ver: 'BETA v0.9.52 · 👑 관리자 2D/1인칭 티어 분리 · 2026 발리송 한정판매 · 1인칭 튜토리얼', date: '2026.12', tag: 'LATEST', col: '#38bdf8',
+          items: [
+            '<b>👑 관리자 패널 2D / 1인칭 티어 조정 분리:</b> 유저 관리 패널에서 <b>🕹 2D 경쟁전 티어(RP)</b>와 <b>🎯 1인칭 경쟁전 티어(fpsRP)</b>를 각각 확인하고 독립적으로 조정할 수 있으며, 적용 즉시 2D·1인칭 순위표가 동기화됩니다',
+            '<b>🏆 한정 판매에 [서버오픈 2026 발리송] 추가:</b> 24K 골드·블랙 한정 칼 스킨 <b>서버오픈 2026 발리송(¤3,000)</b>이 한정 판매 전용으로 편입되었습니다. 관리자 <b>[🏆 한정 판매]</b> 탭에서 총기 스킨과 발리송을 개별 또는 동시 오픈/종료할 수 있으며, 무기고 칼 탭과 로비에 실시간 카운트다운이 표시됩니다',
+            '<b>🎯 튜토리얼 1인칭(FPS) 모드 추가:</b> 플레이 허브·튜토리얼 센터에서 <b>2D / 1인칭 시점</b>을 골라 6단계 기본 훈련과 13명 요원 스킬 체험을 바로 시작할 수 있으며, 훈련 중에도 상단 <b>[🎯 1인칭 / 🕹 2D전환]</b> 버튼으로 실시간 시점 전환 및 3D 목표 마커 안내를 지원합니다'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.51 · 🏆 에이스 / 클러치 / 무결점 라운드 배너 전원 동기화 버그 픽스', date: '2026.12', tag: 'UPDATE', col: '#34d399',
           items: [
             '<b>🔥 에이스(ACE) → 무결점(FLAWLESS) 오표시 완벽 수정:</b> 한 플레이어가 에이스를 달성했을 때 다른 팀원이나 관전자에게 본인 킬 수 기준으로 <b>무결점(FLAWLESS)</b>이 뜨던 버그를 수정했습니다. 이제 라운드 종료 시 호스트가 공식 결과(<code>ACE &gt; CLUTCH &gt; FLAWLESS &gt; WIN</code>)를 판정해 아군·관전자·상대팀 전원에게 동일하게 <b>ACE ([달성자 이름] 에이스!)</b> 배너를 동기화합니다',
             '<b>⚡ 클러치(CLUTCH) &amp; 팀 인원수 판정 정확화:</b> 사망 후 관전 중인 팀원에게도 마지막 생존자의 <b>CLUTCH</b> 배너가 정상 표시되며, 1v1·2v2·3v3·5v5 사설 방 인원수에 맞춰 에이스·클러치·무결점 기준이 동적으로 적용됩니다 (1v1 허위 에이스/클러치 차단 · 개인 업적/칭호 통계는 실제 달성 본인에게만 적립)'
@@ -23620,10 +23751,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       rules: ['👥 1v1 ~ 최대 5v5 팀 인원 & A/B팀 자유 이동', '🕹 2D / 🎯 1인칭 모드 · 원하는 맵 · 승수 자유 설정', '🛠 사설 전용 치트 (무적/유령/스킬차단/무한탄약/타이머정지)', '🚪 사설 방은 탈주 페널티 및 랭크 변동 완전 면제']
     },
     {
-      id: 'tutorial', tab: '튜토리얼', tag: '연습장', accent: '#6ee7b7', btnCls: 'em', startTxt: '🎓 튜토리얼 · 연습장 시작',
-      title: '전술 튜토리얼 & 요원 연습장',
-      desc: '이동·사격·상점·스파이크 설치/해체 기초부터 13명 모든 요원의 스킬 체험, 14종 총기 성능 도감까지 한눈에 익혀보세요.',
-      rules: ['🎯 6단계 기초 전술 훈련 + 표적 사격 연습', '🧬 13명 전 요원 Q/X 스킬 무한 충전 체험 가능', '📖 14종 총기 화력·탄퍼짐·헤드샷 데미지 도감', '🎁 첫 완료 시 환영 코인 보상 지급']
+      id: 'tutorial', tab: '튜토리얼', tag: '2D · 1인칭 연습장', accent: '#6ee7b7', btnCls: 'em', startTxt: '🎓 튜토리얼 · 연습장 열기',
+      title: '전술 튜토리얼 & 요원 연습장 (2D · 1인칭)',
+      desc: '2D 탑뷰와 1인칭(FPS) 시점을 자유롭게 오가며 이동·점프·앉기·스코프·칼·사격·스파이크 설치/해체 및 13명 요원 스킬을 무제한 연습해 보세요.',
+      rules: ['🕹🎯 2D · 1인칭(FPS) 튜토리얼 & 연습장 실시간 전환 지원', '🎯 6단계 기초 전술 훈련 + 1인칭 3D 표적·오퍼레이터/칼 연습', '🧬 13명 전 요원 Q/X 스킬 무한 충전 체험 가능', '🎁 첫 완료 시 환영 코인 보상 지급']
     }
   ];
 
@@ -23719,6 +23850,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           '<button id="phStartBtn" type="button" class="ph-start-btn ' + (cur.btnCls || '') + '">' + cur.startTxt + '</button>' +
           (cur.id === 'normal'
             ? '<button id="phQuickAiBtn" type="button" class="tac-btn px-4 py-3 rounded bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-300/70 text-xs sm:text-sm font-black text-white cursor-pointer">🤖 30초 스킵 · AI 즉시 시작</button>'
+            : cur.id === 'tutorial'
+            ? '<button id="phQuickFpsTutBtn" type="button" class="tac-btn px-4 py-3 rounded bg-cyan-600/90 hover:bg-cyan-500 border border-cyan-300/70 text-xs sm:text-sm font-black text-white cursor-pointer">🎯 1인칭 튜토리얼 바로 시작</button>'
             : '') +
         '</div>';
 
@@ -23766,6 +23899,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         closePlayHub();
         const b = $('modeNormalBtn'); if (b) b.click();
         const q = $('quickAiNormalBtn'); if (q) q.click();
+      };
+      const qFpsTut = ov.querySelector('#phQuickFpsTutBtn');
+      if (qFpsTut) qFpsTut.onclick = () => {
+        closePlayHub();
+        if (T.startTutorial) T.startTutorial('basic', null, true);
       };
     };
     renderHub();
@@ -23871,6 +24009,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
   ];
 
   let tutMode = 'basic'; // 'basic' | 'agent'
+  let tutFpsMode = false;
   let tutStep = 0, lastHudKey = '', usedQ = false, usedX = false, lastMoveWarnTs = 0;
   let tutCenterEl = null, tutWepEl = null, tutCenterTab = 'basic';
 
@@ -23881,9 +24020,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
   function openWeaponGuideModal() {
     if (tutWepEl) { tutWepEl.remove(); tutWepEl = null; return; }
+    if (G.fpsMode) INPUT.exitPointerLock();
     AUDIO.init(); AUDIO.playUiClick(660);
     const ov = document.createElement('div');
-    ov.className = 'modal-scroll fixed inset-0 z-[88] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto';
+    ov.className = 'tut-ov modal-scroll fixed inset-0 z-[88] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto';
     ov.innerHTML =
       '<div class="tac-panel rounded-2xl w-full max-w-3xl p-3 sm:p-5 border-indigo-400/60 max-h-[90dvh] overflow-y-auto my-auto">' +
         '<div class="flex items-center justify-between gap-2 pb-2 mb-3 border-b border-slate-700/80">' +
@@ -23926,10 +24066,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
   function openTutorialCenterModal(initialTab) {
     closeTutorialPopups();
+    if (G.fpsMode) INPUT.exitPointerLock();
     if (initialTab) tutCenterTab = initialTab;
     AUDIO.init(); AUDIO.playUiClick(640);
     const ov = document.createElement('div');
-    ov.className = 'modal-scroll fixed inset-0 z-[86] bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto';
+    ov.className = 'tut-ov modal-scroll fixed inset-0 z-[86] bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto';
 
     const drawCenter = () => {
       const doneReward = __TP.META && __TP.META.get && __TP.META.get().tutDone;
@@ -23947,8 +24088,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
                 '</div>' +
                 '<div class="text-xs text-slate-200 leading-relaxed mb-2.5">이동·은신 걷기 → 총기 특성 & 상점 구매 → <b>이동 중 탄퍼짐 주의 & 정지 헤드샷</b> → Q/X 스킬 → 스파이크 설치 → 수비 해체까지 직접 플레이하며 배웁니다.</div>' +
                 '<div class="flex flex-wrap gap-2">' +
-                  '<button id="tcStartBasic" type="button" class="tac-btn flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-black text-xs sm:text-sm cursor-pointer">▶ 기본 전술 튜토리얼 시작</button>' +
-                  '<button id="tcOpenWepGuide" type="button" class="tac-btn py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs cursor-pointer">📖 총기별 설명 보기</button>' +
+                  '<button id="tcStartBasic2D" type="button" class="tac-btn flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-xs sm:text-sm cursor-pointer">🕹 2D 튜토리얼 시작</button>' +
+                  '<button id="tcStartBasicFPS" type="button" class="tac-btn flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 font-black text-xs sm:text-sm cursor-pointer">🎯 1인칭 튜토리얼 시작</button>' +
+                  '<button id="tcOpenWepGuide" type="button" class="tac-btn py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs cursor-pointer">📖 총기 도감</button>' +
                 '</div>' +
               '</div>' +
               '<div class="p-3 rounded-2xl bg-slate-900/85 border border-slate-700/70 text-xs space-y-1.5">' +
@@ -24008,20 +24150,31 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             '<div><h2 class="text-base sm:text-xl font-black text-white">🎓 튜토리얼 & 가이드 센터</h2><div class="text-[11px] text-slate-400">기본 사격·탄퍼짐 훈련, 요원 ' + Object.keys(DATA_AGENTS).length + '명 개별 스킬 체험, 로비 메뉴 안내</div></div>' +
             '<button id="tcClose" type="button" class="tac-btn px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-black cursor-pointer">닫기 ✕</button>' +
           '</div>' +
-          '<div class="flex flex-wrap gap-1.5 mb-3">' +
-            '<button type="button" data-tctab="basic" class="' + tabCls('basic', 'bg-emerald-600') + '">⚔ 기본 전술 튜토리얼</button>' +
-            '<button type="button" data-tctab="agents" class="' + tabCls('agents', 'bg-fuchsia-600') + '">🧬 요원별 스킬 튜토리얼 (' + Object.keys(DATA_AGENTS).length + '명)</button>' +
-            '<button type="button" data-tctab="menus" class="' + tabCls('menus', 'bg-cyan-600') + '">🧭 로비 메뉴 안내</button>' +
+          '<div class="flex flex-wrap items-center justify-between gap-2 mb-3">' +
+            '<div class="flex flex-wrap gap-1.5">' +
+              '<button type="button" data-tctab="basic" class="' + tabCls('basic', 'bg-emerald-600') + '">⚔ 기본 전술 튜토리얼</button>' +
+              '<button type="button" data-tctab="agents" class="' + tabCls('agents', 'bg-fuchsia-600') + '">🧬 요원별 스킬 튜토리얼 (' + Object.keys(DATA_AGENTS).length + '명)</button>' +
+              '<button type="button" data-tctab="menus" class="' + tabCls('menus', 'bg-cyan-600') + '">🧭 로비 메뉴 안내</button>' +
+            '</div>' +
+            '<div class="flex items-center gap-1 p-1 rounded-xl bg-slate-900/90 border border-slate-700">' +
+              '<span class="text-[10px] font-bold text-slate-400 px-1.5">시점:</span>' +
+              '<button type="button" data-tcfps="0" class="tac-btn px-2.5 py-1 rounded-lg text-[11px] font-black cursor-pointer ' + (!tutFpsMode ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:text-white') + '">🕹 2D</button>' +
+              '<button type="button" data-tcfps="1" class="tac-btn px-2.5 py-1 rounded-lg text-[11px] font-black cursor-pointer ' + (tutFpsMode ? 'bg-cyan-400 text-slate-950' : 'text-slate-300 hover:text-white') + '">🎯 1인칭</button>' +
+            '</div>' +
           '</div>' +
           content +
         '</div>';
 
       ov.querySelector('#tcClose').onclick = closeTutorialPopups;
       ov.querySelectorAll('[data-tctab]').forEach((b) => { b.onclick = () => { AUDIO.playUiClick(620); tutCenterTab = b.dataset.tctab; drawCenter(); }; });
-      const sb = ov.querySelector('#tcStartBasic'); if (sb) sb.onclick = () => { closeTutorialPopups(); startTutorial('basic'); };
+      ov.querySelectorAll('[data-tcfps]').forEach((b) => {
+        b.onclick = () => { AUDIO.playUiClick(680); tutFpsMode = b.dataset.tcfps === '1'; drawCenter(); };
+      });
+      const sb2d = ov.querySelector('#tcStartBasic2D'); if (sb2d) sb2d.onclick = () => { closeTutorialPopups(); startTutorial('basic', null, false); };
+      const sbFps = ov.querySelector('#tcStartBasicFPS'); if (sbFps) sbFps.onclick = () => { closeTutorialPopups(); startTutorial('basic', null, true); };
       const wg = ov.querySelector('#tcOpenWepGuide'); if (wg) wg.onclick = () => openWeaponGuideModal();
       ov.querySelectorAll('[data-try-ag]').forEach((b) => {
-        b.onclick = () => { closeTutorialPopups(); startTutorial('agent', b.dataset.tryAg); };
+        b.onclick = () => { closeTutorialPopups(); startTutorial('agent', b.dataset.tryAg, tutFpsMode); };
       });
       ov.querySelectorAll('[data-go-menu]').forEach((b) => {
         b.onclick = () => {
@@ -24096,11 +24249,16 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     const p = G.getPlayer();
     const agId = (p && p.agentId) || G.selectedAgentId || 'volt';
     const ag = DATA_AGENTS[agId] || DATA_AGENTS.volt;
-    const key = tutMode + '|' + agId + '|' + tutStep + '|' + (INPUT.isMobileUI ? 1 : 0) + '|' + (usedQ ? 1 : 0) + '|' + (usedX ? 1 : 0);
+    const key = tutMode + '|' + (G.fpsMode ? 1 : 0) + '|' + agId + '|' + tutStep + '|' + (INPUT.isMobileUI ? 1 : 0) + '|' + (usedQ ? 1 : 0) + '|' + (usedX ? 1 : 0);
     if (!force && lastHudKey === key) return;
     lastHudKey = key;
     box.classList.remove('hidden');
 
+    const viewBtn = $('tutViewBtn');
+    if (viewBtn) {
+      viewBtn.textContent = G.fpsMode ? '🕹 2D전환' : '🎯 1인칭';
+      viewBtn.className = 'tac-btn text-[9px] font-black px-1.5 py-0.5 rounded-md cursor-pointer ' + (G.fpsMode ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-sky-600 hover:bg-sky-500 text-white');
+    }
     const chargeBtn = $('tutChargeBtn'), agBtn = $('tutAgentBtn'), respBtn = $('tutRespawnBtn'), skipBtn = $('tutSkipStepBtn');
     if (tutMode === 'agent') {
       G.tutZone = null;
@@ -24130,9 +24288,15 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     const st = STEPS[Math.min(tutStep, STEPS.length - 1)];
     G.tutZone = st.zone || null;
     G._tutBuyPrompt = (tutStep === 1);
-    $('tutStepBadge').textContent = tutStep >= TOTAL_STEPS ? '🎓 튜토리얼 완료!' : `🎓 튜토리얼 ${tutStep + 1} / ${TOTAL_STEPS}`;
+    const vTag = G.fpsMode ? '🎯 1인칭' : '🎓';
+    $('tutStepBadge').textContent = tutStep >= TOTAL_STEPS ? `${vTag} 튜토리얼 완료!` : `${vTag} 튜토리얼 ${tutStep + 1} / ${TOTAL_STEPS}`;
     $('tutTitle').textContent = st.title;
     let desc = INPUT.isMobileUI ? st.mob : st.pc;
+    if (G.fpsMode) {
+      if (tutStep === 0) desc = INPUT.isMobileUI ? '왼쪽 스틱 이동 · 화면 드래그로 360° 시점 회전! [⬆️ 점프] · [⬇️ 앉기]를 써보며 정면 초록 별(★) 목표 지점으로 이동하세요!' : '화면을 클릭해 360° 시점을 잠그고 WASD 이동 · [Space] 점프 · [Ctrl/C] 앉기 · [3] 칼 · [Y] 스핀을 익히며 정면 ★ 목표 지점으로 이동하세요!';
+      else if (tutStep === 1) desc = '상점([B] 또는 🛒)을 열어 밴달-V · 오퍼레이터-X(1인칭 전용 저격총) 등 주무기나 방어구를 구매해 보세요! (상점 열면 마우스 잠금 자동 해제)';
+      else if (tutStep === 2) desc = INPUT.isMobileUI ? '표적을 바라보고 [🔭 줌] 또는 멈춰 선 채로 머리 높이를 조준해 표적 2기를 처치하세요! ([🔍 스핀]으로 스킨 자세히보기 가능)' : '멈춰 서거나 [Ctrl] 앉기 / [우클릭·V] 스코프 줌으로 표적 머리 높이를 정확히 조준해 2기를 처치하세요! ([3] 칼 · [Y] 자세히보기)';
+    }
     if (tutStep === 3) {
       desc = `[Q] ${ag.skillQ.name}: ${ag.skillQ.desc} / [X] ${ag.skillX.name}: ${ag.skillX.desc} (Q: ${usedQ ? '✅' : '대기'} · X궁: ${usedX ? '✅' : '대기'})`;
     }
@@ -24185,7 +24349,19 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     renderTutorialHud(true);
   }
 
-  function startTutorial(mode = 'basic', agentIdOverride = null) {
+  function resetTutFpsStates() {
+    G.fpsPitch = 0; G.fpsBobPhase = 0; G.fpsRecoilKick = 0; G.fpsSmoothKick = 0; G.fpsMuzzleTimer = 0;
+    G.fpsHitMarker = { timer: 0, crit: false }; G.fpsHurtFlash = 0; G.fpsEquipTimer = 0.34; G.fpsPumpTimer = 0;
+    G.fpsSwayX = 0; G.fpsSwayY = 0; G.fpsStrafeRoll = 0; G.fpsAds = 0; G.fpsAdsToggle = false; G.fpsAdsStage = 1;
+    G.fpsBoltTimer = 0; G.fpsKillBanner = null; G.fpsZ = 0; G.fpsVz = 0; G.fpsCrouch = 0; G.fpsLandDip = 0;
+    G.fpsShells = []; G.wallDecals = []; G.fpsDmgDirs = []; G.deathEffects = []; G.fpsSmokePuffs = [];
+    INPUT.mobileFpsCrouchToggle = false;
+    if (G.fpsInspect) G.fpsInspect.active = false;
+    if (G.fpsKnifeAnim) G.fpsKnifeAnim.active = false;
+    if (G.fpsSkillAnim) G.fpsSkillAnim.active = false;
+  }
+
+  function startTutorial(mode = 'basic', agentIdOverride = null, useFps = null) {
     AUDIO.init();
     AUDIO.stopSkinMusic();
     closeTutorialPopups();
@@ -24197,6 +24373,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     if (__TP.closeDrawers) __TP.closeDrawers();
     if (__TP.closeModals) __TP.closeModals(); else document.querySelectorAll('.mwrap').forEach((w) => w.remove());
     if (TPFX) TPFX.closeIntro();
+    if (useFps !== null) tutFpsMode = !!useFps;
+    G.fpsMode = !!tutFpsMode;
+    G.fpsRanked = false;
+    INPUT.exitPointerLock();
+    resetTutFpsStates();
     G.introActive = false;
     G.finisherCam = null;
     UI.setBuyMenuVisible(false);
@@ -24213,11 +24394,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
     G.map = MAPS.neoArc;
     G.map.walls = G.map.walls.filter((w) => !w.temp);
-    const hm = $('hudMapName'); if (hm) hm.textContent = tutMode === 'agent' ? ('요원 훈련장 · ' + ag.name) : '훈련장 (네오 아크)';
+    if (!G.map.waypoints && __TP.buildGridNav) G.map.waypoints = __TP.buildGridNav(G.map.walls, 100, G.map.width, G.map.height);
+    const hm = $('hudMapName'); if (hm) hm.textContent = (G.fpsMode ? '🎯 1인칭 ' : '') + (tutMode === 'agent' ? ('요원 훈련장 · ' + ag.name) : '훈련장 (네오 아크)');
     G.state = 'playing';
     G.roundNum = 1; G.allyScore = 0; G.enemyScore = 0; G.playerSide = 'attack'; G.isOvertime = false;
     G.phase = 'combat'; G.phaseTimer = 999;
-    G.tracers = []; G.particles = []; G.ripples = []; G.smokes = []; G.sonarWaves = []; G.floatingTexts = []; G.finisherWaves = []; G.traps = []; G.hazards = []; G.gravFields = [];
+    G.tracers = []; G.particles = []; G.ripples = []; G.smokes = []; G.sonarWaves = []; G.floatingTexts = []; G.finisherWaves = []; G.traps = []; G.hazards = []; G.gravFields = []; G.sovaBeams = []; G.pings = [];
     G.slowMoTimer = 0; G.timeScale = 1;
     G.camera.targetZoom = G.getBaseZoom(); G.camera.zoom = G.getBaseZoom();
 
@@ -24238,12 +24420,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     UI.hideMatchEnd();
     UI.clearChat();
     if (tutMode === 'agent') {
-      spawnTutorialDummies(ag.badge + ' ' + ag.name + ' (' + ag.role + ') 스킬 체험', useAgId);
+      spawnTutorialDummies((G.fpsMode ? '🎯 1인칭 ' : '') + ag.badge + ' ' + ag.name + ' (' + ag.role + ') 스킬 체험', useAgId);
       UI.addChatMessage('시스템', `🧬 [${ag.name}] [Q] ${ag.skillQ.name}: ${ag.skillQ.desc}`, 'system');
       UI.addChatMessage('시스템', `🧬 [${ag.name}] [X] ${ag.skillX.name}: ${ag.skillX.desc}`, 'system');
     } else {
-      UI.addChatMessage('시스템', '🎓 6단계 기본 전술 튜토리얼 입장! (이동 · 총기특성 · 이동탄퍼짐/헤드샷 · Q/X스킬 · 설치 · 해체)', 'system');
-      UI.showRoundBanner('이동 · 총기특성 · 탄퍼짐 · 스킬 · 설치 · 해체', '🎓 튜토리얼 시작!', 2.0);
+      UI.addChatMessage('시스템', (G.fpsMode ? '🎯 1인칭(FPS) ' : '🕹 2D ') + '6단계 기본 전술 튜토리얼 입장! (상단 [1인칭/2D전환] 버튼으로 언제든 시점 변경 가능)', 'system');
+      UI.showRoundBanner(G.fpsMode ? 'WASD · Space 점프 · Ctrl 앉기 · 우클릭/V 스코프 · 3 칼 · Y 스핀' : '이동 · 총기특성 · 탄퍼짐 · 스킬 · 설치 · 해체', G.fpsMode ? '🎯 1인칭 튜토리얼 시작!' : '🎓 튜토리얼 시작!', 2.2);
     }
     renderTutorialHud(true);
     UI.updateHUD();
@@ -24253,6 +24435,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     AUDIO.stopSkinMusic();
     closeTutorialPopups();
     G.isTutorial = false;
+    G.fpsMode = false;
+    G.fpsRanked = false;
+    INPUT.exitPointerLock();
     G.tutZone = null;
     G._tutBuyPrompt = false;
     G.tracers = []; G.particles = []; G.ripples = []; G.smokes = []; G.sonarWaves = []; G.traps = []; G.hazards = []; G.gravFields = [];
@@ -24269,8 +24454,25 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     AUDIO.playUiClick(520);
   }
 
+  __TP.startTutorial = startTutorial;
   const navTut = $('navTutorialBtn');
   if (navTut) navTut.addEventListener('click', () => { G.fpsMode = false; G.fpsRanked = false; INPUT.exitPointerLock(); openTutorialCenterModal('basic'); });
+  const tutViewBtn = $('tutViewBtn');
+  if (tutViewBtn) tutViewBtn.addEventListener('click', () => {
+    if (!G.isTutorial || G.state !== 'playing') return;
+    tutFpsMode = !G.fpsMode;
+    G.fpsMode = tutFpsMode;
+    INPUT.exitPointerLock();
+    resetTutFpsStates();
+    const hm = $('hudMapName');
+    const pNow = G.getPlayer();
+    const agNow = (pNow && pNow.agentDef) || DATA_AGENTS.volt;
+    if (hm) hm.textContent = (G.fpsMode ? '🎯 1인칭 ' : '') + (tutMode === 'agent' ? ('요원 훈련장 · ' + agNow.name) : '훈련장 (네오 아크)');
+    AUDIO.playUiClick(G.fpsMode ? 820 : 620);
+    if (__TP.toast) __TP.toast(G.fpsMode ? '🎯 1인칭(FPS) 시점으로 전환했습니다! (화면 클릭으로 시점 잠금)' : '🕹 2D 탑뷰 시점으로 전환했습니다!');
+    renderTutorialHud(true);
+    UI.updateHUD();
+  });
   const tutMinBtn = $('tutMinBtn');
   if (tutMinBtn) tutMinBtn.addEventListener('click', () => {
     const box = $('tutorialHud'); if (!box) return;
@@ -24359,6 +24561,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     const modal = $('buyMenuModal');
     if (modal.classList.contains('hidden')) {
       INPUT.mouseDown = false; INPUT.aimStick.firing = false;
+      if (G.fpsMode) INPUT.exitPointerLock();
       UI.renderBuyMenu(); modal.classList.remove('hidden');
     } else modal.classList.add('hidden');
   };
