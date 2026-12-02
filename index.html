@@ -1191,7 +1191,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         <div class="w-5 h-5 sm:w-6 sm:h-6 rotate-45 rounded-[4px] bg-gradient-to-br from-cyan-400 via-sky-400 to-rose-500 shrink-0"></div>
         <div class="text-[11px] sm:text-sm font-black tracking-[0.28em] uppercase truncate">Tactical <span class="text-rose-400">Pulse</span></div>
         <span class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-black tracking-wider px-1.5 py-0.5 rounded border border-emerald-400/60 bg-emerald-500/15 text-emerald-300 shrink-0">🧪 OPEN BETA</span>
-        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.52 · 3v3~5v5</span>
+        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.53 · 3v3~5v5</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button id="tierBadge" type="button" title="경쟁 티어 & 보상 보기" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 hover:border-cyan-400/60 text-[11px] font-bold text-cyan-300 cursor-pointer transition"></button>
@@ -1232,8 +1232,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           <button id="navAchieveBtn" type="button" class="dock-pill" title="업적 & 도전과제">
             <span class="text-sm leading-none">🏅</span><span class="nav-title text-yellow-300">업적</span><span class="nav-sub" id="navAchSub"></span>
           </button>
-          <button id="navPatchNotesBtn" type="button" class="dock-pill" title="BETA v0.9.52 패치노트">
-            <span class="text-sm leading-none">📋</span><span class="nav-title text-cyan-300">패치</span><span class="nav-sub">v0.9.52</span>
+          <button id="navPatchNotesBtn" type="button" class="dock-pill" title="BETA v0.9.53 패치노트">
+            <span class="text-sm leading-none">📋</span><span class="nav-title text-cyan-300">패치</span><span class="nav-sub">v0.9.53</span>
           </button>
           <button id="navInquiryBtn" type="button" class="dock-pill" title="AI 1차 문의 · 운영자 이관">
             <span class="text-sm leading-none">💬</span><span class="nav-title text-slate-200">문의</span><span class="nav-sub" id="navInquirySub"></span>
@@ -1931,6 +1931,71 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       } catch (e) {}
     },
 
+    playPremierGunshot(weaponId, volume = 0.88, pan = 0) {
+      if (!this.enabled || !this.ctx || volume <= 0.02) return;
+      try {
+        const now = this.ctx.currentTime;
+        const out = this.dest(pan);
+        const master = this.ctx.createGain();
+        master.gain.setValueAtTime(Math.min(0.95, volume * 0.78), now);
+        master.connect(out);
+
+        const isOp = weaponId === 'operatorx';
+        const isHeavy = isOp || weaponId === 'eagle50' || weaponId === 'guardian' || weaponId === 'pump';
+        const isSil = weaponId === 'ghostm4' || weaponId === 'hush';
+        const durMult = isOp ? 1.55 : isHeavy ? 1.25 : isSil ? 0.74 : 1.0;
+        const pitchMult = isOp ? 0.76 : isHeavy ? 0.88 : isSil ? 1.18 : 1.0;
+
+        // 1) Crisp high-emphasis mechanical transient snap
+        const snap = this.ctx.createBufferSource();
+        snap.buffer = this.crispNoiseBuffer || this.noiseBuffer;
+        const snapF = this.ctx.createBiquadFilter();
+        snapF.type = 'highpass'; snapF.frequency.setValueAtTime(isSil ? 3100 : 2400, now);
+        const snapG = this.ctx.createGain();
+        snapG.gain.setValueAtTime(isSil ? 0.42 : 0.68, now);
+        snapG.gain.exponentialRampToValueAtTime(0.001, now + 0.026 * durMult);
+        snap.connect(snapF); snapF.connect(snapG); snapG.connect(master);
+        snap.start(now); snap.stop(now + 0.035 * durMult);
+
+        // 2) Shaped gunpowder crack & golden arena hall body
+        const crack = this.ctx.createBufferSource();
+        crack.buffer = this.noiseBuffer;
+        const cf = this.ctx.createBiquadFilter();
+        cf.type = isSil ? 'bandpass' : 'lowpass';
+        cf.frequency.setValueAtTime((isSil ? 2500 : 4400) * pitchMult, now);
+        cf.frequency.exponentialRampToValueAtTime(isSil ? 880 : 320, now + 0.16 * durMult);
+        cf.Q.setValueAtTime(isSil ? 1.7 : 0.9, now);
+        const cg = this.ctx.createGain();
+        cg.gain.setValueAtTime(isSil ? 0.44 : 0.90, now);
+        cg.gain.exponentialRampToValueAtTime(0.001, now + 0.17 * durMult);
+        crack.connect(cf); cf.connect(cg); cg.connect(master);
+        crack.start(now); crack.stop(now + 0.19 * durMult);
+
+        // 3) Deep sub-punch chest thump
+        const sub = this.ctx.createOscillator(), sg = this.ctx.createGain();
+        sub.type = 'triangle';
+        sub.frequency.setValueAtTime(215 * pitchMult, now);
+        sub.frequency.exponentialRampToValueAtTime(42 * pitchMult, now + 0.125 * durMult);
+        sg.gain.setValueAtTime(isSil ? 0.42 : 0.78, now);
+        sg.gain.exponentialRampToValueAtTime(0.001, now + 0.135 * durMult);
+        sub.connect(sg); sg.connect(master);
+        sub.start(now); sub.stop(now + 0.145 * durMult);
+
+        // 4) Signature 24K Golden Arena metallic harmonic shimmer (Option A!)
+        const chimes = isOp ? [987.77, 1479.98, 2217.46] : [1479.98, 2217.46];
+        chimes.forEach((f, idx) => {
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = idx === 0 ? 'triangle' : 'sine';
+          o.frequency.setValueAtTime(f * pitchMult, now + 0.005);
+          o.frequency.exponentialRampToValueAtTime(f * pitchMult * 0.92, now + 0.14 * durMult);
+          g.gain.setValueAtTime((idx === 0 ? 0.14 : 0.085) * (isSil ? 0.72 : 1.0), now + 0.005);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.15 * durMult);
+          o.connect(g); g.connect(master);
+          o.start(now + 0.005); o.stop(now + 0.165 * durMult);
+        });
+      } catch (e) {}
+    },
+
     playHit(isCrit) {
       if (!this.enabled || !this.ctx) return;
       try {
@@ -1983,6 +2048,39 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           g.gain.exponentialRampToValueAtTime(0.001, now + del + dur);
           o.connect(g); g.connect(out); o.start(now + del); o.stop(now + del + dur + 0.02);
         };
+        if (style === 'premier') {
+          // PREMIER 2026 Option A (Golden Arena) — Escalating 1~5 Kill (ACE) Chords & Arena Sub-Punch!
+          const seqs = {
+            1: { notes: [293.66, 440.00, 587.33],                  sub: [135, 52, 0.24], dur: 0.44, brass: false },
+            2: { notes: [349.23, 440.00, 523.25, 698.46],          sub: [145, 50, 0.26], dur: 0.50, brass: false },
+            3: { notes: [392.00, 466.16, 587.33, 783.99, 932.33],  sub: [152, 46, 0.30], dur: 0.64, brass: true  },
+            4: { notes: [440.00, 554.37, 659.25, 783.99, 880.00],  sub: [160, 42, 0.34], dur: 0.72, brass: true  },
+            5: { notes: [293.66, 369.99, 440.00, 587.33, 739.99, 880.00, 1174.66], sub: [168, 34, 0.44], dur: 1.05, brass: true }
+          };
+          const cf = seqs[st] || seqs[5];
+          tone('sine', cf.sub[0], cf.sub[1], cf.dur * 0.62, cf.sub[2], 0);
+          tone('triangle', 1760 * (1 + (st - 1) * 0.06), 1320, 0.14, 0.13, 0);
+          cf.notes.forEach((f, i) => {
+            const del = i * (st === 5 ? 0.038 : 0.032);
+            tone('triangle', f, f * 1.006, cf.dur, i < 2 ? 0.16 : 0.115, del);
+            tone('sine', f * 2, f * 2.004, cf.dur * 0.72, 0.048, del + 0.015);
+          });
+          if (cf.brass) {
+            const bf = st === 5 ? [146.83, 220.00, 293.66] : (st === 4 ? [220.00, 329.63] : [196.00, 293.66]);
+            bf.forEach((f) => {
+              const o = this.ctx.createOscillator(), fl = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+              o.type = 'sawtooth'; o.frequency.setValueAtTime(f, now + 0.03);
+              fl.type = 'lowpass'; fl.frequency.setValueAtTime(680, now + 0.03); fl.frequency.exponentialRampToValueAtTime(st === 5 ? 2400 : 1500, now + 0.28);
+              g.gain.setValueAtTime(0.001, now + 0.03);
+              g.gain.linearRampToValueAtTime(st === 5 ? 0.12 : 0.085, now + 0.12);
+              g.gain.exponentialRampToValueAtTime(0.001, now + cf.dur);
+              o.connect(fl); fl.connect(g); g.connect(out);
+              o.start(now + 0.03); o.stop(now + cf.dur + 0.03);
+            });
+          }
+          if (isCrit) tone('sine', 2349.32, 2959.96, 0.18, 0.12, 0.015);
+          return;
+        }
         if (style === 'bell') {
           [220, 329.63, 440, 659.25].forEach((f, i) => tone('triangle', f * pitchUp, f * pitchUp * 0.985, 0.62, i < 2 ? 0.19 : 0.11, i * 0.028));
           tone('sine', 110 * pitchUp, 55, 0.48, 0.24, 0);
@@ -2513,6 +2611,29 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           [440, 659.25, 880, 1318.5].forEach((f, i) => tone('triangle', f, f * 0.99, 0.5, 0.09, 0.28 + i * 0.05));
         } else if (skinId === 'aurora') {
           [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => tone('sine', f, f * 1.02, 0.48, 0.11, i * 0.055));
+        } else if (skinId === 'premier2026') {
+          // PREMIER 2026: Thunderclap Impact + Sub-Drop + 148 BPM Vocal-Free Instrumental Drop!
+          tone('sine', 165, 30, 1.15, 0.42, 0);
+          tone('sawtooth', 293.66, 73.42, 0.55, 0.20, 0.01);
+          [293.66, 440.00, 587.33, 880.00, 1174.66].forEach((f, i) => {
+            tone('triangle', f, f * 1.01, 0.82, 0.11, 0.03 + i * 0.045);
+          });
+          if (this.noiseBuffer) {
+            const ns = this.ctx.createBufferSource(); ns.buffer = this.crispNoiseBuffer || this.noiseBuffer;
+            const bp = this.ctx.createBiquadFilter(), ng = this.ctx.createGain();
+            bp.type = 'bandpass'; bp.frequency.setValueAtTime(2400, now); bp.frequency.exponentialRampToValueAtTime(260, now + 0.55); bp.Q.value = 0.8;
+            ng.gain.setValueAtTime(0.36, now); ng.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+            ns.connect(bp); bp.connect(ng); ng.connect(out); ns.start(now); ns.stop(now + 0.62);
+          }
+          if (!this.isMusicPlaying('premier2026')) {
+            this.startSkinMusic('premier2026', 0.64);
+            clearTimeout(this._premierFinStopT);
+            this._premierFinStopT = setTimeout(() => {
+              if (this.musicSkin === 'premier2026' && !(GAME.fpsInspect && GAME.fpsInspect.active && GAME.fpsInspect.skinId === 'premier2026')) {
+                this.stopSkinMusic();
+              }
+            }, 3400);
+          }
         } else if (skinId === 'serveropen2026') {
           tone('sine', 130.81, 38, 1.0, 0.34, 0);
           tone('triangle', 261.63, 65.41, 0.58, 0.17, 0.01);
@@ -2536,15 +2657,176 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     musicTimer: null,
     musicStep: 0,
     musicBeatTs: 0,
+    premierBeatKind: 'kick',
+    _premierFinStopT: null,
 
     isMusicPlaying(skinId) {
       return !!this.musicTimer && (!skinId || this.musicSkin === skinId);
     },
 
     stopSkinMusic() {
+      if (this._premierFinStopT) { clearTimeout(this._premierFinStopT); this._premierFinStopT = null; }
       if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
       this.musicSkin = null;
       this.musicStep = 0;
+    },
+
+    startPremierDropEngine(volMult = 0.66) {
+      const stepMs = 101.35;
+      const stepSec = stepMs / 1000;
+      const out = this.dest(0);
+      const duckBus = this.ctx.createGain();
+      duckBus.gain.value = 1.0;
+      duckBus.connect(out);
+
+      const roots = [73.42, 73.42, 87.31, 98.00, 73.42, 73.42, 110.00, 98.00];
+      const chords = [
+        [293.66, 349.23, 440.00, 587.33],
+        [293.66, 349.23, 440.00, 523.25],
+        [349.23, 440.00, 523.25, 698.46],
+        [392.00, 466.16, 587.33, 783.99],
+        [293.66, 349.23, 440.00, 587.33],
+        [293.66, 440.00, 523.25, 659.25],
+        [440.00, 554.37, 659.25, 880.00],
+        [392.00, 466.16, 587.33, 783.99]
+      ];
+      const leadBarA = [587.33, 0, 0, 698.46, 659.25, 0, 587.33, 0, 440.00, 0, 523.25, 0, 587.33, 0, 659.25, 0];
+      const leadBarB = [880.00, 0, 783.99, 698.46, 659.25, 0, 587.33, 0, 698.46, 0, 783.99, 0, 880.00, 1046.50, 1174.66, 0];
+      const arpScale = [587.33, 698.46, 880.00, 1046.50, 1174.66, 1396.91];
+
+      this.musicSkin = 'premier2026';
+      this.musicStep = 0;
+
+      const tick = () => {
+        if (!this.enabled || !this.ctx || !this.musicTimer) { this.stopSkinMusic(); return; }
+        try {
+          const now = this.ctx.currentTime;
+          const idx = this.musicStep % 128;
+          const bar = Math.floor(idx / 16);
+          const s = idx % 16;
+          this.musicStep++;
+          const v = volMult;
+          const root = roots[bar];
+
+          const isKick = (s === 0 || s === 6 || s === 10 || (bar % 2 === 1 && s === 14));
+          if (isKick) {
+            this.musicBeatTs = performance.now();
+            this.premierBeatKind = 'kick';
+            duckBus.gain.cancelScheduledValues(now);
+            duckBus.gain.setValueAtTime(0.28, now);
+            duckBus.gain.exponentialRampToValueAtTime(1.0, now + 0.16);
+            const ko = this.ctx.createOscillator(), kg = this.ctx.createGain();
+            ko.type = 'sine';
+            ko.frequency.setValueAtTime(155, now);
+            ko.frequency.exponentialRampToValueAtTime(36, now + 0.11);
+            kg.gain.setValueAtTime(0.30 * v, now);
+            kg.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            ko.connect(kg); kg.connect(out); ko.start(now); ko.stop(now + 0.17);
+            if (this.crispNoiseBuffer) {
+              const kn = this.ctx.createBufferSource(); kn.buffer = this.crispNoiseBuffer;
+              const kng = this.ctx.createGain();
+              kng.gain.setValueAtTime(0.11 * v, now); kng.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
+              kn.connect(kng); kng.connect(out); kn.start(now); kn.stop(now + 0.022);
+            }
+          }
+
+          if (s === 8 && this.noiseBuffer) {
+            this.musicBeatTs = performance.now();
+            this.premierBeatKind = 'snare';
+            const sn = this.ctx.createBufferSource(); sn.buffer = this.noiseBuffer;
+            const sf = this.ctx.createBiquadFilter(), sg = this.ctx.createGain();
+            sf.type = 'bandpass'; sf.frequency.setValueAtTime(2150, now); sf.Q.value = 0.85;
+            sg.gain.setValueAtTime(0.20 * v, now); sg.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            sn.connect(sf); sf.connect(sg); sg.connect(out); sn.start(now); sn.stop(now + 0.16);
+            const sb = this.ctx.createOscillator(), sbg = this.ctx.createGain();
+            sb.type = 'triangle'; sb.frequency.setValueAtTime(235, now); sb.frequency.exponentialRampToValueAtTime(110, now + 0.075);
+            sbg.gain.setValueAtTime(0.15 * v, now); sbg.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            sb.connect(sbg); sbg.connect(out); sb.start(now); sb.stop(now + 0.1);
+          }
+          if (this.crispNoiseBuffer && (s % 2 === 0 || (s >= 12 && bar % 2 === 1))) {
+            const rolls = (s >= 13 && bar % 2 === 1) ? 2 : 1;
+            for (let r = 0; r < rolls; r++) {
+              const t0 = now + r * (stepSec * 0.5);
+              const hh = this.ctx.createBufferSource(); hh.buffer = this.crispNoiseBuffer;
+              const hf = this.ctx.createBiquadFilter(), hg = this.ctx.createGain();
+              hf.type = 'highpass'; hf.frequency.value = 7200;
+              hg.gain.setValueAtTime((rolls > 1 ? 0.048 : 0.036) * v, t0);
+              hg.gain.exponentialRampToValueAtTime(0.001, t0 + 0.026);
+              hh.connect(hf); hf.connect(hg); hg.connect(out); hh.start(t0); hh.stop(t0 + 0.03);
+            }
+          }
+
+          if (s === 0 || s === 6 || s === 10) {
+            const sub = this.ctx.createOscillator(), sg = this.ctx.createGain();
+            sub.type = 'sine';
+            const fStart = (s === 10 && bar % 2 === 1) ? root * 1.5 : root;
+            sub.frequency.setValueAtTime(fStart, now);
+            if (s === 10 && bar % 2 === 1) sub.frequency.exponentialRampToValueAtTime(root, now + stepSec * 2.2);
+            sg.gain.setValueAtTime(0.17 * v, now);
+            sg.gain.exponentialRampToValueAtTime(0.001, now + stepSec * 3.8);
+            sub.connect(sg); sg.connect(duckBus); sub.start(now); sub.stop(now + stepSec * 4.0);
+          }
+
+          if (s === 2 || s === 4 || s === 12 || (bar >= 4 && s === 14)) {
+            if (s === 2 || s === 12) { this.musicBeatTs = performance.now(); this.premierBeatKind = 'growl'; }
+            const car = this.ctx.createOscillator(), mod = this.ctx.createOscillator();
+            const modG = this.ctx.createGain(), fl = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+            car.type = 'sawtooth'; car.frequency.setValueAtTime(root * 2, now);
+            mod.type = 'sine'; mod.frequency.setValueAtTime(root * (s === 12 ? 3 : 4), now);
+            modG.gain.setValueAtTime(140, now); modG.gain.exponentialRampToValueAtTime(340, now + stepSec * 1.8);
+            fl.type = 'bandpass'; fl.Q.value = 3.2;
+            fl.frequency.setValueAtTime(s === 4 ? 1400 : 420, now);
+            fl.frequency.exponentialRampToValueAtTime(s === 4 ? 360 : 1850, now + stepSec * 1.7);
+            g.gain.setValueAtTime(0.11 * v, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + stepSec * 1.9);
+            mod.connect(modG); modG.connect(car.frequency);
+            car.connect(fl); fl.connect(g); g.connect(duckBus);
+            car.start(now); mod.start(now);
+            car.stop(now + stepSec * 2.0); mod.stop(now + stepSec * 2.0);
+          }
+
+          if (s === 0 || s === 8) {
+            const ch = chords[bar];
+            const dur = stepSec * 7.4;
+            ch.forEach((freq, ci) => {
+              [-9, 9].forEach((det) => {
+                const o = this.ctx.createOscillator(), fl = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+                o.type = 'sawtooth'; o.frequency.setValueAtTime(freq, now); o.detune.value = det;
+                fl.type = 'lowpass'; fl.frequency.setValueAtTime(bar >= 4 ? 2900 : 2100, now);
+                fl.frequency.exponentialRampToValueAtTime(850, now + dur);
+                g.gain.setValueAtTime((ci === 0 ? 0.032 : 0.024) * v, now);
+                g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                o.connect(fl); fl.connect(g); g.connect(duckBus);
+                o.start(now); o.stop(now + dur + 0.02);
+              });
+            });
+          }
+
+          const leadSeq = bar < 4 ? leadBarA : leadBarB;
+          const lf = leadSeq[s];
+          if (lf > 0) {
+            const lo = this.ctx.createOscillator(), lfl = this.ctx.createBiquadFilter(), lg = this.ctx.createGain();
+            lo.type = bar >= 4 ? 'sawtooth' : 'triangle';
+            lo.frequency.setValueAtTime(lf, now);
+            lfl.type = 'lowpass'; lfl.frequency.setValueAtTime(bar >= 4 ? 3800 : 2600, now);
+            lg.gain.setValueAtTime((bar >= 4 ? 0.078 : 0.068) * v, now);
+            lg.gain.exponentialRampToValueAtTime(0.001, now + stepSec * 1.85);
+            lo.connect(lfl); lfl.connect(lg); lg.connect(duckBus);
+            lo.start(now); lo.stop(now + stepSec * 1.9);
+          }
+          if (bar >= 2 && s % 2 === 1) {
+            const af = arpScale[(idx + bar) % arpScale.length];
+            const ao = this.ctx.createOscillator(), ag = this.ctx.createGain();
+            ao.type = 'sine'; ao.frequency.setValueAtTime(af, now);
+            ag.gain.setValueAtTime(0.032 * v, now);
+            ag.gain.exponentialRampToValueAtTime(0.001, now + stepSec * 0.9);
+            ao.connect(ag); ag.connect(duckBus); ao.start(now); ao.stop(now + stepSec);
+          }
+        } catch (e) {}
+      };
+      this.musicTimer = setInterval(tick, stepMs);
+      tick();
+      return true;
     },
 
     startSkinMusic(skinId, volMult = 0.72) {
@@ -2553,6 +2835,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (!this.ctx) return false;
       if (this.musicTimer && this.musicSkin === skinId) return true;
       this.stopSkinMusic();
+      if (skinId === 'premier2026') return this.startPremierDropEngine(volMult);
 
       const tracks = {
         pulse_beat: {
@@ -3673,6 +3956,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     fin_nocturnum:  { tier: 'ultra', name: '칠흑의 심연',     inspect: 'reaver_levitate',   inspectName: '심연의 낫 염동력 360°',     emblem: '👁', crest: 'abyss',   col: '#e11d48', col2: '#fda4af', chime: 'bell',    kfTag: 'ABYSS',   kfBg: 'linear-gradient(90deg,rgba(14,2,8,.98),rgba(136,19,55,.88),rgba(225,29,72,.72))' },
     fin_primordium: { tier: 'ultra', name: '지옥의 용암지대', inspect: 'dragon_breathe',    inspectName: '마그마 분출 360° 비틀기',   emblem: '🌋', crest: 'lava',    col: '#f97316', col2: '#ef4444', chime: 'dragon',  kfTag: 'LAVA',    kfBg: 'linear-gradient(90deg,rgba(36,6,4,.98),rgba(153,27,27,.86),rgba(234,88,12,.80))' },
     bp_eclipse:     { tier: 'ultra', name: '이클립스 제로',   inspect: 'champions_crown',   inspectName: '개기일식 720° 코로나 스핀', emblem: '🌑', crest: 'eclipse', col: '#fbbf24', col2: '#fb7185', chime: 'void',    kfTag: 'ECLIPSE', kfBg: 'linear-gradient(90deg,rgba(16,10,24,.98),rgba(146,64,14,.84),rgba(190,18,60,.74))' },
+    premier2026:    { tier: 'ultra', name: '프리미어 2026',   inspect: 'premier_hold',      inspectName: '챔스 정통 양손 홀드 · 148BPM', emblem: '✦', crest: 'premier', col: '#ffd84d', col2: '#a855f7', chime: 'premier', kfTag: 'PREMIER', kfBg: 'linear-gradient(90deg,rgba(14,10,30,.98),rgba(88,28,135,.86),rgba(180,83,9,.82))' },
     serveropen2026: { tier: 'ultra', name: '서버오픈 2026',   inspect: 'champions_crown',   inspectName: '2026 챔피언스 720° 트로피', emblem: '👑', crest: 'crown',   col: '#ffd84d', col2: '#38bdf8', chime: 'brass',   kfTag: '2026',    kfBg: 'linear-gradient(90deg,rgba(12,18,36,.98),rgba(161,98,7,.86),rgba(14,116,144,.82))' },
     dev_fist:       { tier: 'ultra', name: '펄스 피스트',     inspect: 'champions_crown',   inspectName: 'DEV 피스트 720° 경례 스핀', emblem: '👊', crest: 'fist',    col: '#ff3b5c', col2: '#ffd84d', chime: 'brass',   kfTag: 'DEV',     kfBg: 'linear-gradient(90deg,rgba(44,4,18,.98),rgba(190,18,60,.86),rgba(180,83,9,.80))' },
     // Ultra-Tier Mythic Knives (전용 킬 로그 포함!)
@@ -3859,7 +4143,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const w = this.getWeapon(p);
       if (!w) return;
       const skId = this.getAgentSkinId ? this.getAgentSkinId(p, w.id) : 'default';
-      const musicSkins = ['pulse_beat', 'prism_wave', 'neo_arcade', 'cyber_rgx', 'star_idol'];
+      const musicSkins = ['premier2026', 'pulse_beat', 'prism_wave', 'neo_arcade', 'cyber_rgx', 'star_idol'];
       const hasMusic = musicSkins.includes(skId);
 
       // 테마곡이 재생 중이면 자세히보기 종료/캔슬 여부와 무관하게 Y키로 즉시 정지!
@@ -3874,10 +4158,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const activeSkId = (w.id === 'knife' && this.getKnifeSkinId) ? this.getKnifeSkinId(p) : skId;
       const prof = getSkinProfile(activeSkId);
       const isBasicTier = prof.tier === 'basic';
+      const isPremHold = prof.inspect === 'premier_hold';
       this.fpsInspect = {
         active: true,
         time: 0,
-        duration: isBasicTier ? 2.4 : (hasMusic ? 7.2 : (prof.tier === 'ultra' ? 5.2 : 4.6)),
+        duration: isBasicTier ? 2.4 : (isPremHold ? 13.0 : (hasMusic ? 7.2 : (prof.tier === 'ultra' ? 5.2 : 4.6))),
         weaponId: w.id,
         skinId: activeSkId,
         inspectType: prof.inspect,
@@ -3885,8 +4170,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         musicMode: hasMusic,
         lastBeat: 0
       };
-      if (isBasicTier) {
-        AUDIO.playUiClick(540);
+      if (isBasicTier || isPremHold) {
+        AUDIO.playUiClick(isPremHold ? 760 : 540);
       } else {
         const sfxKind = prof.inspect.includes('balisong') ? 'butterfly'
           : (prof.inspect.includes('katana') || prof.inspect.includes('iaido') || prof.inspect.includes('crown') || prof.inspect.includes('sakura') || prof.inspect.includes('levitate') || prof.inspect.includes('crystal')) ? 'flourish'
@@ -3895,9 +4180,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       }
       if (hasMusic) {
         if (!AUDIO.isMusicPlaying(skId)) {
-          AUDIO.startSkinMusic(skId, 0.54);
+          AUDIO.startSkinMusic(skId, isPremHold ? 0.58 : 0.54);
         }
-        __TP.toast && __TP.toast('🎵 ' + w.def.name + ' 자세히보기 · 스펙트럼 비트 재생! (Y로 정지)');
+        __TP.toast && __TP.toast(isPremHold
+          ? '✦ PREMIER 2026 자세히보기 · 148 BPM 인스트루멘탈 드롭 재생! (Y로 정지)'
+          : ('🎵 ' + w.def.name + ' 자세히보기 · 스펙트럼 비트 재생! (Y로 정지)'));
       }
       UI.updateHUD();
     },
@@ -4098,6 +4385,16 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
     getPlayer() {
       return this.agents.find(a => a.isPlayer) || null;
+    },
+
+    isTopFragger(agent) {
+      if (!agent) return false;
+      const myK = (agent.kills || 0);
+      if (myK < 1) return false;
+      for (let i = 0; i < this.agents.length; i++) {
+        if ((this.agents[i].kills || 0) > myK) return false;
+      }
+      return true;
     },
 
     getBaseZoom() {
@@ -5022,7 +5319,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const distToPlayer = player ? GEOM.dist(shooter.x, shooter.y, player.x, player.y) : 0;
       const pan = (player && !shooter.isPlayer) ? GEOM.clamp((shooter.x - player.x) / 680, -0.82, 0.82) : 0;
       const vol = GEOM.clamp(1 - distToPlayer / (w.def.silenced ? 560 : 1200), 0.05, 1);
-      AUDIO.playGunshot(w.id, shooter.isPlayer ? 0.92 : vol * 0.78, pan);
+      const shotSkId = (this.getAgentSkinId && shooter) ? this.getAgentSkinId(shooter, w.id) : 'default';
+      if (shotSkId === 'premier2026') AUDIO.playPremierGunshot(w.id, shooter.isPlayer ? 0.94 : vol * 0.80, pan);
+      else AUDIO.playGunshot(w.id, shooter.isPlayer ? 0.92 : vol * 0.78, pan);
       if (!w.def.silenced) this.emitSoundAlert(shooter.x, shooter.y, shooter.team, 1180, false);
 
       for (let b = 0; b < pellets * (w.def.pellets || 1); b++) {
@@ -5229,6 +5528,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         amber: '#fbbf24',
         void: '#a855f7',
         aurora: '#34d399',
+        premier2026: '#ffd84d',
         serveropen2026: '#38bdf8',
         dev_fist: '#ff3b5c',
         prism_wave: '#38bdf8',
@@ -5260,7 +5560,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         beta_pulse: '#00ffb8'
       };
       const mainCol = palette[id] || color || '#38bdf8';
-      const GRAND_SKINS = ['serveropen2026', 'neo_arcade', 'pulse_beat', 'prism_wave', 'hyper_nova', 'dev_fist', 'storm_blade', 'soul_reaver', 'dragon_flame', 'sakura_oni', 'cyber_rgx', 'gaia_bloom', 'prime_gold', 'araxys_bio', 'glitch_pop', 'frost_king', 'imperial_jade', 'star_idol', 'fin_singularity', 'fin_chaos', 'fin_mystbloom', 'fin_nocturnum', 'fin_evori', 'fin_primordium', 'fin_timewarp'];
+      const GRAND_SKINS = ['premier2026', 'serveropen2026', 'neo_arcade', 'pulse_beat', 'prism_wave', 'hyper_nova', 'dev_fist', 'storm_blade', 'soul_reaver', 'dragon_flame', 'sakura_oni', 'cyber_rgx', 'gaia_bloom', 'prime_gold', 'araxys_bio', 'glitch_pop', 'frost_king', 'imperial_jade', 'star_idol', 'fin_singularity', 'fin_chaos', 'fin_mystbloom', 'fin_nocturnum', 'fin_evori', 'fin_primordium', 'fin_timewarp'];
       const isEpicFin = id.startsWith('fin_');
       const isGrand = GRAND_SKINS.includes(id);
       const dur = safe ? 0.62 : (isEpicFin ? 2.85 : isGrand ? 2.55 : 1.8);
@@ -7939,6 +8239,96 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         }
         ctx.restore();
 
+        // Layer 2.5: PREMIER 2026 EXCLUSIVE 1ST-PERSON SKY CONSTELLATION DOME + ECLIPSE SPHERE + MULTI-BRANCH LIGHTNING STORM!
+        if (id === 'premier2026') {
+          const beatP = AUDIO.isMusicPlaying('premier2026') ? Math.max(0, 1 - (performance.now() - AUDIO.musicBeatTs) / 280) : (0.5 + 0.5 * Math.sin(now * 14));
+          const skyY = Math.max(h * 0.14, cy - 115 * scale);
+          ctx.save();
+          ctx.globalAlpha = fade * 0.28;
+          ctx.strokeStyle = '#ffd84d';
+          ctx.lineWidth = 1;
+          for (let gx = -2; gx <= 2; gx++) {
+            ctx.beginPath();
+            ctx.moveTo(sx + gx * w * 0.22, 0);
+            ctx.lineTo(sx + gx * w * 0.10, horizonY);
+            ctx.stroke();
+          }
+          for (let gy = 1; gy <= 3; gy++) {
+            const yy = (horizonY / 3.5) * gy;
+            ctx.beginPath();
+            ctx.moveTo(0, yy);
+            ctx.quadraticCurveTo(sx, yy - 24 * Math.sin(now + gy), w, yy);
+            ctx.stroke();
+          }
+          for (let t = 0; t < 14; t++) {
+            const side = (t % 2 === 0 ? 1 : -1);
+            const ang0 = (t / 14) * Math.PI * 2 + now * 1.4;
+            const xBot = sx + Math.cos(ang0) * 85 * scale;
+            const xTop = sx + Math.cos(ang0 + 1.4 * side) * 58 * scale;
+            const ctrlX = sx + Math.sin(ang0 + now * 2.2) * 120 * scale;
+            ctx.globalAlpha = fade * (0.35 + beatP * 0.35);
+            ctx.strokeStyle = t % 3 === 0 ? '#ffd84d' : (t % 3 === 1 ? '#fb7185' : '#c084fc');
+            ctx.lineWidth = (t % 3 === 0 ? 2.4 : 1.6) * scale;
+            ctx.beginPath();
+            ctx.moveTo(xBot, gy);
+            ctx.quadraticCurveTo(ctrlX, (gy + skyY) * 0.5, xTop, skyY);
+            ctx.stroke();
+          }
+          const drawBolt = (x1, y1, x2, y2, colB, widthB, seedOff) => {
+            const segs = 7;
+            ctx.strokeStyle = colB;
+            ctx.shadowColor = colB; ctx.shadowBlur = 14;
+            ctx.lineWidth = widthB;
+            ctx.beginPath(); ctx.moveTo(x1, y1);
+            for (let s = 1; s < segs; s++) {
+              const f = s / segs;
+              const jx = Math.sin(seedOff * 19.3 + s * 7.7 + Math.floor(now * 24) * 3.1) * 28 * scale;
+              const jy = Math.cos(seedOff * 13.7 + s * 5.3 + Math.floor(now * 24) * 2.7) * 18 * scale;
+              const nx = x1 + (x2 - x1) * f + jx;
+              const ny = y1 + (y2 - y1) * f + jy;
+              ctx.lineTo(nx, ny);
+              if (s === 3 || s === 5) {
+                ctx.moveTo(nx, ny);
+                ctx.lineTo(nx + jx * 1.65, ny + (y2 - y1) * 0.16 + jy);
+                ctx.moveTo(nx, ny);
+              }
+            }
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = Math.max(0.8, widthB * 0.42);
+            ctx.stroke();
+          };
+          const boltCnt = p < 0.24 ? 14 : (beatP > 0.35 ? 8 : 4);
+          ctx.globalAlpha = fade * (p < 0.24 ? 0.95 : (0.52 + beatP * 0.48));
+          for (let b = 0; b < boltCnt; b++) {
+            const angB = (b / boltCnt) * Math.PI * 2 + Math.floor(now * 16) * 0.7 + (fw.seed || 0);
+            const rLen = (110 + (b % 3) * 65 + beatP * 65) * scale;
+            const ox = b % 2 === 0 ? sx : sx + Math.cos(angB) * 35 * scale;
+            const oy = b % 2 === 0 ? skyY : gy - 20 * scale;
+            const txB = ox + Math.cos(angB) * rLen;
+            const tyB = oy + Math.sin(angB) * rLen * 0.85;
+            const bCol = b % 3 === 0 ? '#ffd84d' : (b % 3 === 1 ? '#fb7185' : '#c084fc');
+            drawBolt(ox, oy, txB, tyB, bCol, (2.2 + beatP * 1.4) * scale, b + (fw.seed || 0));
+          }
+          ctx.shadowBlur = 0;
+          for (let sp = 0; sp < 26; sp++) {
+            const angS = (sp * 2.39996) + (fw.seed || 0);
+            const progS = ((p * 2.4 + sp * 0.13) % 1);
+            const radS = (25 + progS * 240) * scale;
+            const pxS = sx + Math.cos(angS) * radS;
+            const pyS = ((sp % 2 === 0 ? skyY : cy) + Math.sin(angS) * radS * 0.72);
+            ctx.globalAlpha = fade * (1 - progS) * 0.9;
+            ctx.strokeStyle = sp % 3 === 0 ? '#fef08a' : (sp % 3 === 1 ? '#fb7185' : '#e9d5ff');
+            ctx.lineWidth = Math.max(1.2, 2.2 * scale);
+            ctx.beginPath();
+            ctx.moveTo(pxS, pyS);
+            ctx.lineTo(pxS - Math.cos(angS) * 16 * scale, pyS - Math.sin(angS) * 12 * scale);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
         // Layer 3: Full Handcrafted Finisher Monument in 3D Perspective (all 35+ skins & epic finishers!)
         ctx.save();
         ctx.translate(sx, cy);
@@ -7999,7 +8389,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const skCol = wep.id === 'knife'
         ? ((knifeSk && (knifeSk.id === 'rgx_blade' ? `hsl(${(now * 160) % 360},96%,60%)` : knifeSk.color)) || '#38bdf8')
         : ((GAME.getAgentSkinColor ? GAME.getAgentSkinColor(viewer, wep.id) : null) || wep.def.tracerColor || '#38bdf8');
-      const musicSkins = ['pulse_beat', 'prism_wave', 'neo_arcade', 'cyber_rgx', 'star_idol'];
+      const musicSkins = ['premier2026', 'pulse_beat', 'prism_wave', 'neo_arcade', 'cyber_rgx', 'star_idol'];
       const isMusicSkin = musicSkins.includes(skId);
       const musicOn = AUDIO.isMusicPlaying(skId);
       const beatPulse = musicOn ? Math.max(0, 1 - (performance.now() - AUDIO.musicBeatTs) / 360) : 0;
@@ -8032,8 +8422,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const ip = GEOM.clamp(ins.time / Math.max(0.5, ins.duration), 0, 1);
         const env = ip < 0.10 ? (ip / 0.10) : (ip > 0.88 ? (1 - ip) / 0.12 : 1);
         const ease = env * env * (3 - 2 * env);
-        // Multi-beat SFX ONLY for High & Ultra tier skins (Basic tier stays quiet/simple!)
-        if (activeProf.tier !== 'basic') {
+        // Multi-beat SFX ONLY for spinning High & Ultra tier skins (Basic & Premier Hold stay clean!)
+        if (activeProf.tier !== 'basic' && activeProf.inspect !== 'premier_hold') {
           const beatStep = Math.floor(ip * 5);
           if (beatStep > (ins.lastBeat || 0) && beatStep < 5) {
             ins.lastBeat = beatStep;
@@ -8319,6 +8709,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         amber:          { p1: '#78350f', p2: '#1c1206', top: '#451a03', trim: '#fde047', glow: '#fbbf24', metal: '#271908', pat: 'lightning' },
         void:           { p1: '#2e1065', p2: '#0d061c', top: '#1e0b42', trim: '#d8b4fe', glow: '#a855f7', metal: '#170a2e', pat: 'void' },
         aurora:         { p1: '#e2e8f0', p2: '#1e293b', top: '#f8fafc', trim: rgbShift,  glow: rgbShift,  metal: '#334155', pat: 'prism' },
+        premier2026:    { p1: '#151226', p2: '#0a0815', top: '#1e1936', trim: '#ffd84d', glow: '#a855f7', metal: '#161329', pat: 'premier2026' },
         serveropen2026: { p1: '#141722', p2: '#070910', top: '#24221a', trim: '#ffd84d', glow: '#ffd84d', metal: '#1e293b', pat: 'champions' },
         dev_fist:       { p1: '#4c0519', p2: '#16040a', top: '#2a0812', trim: '#ffd84d', glow: '#ff3b5c', metal: '#1f0710', pat: 'champions' },
         prism_wave:     { p1: '#f1f5f9', p2: '#cbd5e1', top: '#ffffff', trim: rgbShift,  glow: rgbShift,  metal: '#1e293b', pat: 'spectrum' },
@@ -8880,8 +9271,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       ty += kick * (heavyGun ? 0.014 : 0.008) * recScale;
       pitch += kick * (heavyGun ? 0.165 : 0.088) * recScale;
       roll += Math.sin(now * 42) * kick * 0.028 * recScale;
-      // 4-Stage Valorant 3D Reload Choreography (1: Mag Out -> 2: New Mag Slam -> 3: Bolt/Slide Rack -> 4: Ready!)
+      // 4-Stage Valorant 3D Reload Choreography + PREMIER 2026 Reload B (Energy Core Wing Open + Dual Independent Mags!)
+      const isPremSkin = (skId === 'premier2026');
       let relPhase = 0, magDropY = 0, magDropX = 0, relLeftDetach = 0, relLeftX = 0, relLeftY = 0, relLeftZ = 0, relBoltPull = 0;
+      let premWingOpen = 0, premOldMagT = 0, premNewMagY = 0, premNewMagX = 0, premShowOldMag = false, premShowNewMag = true, premClosePulse = 0;
       if (viewer.reloading) {
         relPhase = GEOM.clamp(1 - (viewer.reloadTimer / Math.max(0.2, viewer.reloadDur || 1.5)), 0, 1);
         const env = Math.sin(relPhase * Math.PI);
@@ -8928,6 +9321,31 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           const t = (relPhase - 0.88) / 0.12;
           relLeftDetach = (1 - t) * 0.15;
         }
+        if (isPremSkin) {
+          const smP = (u) => { const c = GEOM.clamp(u, 0, 1); return c * c * (3 - 2 * c); };
+          if (relPhase < 0.16) premWingOpen = smP(relPhase / 0.16);
+          else if (relPhase < 0.72) premWingOpen = 1.0;
+          else if (relPhase < 0.88) premWingOpen = 1.0 - smP((relPhase - 0.72) / 0.16);
+          else premWingOpen = 0;
+          if (relPhase < 0.34) {
+            premShowOldMag = true;
+            premShowNewMag = false;
+            premOldMagT = GEOM.clamp((relPhase - 0.06) / 0.28, 0, 1);
+            magDropY = -(premOldMagT * premOldMagT) * 0.42;
+            magDropX = -premOldMagT * 0.18;
+          } else {
+            premShowOldMag = false;
+            premShowNewMag = true;
+            const tIn = smP((relPhase - 0.34) / 0.34);
+            premNewMagY = -(1 - tIn) * 0.34;
+            premNewMagX = -(1 - tIn) * 0.09;
+            magDropY = premNewMagY;
+            magDropX = premNewMagX;
+          }
+          if (relPhase >= 0.72 && relPhase <= 0.96) {
+            premClosePulse = Math.sin(((relPhase - 0.72) / 0.24) * Math.PI);
+          }
+        }
       }
       // Operator-X Bolt-Action Cycle Animation after each shot!
       const opBolt = (wid === 'operatorx' && viewer.isPlayer && GAME.fpsBoltTimer > 0)
@@ -8949,7 +9367,19 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         inspEase = env * env * (3 - 2 * env);
         const sm = (u) => { const c = GEOM.clamp(u, 0, 1); return c * c * (3 - 2 * c); };
 
-        if (inspMode === 'basic') {
+        if (inspMode === 'premier_hold') {
+          // PREMIER 2026: ZERO SPIN! Authentic Champions 2023 Two-Handed 3/4 Diagonal Showcase Hold
+          const sway1 = Math.sin(now * 1.45) * 0.045;
+          const sway2 = Math.cos(now * 1.05) * 0.032;
+          const bBump = beatPulse * 0.008;
+          tx -= (isPistol ? 0.065 : 0.095) * inspEase;
+          ty += (0.042 + bBump) * inspEase;
+          tz -= 0.038 * inspEase;
+          yaw += (-(isPistol ? 0.56 : 0.62) + sway1) * inspEase;
+          pitch += (0.16 + sway2 * 0.6) * inspEase;
+          roll += (0.28 + sway2 * 1.1) * inspEase;
+          inspSpinVel = 0;
+        } else if (inspMode === 'basic') {
           tx -= (isPistol ? 0.055 : 0.075) * inspEase;
           ty += 0.028 * inspEase;
           yaw += (isPistol ? 0.46 : 0.54) * inspEase + Math.sin(ip * Math.PI * 2) * 0.08 * inspEase;
@@ -9652,6 +10082,64 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         muzzleLocal = [0, 0.014, 0.64];
       }
 
+      // 3.5) PREMIER 2026 EXCLUSIVE 3D ATTACHMENTS: 24K Gold Rails, Reload B Wing Plates + Plasma Core, & Dual-Mag Drop!
+      if (isPremSkin) {
+        const isTopFrag = !!(GAME.isTopFragger && GAME.isTopFragger(viewer));
+        const evoLvl = Math.min(5, Math.max(roundKills || 0, isTopFrag ? 3 : 0));
+        const zStart = isPistol ? -0.05 : -0.10;
+        const zEnd = isPistol ? 0.17 : 0.48;
+        const zMid = (zStart + zEnd) * 0.5;
+        const railLen = zEnd - zStart;
+        const topY = isPistol ? 0.039 : 0.054;
+        const botY = isPistol ? -0.032 : -0.032;
+        const halfW = isPistol ? 0.023 : 0.032;
+
+        addBox(-halfW, topY, zMid, 0.007, 0.008, railLen, '#ffd84d', { topCol: '#fef08a', stroke: '#92400e', zBias: -0.001 });
+        addBox(halfW, topY, zMid, 0.007, 0.008, railLen, '#ffd84d', { topCol: '#fef08a', stroke: '#92400e', zBias: -0.001 });
+        addBox(-halfW, botY, zMid + 0.03, 0.006, 0.007, railLen * 0.82, '#f59e0b', { topCol: '#ffd84d', stroke: '#78350f', zBias: -0.001 });
+
+        const ventZ0 = isPistol ? 0.08 : 0.30;
+        for (let vk = 0; vk < 3; vk++) {
+          const vz = ventZ0 + vk * (isPistol ? 0.024 : 0.034);
+          addBox(-halfW - 0.002, 0.016 - vk * 0.008, vz, 0.004, 0.006, isPistol ? 0.018 : 0.026, '#ffd84d', { emissive: true, zBias: -0.002 });
+        }
+
+        const bTipZ = muzzleLocal[2] - 0.055;
+        addTube(muzzleLocal[0], muzzleLocal[1], bTipZ, muzzleLocal[2] - 0.005, 0.016, 0.014, 8, '#ffd84d', { stroke: '#b45309', zBias: -0.001 });
+
+        if (premWingOpen > 0.01) {
+          const wSpread = premWingOpen * 0.036;
+          const wLift = premWingOpen * 0.030;
+          addBox(-halfW - wSpread, topY + 0.006 + wLift, zMid + 0.02, 0.014, 0.010, railLen * 0.62, '#ffd84d', { topCol: '#fef08a', stroke: '#78350f', zBias: -0.003 });
+          addBox(halfW + wSpread, topY + 0.006 + wLift, zMid + 0.02, 0.014, 0.010, railLen * 0.62, '#ffd84d', { topCol: '#fef08a', stroke: '#78350f', zBias: -0.003 });
+          addBox(0, topY - 0.004 + wLift * 0.35, zMid + 0.02, 0.028, 0.020, railLen * 0.54, '#a855f7', { emissive: true, zBias: -0.002 });
+          addBox(0, topY + 0.002 + wLift * 0.35, zMid + 0.02, 0.014, 0.010, railLen * 0.44, '#ffd84d', { emissive: true, zBias: -0.003 });
+        }
+
+        if (viewer.reloading && !isPistol) {
+          if (premShowOldMag) {
+            addBox(magDropX - 0.02, -0.115 + magDropY, 0.11, 0.030, 0.15, 0.048, '#090712', { skewZ: 0.05 + premOldMagT * 0.12, stroke: '#4c1d95', zBias: -0.003 });
+          } else if (premShowNewMag) {
+            addBox(premNewMagX, -0.105 + premNewMagY, 0.112, 0.033, 0.165, 0.052, '#1e1638', { skewZ: 0.05, stroke: '#ffd84d', zBias: -0.004 });
+            addBox(premNewMagX - 0.017, -0.105 + premNewMagY, 0.112, 0.004, 0.115, 0.014, '#c084fc', { emissive: true, zBias: -0.005 });
+            addBox(premNewMagX, -0.188 + premNewMagY, 0.112, 0.036, 0.014, 0.056, '#ffd84d', { emissive: true, zBias: -0.005 });
+          }
+        }
+
+        if (premClosePulse > 0.04) {
+          const wz = zStart + (1 - premClosePulse) * railLen;
+          addBox(-halfW - 0.004, 0.014, wz, 0.008, 0.052, 0.045, '#ffd84d', { emissive: true, zBias: -0.004 });
+        }
+
+        if (isTopFrag || evoLvl >= 3) {
+          const aPulse = 0.55 + 0.45 * Math.sin(now * 6.5 + beatPulse * 3);
+          addBox(-halfW - 0.003, topY + 0.005, zMid, 0.005, 0.005, railLen * 0.96, isTopFrag ? '#fef08a' : '#ffd84d', { emissive: true, zBias: -0.003 });
+          if (isTopFrag && aPulse > 0.3) {
+            addBox(-halfW - 0.004, botY - 0.003, zMid + 0.04, 0.005, 0.005, railLen * 0.72, '#fb7185', { emissive: true, zBias: -0.003 });
+          }
+        }
+      }
+
       // 4) PAINTER'S ALGORITHM DEPTH SORT (Far -> Near) & RENDER ALL 3D FACES WITH SKIN PATTERNS!
       quads.sort((a, b) => b.zSort - a.zSort);
 
@@ -9732,6 +10220,76 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           } else if (th.pat === 'stripe' || th.pat === 'prime') {
             uvPoly([[0.22, 0], [0.44, 0], [0.34, 1], [0.12, 1]], this.shadeHex3D(th.p2, shade));
             uvPoly([[0.44, 0], [0.50, 0], [0.40, 1], [0.34, 1]], th.trim);
+          } else if (th.pat === 'premier2026') {
+            const isTopF = !!(GAME.isTopFragger && GAME.isTopFragger(viewer));
+            const evo = Math.min(5, Math.max(roundKills || 0, isTopF ? 3 : 0));
+            const glowBoost = 0.55 + evo * 0.11 + beatPulse * 0.38;
+            ctx.fillStyle = '#ffd84d';
+            for (let r = 0; r < 5; r++) {
+              for (let c = 0; c < 8; c++) {
+                const uu = 0.48 + c * 0.056 + (r % 2) * 0.024;
+                const vv = 0.18 + r * 0.16;
+                if (uu > 0.95) continue;
+                const pt = uvPt(uu, vv);
+                const rad = Math.max(1.1, (2.4 - Math.abs(r - 2) * 0.25) * (0.75 + evo * 0.08));
+                ctx.globalAlpha = Math.min(0.92, (0.32 + (c / 8) * 0.45) * glowBoost);
+                ctx.beginPath(); ctx.arc(pt[0], pt[1], rad, 0, Math.PI * 2); ctx.fill();
+              }
+            }
+            const cc = uvPt(0.27, 0.52);
+            const ce = uvPt(0.39, 0.52);
+            const cRad = Math.max(8, Math.hypot(ce[0] - cc[0], ce[1] - cc[1]));
+            ctx.globalAlpha = 0.96;
+            ctx.fillStyle = '#07040f';
+            ctx.beginPath(); ctx.arc(cc[0], cc[1], cRad, 0, Math.PI * 2); ctx.fill();
+            ctx.save();
+            ctx.translate(cc[0], cc[1]);
+            for (let k = 0; k < 10; k++) {
+              const ang = (k / 10) * Math.PI * 2 + now * (0.45 + evo * 0.18);
+              ctx.strokeStyle = k % 2 ? '#a855f7' : '#7c3aed';
+              ctx.lineWidth = Math.max(1.4, cRad * 0.12);
+              ctx.globalAlpha = Math.min(1, 0.72 + beatPulse * 0.28);
+              ctx.beginPath();
+              ctx.moveTo(Math.cos(ang) * cRad * 0.28, Math.sin(ang) * cRad * 0.28);
+              ctx.lineTo(Math.cos(ang) * cRad * 0.92, Math.sin(ang) * cRad * 0.92);
+              ctx.stroke();
+            }
+            ctx.rotate(-now * (1.25 + evo * 0.35 + beatPulse * 1.6));
+            ctx.shadowColor = '#ffd84d'; ctx.shadowBlur = comfort ? 6 : 16;
+            ctx.fillStyle = beatPulse > 0.35 ? '#fef08a' : '#fb923c';
+            ctx.beginPath();
+            for (let k = 0; k < 16; k++) {
+              const ang = (k / 16) * Math.PI * 2;
+              const rr = (k % 2 === 0 ? cRad * (0.64 + beatPulse * 0.14) : cRad * 0.24);
+              ctx[k ? 'lineTo' : 'moveTo'](Math.cos(ang) * rr, Math.sin(ang) * rr);
+            }
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(0, 0, cRad * 0.18, 0, Math.PI * 2); ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = Math.max(1.4, cRad * 0.11);
+            ctx.beginPath(); ctx.arc(0, 0, cRad, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+            const p26 = uvPt(0.56, 0.36);
+            ctx.save();
+            ctx.globalAlpha = 0.95;
+            ctx.fillStyle = '#ffd84d';
+            ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = comfort ? 4 : 10;
+            ctx.font = '900 10px Inter, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('P26', p26[0], p26[1]);
+            ctx.restore();
+            const sw = (now * 0.55) % 1.45 - 0.22;
+            uvPoly([[sw, 0], [sw + 0.13, 0], [sw + 0.03, 1], [sw - 0.10, 1]], isTopF ? 'rgba(255,224,102,0.42)' : 'rgba(255,216,77,0.24)');
+            if (premWingOpen > 0.15) {
+              for (let vp = 0; vp < 6; vp++) {
+                const phaseV = (now * 2.4 + vp * 0.19) % 1;
+                const ptV = uvPt(0.22 + (vp * 0.11) % 0.56, 0.85 - phaseV * 0.55);
+                ctx.fillStyle = vp % 2 ? '#c084fc' : '#ffd84d';
+                ctx.globalAlpha = (1 - phaseV) * 0.72 * premWingOpen;
+                ctx.beginPath(); ctx.arc(ptV[0], ptV[1], 3.2 + phaseV * 3.5, 0, Math.PI * 2); ctx.fill();
+              }
+            }
           } else if (th.pat === 'champions') {
             const sw = (now * 0.45) % 1.3 - 0.15;
             uvPoly([[sw, 0], [sw + 0.14, 0], [sw + 0.04, 1], [sw - 0.10, 1]], 'rgba(255,216,77,0.34)');
@@ -10354,6 +10912,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         fin_evori:       { top: 'rgba(8, 16, 48, 0.56)', edge: 'rgba(56, 189, 248, 0.40)', flash: 'rgba(224, 242, 254, 0.36)' },
         fin_primordium:  { top: 'rgba(48, 10, 4, 0.62)', edge: 'rgba(249, 115, 22, 0.46)', flash: 'rgba(254, 240, 138, 0.42)' },
         fin_timewarp:    { top: 'rgba(28, 20, 6, 0.54)', edge: 'rgba(251, 191, 36, 0.42)', flash: 'rgba(254, 249, 195, 0.38)' },
+        premier2026:     { top: 'rgba(18, 4, 28, 0.74)', edge: 'rgba(190, 24, 93, 0.44)',  flash: 'rgba(255, 224, 120, 0.46)' },
         serveropen2026:  { top: 'rgba(6, 16, 38, 0.52)', edge: 'rgba(255, 216, 77, 0.32)', flash: 'rgba(224, 247, 255, 0.32)' },
         storm_blade:     { top: 'rgba(10, 22, 52, 0.50)', edge: 'rgba(56, 189, 248, 0.34)', flash: 'rgba(224, 242, 254, 0.32)' },
         soul_reaver:     { top: 'rgba(18, 4, 34, 0.58)', edge: 'rgba(168, 85, 247, 0.36)', flash: 'rgba(233, 213, 255, 0.28)' },
@@ -11199,6 +11758,122 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           c.strokeStyle = col; c.lineWidth = (fw.safe ? 2 : 4.5 - idx) * fade;
           c.beginPath(); c.arc(0, 0, r * sc, 0, Math.PI * 2); c.stroke();
         });
+      } else if (id === 'premier2026') {
+        const grandFade = Math.max(0, 1 - Math.pow(p, 2.3));
+        const pulse = 0.5 + 0.5 * Math.sin(p * 34 + (fw.seed || 0));
+        c.globalAlpha = fw.safe ? grandFade * 0.50 : grandFade;
+
+        if (!fw.safe) {
+          const bgR = maxR * 1.35;
+          const bgG = c.createRadialGradient(0, -r * 0.25, r * 0.06, 0, 0, bgR);
+          bgG.addColorStop(0, 'rgba(255, 216, 77, 0.34)');
+          bgG.addColorStop(0.28, 'rgba(168, 85, 247, 0.26)');
+          bgG.addColorStop(0.62, 'rgba(136, 19, 55, 0.45)');
+          bgG.addColorStop(1, 'rgba(8, 4, 18, 0)');
+          c.fillStyle = bgG;
+          c.beginPath(); c.arc(0, 0, bgR, 0, Math.PI * 2); c.fill();
+        }
+
+        const liftY = -r * (0.08 + 0.28 * Math.min(1, p * 1.4));
+        c.save();
+        c.strokeStyle = '#ffd84d'; c.lineWidth = (fw.safe ? 2 : 3.4) * grandFade;
+        c.shadowColor = '#a855f7'; c.shadowBlur = fw.safe ? 6 : 18;
+        c.beginPath(); c.arc(0, 0, r * 0.92, 0, Math.PI * 2); c.stroke();
+        c.strokeStyle = '#fb7185'; c.lineWidth = (fw.safe ? 1.4 : 2.2) * grandFade;
+        c.setLineDash([12, 8]);
+        c.beginPath(); c.arc(0, 0, r * 0.72, p * 3.0, p * 3.0 + Math.PI * 2); c.stroke();
+        c.setLineDash([]);
+        c.restore();
+
+        const sphY = -r * 0.44;
+        const sphR = Math.max(18, r * (0.28 + pulse * 0.03));
+        if (!fw.safe) {
+          const coneG = c.createLinearGradient(0, sphY, 0, r * 0.45);
+          coneG.addColorStop(0, 'rgba(255, 216, 77, 0.48)');
+          coneG.addColorStop(0.65, 'rgba(251, 113, 133, 0.16)');
+          coneG.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          c.fillStyle = coneG;
+          c.beginPath();
+          c.moveTo(-sphR * 0.55, sphY); c.lineTo(sphR * 0.55, sphY);
+          c.lineTo(r * 0.55, r * 0.42); c.lineTo(-r * 0.55, r * 0.42);
+          c.closePath(); c.fill();
+        }
+
+        c.save();
+        c.translate(0, sphY);
+        c.fillStyle = '#07040e';
+        c.shadowColor = '#ffd84d'; c.shadowBlur = fw.safe ? 8 : 26;
+        c.beginPath(); c.arc(0, 0, sphR, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = '#ffd84d'; c.lineWidth = Math.max(2, sphR * 0.11);
+        c.beginPath(); c.arc(0, 0, sphR, 0, Math.PI * 2); c.stroke();
+        c.strokeStyle = '#fb7185'; c.lineWidth = Math.max(1.2, sphR * 0.06);
+        for (let ck = 0; ck < 6; ck++) {
+          const ca = (ck / 6) * Math.PI * 2 + p * 1.8;
+          c.beginPath();
+          c.moveTo(Math.cos(ca) * sphR * 0.25, Math.sin(ca) * sphR * 0.25);
+          c.lineTo(Math.cos(ca + 0.22) * sphR * 0.65, Math.sin(ca + 0.22) * sphR * 0.65);
+          c.lineTo(Math.cos(ca - 0.1) * sphR * 0.96, Math.sin(ca - 0.1) * sphR * 0.96);
+          c.stroke();
+        }
+        const trS = sphR * 0.52;
+        c.fillStyle = '#ffd84d'; c.shadowColor = '#fef08a'; c.shadowBlur = 14;
+        c.beginPath();
+        c.moveTo(-trS * 0.62, -trS * 0.55); c.lineTo(trS * 0.62, -trS * 0.55);
+        c.lineTo(trS * 0.34, trS * 0.15); c.lineTo(trS * 0.14, trS * 0.45);
+        c.lineTo(trS * 0.46, trS * 0.65); c.lineTo(-trS * 0.46, trS * 0.65);
+        c.lineTo(-trS * 0.14, trS * 0.45); c.lineTo(-trS * 0.34, trS * 0.15);
+        c.closePath(); c.fill();
+        c.fillStyle = '#ffffff';
+        c.font = `900 ${Math.max(8, Math.round(trS * 0.58))}px Inter, sans-serif`;
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText('P26', 0, -trS * 0.16);
+        c.restore();
+
+        for (let sh = 0; sh < 6; sh++) {
+          const sa = (sh / 6) * Math.PI * 2 + p * 2.8;
+          const sxO = Math.cos(sa) * r * 0.64;
+          const syO = sphY + Math.sin(sa) * r * 0.24;
+          c.save(); c.translate(sxO, syO); c.rotate(sa + p * 3);
+          c.fillStyle = '#141024'; c.strokeStyle = '#ffd84d'; c.lineWidth = 1.6;
+          const ss = Math.max(4, r * 0.065);
+          c.beginPath(); c.moveTo(0, -ss * 1.4); c.lineTo(ss * 0.85, 0); c.lineTo(0, ss * 1.4); c.lineTo(-ss * 0.85, 0); c.closePath();
+          c.fill(); c.stroke();
+          c.restore();
+        }
+
+        c.save();
+        c.translate(0, liftY + r * 0.14);
+        const fS = Math.max(8, r * 0.12);
+        c.fillStyle = '#fef08a'; c.shadowColor = '#ffd84d'; c.shadowBlur = 16;
+        c.beginPath(); c.arc(0, -fS * 1.35, fS * 0.36, 0, Math.PI * 2); c.fill();
+        c.beginPath();
+        c.moveTo(0, -fS * 0.95); c.lineTo(fS * 0.72, -fS * 0.35); c.lineTo(fS * 0.28, fS * 0.9);
+        c.lineTo(0, fS * 0.45); c.lineTo(-fS * 0.28, fS * 0.9); c.lineTo(-fS * 0.72, -fS * 0.35);
+        c.closePath(); c.fill();
+        c.restore();
+
+        const bolts = fw.safe ? 6 : 12;
+        const stepSeed = Math.floor(p * 26);
+        for (let b = 0; b < bolts; b++) {
+          const ang = (b / bolts) * Math.PI * 2 + stepSeed * 0.45 + (fw.seed || 0);
+          const len = r * (0.72 + (b % 3) * 0.22);
+          const colB = b % 3 === 0 ? '#ffd84d' : (b % 3 === 1 ? '#fb7185' : '#c084fc');
+          c.save();
+          c.strokeStyle = colB; c.shadowColor = colB; c.shadowBlur = fw.safe ? 6 : 14;
+          c.lineWidth = (fw.safe ? 1.5 : 2.6) * grandFade;
+          c.beginPath(); c.moveTo(0, sphY);
+          for (let s = 1; s <= 5; s++) {
+            const ff = s / 5;
+            const jig = Math.sin(b * 11.3 + s * 6.7 + stepSeed * 4.1) * r * 0.12;
+            const bx = Math.cos(ang) * len * ff - Math.sin(ang) * jig;
+            const by = sphY + Math.sin(ang) * len * ff + Math.cos(ang) * jig;
+            c.lineTo(bx, by);
+          }
+          c.stroke();
+          c.strokeStyle = '#ffffff'; c.lineWidth = Math.max(0.7, (fw.safe ? 0.7 : 1.1) * grandFade);
+          c.stroke();
+          c.restore();
+        }
       } else if (id === 'serveropen2026') {
         // SERVER OPEN 2026 오리지널 피니셔: 그랜드 런칭 궤도 암전 + 육각 홀로그램 매트릭스 + 사이버-골드 승천 빛기둥 + 2026 펄스 코어 엠블럼
         const grandFade = Math.max(0, 1 - Math.pow(p, 2.25));
@@ -13618,6 +14293,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       let shape = '';
       if (isBasic) {
         shape = `<polygon points="50,12 86,50 50,88 14,50" fill="rgba(10,16,30,0.9)" stroke="${c1}" stroke-width="3.2"/>`;
+      } else if (cr === 'premier') {
+        shape = `<polygon points="50,4 61,27 86,16 74,40 96,50 74,60 86,84 61,73 50,96 39,73 14,84 26,60 4,50 26,40 14,16 39,27" fill="rgba(16,10,32,0.95)" stroke="${c1}" stroke-width="3"/>` +
+          `<circle cx="50" cy="50" r="24" fill="#090516" stroke="${c2}" stroke-width="2.2" stroke-dasharray="6 3"/>` +
+          `<polygon points="50,24 58,42 76,50 58,58 50,76 42,58 24,50 42,42" fill="${c1}" opacity="0.28"/>`;
       } else if (cr === 'crown') {
         shape = `<polygon points="50,6 64,26 88,18 78,52 86,78 50,92 14,78 22,52 12,18 36,26" fill="rgba(12,10,20,0.92)" stroke="${c1}" stroke-width="3.2"/>` +
           `<polygon points="50,18 76,50 50,82 24,50" fill="none" stroke="${c2}" stroke-width="1.6" opacity="0.75"/>`;
@@ -13886,7 +14565,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       { id: 'amber', name: '앰버 서지', rar: '레어', cost: 900, color: '#fbbf24', w: 2.6, sfx: null, fin: '🎨 외형 전용 · 앰버 골드 도장 변경' },
       { id: 'void', name: '보이드 바이올렛', rar: '레어', cost: 900, color: '#a855f7', w: 2.6, sfx: null, fin: '🎨 외형 전용 · 보이드 바이올렛 도장 변경' },
       { id: 'aurora', name: '오로라 (무지개)', rar: '레전드', cost: 1800, color: '#34d399', w: 3.4, sfx: ['sine', 1500, 300], fin: '무지개 프리즘 링 + 8방향 빛기둥' },
-      { id: 'serveropen2026', name: '서버오픈 2026', rar: 'OPEN 2026 한정', cost: 3200, limitedOnly: true, color: '#ffd84d', w: 3.8, sfx: ['triangle', 523, 261, 'sine', 1046, 784], fin: '2026 런칭 궤도 암전 · 승천 빛기둥 · 펄스 엠블럼' },
+      { id: 'premier2026', name: '프리미어 2026', rar: 'PREMIER 2026 한정', cost: 3800, limitedOnly: true, hasMusic: true, musicName: 'Premier 2026 Drop', color: '#ffd84d', w: 3.9, sfx: null, fin: '⚡ 번개 폭풍 일식 피니셔 · 재장전 B 코어개방 · 1~5킬 골든아레나 · 🎵148BPM 드롭' },
+      { id: 'serveropen2026', name: '서버오픈 2026', rar: '정식오픈 무료 배포', cost: 0, limitedOnly: true, launchFree: true, color: '#ffd84d', w: 3.8, sfx: ['triangle', 523, 261, 'sine', 1046, 784], fin: '🎁 정식 오픈 기념 무료 배포 · 2026 런칭 궤도 암전 · 승천 빛기둥' },
       { id: 'dev_fist', name: '펄스 피스트', rar: '운영자 선물', cost: 0, devGiftOnly: true, color: '#ff3b5c', w: 3.3, sfx: ['triangle', 620, 180, 'sine', 1240, 880], fin: '👊 황금-진홍 주먹인사 임팩트 · DEV SALUTE' },
       { id: 'prism_wave', name: '프리즘 웨이브', rar: '레전드', cost: 2200, hasMusic: true, musicName: 'Spectrum EDM', color: '#38bdf8', w: 3.5, sfx: ['sawtooth', 1420, 480, 'sine', 2100, 960], fin: '🎵 24밴드 RGB 이퀄라이저 링 · 레이브 레이저 돔' },
       { id: 'pulse_beat', name: '펄스 비트', rar: '신화', cost: 2500, hasMusic: true, musicName: 'Pulse Pop Beat', color: '#f472b6', w: 3.6, sfx: ['triangle', 880, 1320, 'sine', 1760, 1108], fin: '🎵 신스팝 테마곡 재생 · 네온 콘서트 스테이지 & 음표 폭발' },
@@ -13990,7 +14670,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       { id: 'kuro_chain',         name: '쿠로나미 사슬 단검',  sub: '흔들리는 은빛 사슬 · 뇌전 수풍 단검',rar: '신화', cost: 2600, color: '#38bdf8', color2: '#1d4ed8', inspectStyle: 'kunai',     desc: '링 아래로 실시간 흔들리는 사슬과 푸른 뇌전 아크가 휘감기는 시노비 단검!' },
       { id: 'crown_sword',        name: '임페리얼 크라운 소드',sub: '루비 폼멜 · 황금 날개 가드 대검',    rar: '신화', cost: 2800, color: '#fde047', color2: '#f59e0b', inspectStyle: 'sword',     desc: '사파이어·루비 보석 세팅, 날개형 황금 가드와 백금·황금 빛나는 성검!' },
       { id: 'singularity_edge',   name: '블랙홀 특이점 블레이드',sub: '부유하는 흑요석 파편 · 중력 코어',  rar: '신화', cost: 2900, color: '#a855f7', color2: '#22d3ee', inspectStyle: 'sword',     desc: '중력 특이점 코어가 3개로 갈라진 흑요석 칼날 파편을 공중에 띄워 유지합니다!' },
-      { id: 'champions_balisong', name: '서버오픈 2026 발리송',sub: '24K 챔피언스 골드 · 블랙 에디션',    rar: 'OPEN 2026 한정', cost: 3000, limitedOnly: true, color: '#ffd84d', color2: '#f59e0b', inspectStyle: 'butterfly', desc: '무광 블랙 & 24K 챔피언스 골드 한정 발리송 · 황금 광택 스윕과 승리 불꽃 VFX!' }
+      { id: 'champions_balisong', name: '서버오픈 2026 발리송',sub: '24K 챔피언스 골드 · 블랙 에디션',    rar: '정식오픈 무료 배포', cost: 0, limitedOnly: true, launchFree: true, color: '#ffd84d', color2: '#f59e0b', inspectStyle: 'butterfly', desc: '🎁 정식 오픈 기념 무료 배포 · 무광 블랙 & 24K 챔피언스 골드 발리송 · 황금 광택 스윕과 승리 불꽃 VFX!' }
     ];
     KNIFE_SKINS.forEach(k => Object.freeze(k)); Object.freeze(KNIFE_SKINS);
 
@@ -14207,6 +14887,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (k.id === 'fin_evori') return `hsl(${(performance.now() / 5.2) % 360},95%,68%)`;
       if (k.id === 'fin_nocturnum') return Math.sin(performance.now() / 150) > 0.45 ? '#fda4af' : '#e11d48';
       if (k.id === 'fin_primordium') return Math.sin(performance.now() / 135) > 0.4 ? '#fef08a' : '#f97316';
+      if (k.id === 'premier2026') return Math.sin(performance.now() / 150) > 0.46 ? '#c084fc' : `hsl(${46 + Math.sin(performance.now() / 110) * 6},98%,${62 + Math.sin(performance.now() / 85) * 8}%)`;
       if (k.id === 'serveropen2026') return Math.sin(performance.now() / 170) > 0.48 ? '#22d3ee' : `hsl(${45 + Math.sin(performance.now() / 120) * 7},98%,${60 + Math.sin(performance.now() / 90) * 9}%)`;
       if (k.id === 'bp_cyber') return Math.sin(performance.now() / 160) > 0.35 ? '#f472b6' : '#38bdf8';
       if (k.id === 'bp_phantom') return Math.sin(performance.now() / 170) > 0.4 ? '#38bdf8' : '#e2e8f0';
@@ -14651,7 +15332,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       }
       save(); refresh();
     };
-    const skinBarBg = (k) => k.id === 'serveropen2026'
+    const skinBarBg = (k) => k.id === 'premier2026'
+      ? 'linear-gradient(90deg,#0c081a,#7c3aed,#ffd84d,#fb7185,#ffd84d,#0c081a)'
+      : k.id === 'serveropen2026'
       ? 'linear-gradient(90deg,#071022,#22d3ee,#ffd84d,#ffffff,#22d3ee,#071022)'
       : k.id === 'dev_fist'
       ? 'linear-gradient(90deg,#180812,#ff3b5c,#ffd84d,#ff3b5c,#180812)'
@@ -14841,7 +15524,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const w = GAME.getWeapon(p);
       const k = skinForWeapon(w && w.id);
       if (!k || !k.hasMusic) {
-        __TP.toast && __TP.toast('🎵 테마곡 지원 스킨(펄스 비트 · 프리즘 웨이브 · 네오 아케이드 88 · 오버드라이브 RGB · 스타라이트 아이돌) 장착 시 사용할 수 있습니다');
+        __TP.toast && __TP.toast('🎵 테마곡 지원 스킨(프리미어 2026 · 펄스 비트 · 프리즘 웨이브 · 네오 아케이드 88 · 오버드라이브 RGB · 스타라이트 아이돌) 장착 시 사용할 수 있습니다');
         return;
       }
       AUDIO.startSkinMusic(k.id, 0.52);
@@ -14886,21 +15569,21 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     };
 
     const drawWeaponGraphic = (w, k) => {
-      const isChamp = k.id === 'serveropen2026', isFist = k.id === 'dev_fist', isPrism = k.id === 'prism_wave', isBeat = k.id === 'pulse_beat', isArcade = k.id === 'neo_arcade', isNova = k.id === 'hyper_nova';
+      const isPrem26 = k.id === 'premier2026', isChamp = k.id === 'serveropen2026', isFist = k.id === 'dev_fist', isPrism = k.id === 'prism_wave', isBeat = k.id === 'pulse_beat', isArcade = k.id === 'neo_arcade', isNova = k.id === 'hyper_nova';
       const isStorm = k.id === 'storm_blade', isReaver = k.id === 'soul_reaver', isDragon = k.id === 'dragon_flame', isOni = k.id === 'sakura_oni', isRgx = k.id === 'cyber_rgx', isGaia = k.id === 'gaia_bloom';
       const isPrime = k.id === 'prime_gold', isAraxys = k.id === 'araxys_bio', isGlitch = k.id === 'glitch_pop', isFrost = k.id === 'frost_king', isJade = k.id === 'imperial_jade', isIdol = k.id === 'star_idol';
       const isSing = k.id === 'fin_singularity', isMyst = k.id === 'fin_mystbloom', isTime = k.id === 'fin_timewarp', isChaos = k.id === 'fin_chaos', isEvori = k.id === 'fin_evori', isNoct = k.id === 'fin_nocturnum', isPrim = k.id === 'fin_primordium';
       const gid = `wg_${w.id}_${k.id}`;
-      const c1 = isChamp || isTime ? '#ffd84d' : isFist || isNoct ? '#ff3b5c' : isPrism ? '#e2e8f0' : isBeat || isIdol || isMyst ? '#f472b6' : isArcade || isPrime ? '#f8fafc' : isNova ? '#fb923c'
+      const c1 = isPrem26 ? '#1b1434' : isChamp || isTime ? '#ffd84d' : isFist || isNoct ? '#ff3b5c' : isPrism ? '#e2e8f0' : isBeat || isIdol || isMyst ? '#f472b6' : isArcade || isPrime ? '#f8fafc' : isNova ? '#fb923c'
         : isStorm || isFrost || isEvori ? '#38bdf8' : isReaver || isAraxys || isSing ? '#a855f7' : isDragon || isPrim ? '#f97316' : isChaos ? '#ef4444' : isOni ? '#fb7185' : isRgx ? '#22c55e' : isGaia ? '#f8fafc' : isGlitch ? '#22d3ee' : isJade ? '#10b981'
         : k.id === 'aurora' ? '#22d3ee' : k.id === 'beta_pulse' ? '#00ffb8' : (k.color || '#94a3b8');
-      const c2 = isChamp || isSing || isTime ? '#22d3ee' : isFist || isJade || isChaos ? '#ffd84d' : isPrism ? '#38bdf8' : isBeat ? '#22d3ee' : isArcade ? '#312e81' : isNova ? '#38bdf8'
+      const c2 = isPrem26 ? '#a855f7' : isChamp || isSing || isTime ? '#22d3ee' : isFist || isJade || isChaos ? '#ffd84d' : isPrism ? '#38bdf8' : isBeat ? '#22d3ee' : isArcade ? '#312e81' : isNova ? '#38bdf8'
         : isStorm ? '#312e81' : isReaver ? '#4c1d95' : isDragon || isPrim ? '#991b1b' : isOni ? '#2dd4bf' : isRgx ? '#38bdf8' : isGaia ? '#f43f5e'
         : isPrime ? '#fbbf24' : isAraxys || isMyst ? '#fde047' : isGlitch || isEvori ? '#f472b6' : isFrost ? '#0284c7' : isIdol ? '#fde047' : isNoct ? '#881337'
         : k.id === 'aurora' ? '#f43f5e' : k.id === 'beta_pulse' ? '#22d3ee' : (k.color ? k.color + '88' : '#475569');
       const isPistol = w.slot === 'secondary';
       const isLmg = w.id === 'breaker', isShotgun = !!w.pellets, isSniper = (w.id === 'guardian' || w.id === 'operatorx');
-      const strokeMain = isChamp || isFist || isPrime || isJade || isTime ? '#ffd84d' : isPrism || isStorm || isFrost || isEvori ? '#7dd3fc' : isBeat || isGlitch || isIdol || isMyst ? '#f472b6' : isArcade ? '#facc15' : isNova || isDragon || isPrim ? '#fef08a' : isReaver || isAraxys || isSing ? '#d8b4fe' : isChaos || isNoct ? '#fda4af' : isOni ? '#2dd4bf' : isRgx ? '#22c55e' : isGaia ? '#f43f5e' : '#e2e8f0';
+      const strokeMain = isPrem26 || isChamp || isFist || isPrime || isJade || isTime ? '#ffd84d' : isPrism || isStorm || isFrost || isEvori ? '#7dd3fc' : isBeat || isGlitch || isIdol || isMyst ? '#f472b6' : isArcade ? '#facc15' : isNova || isDragon || isPrim ? '#fef08a' : isReaver || isAraxys || isSing ? '#d8b4fe' : isChaos || isNoct ? '#fda4af' : isOni ? '#2dd4bf' : isRgx ? '#22c55e' : isGaia ? '#f43f5e' : '#e2e8f0';
       const bodySvg = isPistol
         ? `<rect x="78" y="34" width="128" height="24" rx="4" fill="url(#${gid})" stroke="${strokeMain}" stroke-opacity=".85" stroke-width="${isChamp || isFist || isArcade || isPrime ? 2 : 1.5}"/>
            <rect x="198" y="38" width="${w.silenced ? 54 : 18}" height="12" rx="2" fill="${w.silenced ? '#1e293b' : c1}" stroke="${c1}" stroke-width="1.5"/>
@@ -14914,7 +15597,16 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
            ${isSniper || w.burstFire ? `<rect x="112" y="22" width="48" height="12" rx="4" fill="#0f172a" stroke="${c1}" stroke-width="1.6"/>` : ''}`;
 
       let extraOverlay = '';
-      if (isChamp) {
+      if (isPrem26) {
+        const cx = isPistol ? 132 : 126;
+        extraOverlay = `<rect x="${isPistol ? 80 : 74}" y="35" width="${isPistol ? 124 : 118}" height="3" fill="#ffd84d"/>
+           <circle cx="${cx}" cy="48" r="11" fill="#080412" stroke="#ffd84d" stroke-width="2"/>
+           <circle cx="${cx}" cy="48" r="7.5" fill="none" stroke="#a855f7" stroke-width="2" stroke-dasharray="2.5 2"/>
+           <polygon points="${cx},41 ${cx+2.4},45.6 ${cx+7},48 ${cx+2.4},50.4 ${cx},55 ${cx-2.4},50.4 ${cx-7},48 ${cx-2.4},45.6" fill="#ffd84d"/>
+           <circle cx="${cx+22}" cy="45" r="1.5" fill="#ffd84d"/><circle cx="${cx+28}" cy="45" r="1.5" fill="#ffd84d"/><circle cx="${cx+34}" cy="45" r="1.5" fill="#ffd84d"/>
+           <circle cx="${cx+25}" cy="51" r="1.5" fill="#f59e0b"/><circle cx="${cx+31}" cy="51" r="1.5" fill="#f59e0b"/><circle cx="${cx+37}" cy="51" r="1.5" fill="#f59e0b"/>
+           <text x="${cx}" y="21" text-anchor="middle" fill="#ffd84d" font-size="9" font-weight="900" font-family="Inter,sans-serif">PREMIER 2026</text>`;
+      } else if (isChamp) {
         extraOverlay = `<polygon points="142,35 154,48 142,61 130,48" fill="#071022" stroke="#ffd84d" stroke-width="2"/>
            <circle cx="142" cy="48" r="3.8" fill="#22d3ee"/>
            <text x="142" y="21" text-anchor="middle" fill="#ffd84d" font-size="9" font-weight="900" font-family="Inter,sans-serif">2026</text>`;
@@ -15101,10 +15793,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       AUDIO.init();
       AUDIO.playFinisherSound(skinId, false);
       const col = skinById(skinId).color || '#38bdf8';
-      const grandPrev = skinId.startsWith('fin_') || ['serveropen2026', 'dev_fist', 'prism_wave', 'pulse_beat', 'neo_arcade', 'hyper_nova', 'storm_blade', 'soul_reaver', 'dragon_flame', 'sakura_oni', 'cyber_rgx', 'gaia_bloom', 'prime_gold', 'araxys_bio', 'glitch_pop', 'frost_king', 'imperial_jade', 'star_idol'].includes(skinId);
+      const grandPrev = skinId.startsWith('fin_') || ['premier2026', 'serveropen2026', 'dev_fist', 'prism_wave', 'pulse_beat', 'neo_arcade', 'hyper_nova', 'storm_blade', 'soul_reaver', 'dragon_flame', 'sakura_oni', 'cyber_rgx', 'gaia_bloom', 'prime_gold', 'araxys_bio', 'glitch_pop', 'frost_king', 'imperial_jade', 'star_idol'].includes(skinId);
       const dur = grandPrev ? 2.55 : 1.75;
-      const cy = skinId === 'serveropen2026' ? cv.height * 0.66 : cv.height / 2;
-      prevFw = { x: cv.width / 2, y: cy, r: 6, maxR: Math.min(cv.width, cv.height) * (skinId === 'serveropen2026' ? 0.56 : grandPrev ? 0.48 : 0.44), skinId, color: col, life: dur, maxLife: dur, safe: false, seed: Math.random() * 100 };
+      const cy = (skinId === 'serveropen2026' || skinId === 'premier2026') ? cv.height * 0.66 : cv.height / 2;
+      prevFw = { x: cv.width / 2, y: cy, r: 6, maxR: Math.min(cv.width, cv.height) * ((skinId === 'serveropen2026' || skinId === 'premier2026') ? 0.54 : grandPrev ? 0.48 : 0.44), skinId, color: col, life: dur, maxLife: dur, safe: false, seed: Math.random() * 100 };
       let prevT = performance.now();
       const tick = (now) => {
         if (!cv.isConnected || !prevFw) { stopPreview(); return; }
@@ -15133,23 +15825,35 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const pvK = armPreviewSkin ? skinById(armPreviewSkin) : eqK;
       const pvOwn = S.owned.includes(pvK.id);
       const st = weaponStats(curW);
+      const premSale = getLimitedInfo('premier2026');
+      const launchFreeSale = getLimitedInfo('serveropen_free');
       const champSale = getLimitedInfo('serveropen2026');
       const baliSale = getLimitedInfo('champions_balisong');
+      const freeGunOpen = !!(launchFreeSale.active || champSale.active);
+      const freeBaliOpen = !!(launchFreeSale.active || baliSale.active);
 
       const statBar = (label, valText, pct, col) =>
         `<div><div class="flex justify-between text-[11px] mb-0.5"><span class="text-slate-400 font-bold">${label}</span><span class="font-black text-white tabular-nums">${valText}</span></div>` +
         `<div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full" style="width:${Math.max(4, Math.min(100, pct))}%;background:${col}"></div></div></div>`;
 
-      const limBannerHtml = champSale.active
-        ? `<div class="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border border-amber-400/70 text-xs" style="background:linear-gradient(90deg,rgba(7,16,34,0.96),rgba(14,74,110,0.6),rgba(120,84,12,0.45),rgba(7,16,34,0.96))">` +
-            `<span class="font-black text-amber-300">🏆 SERVER OPEN 2026 총기 스킨 한정 판매 진행 중! (스킨 목록에서 바로 구매 가능)</span>` +
-            `<span class="font-black text-white tabular-nums" data-lim-cd="serveropen2026">남은 시간 ${fmtSaleLeft(champSale.remainMs)}</span>` +
+      const limBannerHtml = (premSale.active
+        ? `<div class="mb-2 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border border-amber-400/80 text-xs" style="background:linear-gradient(90deg,rgba(14,10,30,0.97),rgba(88,28,135,0.65),rgba(180,83,9,0.5),rgba(14,10,30,0.97))">` +
+            `<span class="font-black text-amber-300">✦ PREMIER 2026 한정 판매 진행 중! (스킨 목록에서 바로 구매 가능 · ¤3,800)</span>` +
+            `<span class="font-black text-white tabular-nums" data-lim-cd="premier2026">남은 시간 ${fmtSaleLeft(premSale.remainMs)}</span>` +
           `</div>`
-        : '';
-      const baliBannerHtml = baliSale.active
-        ? `<div class="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border border-amber-400/80 text-xs" style="background:linear-gradient(90deg,rgba(26,18,6,0.96),rgba(146,64,14,0.65),rgba(180,83,9,0.45),rgba(16,12,24,0.96))">` +
-            `<span class="font-black text-amber-300">🏆 서버오픈 2026 발리송 (한정 칼 스킨) 판매 진행 중!</span>` +
-            `<span class="font-black text-white tabular-nums" data-lim-cd="champions_balisong">남은 시간 ${fmtSaleLeft(baliSale.remainMs)}</span>` +
+        : '') +
+        (freeGunOpen && (!S.owned.includes('serveropen2026') || !S.ownedKnives.includes('champions_balisong'))
+        ? `<div class="mb-2 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border border-emerald-400/80 text-xs" style="background:linear-gradient(90deg,rgba(6,36,28,0.95),rgba(14,74,110,0.6),rgba(120,84,12,0.45))">` +
+            `<span class="font-black text-emerald-200">🎁 정식 오픈 기념! [서버오픈 2026 총기 + 발리송] 무료 배포 진행 중!</span>` +
+            `<button id="armClaimLaunchFreeBtn" type="button" class="tac-btn px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer">🎁 무료 즉시 수령 (¤0)</button>` +
+          `</div>`
+        : '');
+      const baliBannerHtml = freeBaliOpen
+        ? `<div class="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border border-emerald-400/80 text-xs" style="background:linear-gradient(90deg,rgba(6,36,28,0.95),rgba(146,64,14,0.55),rgba(16,12,24,0.96))">` +
+            `<span class="font-black text-emerald-200">🎁 정식 오픈 기념! 서버오픈 2026 발리송 무료 수령 가능!</span>` +
+            (!S.ownedKnives.includes('champions_balisong')
+              ? `<button id="armClaimLaunchFreeKnifeBtn" type="button" class="tac-btn px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer">🎁 발리송 무료 받기 (¤0)</button>`
+              : `<span class="font-black text-amber-300">✅ 수령 완료</span>`) +
           `</div>`
         : '';
 
@@ -15159,19 +15863,20 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const pvKn = armKnifePreview ? knifeSkinById(armKnifePreview) : eqKn;
         const ownKn = S.ownedKnives.includes(pvKn.id);
         const pvKnLim = pvKn.limitedOnly ? getLimitedInfo(pvKn.id) : null;
-        const pvKnLimOpen = !!(pvKnLim && pvKnLim.active);
+        const pvKnLimOpen = !!((pvKnLim && pvKnLim.active) || (pvKn.launchFree && launchFreeSale.active));
         const knAction = ownKn
           ? (eqKn.id === pvKn.id
             ? `<span class="px-3 py-1 rounded-lg bg-emerald-950/70 border border-emerald-400/50 text-emerald-300 text-xs font-black">✅ 현재 장착 중</span>`
             : `<button id="armEquipKnifeBtn" type="button" class="tac-btn px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black cursor-pointer">✅ ${pvKn.name} 장착</button>`)
           : (pvKn.limitedOnly && !pvKnLimOpen)
-          ? `<span class="px-3 py-1.5 rounded-lg bg-rose-950/75 border border-rose-500/45 text-rose-300 text-xs font-black">🔒 한정 판매 기간 외 (미리보기 전용)</span>`
-          : `<button id="armBuyKnifeBtn" type="button" class="tac-btn px-3 py-1.5 rounded-lg ${S.coins >= pvKn.cost ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-300'} text-xs font-black cursor-pointer">🛒 ${pvKn.limitedOnly ? '한정 구매 & 장착' : '구매 & 장착'} (¤${pvKn.cost.toLocaleString()})</button>`;
+          ? `<span class="px-3 py-1.5 rounded-lg bg-rose-950/75 border border-rose-500/45 text-rose-300 text-xs font-black">${pvKn.launchFree ? '🔒 정식 오픈 시 무료 배포 예정 (미리보기)' : '🔒 한정 판매 기간 외 (미리보기 전용)'}</span>`
+          : `<button id="armBuyKnifeBtn" type="button" class="tac-btn px-3 py-1.5 rounded-lg ${(pvKn.cost === 0 || S.coins >= pvKn.cost) ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-300'} text-xs font-black cursor-pointer">${pvKn.cost === 0 ? '🎁 무료 수령 & 장착 (¤0)' : ('🛒 ' + (pvKn.limitedOnly ? '한정 구매 & 장착' : '구매 & 장착') + ' (¤' + pvKn.cost.toLocaleString() + ')')}</button>`;
         const knCards = KNIFE_SKINS.map(k => {
           const own = S.ownedKnives.includes(k.id), eq = eqKn.id === k.id, isPv = pvKn.id === k.id, isLim = !!k.limitedOnly;
           const limI = isLim ? getLimitedInfo(k.id) : null;
-          const limOn = !!(limI && limI.active);
+          const limOn = !!((limI && limI.active) || (k.launchFree && launchFreeSale.active));
           const knPriceTxt = eq ? '장착 중' : own ? '보유 · 장착 가능'
+            : (k.launchFree) ? (limOn ? '🎁 정식오픈 무료 수령 (¤0)' : '🔒 정식오픈 무료 예정')
             : isLim ? (limOn ? `🏆 한정 ¤${k.cost.toLocaleString()} · ${fmtSaleLeft(limI.remainMs)}` : '🔒 한정 판매 종료 · 미리보기')
             : ('¤ ' + k.cost.toLocaleString());
           const knBorder = isPv ? 'border-fuchsia-400 bg-fuchsia-950/35 ring-1 ring-fuchsia-400/60'
@@ -15282,11 +15987,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           const own = S.owned.includes(k.id), eq = eqK.id === k.id, isPv = pvK.id === k.id, isBetaSkin = !!k.betaOnly, isDevGift = !!k.devGiftOnly, isLim = !!k.limitedOnly, isBp = !!k.bpOnly;
           const prof = (__TP.getSkinProfile ? __TP.getSkinProfile(k.id) : { tier: 'basic' });
           const limInfo = isLim ? getLimitedInfo(k.id) : null;
-          const limOpen = !!(limInfo && limInfo.active);
+          const limOpen = !!((limInfo && limInfo.active) || (k.launchFree && launchFreeSale.active));
           const priceTxt = eq ? '장착 중' : own ? '보유 · 장착 가능'
             : isDevGift ? '👊 운영자 선물 · 미리보기'
             : isBetaSkin ? '🔒 베타 전용 · 미리보기'
             : isBp ? `🔒 배틀패스 T${k.bpTier} · 미리보기`
+            : k.launchFree ? (limOpen ? '🎁 정식오픈 무료 수령 (¤0)' : '🔒 정식오픈 무료 예정')
             : isLim ? (limOpen ? `🏆 한정 ¤${k.cost} · ${fmtSaleLeft(limInfo.remainMs)}` : '🔒 한정 판매 종료 · 미리보기')
             : ('¤ ' + k.cost + (k.hasMusic ? ' · 🎵노래' : ''));
           const borderCls = isPv ? 'border-fuchsia-400 bg-fuchsia-950/35 ring-1 ring-fuchsia-400/60'
@@ -15304,11 +16010,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             `<div class="h-1.5 rounded mb-1" style="background:${skinBarBg(k)}"></div>` +
             `<div class="flex items-center justify-between gap-1"><span class="text-[11px] font-black text-white truncate">${iconPrefix}${k.name}</span>${tierChip}</div>` +
             `<div class="text-[9px] text-slate-400 truncate">${prof.tier === 'basic' ? '🎨 외형 도장 전용' : ('🌀 ' + prof.inspectName)}</div>` +
-            `<div class="text-[10px] font-black mt-0.5 truncate ${eq || own ? (isLim ? 'text-amber-300' : isBetaSkin ? 'text-emerald-300' : 'text-cyan-300') : (isLim && !limOpen ? 'text-rose-300' : 'text-amber-300')}"${isLim && limOpen && !own ? ' data-lim-card="serveropen2026"' : ''}>${priceTxt}</div></button>`;
+            `<div class="text-[10px] font-black mt-0.5 truncate ${eq || own ? (isLim ? 'text-amber-300' : isBetaSkin ? 'text-emerald-300' : 'text-cyan-300') : (isLim && !limOpen ? 'text-rose-300' : 'text-amber-300')}"${isLim && limOpen && !own && !k.launchFree ? (' data-lim-card="' + k.id + '"') : ''}>${priceTxt}</div></button>`;
         }).join('');
 
         const pvLimInfo = pvK.limitedOnly ? getLimitedInfo(pvK.id) : null;
-        const pvLimOpen = !!(pvLimInfo && pvLimInfo.active);
+        const pvLimOpen = !!((pvLimInfo && pvLimInfo.active) || (pvK.launchFree && launchFreeSale.active));
         const pvEquipAction = pvOwn
           ? (eqK.id === pvK.id
             ? `<button id="armApplyAllBtn" type="button" class="tac-btn px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-black cursor-pointer">✨ 모든 무기에 적용</button>`
@@ -15320,8 +16026,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             : pvK.bpOnly
             ? `<span class="px-2 py-1 rounded-lg bg-amber-950/70 border border-amber-500/40 text-amber-300 text-[10px] font-black">🎖 배틀패스 티어 ${pvK.bpTier} 보상 (미리보기 중)</span>`
             : (pvK.limitedOnly && !pvLimOpen)
-            ? `<span class="px-2 py-1 rounded-lg bg-rose-950/70 border border-rose-500/40 text-rose-300 text-[10px] font-black">🔒 한정 판매 기간 외 (미리보기 전용)</span>`
-            : `<button id="armBuySelBtn" type="button" class="tac-btn px-2.5 py-1 rounded-lg ${S.coins >= pvK.cost ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-300'} text-[11px] font-black cursor-pointer">🛒 ${pvK.limitedOnly ? '한정 구매 ' : '구매 & 장착 '}(¤${pvK.cost})</button>`);
+            ? `<span class="px-2 py-1 rounded-lg bg-rose-950/70 border border-rose-500/40 text-rose-300 text-[10px] font-black">${pvK.launchFree ? '🔒 정식 오픈 시 무료 배포 예정 (미리보기)' : '🔒 한정 판매 기간 외 (미리보기 전용)'}</span>`
+            : `<button id="armBuySelBtn" type="button" class="tac-btn px-2.5 py-1 rounded-lg ${(pvK.cost === 0 || S.coins >= pvK.cost) ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-300'} text-[11px] font-black cursor-pointer">${pvK.cost === 0 ? '🎁 무료 수령 & 장착 (¤0)' : ('🛒 ' + (pvK.limitedOnly ? '한정 구매 ' : '구매 & 장착 ') + '(¤' + pvK.cost + ')')}</button>`);
 
         bodyHtml = limBannerHtml + `<div class="grid grid-cols-1 md:grid-cols-12 gap-3">` +
           `<div class="md:col-span-4 max-h-[58vh] overflow-y-auto pr-1">${listGroup('보조 무기 (권총)', 'secondary')}${listGroup('주무기 (SMG · 소총 · 샷건 · LMG)', 'primary')}</div>` +
@@ -15428,12 +16134,19 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         if (pvK.devGiftOnly && !S.owned.includes(pvK.id)) { __TP.toast && __TP.toast('👊 관리자(OWNER)가 직접 선물해주는 특별 주먹인사 스킨입니다'); return; }
         if (pvK.betaOnly && !S.owned.includes(pvK.id)) { __TP.toast && __TP.toast('베타 테스터 전용 스킨입니다'); return; }
         if (pvK.bpOnly && !S.owned.includes(pvK.id)) { __TP.toast && __TP.toast('🎖 배틀패스 티어 ' + pvK.bpTier + ' 보상 스킨입니다'); return; }
-        if (pvK.limitedOnly && !S.owned.includes(pvK.id) && !getLimitedInfo(pvK.id).active) { __TP.toast && __TP.toast('🏆 한정 판매가 종료되었습니다 (관리자 오픈 시 구매 가능)'); renderArmory(); return; }
+        const isOpenNow = getLimitedInfo(pvK.id).active || (pvK.launchFree && getLimitedInfo('serveropen_free').active);
+        if (pvK.limitedOnly && !S.owned.includes(pvK.id) && !isOpenNow) { __TP.toast && __TP.toast(pvK.launchFree ? '🎁 정식 오픈 무료 배포 시작 시 수령할 수 있습니다' : '🏆 한정 판매가 종료되었습니다 (관리자 오픈 시 구매 가능)'); renderArmory(); return; }
         if (S.owned.includes(pvK.id)) {
           setWeaponSkin(curW.id, pvK.id); AUDIO.playUiClick(820); renderArmory(); return;
         }
+        if (pvK.cost === 0 && isOpenNow) {
+          S.owned.push(pvK.id); syncShadow(); setWeaponSkin(curW.id, pvK.id);
+          AUDIO.playKillChime(3);
+          __TP.toast && __TP.toast(`🎁 "${pvK.name}" 무료 수령 및 장착 완료!`);
+          renderArmory(); return;
+        }
         openBuyConfirmModal(pvK, curW.name, () => {
-          if (pvK.limitedOnly && !getLimitedInfo(pvK.id).active) { __TP.toast && __TP.toast('🏆 한정 판매가 종료되었습니다'); renderArmory(); return; }
+          if (pvK.limitedOnly && !(getLimitedInfo(pvK.id).active || (pvK.launchFree && getLimitedInfo('serveropen_free').active))) { __TP.toast && __TP.toast('🏆 한정 판매가 종료되었습니다'); renderArmory(); return; }
           if (S.coins < pvK.cost) { __TP.toast && __TP.toast('코인이 부족합니다'); return; }
           S.coins -= pvK.cost; S.owned.push(pvK.id); syncShadow();
           setWeaponSkin(curW.id, pvK.id);
@@ -15483,6 +16196,22 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         else AUDIO.startSkinMusic(pvK.id, 0.78);
         renderArmory();
       };
+      const claimLaunchPack = () => {
+        if (!getLimitedInfo('serveropen_free').active && !getLimitedInfo('serveropen2026').active && !getLimitedInfo('champions_balisong').active) {
+          __TP.toast && __TP.toast('🎁 정식 오픈 무료 배포가 아직 열리지 않았습니다'); return;
+        }
+        let got = [];
+        if (!S.owned.includes('serveropen2026')) { S.owned.push('serveropen2026'); got.push('서버오픈 2026 총기'); }
+        if (!S.ownedKnives.includes('champions_balisong')) { S.ownedKnives.push('champions_balisong'); got.push('서버오픈 2026 발리송'); }
+        syncShadow(); save(); refresh();
+        AUDIO.playKillChime(3);
+        __TP.toast && __TP.toast(got.length ? ('🎁 정식 오픈 기념 [' + got.join(' + ') + '] 무료 수령 완료!') : '✅ 이미 모두 보유 중입니다!');
+        renderArmory();
+      };
+      const cFreeBtn = armory.querySelector('#armClaimLaunchFreeBtn');
+      if (cFreeBtn) cFreeBtn.onclick = claimLaunchPack;
+      const cFreeKnBtn = armory.querySelector('#armClaimLaunchFreeKnifeBtn');
+      if (cFreeKnBtn) cFreeKnBtn.onclick = claimLaunchPack;
       if (armView === 'knife') {
         armory.querySelectorAll('[data-selknife]').forEach(b => b.onclick = () => {
           AUDIO.playUiClick(700);
@@ -15502,10 +16231,18 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         if (buyKnBtn) buyKnBtn.onclick = () => {
           const pvKn = armKnifePreview ? knifeSkinById(armKnifePreview) : currentKnifeSkin();
           if (S.ownedKnives.includes(pvKn.id)) return;
-          if (pvKn.limitedOnly && !getLimitedInfo(pvKn.id).active) { __TP.toast && __TP.toast('🏆 한정 판매가 종료되었습니다 (관리자 오픈 시 구매 가능)'); renderArmory(); return; }
+          const knOpenNow = getLimitedInfo(pvKn.id).active || (pvKn.launchFree && getLimitedInfo('serveropen_free').active);
+          if (pvKn.limitedOnly && !knOpenNow) { __TP.toast && __TP.toast(pvKn.launchFree ? '🎁 정식 오픈 무료 배포 시작 시 수령할 수 있습니다' : '🏆 한정 판매가 종료되었습니다'); renderArmory(); return; }
+          if (pvKn.cost === 0 && knOpenNow) {
+            if (!S.ownedKnives.includes(pvKn.id)) S.ownedKnives.push(pvKn.id);
+            S.knifeSkin = pvKn.id; syncShadow(); save(); refresh();
+            AUDIO.playKillChime(3);
+            __TP.toast && __TP.toast(`🎁 "${pvKn.name}" 무료 수령 및 장착 완료!`);
+            renderArmory(); return;
+          }
           const fakeSkin = { id: pvKn.id, name: pvKn.name, rar: pvKn.rar, cost: pvKn.cost, color: pvKn.color, fin: pvKn.sub, customSvg: drawKnifeGraphic(pvKn) };
           openBuyConfirmModal(fakeSkin, '근접 무기 (3번)', () => {
-            if (pvKn.limitedOnly && !getLimitedInfo(pvKn.id).active) { __TP.toast && __TP.toast('🏆 한정 판매가 종료되었습니다'); renderArmory(); return; }
+            if (pvKn.limitedOnly && !(getLimitedInfo(pvKn.id).active || (pvKn.launchFree && getLimitedInfo('serveropen_free').active))) { __TP.toast && __TP.toast('🏆 한정 판매가 종료되었습니다'); renderArmory(); return; }
             if (S.coins < pvKn.cost) { __TP.toast && __TP.toast('코인이 부족합니다'); return; }
             S.coins -= pvKn.cost;
             if (!S.ownedKnives.includes(pvKn.id)) S.ownedKnives.push(pvKn.id);
@@ -15589,46 +16326,34 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     refresh();
     const syncArmoryLimitedNav = () => {
       const armSub = document.querySelector('#openArmoryBtn .nav-sub');
-      const gInfo = getLimitedInfo('serveropen2026');
-      const kInfo = getLimitedInfo('champions_balisong');
-      if (!armSub) return { gInfo, kInfo };
-      if (gInfo.active && kInfo.active) {
-        armSub.textContent = '🏆 2026 총기·발리송 한정 판매 중!';
+      const pInfo = getLimitedInfo('premier2026');
+      const fInfo = getLimitedInfo('serveropen_free');
+      if (!armSub) return { pInfo, fInfo };
+      if (pInfo.active) {
+        armSub.textContent = '✦ 프리미어 2026 한정 판매 (' + fmtSaleLeft(pInfo.remainMs) + ')';
         armSub.style.color = '#fcd34d';
-      } else if (gInfo.active) {
-        armSub.textContent = '🏆 서버오픈 2026 한정 판매 (' + fmtSaleLeft(gInfo.remainMs) + ')';
-        armSub.style.color = '#fcd34d';
-      } else if (kInfo.active) {
-        armSub.textContent = '🏆 2026 발리송 한정 판매 (' + fmtSaleLeft(kInfo.remainMs) + ')';
-        armSub.style.color = '#fcd34d';
+      } else if (fInfo.active) {
+        armSub.textContent = '🎁 정식오픈 2026 무료 배포 중!';
+        armSub.style.color = '#6ee7b7';
       } else if (armSub.style.color) {
         armSub.textContent = '총기 · 스킨 · 나이프 · 배너 · 칭호';
         armSub.style.color = '';
       }
-      return { gInfo, kInfo };
+      return { pInfo, fInfo };
     };
     __TP.onLimitedSaleUpdate = () => {
       syncArmoryLimitedNav();
       if (!armory.classList.contains('hidden') && !prevRaf && (armView === 'detail' || armView === 'knife')) renderArmory();
     };
     setInterval(() => {
-      const { gInfo, kInfo } = syncArmoryLimitedNav();
-      if (!armory.classList.contains('hidden')) {
-        if (armView === 'detail') {
-          const cd = armory.querySelector('[data-lim-cd="serveropen2026"]');
-          const crd = armory.querySelector('[data-lim-card="serveropen2026"]');
-          if (gInfo.active) {
-            if (cd) cd.textContent = '남은 시간 ' + fmtSaleLeft(gInfo.remainMs);
-            if (crd) crd.textContent = '🏆 한정 ¤3200 · ' + fmtSaleLeft(gInfo.remainMs);
-          } else if (cd || crd) renderArmory();
-        } else if (armView === 'knife') {
-          const cd = armory.querySelector('[data-lim-cd="champions_balisong"]');
-          const crd = armory.querySelector('[data-lim-card="champions_balisong"]');
-          if (kInfo.active) {
-            if (cd) cd.textContent = '남은 시간 ' + fmtSaleLeft(kInfo.remainMs);
-            if (crd) crd.textContent = '🏆 한정 ¤3,000 · ' + fmtSaleLeft(kInfo.remainMs);
-          } else if (cd || crd) renderArmory();
-        }
+      const { pInfo } = syncArmoryLimitedNav();
+      if (!armory.classList.contains('hidden') && armView === 'detail') {
+        const cd = armory.querySelector('[data-lim-cd="premier2026"]');
+        const crd = armory.querySelector('[data-lim-card="premier2026"]');
+        if (pInfo.active) {
+          if (cd) cd.textContent = '남은 시간 ' + fmtSaleLeft(pInfo.remainMs);
+          if (crd) crd.textContent = '🏆 한정 ¤3800 · ' + fmtSaleLeft(pInfo.remainMs);
+        } else if (cd || crd) renderArmory();
       }
     }, 1000);
     function claimBpTier(tierNum) {
@@ -15872,7 +16597,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 @media (min-width:640px){.mdl .sm\\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.mdl .sm\\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-height:480px){.mwrap{padding:6px}.mwrap>.mdl{padding:12px;border-radius:16px}.mdl h2{font-size:16px}.mdl .abtn{min-height:32px}.mdl .menubtn{min-height:42px;padding:.45rem .9rem}.tpToast{padding:8px 14px;font-size:13px}}`;
     document.head.appendChild(st2);
-    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.52)';
+    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.53)';
     document.querySelectorAll('#startScreen div').forEach((d) => { if (d.children.length === 0 && /STAGE 3/.test(d.textContent)) d.textContent = 'STAGE 5-2 · REAL MULTIPLAYER · 가로 전용'; });
 
     function toast(t) {
@@ -17723,7 +18448,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     setInterval(() => {
       if (am && am.isConnected && adminTab === 'limited') {
         let needRerender = false;
-        ['serveropen2026', 'champions_balisong'].forEach((sid) => {
+        ['premier2026', 'serveropen_free'].forEach((sid) => {
           const cd = am.querySelector('[data-adm-lim-cd="' + sid + '"]');
           const info = getLimitedSale(sid);
           if (cd && info.active) cd.textContent = fmtRemain(info.remainMs);
@@ -17881,57 +18606,50 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     }
     function renderAdminLimited(body) {
       if (!isAdminNow()) return;
-      const LIM_CATALOG = [
-        {
-          id: 'serveropen2026',
-          title: '🏆 서버오픈 2026 (총기 스킨 · ¤3,200)',
-          desc: '2026 런칭 궤도 암전 · 승천 빛기둥 · 신화 킬 배너 & 전용 킬 로그 포함',
-          bg: 'linear-gradient(135deg,rgba(7,16,34,.96),rgba(14,74,110,.45),rgba(110,78,12,.35))',
-          border: 'rgba(56,189,248,.6)'
-        },
-        {
-          id: 'champions_balisong',
-          title: '🔪 서버오픈 2026 발리송 (근접 칼 스킨 · ¤3,000)',
-          desc: '24K 챔피언스 골드 · 블랙 에디션 발리송 · 720° 하이토스 모션 & 전용 킬 로그 포함',
-          bg: 'linear-gradient(135deg,rgba(26,16,6,.96),rgba(146,64,14,.52),rgba(180,83,9,.32))',
-          border: 'rgba(251,191,36,.7)'
-        }
-      ];
+      const pInfo = getLimitedSale('premier2026');
+      const fInfo = getLimitedSale('serveropen_free');
       const presets = [['10:m','10분'],['30:m','30분'],['1:h','1시간'],['6:h','6시간'],['12:h','12시간'],['24:h','24시간'],['3:d','3일'],['7:d','7일']];
 
-      const cardsHtml = LIM_CATALOG.map((item) => {
-        const info = getLimitedSale(item.id);
-        const statusHtml = info.active
-          ? '<b class="text-amber-300">🟢 현재 한정 판매 진행 중</b> · 남은 시간: <b data-adm-lim-cd="' + item.id + '" class="text-white">' + esc(fmtRemain(info.remainMs)) + '</b><div class="text-[11px] text-slate-400 mt-0.5">시작: ' + esc(fmtDate(info.startAt)) + ' · 종료 예정: ' + esc(fmtDate(info.endAt)) + '</div>'
-          : '<b class="text-rose-400">🔴 현재 판매 비활성 (구매 잠금)</b><div class="text-[11px] text-slate-400 mt-0.5">기간을 선택해 시작하면 모든 유저의 무기고에 실시간 카운트다운과 함께 오픈됩니다.</div>';
-        return '<div class="box mb-2.5 text-xs" style="border-color:' + item.border + ';background:' + item.bg + '">' +
-          '<div class="flex items-center justify-between gap-2 mb-1.5">' +
-            '<div class="font-black text-amber-300 text-sm">' + item.title + '</div>' +
-            '<span class="px-2 py-0.5 rounded-full text-[10px] font-black ' + (info.active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300') + '">' + (info.active ? '판매 중' : '종료됨') + '</span>' +
-          '</div>' +
-          '<div class="text-slate-200 mb-2">' + item.desc + '</div>' +
-          '<div class="p-2 rounded-lg bg-slate-950/75 border border-slate-700/70 mb-2">' + statusHtml + '</div>' +
-          '<div class="flex flex-wrap gap-1 mb-2">' +
-            presets.map(([val, lbl]) => '<button type="button" data-lp="' + item.id + '|' + val + '" class="abtn bg-slate-700" style="padding:.22rem .5rem;min-height:26px;font-size:11px">' + lbl + '</button>').join('') +
-          '</div>' +
-          '<div class="flex flex-wrap items-center gap-1.5">' +
-            '<input data-lim-num="' + item.id + '" class="inp" style="margin:0;max-width:92px" type="number" min="1" value="24">' +
-            '<select data-lim-unit="' + item.id + '" class="inp" style="margin:0;max-width:96px"><option value="m">분</option><option value="h" selected>시간</option><option value="d">일</option></select>' +
-            '<button type="button" data-lim-start="' + item.id + '" class="abtn bg-amber-500" style="color:#0f172a">🚀 판매 시작</button>' +
-            '<button type="button" data-lim-stop="' + item.id + '" class="abtn bg-rose-600">⛔ 즉시 종료</button>' +
-          '</div>' +
-        '</div>';
-      }).join('');
+      const pStatusHtml = pInfo.active
+        ? '<b class="text-amber-300">🟢 현재 한정 판매 진행 중</b> · 남은 시간: <b data-adm-lim-cd="premier2026" class="text-white">' + esc(fmtRemain(pInfo.remainMs)) + '</b><div class="text-[11px] text-slate-400 mt-0.5">시작: ' + esc(fmtDate(pInfo.startAt)) + ' · 종료 예정: ' + esc(fmtDate(pInfo.endAt)) + '</div>'
+        : '<b class="text-rose-400">🔴 현재 판매 비활성 (구매 잠금)</b><div class="text-[11px] text-slate-400 mt-0.5">원하는 기간을 선택해 시작하면 모든 유저의 무기고·로비에 실시간 카운트다운과 함께 한정 오픈됩니다.</div>';
+
+      const fStatusHtml = fInfo.active
+        ? '<b class="text-emerald-300">🟢 정식 오픈 무료 배포 ON</b> · 남은 시간: <b data-adm-lim-cd="serveropen_free" class="text-white">' + esc(fmtRemain(fInfo.remainMs)) + '</b><div class="text-[11px] text-slate-400 mt-0.5">모든 유저가 무기고에서 [서버오픈 2026 총기 + 발리송]을 ¤0 무료로 수령할 수 있습니다.</div>'
+        : '<b class="text-slate-400">🔒 대기 중 (정식 오픈 후 ON 권장)</b><div class="text-[11px] text-slate-400 mt-0.5">오픈 베타 기간에는 잠겨 있으며, 정식 오픈 시 버튼 한 번으로 전체 유저 무료 수령을 열 수 있습니다.</div>';
 
       body.innerHTML =
-        '<div class="box mb-2.5 text-xs flex flex-wrap items-center justify-between gap-2" style="border-color:rgba(250,204,21,.45);background:rgba(30,22,8,.55)">' +
-          '<div class="font-black text-amber-200">⚡ SERVER OPEN 2026 세트 (총기 + 발리송) 일괄 제어</div>' +
-          '<div class="flex flex-wrap gap-1.5">' +
-            '<button id="limAllStart24" type="button" class="abtn bg-amber-500" style="color:#0f172a;padding:.28rem .65rem;min-height:28px;font-size:11px">🚀 둘 다 24시간 오픈</button>' +
-            '<button id="limAllStop" type="button" class="abtn bg-rose-700" style="padding:.28rem .65rem;min-height:28px;font-size:11px">⛔ 전체 즉시 종료</button>' +
+        '<div class="box mb-2.5 text-xs" style="border-color:rgba(255,216,77,.75);background:linear-gradient(135deg,rgba(14,10,30,.97),rgba(88,28,135,.50),rgba(180,83,9,.36))">' +
+          '<div class="flex items-center justify-between gap-2 mb-1.5">' +
+            '<div class="font-black text-amber-300 text-sm">✦ 프리미어 2026 (PREMIER 2026 한정 · ¤3,800)</div>' +
+            '<span class="px-2 py-0.5 rounded-full text-[10px] font-black ' + (pInfo.active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300') + '">' + (pInfo.active ? '판매 중' : '종료됨') + '</span>' +
+          '</div>' +
+          '<div class="text-slate-200 mb-2">옵시디언·퍼플·24K 골드 전용 외형 · 킬 진화 & 탑프래그 오라 · 재장전 B 코어 개방 · 무회전 홀드 & 148BPM 드롭 · 번개 폭풍 일식 피니셔 · 1~5킬 골든 아레나</div>' +
+          '<div class="p-2 rounded-lg bg-slate-950/75 border border-slate-700/70 mb-2">' + pStatusHtml + '</div>' +
+          '<div class="flex flex-wrap gap-1 mb-2">' +
+            presets.map(([val, lbl]) => '<button type="button" data-lp="premier2026|' + val + '" class="abtn bg-slate-700" style="padding:.22rem .5rem;min-height:26px;font-size:11px">' + lbl + '</button>').join('') +
+          '</div>' +
+          '<div class="flex flex-wrap items-center gap-1.5">' +
+            '<input data-lim-num="premier2026" class="inp" style="margin:0;max-width:92px" type="number" min="1" value="24">' +
+            '<select data-lim-unit="premier2026" class="inp" style="margin:0;max-width:96px"><option value="m">분</option><option value="h" selected>시간</option><option value="d">일</option></select>' +
+            '<button type="button" data-lim-start="premier2026" class="abtn bg-amber-500" style="color:#0f172a">🚀 프리미어 2026 판매 시작</button>' +
+            '<button type="button" data-lim-stop="premier2026" class="abtn bg-rose-600">⛔ 즉시 종료</button>' +
           '</div>' +
         '</div>' +
-        cardsHtml;
+        '<div class="box mb-2 text-xs" style="border-color:rgba(52,211,153,.6);background:linear-gradient(135deg,rgba(6,28,24,.96),rgba(14,74,110,.42),rgba(110,78,12,.30))">' +
+          '<div class="flex items-center justify-between gap-2 mb-1.5">' +
+            '<div class="font-black text-emerald-300 text-sm">🎁 정식 오픈 무료 배포 스위치 (서버오픈 2026 총기 + 발리송)</div>' +
+            '<span class="px-2 py-0.5 rounded-full text-[10px] font-black ' + (fInfo.active ? 'bg-emerald-500/25 text-emerald-200' : 'bg-slate-700 text-slate-300') + '">' + (fInfo.active ? '무료 배포 중' : '정식오픈 대기') + '</span>' +
+          '</div>' +
+          '<div class="text-slate-200 mb-2">정식 오픈 시 이 스위치를 켜면 모든 유저가 무기고에서 <b>서버오픈 2026 총기 + 발리송</b>을 ¤0 무료로 수령할 수 있습니다.</div>' +
+          '<div class="p-2 rounded-lg bg-slate-950/75 border border-slate-700/70 mb-2">' + fStatusHtml + '</div>' +
+          '<div class="flex flex-wrap gap-1.5">' +
+            '<button type="button" data-free-days="7" class="abtn bg-emerald-600" style="padding:.28rem .65rem;min-height:28px;font-size:11px">🎁 7일간 무료 배포 시작</button>' +
+            '<button type="button" data-free-days="30" class="abtn bg-cyan-600" style="padding:.28rem .65rem;min-height:28px;font-size:11px">🎁 30일간 무료 배포</button>' +
+            '<button type="button" data-free-days="365" class="abtn bg-amber-500" style="color:#0f172a;padding:.28rem .65rem;min-height:28px;font-size:11px">🎁 상시 무료 배포 ON</button>' +
+            '<button type="button" data-lim-stop="serveropen_free" class="abtn bg-rose-700" style="padding:.28rem .65rem;min-height:28px;font-size:11px">⛔ 무료 배포 닫기</button>' +
+          '</div>' +
+        '</div>';
 
       body.querySelectorAll('[data-lp]').forEach((b) => {
         b.onclick = () => {
@@ -17946,14 +18664,24 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       body.querySelectorAll('[data-lim-start]').forEach((b) => {
         b.onclick = async () => {
           const sid = b.dataset.limStart;
-          const item = LIM_CATALOG.find((x) => x.id === sid);
           const num = Math.max(1, parseInt((body.querySelector('[data-lim-num="' + sid + '"]') || {}).value, 10) || 1);
           const unit = (body.querySelector('[data-lim-unit="' + sid + '"]') || {}).value || 'h';
           const mult = unit === 'd' ? 86400000 : (unit === 'h' ? 3600000 : 60000);
           const now = Date.now();
           try {
             await saveLimitedSale(sid, now, now + num * mult);
-            toast('🏆 ' + (item ? item.title : sid) + ' 한정 판매 시작! (' + num + (unit === 'd' ? '일' : unit === 'h' ? '시간' : '분') + ')');
+            toast('✦ 프리미어 2026 한정 판매 시작! (' + num + (unit === 'd' ? '일' : unit === 'h' ? '시간' : '분') + ')');
+            renderAdminLimited(body);
+          } catch (e) { toast('설정 실패: ' + (e.code || e.message)); }
+        };
+      });
+      body.querySelectorAll('[data-free-days]').forEach((b) => {
+        b.onclick = async () => {
+          const days = Math.max(1, parseInt(b.dataset.freeDays, 10) || 7);
+          const now = Date.now();
+          try {
+            await saveLimitedSale('serveropen_free', now, now + days * 86400000);
+            toast('🎁 정식 오픈 [서버오픈 2026 총기 + 발리송] 무료 배포를 시작했습니다! (' + days + '일)');
             renderAdminLimited(body);
           } catch (e) { toast('설정 실패: ' + (e.code || e.message)); }
         };
@@ -17961,31 +18689,13 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       body.querySelectorAll('[data-lim-stop]').forEach((b) => {
         b.onclick = async () => {
           const sid = b.dataset.limStop;
-          const item = LIM_CATALOG.find((x) => x.id === sid);
           try {
             await saveLimitedSale(sid, 0, 0);
-            toast('⛔ ' + (item ? item.title : sid) + ' 한정 판매를 종료했습니다');
+            toast(sid === 'serveropen_free' ? '⛔ 정식 오픈 무료 배포를 닫았습니다' : '⛔ 프리미어 2026 한정 판매를 즉시 종료했습니다');
             renderAdminLimited(body);
           } catch (e) { toast('종료 실패: ' + (e.code || e.message)); }
         };
       });
-      body.querySelector('#limAllStart24').onclick = async () => {
-        const now = Date.now(), end = now + 24 * 3600000;
-        try {
-          await saveLimitedSale('serveropen2026', now, end);
-          await saveLimitedSale('champions_balisong', now, end);
-          toast('🏆 서버오픈 2026 총기 + 발리송 24시간 동시 오픈 완료!');
-          renderAdminLimited(body);
-        } catch (e) { toast('오픈 실패: ' + (e.code || e.message)); }
-      };
-      body.querySelector('#limAllStop').onclick = async () => {
-        try {
-          await saveLimitedSale('serveropen2026', 0, 0);
-          await saveLimitedSale('champions_balisong', 0, 0);
-          toast('⛔ 모든 한정 판매를 즉시 종료했습니다');
-          renderAdminLimited(body);
-        } catch (e) { toast('종료 실패: ' + (e.code || e.message)); }
-      };
     }
     async function renderAdminInquiries(body) {
       if (!isStaffNow()) return;
@@ -21040,7 +21750,17 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     function patchNotesModal() {
       const notes = [
         {
-          ver: 'BETA v0.9.52 · 👑 관리자 2D/1인칭 티어 분리 · 2026 발리송 한정판매 · 1인칭 튜토리얼', date: '2026.12', tag: 'LATEST', col: '#38bdf8',
+          ver: 'BETA v0.9.53 · ✦ 신규 신화 한정 스킨 [PREMIER 2026] 정식 출시!', date: '2026.12', tag: 'LATEST', col: '#ffd84d',
+          items: [
+            '<b>✦ 신규 한정 신화 총기 스킨 [프리미어 2026] 출시:</b> 옵시디언·퍼플·24K 골드 전용 3D 외형, 좌측 방사형 퍼플 슬릿 & 회전 8각 불꽃 코어, 하프톤 골드 도트 핸드가드, 킬 진화(0~5킬) 및 매치 킬 1등 <b>👑 탑프래그 황금 오라</b>가 적용되었습니다',
+            '<b>🔄 전용 재장전 B (에너지 코어 개방 & 독립 듀얼 탄창):</b> 재장전 시 상단 24K 골드 윙 플레이트가 3D로 개방되며 보랏빛 플라즈마 증기가 배기되고, 다 쓴 어두운 탄창이 떨어진 뒤 발광하는 새 탄창을 장착합니다',
+            '<b>🔍 무회전 챔스 정통 자세히보기 & 148 BPM 인스트루멘탈 드롭:</b> Y키로 총을 돌리지 않고 양손으로 단단히 쥔 3/4 대각선 홀드 자세와 함께 6트랙 풀 레이어 148 BPM 가사 없는 드롭이 재생됩니다',
+            '<b>🔊 전용 A안 골든 아레나 사격음 & 1~5킬(ACE) 사운드:</b> 묵직한 골든 아레나 사격음과 1킬~5킬(ACE)까지 점진적으로 웅장해지는 전용 킬 사운드, 8각 전용 킬 배너, <b>PREMIER</b> 신화 전용 킬 로그가 탑재되었습니다',
+            '<b>⚡ 번개 폭풍 일식 피니셔 & 한정 판매 슬롯 개편:</b> 마지막 적 처치 시 황금 별자리 하늘 돔·거대 흑금 일식 구체·14가닥 에너지 줄기·6개 하늘 파편·다중 분기 번개 폭풍이 전개됩니다. 기존 한정 판매 슬롯은 <b>프리미어 2026</b>으로 교체되었으며, <b>서버오픈 2026 총기+발리송</b>은 정식 오픈 시 무료 배포할 수 있는 관리자 스위치로 분리되었습니다'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.52 · 👑 관리자 2D/1인칭 티어 분리 · 2026 발리송 한정판매 · 1인칭 튜토리얼', date: '2026.12', tag: 'UPDATE', col: '#38bdf8',
           items: [
             '<b>👑 관리자 패널 2D / 1인칭 티어 조정 분리:</b> 유저 관리 패널에서 <b>🕹 2D 경쟁전 티어(RP)</b>와 <b>🎯 1인칭 경쟁전 티어(fpsRP)</b>를 각각 확인하고 독립적으로 조정할 수 있으며, 적용 즉시 2D·1인칭 순위표가 동기화됩니다',
             '<b>🏆 한정 판매에 [서버오픈 2026 발리송] 추가:</b> 24K 골드·블랙 한정 칼 스킨 <b>서버오픈 2026 발리송(¤3,000)</b>이 한정 판매 전용으로 편입되었습니다. 관리자 <b>[🏆 한정 판매]</b> 탭에서 총기 스킨과 발리송을 개별 또는 동시 오픈/종료할 수 있으며, 무기고 칼 탭과 로비에 실시간 카운트다운이 표시됩니다',
