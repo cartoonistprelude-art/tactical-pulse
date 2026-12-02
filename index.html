@@ -518,7 +518,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         <canvas id="minimapCanvas" width="182" height="126" class="w-[126px] h-[87px] sm:w-[182px] sm:h-[126px] rounded-lg block"></canvas>
       </div>
       <div id="mapBadgeText" class="text-[10px] sm:text-xs font-bold tracking-wider text-slate-300 bg-slate-900/85 border border-slate-700/70 rounded-lg px-2 py-0.5 w-fit">
-        <span id="hudMapName">네오 아크</span> (2600×1800) · <span id="playerSideLabel" class="text-rose-400">공격팀</span>
+        <span id="hudMapName">네오 아크</span> <span id="hudMapSize">(2600×1800)</span> · <span id="playerSideLabel" class="text-rose-400">공격팀</span>
       </div>
     </div>
 
@@ -589,6 +589,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     <!-- Top-Right: Utility Buttons & Kill Feed -->
     <div class="absolute top-1.5 right-1.5 sm:top-3 sm:right-3 flex flex-col items-end gap-1.5">
       <div class="flex items-center gap-1 pointer-events-auto justify-end">
+        <button id="openCheatHudBtn" type="button" title="사설 방 전용 치트 패널" class="hidden tac-btn tac-panel rounded-lg px-2 py-1 text-xs font-black text-emerald-300 border-emerald-400/70 hover:border-emerald-300 cursor-pointer">
+          🛠<span class="util-btn-label ml-1">치트</span>
+        </button>
         <button id="openShopHudBtn" type="button" title="무기 상점 (B)" class="tac-btn tac-panel rounded-lg px-2 py-1 text-xs font-bold text-amber-300 border-amber-400/50 hover:border-amber-300 cursor-pointer">
           🛒<span class="util-btn-label ml-1">상점(B)</span>
         </button>
@@ -840,41 +843,53 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     </div>
   </div>
 
-  <!-- ===================== BUY MENU MODAL (B) ===================== -->
-  <div id="buyMenuModal" class="hidden fixed inset-0 z-30 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="modal-scroll tac-panel rounded-2xl sm:rounded-3xl w-full max-w-4xl max-h-[92vh] overflow-y-auto p-3 sm:p-6 border-cyan-400/50">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 pb-2.5 mb-3">
+  <!-- ===================== BUY MENU MODAL (B · VALORANT 5-COL ARMORY) ===================== -->
+  <div id="buyMenuModal" class="hidden fixed inset-0 z-30 bg-slate-950/82 backdrop-blur-md flex items-center justify-center p-2 sm:p-3">
+    <div class="modal-scroll tac-panel rounded-2xl sm:rounded-3xl w-full max-w-6xl max-h-[94vh] overflow-y-auto p-3 sm:p-5 border-cyan-400/50">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 pb-2 mb-2.5">
         <div>
-          <h2 class="text-base sm:text-2xl font-black text-white tracking-wide">전술 무기고 <span class="text-[11px] font-bold text-amber-400 ml-1">BUY PHASE</span></h2>
-          <p class="hidden sm:block text-xs text-slate-400">장벽이 열리기 전 무기와 방어구를 준비하세요. (구매 페이즈 중 교전 완벽 차단)</p>
+          <h2 class="text-base sm:text-xl font-black text-white tracking-wide">🛒 발로란트식 전술 상점 <span class="text-[10px] font-bold text-amber-400 ml-1">BUY PHASE · 좌클릭 구매 / 우클릭 즉시 환불</span></h2>
+          <p class="hidden sm:block text-[11px] text-slate-400">대기시간 동안 주무기·보조무기·방어구를 자유롭게 구매/환불하세요. (팀원 장비 현황 실시간 표시)</p>
         </div>
         <div class="flex items-center gap-2">
-          <div class="px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-400/50 text-amber-300 font-black text-sm sm:text-lg">
+          <div class="px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-400/50 text-amber-300 font-black text-sm sm:text-lg tabular-nums">
             ¤ <span id="buyMenuCredits">800</span>
           </div>
           <button id="closeBuyMenuBtn" type="button" class="tac-btn px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black cursor-pointer">
-            닫기 ✕
+            닫기 (B) ✕
           </button>
         </div>
       </div>
 
-      <div class="grid grid-cols-3 gap-2 sm:gap-4">
-        <div class="flex flex-col gap-1.5 sm:gap-2">
-          <div class="text-[11px] sm:text-xs font-black uppercase tracking-wider text-slate-400">보조 무기 (권총)</div>
-          <div id="buyListSecondary" class="flex flex-col gap-1.5 sm:gap-2"></div>
+      <!-- Team Loadout Bar (Valorant Style) -->
+      <div id="buyTeamStrip" class="flex flex-wrap items-center gap-1.5 mb-2.5"></div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+        <div class="flex flex-col gap-1.5">
+          <div class="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-cyan-300 border-b border-cyan-500/30 pb-1">보조 무기 (권총)</div>
+          <div id="buyListSecondary" class="flex flex-col gap-1.5"></div>
         </div>
-        <div class="flex flex-col gap-1.5 sm:gap-2">
-          <div class="text-[11px] sm:text-xs font-black uppercase tracking-wider text-slate-400">주무기 (SMG / 소총)</div>
-          <div id="buyListPrimary" class="flex flex-col gap-1.5 sm:gap-2"></div>
+        <div class="flex flex-col gap-1.5">
+          <div class="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-orange-300 border-b border-orange-500/30 pb-1">SMG · 샷건</div>
+          <div id="buyListSmg" class="flex flex-col gap-1.5"></div>
         </div>
-        <div class="flex flex-col gap-1.5 sm:gap-2">
-          <div class="text-[11px] sm:text-xs font-black uppercase tracking-wider text-slate-400">방어구</div>
-          <div id="buyListArmor" class="flex flex-col gap-1.5 sm:gap-2"></div>
-          <div class="hidden sm:block mt-2 p-3 rounded-xl bg-slate-900/75 border border-slate-700/60 text-[11px] text-slate-300 leading-relaxed">
-            <div class="font-bold text-cyan-300 mb-1">💡 전술 사격 팁</div>
-            • <b>스파크-9</b>는 PC 우클릭으로 3점사 가능합니다.<br/>
-            • 모바일: 우측 스틱 <b>짧은 탭=오토에임</b>, <b>드래그 후 떼기=조준사격</b>, <b>연사 무기는 당기고 있는 동안 연사</b>!<br/>
-            • 이번 구매 단계에 산 무기는 다시 눌러 <b>전액 환불</b>할 수 있습니다.
+        <div class="flex flex-col gap-1.5">
+          <div class="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-rose-300 border-b border-rose-500/30 pb-1">돌격소총 (라이플)</div>
+          <div id="buyListPrimary" class="flex flex-col gap-1.5"></div>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <div class="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-fuchsia-300 border-b border-fuchsia-500/30 pb-1">저격총 · 중화기</div>
+          <div id="buyListHeavy" class="flex flex-col gap-1.5"></div>
+        </div>
+        <div class="flex flex-col gap-1.5 col-span-2 sm:col-span-1">
+          <div class="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-sky-300 border-b border-sky-500/30 pb-1">방어구</div>
+          <div id="buyListArmor" class="flex flex-col gap-1.5"></div>
+          <div class="hidden sm:block mt-1 p-2.5 rounded-xl bg-slate-900/75 border border-slate-700/60 text-[10px] text-slate-300 leading-relaxed">
+            <div class="font-bold text-cyan-300 mb-1">💡 상점 팁</div>
+            • <b>좌클릭</b> 구매 / <b>우클릭</b> 전액 환불<br/>
+            • <b>밴달-V</b>: 거리 무관 헤드 160 원탭!<br/>
+            • <b>오퍼레이터-X</b>: 몸통 145 · 2.8x/4.2x 저격!<br/>
+            • <b>[3] 칼</b>: 2D·1인칭 모두 이속 +14%!
           </div>
         </div>
       </div>
@@ -1081,7 +1096,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         <div class="w-5 h-5 sm:w-6 sm:h-6 rotate-45 rounded-[4px] bg-gradient-to-br from-cyan-400 via-sky-400 to-rose-500 shrink-0"></div>
         <div class="text-[11px] sm:text-sm font-black tracking-[0.28em] uppercase truncate">Tactical <span class="text-rose-400">Pulse</span></div>
         <span class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-black tracking-wider px-1.5 py-0.5 rounded border border-emerald-400/60 bg-emerald-500/15 text-emerald-300 shrink-0">🧪 OPEN BETA</span>
-        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.45 · 3v3</span>
+        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.47 · 3v3~5v5</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button id="tierBadge" type="button" title="경쟁 티어 & 보상 보기" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 hover:border-cyan-400/60 text-[11px] font-bold text-cyan-300 cursor-pointer transition"></button>
@@ -1106,6 +1121,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         <button id="navPremierBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.055s">
           <span class="nav-title" style="color:#fb7185">프리미어</span><span class="nav-sub" id="navPremierSub">🏆 팀 토너먼트 · 주간 일정 · 플레이오프</span>
         </button>
+        <button id="navCustomGameBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.062s">
+          <span class="nav-title" style="color:#34d399">사용자 설정</span><span class="nav-sub">🛠 사설 방 · 최대 5v5 · 2D/1인칭 · 치트 허용</span>
+        </button>
         <button id="navTutorialBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.07s">
           <span class="nav-title" style="color:#6ee7b7">튜토리얼</span><span class="nav-sub">기본 전술 · 요원별 스킬 · 메뉴 안내</span>
         </button>
@@ -1129,7 +1147,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         </button>
         <span id="navPartySlot" class="contents"></span>
         <button id="navPatchNotesBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.2s">
-          <span class="nav-title" style="color:#7dd3fc">패치노트</span><span class="nav-sub">BETA v0.9.45 · 🔭 전 총기 스코프 줌 · 🤖 모바일 전용 오토 사격 · 🔪 칼 스킨 11종 풀 리모델링</span>
+          <span class="nav-title" style="color:#7dd3fc">패치노트</span><span class="nav-sub">BETA v0.9.47 · 🔧 사설 5v5/치트·멀티 1인칭/칼·어센트 아크 시야·오퍼 볼트·AI 무기 버그 대규모 수정</span>
         </button>
         <button id="navInquiryBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.22s">
           <span class="nav-title">문의</span><span class="nav-sub" id="navInquirySub">AI 1차 응대 · 운영자 이관</span>
@@ -1362,13 +1380,15 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
   const mkW = (id, name, type, slot, cost, dmg, critMult, rpm, mag, reserve, reloadTime, baseSpread, moveSpread, recoilPerShot, maxSpread, speedMult, auto, range, tracerColor, desc, x = {}) =>
     ({ id, name, type, slot, cost, dmg, critMult, rpm, mag, reserve, reloadTime, baseSpread, moveSpread, recoilPerShot, maxSpread, speedMult, auto, burstAlt: false, range, tracerColor, silenced: false, desc, ...x });
   Object.assign(DATA_WEAPONS, {
-    sting: mkW('sting', '스팅 산탄', '초근접 산탄 권총', 'secondary', 500, 14, 1.3, 135, 5, 15, 1.75, 0.03, 0.05, 0.04, 0.13, 0.99, false, 360, '#fb923c', '초근접 확산 · 6발 비상 산탄', { pellets: 6, pelletSpread: 0.14 }),
+    sting: mkW('sting', '스팅 산탄', '초근접 산탄 권총', 'secondary', 500, 11, 1.25, 130, 5, 15, 1.8, 0.035, 0.06, 0.045, 0.15, 0.99, false, 300, '#fb923c', '초근접 전용 · 6발 비상 산탄', { pellets: 6, pelletSpread: 0.17 }),
     rapid: mkW('rapid', '래피드-7', '연사 권총', 'secondary', 400, 21, 1.65, 630, 18, 54, 1.45, 0.032, 0.055, 0.015, 0.16, 1.0, true, 640, '#a3e635', '빠른 연사 · 저반동 자동 권총'),
     hush: mkW('hush', '허시-S', '소음 정밀 권총', 'secondary', 500, 35, 2.2, 310, 10, 30, 1.45, 0.009, 0.095, 0.028, 0.12, 1.0, false, 880, '#c084fc', '소음기 · 정밀 단발 사격', { silenced: true }),
     breaker: mkW('breaker', '브레이커', '경기관총(LMG)', 'primary', 3200, 26, 1.7, 740, 100, 100, 4.3, 0.022, 0.24, 0.02, 0.22, 0.84, true, 960, '#f59e0b', '100발 대용량 제압 사격 · 느린 기동'),
-    pump: mkW('pump', '펌프-12', '샷건', 'primary', 1650, 16, 1.35, 108, 6, 24, 2.0, 0.03, 0.09, 0.055, 0.14, 0.94, false, 520, '#f97316', '넓은 산탄 · 근거리 파괴력', { pellets: 9, pelletSpread: 0.135 }),
+    pump: mkW('pump', '펌프-12', '샷건', 'primary', 1650, 12, 1.25, 102, 6, 24, 2.1, 0.035, 0.10, 0.06, 0.16, 0.94, false, 430, '#f97316', '근거리 전용 산탄 · 코너 매복 특화', { pellets: 9, pelletSpread: 0.165 }),
     bulldog: mkW('bulldog', '불독-B3', '점사 소총', 'primary', 2050, 30, 2.1, 330, 24, 72, 2.0, 0.008, 0.14, 0.03, 0.17, 0.93, true, 1000, '#fb7185', '3점사 · 중거리 정밀 소총', { burstFire: true }),
-    guardian: mkW('guardian', '가디언-R', '단발 정밀 소총', 'primary', 2400, 70, 2.25, 155, 10, 30, 2.4, 0.004, 0.22, 0.095, 0.18, 0.9, false, 1100, '#67e8f9', '원샷 정밀 · 헤드샷 즉사')
+    guardian: mkW('guardian', '가디언-R', '단발 정밀 소총', 'primary', 2400, 70, 2.25, 155, 10, 30, 2.4, 0.004, 0.22, 0.095, 0.18, 0.9, false, 1100, '#67e8f9', '원샷 정밀 · 헤드샷 즉사'),
+    vandalv: mkW('vandalv', '밴달-V', '발로란트 돌격소총', 'primary', 2900, 40, 4.0, 585, 25, 75, 2.2, 0.005, 0.15, 0.028, 0.19, 0.92, true, 1380, '#f43f5e', '발로란트 밴달 · 거리 무관 헤드 160 원탭!'),
+    operatorx: mkW('operatorx', '오퍼레이터-X', '1인칭 볼트액션 저격총', 'primary', 4500, 145, 2.0, 48, 5, 15, 2.8, 0.002, 0.28, 0.14, 0.24, 0.85, false, 2200, '#38bdf8', '1인칭 전용 저격총 · 몸통 145 / 헤드 290 · 2.8x/4.2x 스코프', { isSniper: true, fpsOnly: true })
   });
 
   /* 1인칭 BETA 전용 근접 무기 (상점/무기고 목록과 분리 유지) */
@@ -1446,7 +1466,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     hunter: { id: 'hunter', name: '헌터', role: '척후대', color: '#06b6d4', badge: '🏹',
       tip: 'Q 정찰 화살로 벽 너머 적을 먼저 포착한 뒤, X 사냥꾼의 분노(벽 관통 3연발 에너지 빔)로 엄폐물 뒤 적을 그대로 관통 저격하세요!',
       skillQ: { name: '정찰 화살', icon: '🏹', cd: 13, radius: 420, revealDur: 4.5, dmg: 24, desc: '쿨타임 13초 · 조준 지점(최대 거리 680)에 정찰 화살을 쏴 반경 420 벽 뒤 적을 4.5초간 투시하며, 착탄 반경 95 적에게 24 충격 피해를 입힙니다.' },
-      skillX: { name: '사냥꾼의 분노', icon: '⚡', cost: 6, shots: 3, duration: 7.5, dmg: 80, width: 38, range: 2400, desc: '궁극기 6pt · 7.5초간 벽을 모두 관통하는 초장거리 에너지 빔을 최대 3발 발사! 적중 시 피해 80 + 2.5초 위치 노출 (클릭 또는 X키로 연속 발사).' } }
+      skillX: { name: '사냥꾼의 분노', icon: '⚡', cost: 6, shots: 3, duration: 6.8, dmg: 70, width: 32, range: 2200, desc: '궁극기 6pt · 6.8초간 벽을 모두 관통하는 초장거리 에너지 빔을 최대 3발 발사! 적중 시 피해 70 + 2.2초 위치 노출 (소폭 밸런스 조정).' } }
   });
 
   /* Spacious 2600x1800 Map: '네오 아크 (Neo Arc)'
@@ -1463,12 +1483,16 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         attack: [
           { x: 1300, y: 1620 },
           { x: 1120, y: 1650 },
-          { x: 1480, y: 1650 }
+          { x: 1480, y: 1650 },
+          { x: 960, y: 1640 },
+          { x: 1640, y: 1640 }
         ],
         defense: [
           { x: 1300, y: 175 },
           { x: 1120, y: 155 },
-          { x: 1480, y: 155 }
+          { x: 1480, y: 155 },
+          { x: 960, y: 165 },
+          { x: 1640, y: 165 }
         ]
       },
       sites: [
@@ -1523,10 +1547,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
   MAPS.neoArc.desc = '균형형 · 넓은 미드 광장 + 양 사이트 우회로';
   MAPS.neoArc.holds = { defA: { x: 420, y: 650 }, defB: { x: 2180, y: 650 }, defM: { x: 1300, y: 620 }, atkA: { x: 520, y: 1340 }, atkB: { x: 2080, y: 1340 } };
 
-  const buildGridNav = (walls, S = 100) => {
+  const buildGridNav = (walls, S = 100, W = 2600, H = 1800) => {
     const wp = [], at = {};
     const blocked = (x, y) => walls.some(w => x > w.x - 28 && x < w.x + w.w + 28 && y > w.y - 28 && y < w.y + w.h + 28);
-    for (let y = 50; y < 1800; y += S) for (let x = 50; x < 2600; x += S) {
+    for (let y = Math.round(S * 0.5); y < H; y += S) for (let x = Math.round(S * 0.5); x < W; x += S) {
       if (!blocked(x, y)) { at[x + ',' + y] = wp.length; wp.push({ id: wp.length, name: 'G' + x + '_' + y, x, y, links: [] }); }
     }
     const open = (a, b) => {
@@ -1596,6 +1620,93 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
      [310, 560, 105, 95, 'crate'], [160, 310, 130, 55, 'crate'], [490, 440, 70, 70, 'crate']],
     [[1235, 340, 130, 50], [1240, 840, 120, 120, 'crate'], [1235, 1410, 130, 50]],
     { x: 315, y: 725 }, { defA: { x: 480, y: 660 }, defM: { x: 1300, y: 520 }, atkA: { x: 480, y: 1500 } }, 'FROST CITADEL', 735);
+
+  /* 어센트 아크 (1인칭 전용 대형 발로란트 스타일 맵 · 3600×2400 · A정원/제너레이터 · 넓은 미드 광장 · B마켓/보트하우스) */
+  MAPS.ascentArc = {
+    id: 'ascentArc',
+    name: '어센트 아크',
+    desc: '1인칭 발로란트 스타일 대형 맵 (3600×2400) · A정원·미드광장·B마켓',
+    theme: 'valorant',
+    fpsPreferred: true,
+    width: 3600,
+    height: 2400,
+    attackerBarrierY: 1680,
+    defenderBarrierY: 1180,
+    spawns: {
+      attack: [
+        { x: 1800, y: 2180 },
+        { x: 1580, y: 2210 },
+        { x: 2020, y: 2210 },
+        { x: 1380, y: 2190 },
+        { x: 2220, y: 2190 }
+      ],
+      defense: [
+        { x: 1800, y: 215 },
+        { x: 1580, y: 190 },
+        { x: 2020, y: 190 },
+        { x: 1380, y: 210 },
+        { x: 2220, y: 210 }
+      ]
+    },
+    sites: [
+      { id: 'A', name: 'A 사이트', x: 160, y: 460, w: 660, h: 580, plantPos: { x: 440, y: 840 } },
+      { id: 'B', name: 'B 사이트', x: 2780, y: 460, w: 660, h: 580, plantPos: { x: 3160, y: 840 } }
+    ],
+    holds: {
+      defA: { x: 520, y: 740 },
+      defB: { x: 3080, y: 740 },
+      defM: { x: 1800, y: 820 },
+      atkA: { x: 640, y: 1820 },
+      atkB: { x: 2960, y: 1820 }
+    },
+    midLabel: 'ASCENT MID PLAZA',
+    midLabelY: 1090,
+    walls: [
+      // Outer Perimeter (3600 x 2400)
+      { x: 0, y: 0, w: 3600, h: 50, type: 'wall', height: 30 },
+      { x: 0, y: 2350, w: 3600, h: 50, type: 'wall', height: 30 },
+      { x: 0, y: 0, w: 50, h: 2400, type: 'wall', height: 30 },
+      { x: 3550, y: 0, w: 50, h: 2400, type: 'wall', height: 30 },
+
+      // A-Side Architecture (A-Tree / A-Garden / A-Main Choke / A-Heaven Wall)
+      { x: 980, y: 280, w: 80, h: 420, type: 'wall', height: 30 },
+      { x: 980, y: 920, w: 80, h: 540, type: 'wall', height: 30 },
+      { x: 980, y: 1680, w: 80, h: 320, type: 'wall', height: 30 },
+      { x: 50, y: 1320, w: 380, h: 75, type: 'wall', height: 28 },
+      { x: 580, y: 1320, w: 400, h: 75, type: 'wall', height: 28 },
+      // A-Site Iconic Generator + Dice + Wine Cover
+      { x: 340, y: 630, w: 150, h: 120, type: 'crate', height: 22 },
+      { x: 600, y: 790, w: 105, h: 105, type: 'crate', height: 19 },
+      { x: 180, y: 310, w: 180, h: 65, type: 'crate', height: 18 },
+      { x: 560, y: 1500, w: 110, h: 90, type: 'crate', height: 18 },
+
+      // B-Side Architecture (B-Market / B-Main / Boathouse)
+      { x: 2540, y: 280, w: 80, h: 420, type: 'wall', height: 30 },
+      { x: 2540, y: 920, w: 80, h: 540, type: 'wall', height: 30 },
+      { x: 2540, y: 1680, w: 80, h: 320, type: 'wall', height: 30 },
+      { x: 3170, y: 1320, w: 380, h: 75, type: 'wall', height: 28 },
+      { x: 2620, y: 1320, w: 400, h: 75, type: 'wall', height: 28 },
+      // B-Site Shed + Lane + Boathouse Crates
+      { x: 3110, y: 630, w: 150, h: 120, type: 'crate', height: 22 },
+      { x: 2895, y: 790, w: 105, h: 105, type: 'crate', height: 19 },
+      { x: 3240, y: 310, w: 180, h: 65, type: 'crate', height: 18 },
+      { x: 2930, y: 1500, w: 110, h: 90, type: 'crate', height: 18 },
+
+      // Defender & Attacker Spawn Architecture (Arched Shields)
+      { x: 1460, y: 420, w: 680, h: 65, type: 'wall', height: 28 },
+      { x: 1460, y: 1860, w: 680, h: 65, type: 'wall', height: 28 },
+
+      // Wide Mid Plaza (Catwalk, Mid Link, Pizza, Venetian Pillar & Boxes for Sniper Duels!)
+      { x: 1710, y: 1060, w: 180, h: 150, type: 'crate', height: 22 },
+      { x: 1340, y: 780, w: 115, h: 115, type: 'crate', height: 18 },
+      { x: 2145, y: 780, w: 115, h: 115, type: 'crate', height: 18 },
+      { x: 1320, y: 1440, w: 130, h: 85, type: 'crate', height: 17 },
+      { x: 2150, y: 1440, w: 130, h: 85, type: 'crate', height: 17 },
+      { x: 1730, y: 1520, w: 140, h: 80, type: 'crate', height: 17 },
+      { x: 1730, y: 650, w: 140, h: 70, type: 'crate', height: 17 }
+    ],
+    waypoints: null
+  };
 
   /* ============================================================================
    * 3. PROCEDURAL WEB AUDIO ENGINE
@@ -1699,7 +1810,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           guardian: { sf: 2600, sg: 0.76, sd: 0.030, ft: 'lowpass',  ff1: 4800, ff2: 310, fq: 0.9, ng: 0.95, nd: 0.24,  ot: 'sawtooth', of1: 210, of2: 42, og: 0.78, od: 0.16 },
           titan47:  { sf: 2100, sg: 0.62, sd: 0.026, ft: 'lowpass',  ff1: 3400, ff2: 320, fq: 0.8, ng: 0.88, nd: 0.16,  ot: 'sawtooth', of1: 190, of2: 46, og: 0.70, od: 0.12 },
           ghostm4:  { sf: 3000, sg: 0.46, sd: 0.016, ft: 'bandpass', ff1: 2300, ff2: 920, fq: 1.8, ng: 0.42, nd: 0.072, ot: 'triangle', of1: 235, of2: 78, og: 0.34, od: 0.058 },
-          breaker:  { sf: 1950, sg: 0.58, sd: 0.024, ft: 'lowpass',  ff1: 2900, ff2: 290, fq: 0.9, ng: 0.82, nd: 0.135, ot: 'square',   of1: 155, of2: 44, og: 0.60, od: 0.10 }
+          breaker:  { sf: 1950, sg: 0.58, sd: 0.024, ft: 'lowpass',  ff1: 2900, ff2: 290, fq: 0.9, ng: 0.82, nd: 0.135, ot: 'square',   of1: 155, of2: 44, og: 0.60, od: 0.10 },
+          vandalv:  { sf: 2450, sg: 0.68, sd: 0.025, ft: 'lowpass',  ff1: 3900, ff2: 360, fq: 0.85,ng: 0.90, nd: 0.155, ot: 'sawtooth', of1: 205, of2: 50, og: 0.74, od: 0.115 },
+          operatorx:{ sf: 2800, sg: 0.86, sd: 0.042, ft: 'lowpass',  ff1: 5400, ff2: 180, fq: 0.75,ng: 1.0,  nd: 0.36,  ot: 'sawtooth', of1: 150, of2: 28, og: 0.94, od: 0.28 }
         }[weaponId] || { sf: 2400, sg: 0.42, sd: 0.022, ft: 'bandpass', ff1: 1850, ff2: 520, fq: 1.0, ng: 0.58, nd: 0.095, ot: 'triangle', of1: 310, of2: 72, og: 0.44, od: 0.075 };
 
         snapF.frequency.setValueAtTime(prof.sf, now);
@@ -2926,7 +3039,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           if (e.code === 'KeyR') GAME.triggerPlayerReload();
           if (e.code === 'Digit1') GAME.switchPlayerSlot('primary');
           if (e.code === 'Digit2') GAME.switchPlayerSlot('secondary');
-          if (e.code === 'Digit3' && GAME.fpsMode) GAME.switchPlayerSlot('melee');
+          if (e.code === 'Digit3') GAME.switchPlayerSlot('melee');
           if (e.code === 'Space' && GAME.fpsMode) {
             const pNow = GAME.getPlayer();
             if (pNow && !pNow.alive && GAME.cycleSpectateTarget) { e.preventDefault(); GAME.cycleSpectateTarget(1); }
@@ -3069,16 +3182,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         if (GAME.state !== 'playing') return;
         const p = GAME.getPlayer();
         if (!p || !p.alive) return;
-        if (GAME.fpsMode) {
-          const slots = [];
-          if (p.primary) slots.push('primary');
-          slots.push('secondary', 'melee');
-          const cur = Math.max(0, slots.indexOf(p.activeSlot));
-          const stepDir = (e.deltaY || 0) >= 0 ? 1 : -1;
-          GAME.switchPlayerSlot(slots[(cur + stepDir + slots.length) % slots.length]);
-          return;
-        }
-        GAME.switchPlayerSlot(p.activeSlot === 'primary' ? 'secondary' : 'primary');
+        const slots = [];
+        if (p.primary) slots.push('primary');
+        slots.push('secondary', 'melee');
+        const cur = Math.max(0, slots.indexOf(p.activeSlot));
+        const stepDir = (e.deltaY || 0) >= 0 ? 1 : -1;
+        GAME.switchPlayerSlot(slots[(cur + stepDir + slots.length) % slots.length]);
       }, { passive: true });
 
       this.bindMobileControls();
@@ -3247,15 +3356,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       bindTap('mSwitchBtn', () => {
         const p = GAME.getPlayer();
         if (!p) return;
-        if (GAME.fpsMode) {
-          const slots = [];
-          if (p.primary) slots.push('primary');
-          slots.push('secondary', 'melee');
-          const cur = Math.max(0, slots.indexOf(p.activeSlot));
-          GAME.switchPlayerSlot(slots[(cur + 1) % slots.length]);
-        } else {
-          GAME.switchPlayerSlot(p.activeSlot === 'primary' ? 'secondary' : 'primary');
-        }
+        const slots = [];
+        if (p.primary) slots.push('primary');
+        slots.push('secondary', 'melee');
+        const cur = Math.max(0, slots.indexOf(p.activeSlot));
+        GAME.switchPlayerSlot(slots[(cur + 1) % slots.length]);
       });
       bindTap('mChatBtn', () => UI.toggleChatInput());
       bindTap('mPingBtn', () => { if (GAME.triggerPlayerPing) GAME.triggerPlayerPing(); });
@@ -3386,12 +3491,28 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     fpsStrafeRoll: 0,
     fpsAds: 0,
     fpsAdsToggle: false,
+    fpsAdsStage: 1,
+    fpsBoltTimer: 0,
+    fpsKillBanner: null,
     mobileAutoLock: false,
+    customGame: null,
+    customCheats: { god: false, ghost: false, skillsDisabled: false, infSkills: false, infAmmo: false, pauseTimer: false },
+
+    isCustomCheatsActive() {
+      return !!(this.customGame && this.customGame.cheatsAllowed && !this.premierMatch && !this.fpsRanked && this.matchMode === 'custom');
+    },
+
+    resetCustomCheats() {
+      this.customCheats = { god: false, ghost: false, skillsDisabled: false, infSkills: false, infAmmo: false, pauseTimer: false };
+    },
 
     getWeaponZoomSpec(wid) {
+      const isOp2 = wid === 'operatorx' && this.fpsAdsStage === 2;
       const specs = {
+        operatorx:{ mult: isOp2 ? 4.2 : 2.8, style: 'sniper', label: isOp2 ? '4.2x 초정밀 스코프' : '2.8x 오퍼레이터 스코프' },
         guardian: { mult: 2.35, style: 'sniper', label: '2.4x 저격 스코프' },
         eagle50:  { mult: 1.72, style: 'sniper', label: '1.7x 정밀 스코프' },
+        vandalv:  { mult: 1.70, style: 'acog',   label: '1.7x 밴달 스코프' },
         bulldog:  { mult: 1.75, style: 'acog',   label: '1.75x 점사 스코프' },
         titan47:  { mult: 1.65, style: 'acog',   label: '1.65x 전술 스코프' },
         ghostm4:  { mult: 1.65, style: 'acog',   label: '1.65x 소음 스코프' },
@@ -3412,12 +3533,20 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const w = this.getWeapon(p);
       if (!w || (w.def && w.def.isMelee)) {
         this.fpsAdsToggle = false;
+        this.fpsAdsStage = 1;
         return;
       }
       if (p.reloading || this.spike.activeInteractorId === p.id) return;
-      this.fpsAdsToggle = !this.fpsAdsToggle;
+      if (w.id === 'operatorx') {
+        if (!this.fpsAdsToggle) { this.fpsAdsToggle = true; this.fpsAdsStage = 1; }
+        else if (this.fpsAdsStage === 1) { this.fpsAdsStage = 2; }
+        else { this.fpsAdsToggle = false; this.fpsAdsStage = 1; }
+      } else {
+        this.fpsAdsToggle = !this.fpsAdsToggle;
+        this.fpsAdsStage = 1;
+      }
       if (this.fpsAdsToggle && this.fpsInspect) this.fpsInspect.active = false;
-      AUDIO.playUiClick(this.fpsAdsToggle ? 920 : 540);
+      AUDIO.playUiClick(this.fpsAdsToggle ? (this.fpsAdsStage === 2 ? 1080 : 920) : 540);
       UI.updateHUD();
     },
     spectateIdx: 0,
@@ -3487,9 +3616,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       return !!(this.premierMatch || this.matchMode === 'premier' || this._guestPremierLabel);
     },
     getWinTarget() {
+      if (this.customGame && this.customGame.winTarget) return this.customGame.winTarget;
       return this.isPremierMode() ? 13 : CONFIG.WIN_TARGET;
     },
     getHalfRound() {
+      if (this.customGame && this.customGame.winTarget) return Math.max(2, this.customGame.winTarget - 1);
       return this.isPremierMode() ? 12 : CONFIG.HALF_ROUND;
     },
     requestTimeout(agent) {
@@ -3695,8 +3826,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (tutEl) tutEl.classList.add('hidden');
       this.selectedAgentId = agentId;
       this.map.walls = this.map.walls.filter(w => !w.temp);
-      if (!this.map.waypoints) this.map.waypoints = buildGridNav(this.map.walls);
+      if (!this.map.waypoints) this.map.waypoints = buildGridNav(this.map.walls, this.map.width > 3000 ? 120 : 100, this.map.width, this.map.height);
       const hm = document.getElementById('hudMapName'); if (hm) hm.textContent = this.map.name;
+      const hms = document.getElementById('hudMapSize'); if (hms) hms.textContent = `(${this.map.width}×${this.map.height})`;
       this.state = 'playing';
       this.roundNum = 1;
       this.allyScore = 0;
@@ -3723,7 +3855,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       this.fpsStrafeRoll = 0;
       this.fpsAds = 0;
       this.fpsAdsToggle = false;
+      this.fpsAdsStage = 1;
+      this.fpsBoltTimer = 0;
+      this.fpsKillBanner = null;
       this.mobileAutoLock = false;
+      if (!this.isCustomCheatsActive()) this.resetCustomCheats();
       this.spectateIdx = 0;
       this.spectateYaw = null;
       this.fpsKnifeAnim = { active: false, heavy: false, side: 1, time: 0, duration: 0.32, backstab: false };
@@ -3732,22 +3868,26 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       this.agents = [];
 
       const pm = this.premierMatch || null;
+      const cg = this.customGame || null;
+      const teamSize = cg ? GEOM.clamp(Math.round(+cg.teamSize || 3), 1, 5) : 3;
+      const fillAi = cg ? (cg.fillAi !== false) : true;
       const allAgentIds = Object.keys(DATA_AGENTS);
       const bannedSet = new Set((pm && Array.isArray(pm.bannedAgents)) ? pm.bannedAgents : []);
       const availAgentIds = allAgentIds.filter(id => !bannedSet.has(id));
-      const poolIds = availAgentIds.length >= 3 ? availAgentIds : allAgentIds;
+      const poolIds = availAgentIds.length >= teamSize ? availAgentIds : allAgentIds;
       if (!DATA_AGENTS[agentId] || bannedSet.has(agentId)) {
         agentId = poolIds[0];
         this.selectedAgentId = agentId;
       }
       const shuf = arr => arr.slice().sort(() => Math.random() - 0.5);
-      const remainingAllies = shuf(poolIds.filter(id => id !== agentId)).slice(0, 2);
-      const enemyPick = shuf(poolIds).slice(0, 3);
+      const remainingAllies = shuf(poolIds.filter(id => id !== agentId)).slice(0, Math.max(0, teamSize - 1));
+      const enemyPick = shuf(poolIds).slice(0, teamSize);
       const acctMe = (__TP && __TP.getAccount) ? __TP.getAccount() : null;
       const rawMyName = (acctMe && acctMe.name && acctMe.name !== 'PLAYER') ? acctMe.name : '나 (플레이어)';
       const myDispName = (pm && pm.teamTag) ? `[${pm.teamTag}] ${rawMyName}` : rawMyName;
+      const spAtk = this.map.spawns.attack, spDef = this.map.spawns.defense;
       this.agents.push(this.createAgent({
-        id: 'p1', uid: acctMe ? acctMe.uid : '', name: myDispName, isPlayer: true, team: 'ally', side: 'attack', agentId, x: 1300, y: 1620
+        id: 'p1', uid: acctMe ? acctMe.uid : '', name: myDispName, isPlayer: true, team: 'ally', side: 'attack', agentId, x: spAtk[0].x, y: spAtk[0].y
       }));
       INPUT.mobileWalkToggle = false;
       const mwBtn = document.getElementById('mWalkBtn');
@@ -3755,27 +3895,34 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const mmWrap = document.getElementById('minimapWrap');
       if (mmWrap) mmWrap.classList.remove('expanded');
       const allyPrefix = (pm && pm.teamTag) ? `[${pm.teamTag}] ` : '아군_';
-      this.agents.push(this.createAgent({
-        id: 'a2', name: `${allyPrefix}${DATA_AGENTS[remainingAllies[0]].name}`, isPlayer: false, team: 'ally', side: 'attack', agentId: remainingAllies[0], x: 1120, y: 1650
-      }));
-      this.agents.push(this.createAgent({
-        id: 'a3', name: `${allyPrefix}${DATA_AGENTS[remainingAllies[1]].name}`, isPlayer: false, team: 'ally', side: 'attack', agentId: remainingAllies[1], x: 1480, y: 1650
-      }));
+      if (fillAi || (__TP.MP && __TP.MP.role === 'host')) {
+        for (let k = 0; k < teamSize - 1; k++) {
+          const aid = remainingAllies[k] || poolIds[(k + 1) % poolIds.length];
+          const sp = spAtk[(k + 1) % spAtk.length];
+          this.agents.push(this.createAgent({
+            id: `a${k + 2}`, name: `${allyPrefix}${DATA_AGENTS[aid].name}`, isPlayer: false, team: 'ally', side: 'attack', agentId: aid, x: sp.x, y: sp.y
+          }));
+        }
+      }
 
       const enemyNames = (pm && pm.rivalTag)
-        ? [`[${pm.rivalTag}] 에이스`, `[${pm.rivalTag}] 스트라이커`, `[${pm.rivalTag}] 택티션`]
-        : ['스펙터_AI', '노바_AI', '레이븐_AI'];
-      enemyPick.forEach((eid, idx) => {
-        this.agents.push(this.createAgent({
-          id: `e${idx + 1}`, name: enemyNames[idx], isPlayer: false, team: 'enemy', side: 'defense', agentId: eid, x: 1120 + idx * 180, y: 165
-        }));
-      });
+        ? [`[${pm.rivalTag}] 에이스`, `[${pm.rivalTag}] 스트라이커`, `[${pm.rivalTag}] 택티션`, `[${pm.rivalTag}] 스나이퍼`, `[${pm.rivalTag}] 센티널`]
+        : ['스펙터_AI', '노바_AI', '레이븐_AI', '팬텀_AI', '크로우_AI'];
+      if (fillAi || (__TP.MP && __TP.MP.role === 'host')) {
+        enemyPick.forEach((eid, idx) => {
+          const sp = spDef[idx % spDef.length];
+          this.agents.push(this.createAgent({
+            id: `e${idx + 1}`, name: enemyNames[idx % enemyNames.length], isPlayer: false, team: 'enemy', side: 'defense', agentId: eid, x: sp.x, y: sp.y
+          }));
+        });
+      }
 
       if (__TP && __TP.REC) __TP.REC.start();
       UI.hideStartScreen();
       UI.hideMatchEnd();
       UI.clearChat();
-      UI.addChatMessage('시스템', `${this.map.name} 3대3 매치 시작! 구매 페이즈 중 사격/스킬이 차단됩니다.`, 'system');
+      const vsTxt = `${teamSize}대${teamSize}`;
+      UI.addChatMessage('시스템', `${this.map.name} ${vsTxt} ${this.customGame ? '사용자 설정 ' : ''}매치 시작! 구매 페이즈 중 사격/스킬이 차단됩니다.`, 'system');
       this.startRound(true);
       if (__TP && __TP.REC) __TP.REC.syncAgents();
     },
@@ -3825,7 +3972,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
       this.agents.forEach((a) => {
         a.side = (a.team === 'ally') ? this.playerSide : (this.playerSide === 'attack' ? 'defense' : 'attack');
-        const sp = a.side === 'attack' ? atkSpawns[atkIdx++ % 3] : defSpawns[defIdx++ % 3];
+        const sp = a.side === 'attack' ? atkSpawns[atkIdx++ % atkSpawns.length] : defSpawns[defIdx++ % defSpawns.length];
         a.x = sp.x; a.y = sp.y;
         a.vx = 0; a.vy = 0;
         a.angle = a.side === 'attack' ? -Math.PI / 2 : Math.PI / 2;
@@ -3847,7 +3994,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           // 생존하여 다음 라운드로 넘어갈 때 보유 갑옷이 사라지지 않고 온전히 유지됨
           if (a.primary) { a.primary.mag = a.primary.def.mag; a.primary.reserve = a.primary.def.reserve; }
           a.secondary.mag = a.secondary.def.mag; a.secondary.reserve = a.secondary.def.reserve;
-          if (!this.fpsMode && a.activeSlot === 'melee') a.activeSlot = a.primary ? 'primary' : 'secondary';
+          // Keep melee slot available in both 2D and 1st-person
           const keepShield = a.boughtShield || 0;
           a.shield = keepShield;
           a.maxShield = Math.max(a.maxShield || 0, keepShield);
@@ -3918,7 +4065,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     },
 
     aiBuyGear() {
-      const all = Object.values(DATA_WEAPONS);
+      const all = Object.values(DATA_WEAPONS).filter(w => !(w.fpsOnly && !this.fpsMode));
       const pick = list => list[Math.floor(Math.random() * list.length)];
       this.agents.forEach(a => {
         if (a.isPlayer || a.remote || a.isHuman) return;
@@ -3950,6 +4097,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const p = this.getPlayer();
       const def = DATA_WEAPONS[weaponId];
       if (!p || !def) return;
+      if (def.fpsOnly && !this.fpsMode) {
+        if (!this._remoteRpc && __TP.toast) __TP.toast('🎯 오퍼레이터-X 저격총은 1인칭 모드 전용 무기입니다!');
+        return;
+      }
       if (def.slot === 'primary' && p.primary && p.primary.id === weaponId) return;
       if (def.slot === 'secondary' && p.secondary && p.secondary.id === weaponId) return;
 
@@ -4026,7 +4177,6 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const p = this.getPlayer();
       if (!p || !p.alive) return;
       if (slot === 'primary' && !p.primary) return;
-      if (slot === 'melee' && !this.fpsMode) return;
       if (p.activeSlot === slot) return;
       p.activeSlot = slot;
       p.reloading = false; p.reloadTimer = 0; p.fireCooldown = 0.16; p.mobileBurstLeft = 0; p.queuedShot = 0; p.queuedAlt = 0;
@@ -4177,6 +4327,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     },
 
     castSkillQ(agent, targetX, targetY) {
+      if (this.isCustomCheatsActive() && this.customCheats.skillsDisabled) {
+        if (agent && agent.isPlayer && __TP.toast) __TP.toast('🚫 사설 치트 설정으로 스킬 사용이 비활성화되어 있습니다');
+        return;
+      }
       const canBuyQ = this.phase === 'buy' && agent && agent.agentId === 'snare';
       if ((this.phase !== 'combat' && !canBuyQ) || agent.skillQCd > 0 || this.spike.activeInteractorId === agent.id) return;
       const def = agent.agentDef.skillQ;
@@ -4195,8 +4349,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const d = GEOM.dist(agent.x, agent.y, targetX, targetY);
         const clampedD = Math.min(d, 560);
         const ang = Math.atan2(targetY - agent.y, targetX - agent.x);
-        const sx = GEOM.clamp(agent.x + Math.cos(ang) * clampedD, 90, CONFIG.WORLD_W - 90);
-        const sy = GEOM.clamp(agent.y + Math.sin(ang) * clampedD, 90, CONFIG.WORLD_H - 90);
+        const sx = GEOM.clamp(agent.x + Math.cos(ang) * clampedD, 90, this.map.width - 90);
+        const sy = GEOM.clamp(agent.y + Math.sin(ang) * clampedD, 90, this.map.height - 90);
         this.smokes.push({ x: sx, y: sy, radius: def.radius, timer: def.duration, maxTimer: def.duration, team: agent.team, slowsEnemies: false });
         AUDIO.playSkill('smoke');
         this.spawnParticles(sx, sy, '#a855f7', 16, 120);
@@ -4212,7 +4366,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const ang = (tx != null && ty != null && (Math.abs(tx - a.x) > 4 || Math.abs(ty - a.y) > 4)) ? Math.atan2(ty - a.y, tx - a.x) : a.angle;
       a.angle = ang;
       a.sovaUltShots = Math.max(0, a.sovaUltShots - 1);
-      a.sovaUltCd = 0.62;
+      a.sovaUltCd = 0.72;
       a.fpsRecoil = 1.0;
       if (a.isPlayer && this.fpsMode) {
         this.fpsRecoilKick = 1.0;
@@ -4228,7 +4382,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       this.sovaBeams.push({
         x1, y1, x2, y2, ang, len, width: def.width || 38,
         team: a.team, ownerId: a.id,
-        charge: 0.25, maxCharge: 0.25, life: 0.52, maxLife: 0.52, fired: false
+        charge: 0.32, maxCharge: 0.32, life: 0.52, maxLife: 0.52, fired: false
       });
       // Slight recoil kickback
       a.x -= Math.cos(ang) * 10;
@@ -4241,6 +4395,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     },
 
     castSkillX(agent, targetX, targetY) {
+      if (this.isCustomCheatsActive() && this.customCheats.skillsDisabled) {
+        if (agent && agent.isPlayer && __TP.toast) __TP.toast('🚫 사설 치트 설정으로 스킬 사용이 비활성화되어 있습니다');
+        return;
+      }
       if (this.phase !== 'combat' || this.spike.activeInteractorId === agent.id) return;
       if (agent.agentId === 'hunter' && agent.sovaUltShots > 0) {
         this.fireSovaBeam(agent, targetX, targetY);
@@ -4259,8 +4417,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const d = GEOM.dist(agent.x, agent.y, targetX, targetY);
         const clampedD = Math.min(d, 480);
         const ang = Math.atan2(targetY - agent.y, targetX - agent.x);
-        const sx = GEOM.clamp(agent.x + Math.cos(ang) * clampedD, 110, CONFIG.WORLD_W - 110);
-        const sy = GEOM.clamp(agent.y + Math.sin(ang) * clampedD, 110, CONFIG.WORLD_H - 110);
+        const sx = GEOM.clamp(agent.x + Math.cos(ang) * clampedD, 110, this.map.width - 110);
+        const sy = GEOM.clamp(agent.y + Math.sin(ang) * clampedD, 110, this.map.height - 110);
         this.smokes.push({ x: sx, y: sy, radius: def.radius, timer: def.duration, maxTimer: def.duration, team: agent.team, slowsEnemies: true });
         AUDIO.playSkill('smoke');
         this.spawnParticles(sx, sy, '#c084fc', 28, 170);
@@ -4444,6 +4602,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     fireKnife(shooter, isHeavy = false) {
       if (!shooter.alive || shooter.fireCooldown > 0) return false;
       shooter.fireCooldown = isHeavy ? 0.70 : 0.40;
+      shooter.knifeSlashTimer = isHeavy ? 0.28 : 0.20;
+      shooter.knifeSlashHeavy = !!isHeavy;
       if (shooter.isPlayer && this.fpsMode) {
         this.fpsInspect.active = false;
         const nextSide = isHeavy ? 1 : -(this.fpsKnifeAnim.side || 1);
@@ -4509,7 +4669,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const aiCritBonus = aiCfg ? aiCfg.critBonus : 0;
 
       const pellets = ((isBurstAlt && w.def.burstAlt) || w.def.burstFire) ? Math.min(3, w.mag) : 1;
-      w.mag -= pellets;
+      if (!(this.isCustomCheatsActive() && this.customCheats.infAmmo)) w.mag -= pellets;
       const rpmMult = shooter.overclockTimer > 0 ? 1.38 : (shooter.phoenixTimer > 0 ? 1.25 : 1.0);
       shooter.fireCooldown = (60 / (w.def.rpm * rpmMult)) * (pellets > 1 ? 2.4 : 1.0) * aiFireCdMult;
 
@@ -4527,7 +4687,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       );
 
       shooter.recoil = Math.min(w.def.maxSpread, shooter.recoil + w.def.recoilPerShot * pellets * aiRecoilMult * (adsFactor < 1 ? 0.72 : 1.0));
-      const kickAmt = (w.id === 'eagle50' || w.id === 'pump' || w.id === 'guardian') ? 0.82 : (w.def.slot === 'primary' ? 0.50 : 0.40);
+      const kickAmt = (w.id === 'operatorx') ? 1.0 : (w.id === 'eagle50' || w.id === 'pump' || w.id === 'guardian') ? 0.82 : (w.def.slot === 'primary' ? 0.50 : 0.40);
       shooter.fpsRecoil = Math.min(1.0, (shooter.fpsRecoil || 0) + kickAmt);
       shooter.fpsMuzzle = 0.055;
       if (shooter.isPlayer && this.fpsMode) {
@@ -4535,6 +4695,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         this.fpsRecoilKick = Math.min(1.0, (this.fpsRecoilKick || 0) + kickAmt);
         this.fpsMuzzleTimer = 0.055;
         if (w.id === 'pump') this.fpsPumpTimer = 0.34;
+        if (w.id === 'operatorx') { this.fpsBoltTimer = 0.72; this.fpsAdsToggle = false; this.fpsAds = 0; }
       }
 
       const player = this.getPlayer();
@@ -4596,6 +4757,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     /* HARD GUARDED Damage: Zero damage possible during Buy Phase */
     applyDamage(attacker, victim, dmg, isCrit, hitX, hitY, weaponName) {
       if (this.phase === 'buy' || !attacker || !victim || !victim.alive) return;
+      if (this.isCustomCheatsActive() && ((victim.isPlayer && this.customCheats.god) || victim.cheatGod)) {
+        this.spawnParticles(hitX, hitY, '#38bdf8', 8, 150);
+        return;
+      }
       victim.hitFlash = 0.14;
       attacker.damageDealt += dmg;
 
@@ -4647,9 +4812,24 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         this.spawnParticles(victim.x, victim.y, victim.agentDef.color, 22, 240);
         UI.pushKillFeed(attacker, victim, weaponName, isCrit);
 
-        if (attacker.isPlayer && !TPFX) {
-          AUDIO.playKillChime(attacker.roundKills);
-          UI.showKillBanner(attacker.roundKills, isCrit);
+        if (attacker.isPlayer) {
+          if (this.fpsMode) {
+            const kwB = this.getWeapon(attacker);
+            const skColB = (this.getAgentSkinColor ? this.getAgentSkinColor(attacker, kwB && kwB.id) : null) || '#38bdf8';
+            this.fpsKillBanner = {
+              streak: attacker.roundKills,
+              victim: victim.name,
+              weapon: weaponName || (kwB && kwB.def.name) || '',
+              crit: !!isCrit,
+              color: skColB,
+              life: 2.6,
+              maxLife: 2.6
+            };
+          }
+          if (!TPFX) {
+            AUDIO.playKillChime(attacker.roundKills);
+            UI.showKillBanner(attacker.roundKills, isCrit);
+          }
         }
 
         const enemiesLeft = this.agents.filter(a => a.team === victim.team && a.alive).length;
@@ -4868,7 +5048,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           UI.addChatMessage('시스템', '▶ 60초 전술 타임아웃 종료! 구매 단계를 계속 진행합니다.', 'system');
           AUDIO.playSpikeBeep(780, 0.18, 0.16);
         }
-      } else {
+      } else if (!(this.isCustomCheatsActive() && this.customCheats.pauseTimer)) {
         this.phaseTimer -= dt;
       }
       if (this.phase === 'buy') {
@@ -4913,6 +5093,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         if (a.slowedTimer > 0) a.slowedTimer = Math.max(0, a.slowedTimer - dt);
         if (a.hitFlash > 0) a.hitFlash = Math.max(0, a.hitFlash - dt);
         if (a.fpsRecoil > 0) a.fpsRecoil = Math.max(0, a.fpsRecoil - dt * 4.4);
+        if (a.knifeSlashTimer > 0) a.knifeSlashTimer = Math.max(0, a.knifeSlashTimer - dt);
         if (a.fpsMuzzle > 0) a.fpsMuzzle = Math.max(0, a.fpsMuzzle - dt);
         if (a.spikeDropCd > 0) a.spikeDropCd = Math.max(0, a.spikeDropCd - dt);
         a.recoil = Math.max(0, a.recoil - dt * 0.28);
@@ -4934,10 +5115,23 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           }
         }
 
+        if (this.isCustomCheatsActive()) {
+          if (this.customCheats.infSkills && !this.customCheats.skillsDisabled) {
+            a.skillQCd = 0;
+            if (a.isPlayer || a.isHuman) a.ultPoints = a.ultMax;
+          }
+          if (this.customCheats.infAmmo && (a.isPlayer || a.isHuman)) {
+            a.credits = CONFIG.MAX_CREDITS;
+            const cw = this.getWeapon(a);
+            if (cw && cw.def && !cw.def.isMelee) cw.reserve = cw.def.reserve;
+          }
+          if ((a.isPlayer && this.customCheats.god) || a.cheatGod) a.hp = a.maxHp;
+        }
         if (a.isPlayer) this.updatePlayerControl(a, dt);
         else { try { this.updateAIBot(a, dt); } catch (err) { a.vx = 0; a.vy = 0; } }
 
-        const barrierY = this.phase === 'buy'
+        const isGhost = !!(this.isCustomCheatsActive() && ((a.isPlayer && this.customCheats.ghost) || a.cheatGhost));
+        const barrierY = (this.phase === 'buy' && !isGhost)
           ? (a.side === 'attack' ? this.map.attackerBarrierY : this.map.defenderBarrierY)
           : null;
 
@@ -4947,7 +5141,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           for (let s = 0; s < steps; s++) {
             a.x += (a.dashVx * dt) / steps;
             a.y += (a.dashVy * dt) / steps;
-            GEOM.resolveCircleWalls(a, this.map.walls, barrierY, a.side);
+            if (!isGhost) GEOM.resolveCircleWalls(a, this.map.walls, barrierY, a.side);
           }
           a.afterimages.push({ x: a.x, y: a.y, life: 0.22 });
           if (a.dashTimer <= 0 && a.dashLanding) {
@@ -4964,9 +5158,15 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             }
           }
         } else {
-          a.x += a.vx * dt;
-          a.y += a.vy * dt;
-          GEOM.resolveCircleWalls(a, this.map.walls, barrierY, a.side);
+          const gMult = isGhost ? 2.1 : 1.0;
+          a.x += a.vx * gMult * dt;
+          a.y += a.vy * gMult * dt;
+          if (isGhost) {
+            a.x = GEOM.clamp(a.x, 55, this.map.width - 55);
+            a.y = GEOM.clamp(a.y, 55, this.map.height - 55);
+          } else {
+            GEOM.resolveCircleWalls(a, this.map.walls, barrierY, a.side);
+          }
         }
 
         if (!a.isPlayer && !a.remote && this.phase === 'combat') {   // [AI 워치독] 이동 명령이 있는데 2.5초간 제자리면 가까운 길목으로 복귀
@@ -5093,7 +5293,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
       const buyOpen = !document.getElementById('buyMenuModal').classList.contains('hidden');
 
-      const canShoot = !buyOpen && !setOpen2D && !INPUT.chatOpen && !isInteracting && this.phase === 'combat';
+      const canShoot = !buyOpen && !setOpen2D && !INPUT.chatOpen && !isInteracting && (this.phase === 'combat' || (this.phase === 'buy' && w.def.isMelee));
       p.queuedShot = Math.max(0, (p.queuedShot || 0) - dt);
       p.queuedAlt = Math.max(0, (p.queuedAlt || 0) - dt);
 
@@ -5148,7 +5348,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         if (canShoot) {
           // 클릭 입력을 잠깐 기억해 두었다가 쿨다운/장전이 끝나는 즉시 발사 (씹히는 클릭 방지)
           if (INPUT.mouseJustPressed) p.queuedShot = CONFIG.SHOT_BUFFER;
-          if (INPUT.rightClickJustPressed && w.def.burstAlt) p.queuedAlt = CONFIG.SHOT_BUFFER;
+          if (INPUT.rightClickJustPressed && (w.def.burstAlt || w.def.isMelee)) p.queuedAlt = CONFIG.SHOT_BUFFER;
           if (p.queuedAlt > 0 && this.fireWeapon(p, true)) { p.queuedAlt = 0; p.queuedShot = 0; return; }
           const holdFire = w.def.auto ? INPUT.mouseDown : (INPUT.mouseDown && p.fireCooldown <= 0);
           if ((p.queuedShot > 0 || holdFire) && this.fireWeapon(p, false)) p.queuedShot = 0;
@@ -5166,7 +5366,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
       const wCurAds = this.getWeapon(p);
       const isInteractingPre = this.spike.activeInteractorId === p.id;
-      const canAdsNow = !uiBlocked && !isInteractingPre && !p.reloading && wCurAds && wCurAds.def && !wCurAds.def.isMelee && !(p.agentId === 'hunter' && p.sovaUltShots > 0);
+      const canAdsNow = !uiBlocked && !isInteractingPre && !p.reloading && !(this.fpsBoltTimer > 0) && wCurAds && wCurAds.def && !wCurAds.def.isMelee && !(p.agentId === 'hunter' && p.sovaUltShots > 0);
       if (!canAdsNow) this.fpsAdsToggle = false;
       const wantAds = canAdsNow && (this.fpsAdsToggle || (!INPUT.isMobileUI && INPUT.rightMouseDown));
       this.fpsAds = GEOM.clamp((this.fpsAds || 0) + ((wantAds ? 1 : 0) - (this.fpsAds || 0)) * Math.min(1, dt * 15), 0, 1);
@@ -5250,6 +5450,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       this.fpsMuzzleTimer = Math.max(0, (this.fpsMuzzleTimer || 0) - dt);
       this.fpsEquipTimer = Math.max(0, (this.fpsEquipTimer || 0) - dt);
       this.fpsPumpTimer = Math.max(0, (this.fpsPumpTimer || 0) - dt);
+      this.fpsBoltTimer = Math.max(0, (this.fpsBoltTimer || 0) - dt);
       if (this.fpsHitMarker && this.fpsHitMarker.timer > 0) this.fpsHitMarker.timer = Math.max(0, this.fpsHitMarker.timer - dt);
       this.fpsHurtFlash = Math.max(0, (this.fpsHurtFlash || 0) - dt * 2.1);
       if (isInteracting) this.fpsInspect.active = false;
@@ -5838,6 +6039,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         this.pings[i].life -= finStep;
         if (this.pings[i].life <= 0) this.pings.splice(i, 1);
       }
+      if (this.fpsKillBanner) {
+        this.fpsKillBanner.life -= finStep;
+        if (this.fpsKillBanner.life <= 0) this.fpsKillBanner = null;
+      }
       for (let i = this.finisherWaves.length - 1; i >= 0; i--) {
         const fw = this.finisherWaves[i];
         fw.life -= finStep;
@@ -5938,9 +6143,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     isEnemyVisibleToViewer(viewer, enemy) {
       if (!viewer || enemy.team === viewer.team) return true;
       if (GAME.phase === 'buy') return false;
+      const isLargeMap = !!(GAME.map && GAME.map.width > 3000);
+      const baseVis = GAME.fpsMode ? (isLargeMap ? 1850 : 1580) : CONFIG.VISION_RANGE;
       const maxVis = (GAME.fpsMode && viewer.isPlayer && GAME.fpsAds > 0.15)
-        ? (CONFIG.VISION_RANGE + GAME.fpsAds * 1250)
-        : CONFIG.VISION_RANGE;
+        ? (baseVis + GAME.fpsAds * 1550)
+        : baseVis;
       if (GEOM.dist(viewer.x, viewer.y, enemy.x, enemy.y) > maxVis) return false;
       return GEOM.hasLineOfSight(viewer.x, viewer.y, enemy.x, enemy.y, GAME.map.walls, GAME.smokes);
     },
@@ -6048,25 +6255,40 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const fov = baseFov / curZoomMult;
       const tanHalf = Math.tan(fov * 0.5);
       const projDist = (w * 0.5) / tanHalf;
+      const isValMap = !!(GAME.map && GAME.map.theme === 'valorant');
       const EYE_H = 56;
-      const WALL_H = 122;
-      const CRATE_H = 66;
-      const MAX_VIEW = 1580 + ads * 980;
+      const WALL_H = isValMap ? 142 : 122;
+      const CRATE_H = isValMap ? 72 : 66;
+      const MAX_VIEW = (isValMap ? 2250 : 1580) + ads * 1150;
 
-      // 1) Calm Matte Sky & Soft Floor (눈 피로도를 낮춘 부드러운 톤 그라데이션)
+      // 1) Calm Matte Sky & Soft Floor (Valorant Ascent Mediterranean Palette on Large Map!)
       const skyG = ctx.createLinearGradient(0, 0, 0, Math.max(10, horizonY));
-      skyG.addColorStop(0, '#131d2e');
-      skyG.addColorStop(0.55, '#1e2f47');
-      skyG.addColorStop(0.88, '#2d435e');
-      skyG.addColorStop(1, '#3a5370');
+      if (isValMap) {
+        skyG.addColorStop(0, '#1a365d');
+        skyG.addColorStop(0.45, '#2b5876');
+        skyG.addColorStop(0.82, '#5a8ea8');
+        skyG.addColorStop(1, '#9cc5d6');
+      } else {
+        skyG.addColorStop(0, '#131d2e');
+        skyG.addColorStop(0.55, '#1e2f47');
+        skyG.addColorStop(0.88, '#2d435e');
+        skyG.addColorStop(1, '#3a5370');
+      }
       ctx.fillStyle = skyG;
       ctx.fillRect(0, 0, w, Math.max(0, horizonY + 2));
 
       const floorG = ctx.createLinearGradient(0, Math.max(0, horizonY), 0, h);
-      floorG.addColorStop(0, '#182130');
-      floorG.addColorStop(0.32, '#222e40');
-      floorG.addColorStop(0.72, '#2a374b');
-      floorG.addColorStop(1, '#324156');
+      if (isValMap) {
+        floorG.addColorStop(0, '#363b47');
+        floorG.addColorStop(0.32, '#494e5a');
+        floorG.addColorStop(0.72, '#585c66');
+        floorG.addColorStop(1, '#666972');
+      } else {
+        floorG.addColorStop(0, '#182130');
+        floorG.addColorStop(0.32, '#222e40');
+        floorG.addColorStop(0.72, '#2a374b');
+        floorG.addColorStop(1, '#324156');
+      }
       ctx.fillStyle = floorG;
       ctx.fillRect(0, Math.max(0, horizonY), w, Math.max(0, h - horizonY + 2));
 
@@ -6092,7 +6314,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         ? (viewer.side === 'attack' ? GAME.map.attackerBarrierY : GAME.map.defenderBarrierY)
         : null;
       const buyBarCol = viewer.side === 'attack' ? '244, 63, 94' : '56, 189, 248';
-      const fogR = 30, fogG = 42, fogB = 58; // Soft horizon mist blend
+      const fogR = isValMap ? 110 : 30, fogG = isValMap ? 136 : 42, fogB = isValMap ? 156 : 58;
 
       for (let col = 0; col < nCols; col++) {
         const sx = col * step;
@@ -6139,21 +6361,25 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             const panelFade = GEOM.clamp(1 - wallPerp / 620, 0, 1);
             const panelTone = (Math.floor(bestWall.u / 110) % 2 === 0 ? 1.0 : 0.965);
             const br = shade * (1 - (1 - panelTone) * panelFade);
-            const baseR = 72 * br, baseG = 88 * br, baseB = 112 * br;
+            const baseR = (isValMap ? 168 : 72) * br, baseG = (isValMap ? 154 : 88) * br, baseB = (isValMap ? 134 : 112) * br;
             const cr = Math.round(baseR * vis + fogR * fogT);
             const cg = Math.round(baseG * vis + fogG * fogT);
             const cb = Math.round(baseB * vis + fogB * fogT);
             ctx.fillStyle = `rgb(${cr},${cg},${cb})`;
             ctx.fillRect(sx, topY, step + 0.6, wallH);
 
-            // Soft horizontal trim bands (never shimmer during horizontal turns!)
+            // Architectural horizontal trim bands (Terracotta crown + Radianite teal band on Ascent!)
             if (wallH > 16) {
-              ctx.fillStyle = `rgba(125, 211, 252, ${(0.18 * vis).toFixed(2)})`;
-              ctx.fillRect(sx, topY, step + 0.6, Math.max(1.5, wallH * 0.025));
-              ctx.fillStyle = `rgba(15, 23, 42, ${(0.24 * vis).toFixed(2)})`;
-              ctx.fillRect(sx, topY + wallH * 0.62, step + 0.6, Math.max(1.5, wallH * 0.025));
-              ctx.fillStyle = `rgba(10, 16, 28, ${(0.36 * vis).toFixed(2)})`;
-              ctx.fillRect(sx, botY - Math.max(2, wallH * 0.05), step + 0.6, Math.max(2, wallH * 0.05));
+              ctx.fillStyle = isValMap
+                ? `rgba(196, 98, 68, ${(0.62 * vis).toFixed(2)})`
+                : `rgba(125, 211, 252, ${(0.18 * vis).toFixed(2)})`;
+              ctx.fillRect(sx, topY, step + 0.6, Math.max(2, wallH * (isValMap ? 0.055 : 0.025)));
+              ctx.fillStyle = isValMap
+                ? `rgba(45, 212, 191, ${(0.22 * vis).toFixed(2)})`
+                : `rgba(15, 23, 42, ${(0.24 * vis).toFixed(2)})`;
+              ctx.fillRect(sx, topY + wallH * 0.62, step + 0.6, Math.max(1.5, wallH * 0.028));
+              ctx.fillStyle = `rgba(18, 24, 34, ${(0.38 * vis).toFixed(2)})`;
+              ctx.fillRect(sx, botY - Math.max(2, wallH * 0.055), step + 0.6, Math.max(2, wallH * 0.055));
             }
           }
         }
@@ -6543,6 +6769,40 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         ctx.restore();
       }
 
+      // 4.8) 3D Projected Bombsite Floor Outlines (A / B Plant Boundary Lines on Ground!)
+      GAME.map.sites.forEach((s) => {
+        const isPl = GAME.spike.state === 'planted' && GAME.spike.siteId === s.id;
+        const lineCol = isPl ? '#ef4444' : '#fbbf24';
+        const corners = [
+          [s.x, s.y], [s.x + s.w, s.y], [s.x + s.w, s.y + s.h], [s.x, s.y + s.h]
+        ];
+        ctx.save();
+        ctx.strokeStyle = lineCol;
+        ctx.shadowColor = lineCol;
+        ctx.shadowBlur = 10;
+        ctx.lineWidth = isPl ? 3.5 : 2.6;
+        ctx.globalAlpha = isPl ? (0.68 + Math.sin(now * 8) * 0.22) : 0.62;
+        for (let k = 0; k < 4; k++) {
+          const a = corners[k], b = corners[(k + 1) % 4];
+          const seg = projectRaySeg(a[0], a[1], b[0], b[1], 2, 2);
+          if (!seg) continue;
+          ctx.beginPath(); ctx.moveTo(seg.x1, seg.y1); ctx.lineTo(seg.x2, seg.y2); ctx.stroke();
+        }
+        // Subtle glowing corner vertical markers
+        ctx.lineWidth = 2;
+        ctx.globalAlpha = 0.52;
+        for (let k = 0; k < 4; k++) {
+          const pb = projectPt(corners[k][0], corners[k][1], 2);
+          const pt = projectPt(corners[k][0], corners[k][1], 36);
+          if (!pb || !pt) continue;
+          const ci = Math.floor(pb.sx / step);
+          if (ci >= 0 && ci < nCols && pb.perp < zBuf[ci] + 18) {
+            ctx.beginPath(); ctx.moveTo(pb.sx, pb.sy); ctx.lineTo(pt.sx, pt.sy); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      });
+
       // 5) 3D HUD Waypoints: Bombsites (A / B), Planted Spike & Team Pings
       const draw3dMarker = (wx, wy, label, sub, col, wz = 95) => {
         const pr = projectPt(wx, wy, wz);
@@ -6638,6 +6898,61 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         ctx.font = '900 9px Inter, sans-serif';
         ctx.fillStyle = '#fde047'; ctx.textAlign = 'center';
         ctx.fillText('AUTO', w * 0.5, h * 0.5 + 27);
+        ctx.restore();
+      }
+
+      // 9.5) Crisp Circular Reload Progress Ring around Crosshair
+      if (viewer.reloading && viewer.isPlayer) {
+        const dur = Math.max(0.2, viewer.reloadDur || 1.5);
+        const rp = GEOM.clamp(1 - viewer.reloadTimer / dur, 0, 1);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.72)'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, 26, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#fbbf24'; ctx.shadowColor = '#fbbf24'; ctx.shadowBlur = 8; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, 26, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * rp); ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.font = '900 10px Inter, sans-serif'; ctx.fillStyle = '#fde047'; ctx.textAlign = 'center';
+        ctx.fillText('재장전 ' + Math.max(0, viewer.reloadTimer).toFixed(1) + 's', w * 0.5, h * 0.5 + 42);
+        ctx.restore();
+      }
+
+      // 9.8) Valorant-Style 1st-Person Kill Banner Emblem (Bottom Center — Guaranteed Visible!)
+      if (GAME.fpsKillBanner && GAME.fpsKillBanner.life > 0) {
+        const kb = GAME.fpsKillBanner;
+        const p = 1 - kb.life / kb.maxLife;
+        const pop = p < 0.12 ? (0.65 + (p / 0.12) * 0.45) : (p < 0.22 ? (1.10 - ((p - 0.12) / 0.10) * 0.10) : 1.0);
+        const alpha = p > 0.78 ? Math.max(0, (1 - p) / 0.22) : 1;
+        const bx = w * 0.5, by = h - 134;
+        const col = kb.crit ? '#fbbf24' : (kb.color || '#38bdf8');
+        const label = kb.streak >= 5 ? 'PENTA ACE!' : kb.streak === 4 ? 'QUADRA KILL!' : kb.streak === 3 ? 'TRIPLE KILL!' : kb.streak === 2 ? 'DOUBLE KILL!' : 'KILL!';
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(bx, by);
+        ctx.scale(pop, pop);
+        // Radiating kill crest rings
+        ctx.strokeStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 18; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = 'rgba(7, 11, 22, 0.88)';
+        ctx.beginPath(); ctx.arc(0, 0, 31, 0, Math.PI * 2); ctx.fill();
+        // Inner star/skull emblem
+        ctx.fillStyle = col;
+        ctx.font = '900 22px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(kb.crit ? '👑' : (kb.streak >= 3 ? '🔥' : '💀'), 0, -2);
+        // Streak pips underneath
+        const pips = Math.min(5, Math.max(1, kb.streak));
+        for (let k = 0; k < pips; k++) {
+          const px = (k - (pips - 1) * 0.5) * 11;
+          ctx.fillStyle = kb.crit ? '#fde047' : '#ffffff';
+          ctx.fillRect(px - 3.5, 18, 7, 4);
+        }
+        // Ribbon title + victim name
+        ctx.shadowBlur = 6;
+        ctx.font = '900 13px Inter, sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText((kb.crit ? '🎯 HEADSHOT · ' : '') + label, 0, -45);
+        ctx.font = '800 11px Noto Sans KR, sans-serif';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(`${kb.victim}  [${kb.weapon}]`, 0, 38);
         ctx.restore();
       }
 
@@ -7537,28 +7852,65 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       ty += kick * (heavyGun ? 0.014 : 0.008) * recScale;
       pitch += kick * (heavyGun ? 0.165 : 0.088) * recScale;
       roll += Math.sin(now * 42) * kick * 0.028 * recScale;
-      const slideBack = kick * (isPistol ? 0.048 : 0.042);
+      const slideBack = Math.max(kick * (isPistol ? 0.048 : 0.042), (relBoltPull || 0));
 
-      // Real 3D Reload Animation (tilt weapon + drop/insert 3D magazine!)
-      let relPhase = 0, magDropY = 0, magDropX = 0, relLeftDetach = 0;
+      // 4-Stage Valorant 3D Reload Choreography (1: Mag Out -> 2: New Mag Slam -> 3: Bolt/Slide Rack -> 4: Ready!)
+      let relPhase = 0, magDropY = 0, magDropX = 0, relLeftDetach = 0, relLeftX = 0, relLeftY = 0, relLeftZ = 0, relBoltPull = 0;
       if (viewer.reloading) {
         relPhase = GEOM.clamp(1 - (viewer.reloadTimer / Math.max(0.2, viewer.reloadDur || 1.5)), 0, 1);
         const env = Math.sin(relPhase * Math.PI);
-        tx -= env * 0.045;
-        ty -= env * 0.055;
-        yaw += env * 0.32;
-        pitch += env * 0.18;
-        roll += env * 0.52;
-        relLeftDetach = env;
-        if (relPhase < 0.48) {
-          const t = relPhase / 0.48;
-          magDropY = -t * t * 0.26;
-          magDropX = -t * 0.05;
-        } else if (relPhase < 0.84) {
-          const t = (relPhase - 0.48) / 0.36;
-          magDropY = -(1 - t) * (1 - t) * 0.26;
-          magDropX = -(1 - t) * 0.04;
+        tx -= env * 0.055;
+        ty -= env * 0.048;
+        yaw += env * 0.40;
+        pitch += env * 0.20;
+        roll += env * 0.58;
+        if (relPhase < 0.28) {
+          // Stage 1: Left hand grabs magazine and pulls it down/out
+          const t = relPhase / 0.28;
+          const e = t * t;
+          magDropY = -e * 0.28;
+          magDropX = -e * 0.06;
+          relLeftDetach = e;
+          relLeftY = -e * 0.18;
+          relLeftZ = -e * 0.12;
+        } else if (relPhase < 0.62) {
+          // Stage 2: Bring fresh magazine up and slam it home!
+          const t = (relPhase - 0.28) / 0.34;
+          const inv = 1 - t;
+          magDropY = -inv * inv * 0.28;
+          magDropX = -inv * 0.05;
+          relLeftDetach = inv;
+          relLeftY = -inv * 0.16;
+          relLeftZ = -inv * 0.10;
+          if (t > 0.86) {
+            const bump = Math.sin(((t - 0.86) / 0.14) * Math.PI);
+            ty += bump * 0.022;
+            pitch += bump * 0.06;
+          }
+        } else if (relPhase < 0.88) {
+          // Stage 3: Left hand reaches up to charging handle / slide and pulls back!
+          const t = (relPhase - 0.62) / 0.26;
+          const pull = Math.sin(t * Math.PI);
+          relBoltPull = pull * 0.075;
+          relLeftX = -0.025 * pull;
+          relLeftY = 0.055 * pull;
+          relLeftZ = -0.15 * pull - relBoltPull;
+          tz -= pull * 0.025;
+          roll -= pull * 0.14;
+        } else {
+          // Stage 4: Smooth settle back to shoulder
+          const t = (relPhase - 0.88) / 0.12;
+          relLeftDetach = (1 - t) * 0.15;
         }
+      }
+      // Operator-X Bolt-Action Cycle Animation after each shot!
+      const opBolt = (wid === 'operatorx' && viewer.isPlayer && GAME.fpsBoltTimer > 0)
+        ? Math.sin(GEOM.clamp(GAME.fpsBoltTimer / 0.72, 0, 1) * Math.PI)
+        : 0;
+      if (opBolt > 0.01) {
+        roll += opBolt * 0.24;
+        pitch += opBolt * 0.10;
+        relBoltPull = Math.max(relBoltPull, opBolt * 0.085);
       }
 
       // Real 3D Valorant Weapon Inspect (Y key — smooth 3D yaw + roll to showcase the entire left flank!)
@@ -7770,14 +8122,15 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         addLimb([-0.014, -0.062, gripZ - 0.022], [-0.018, -0.050, gripZ + 0.016], 0.012, 0.010, skinTone, { segs: 5, zBias: -0.006 });
 
         // Left forearm sweeping UP from bottom-left to cradle handguard underneath (iconic Valorant pose!)
-        const lHandOffY = -relLeftDetach * 0.14;
-        const lHandOffZ = -relLeftDetach * 0.08;
+        const lHandOffX = relLeftX;
+        const lHandOffY = relLeftY - relLeftDetach * 0.10;
+        const lHandOffZ = relLeftZ - relLeftDetach * 0.06;
         const hz = handguardZ + lHandOffZ;
         const hy = handguardY + lHandOffY;
         addLimb([-0.34, -0.38, hz - 0.34], [-0.115, hy - 0.105, hz - 0.075], 0.052, 0.036, '#0f172a', { zBias: -0.006 });
         addLimb([-0.145, hy - 0.135, hz - 0.11], [-0.102, hy - 0.092, hz - 0.062], 0.040, 0.038, cuffCol, { zBias: -0.006 });
         addLimb([-0.105, hy - 0.095, hz - 0.065], [-0.036, hy - 0.028, hz - 0.012], 0.034, 0.028, skinTone, { zBias: -0.006 });
-        addBox(-0.016, hy - 0.020, hz + 0.005, 0.062, 0.036, 0.076, gloveCol, { stroke: '#334155', zBias: -0.007 });
+        addBox(-0.016 + lHandOffX, hy - 0.020, hz + 0.005, 0.062, 0.036, 0.076, gloveCol, { stroke: '#334155', zBias: -0.007 });
         for (let f = 0; f < 4; f++) {
           const fz = hz - 0.024 + f * 0.019;
           addLimb([-0.038, hy - 0.018, fz], [-0.034, hy + 0.018, fz + 0.004], 0.0095, 0.0085, f < 2 ? gloveCol : skinTone, { segs: 5, zBias: -0.008 });
@@ -7904,6 +8257,41 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         addOptic(0.056, 0.02, 'scope');
         addRifleHands(-0.05, 0.28, -0.032);
         muzzleLocal = [0, 0.014, 0.70];
+      } else if (wid === 'vandalv') {
+        // VANDAL-V: Iconic Valorant Vandal silhouette (sloped AK-inspired modern receiver, angled foregrip handguard, curved mag, charging handle & reflex holo!)
+        addBox(0, -0.012, -0.23, 0.046, 0.080, 0.25, '#111827', { taperB: 1.12, stroke: th.trim });
+        addBox(0, -0.088, -0.05, 0.038, 0.112, 0.046, '#0f172a', { skewZ: -0.028 });
+        addBox(magDropX, -0.105 + magDropY, 0.112, 0.032, 0.168, 0.052, '#0b1120', { skewZ: 0.052, stroke: th.glow });
+        addBox(0, 0.010, 0.060, 0.058, 0.082, 0.33, th.p1, skinOpt);
+        addBox(0, 0.004, 0.32, 0.050, 0.064, 0.24, th.p2, { skin: true, topCol: th.top, taperF: 0.84, stroke: '#0b1120' });
+        // Upper gas tube & charging bolt handle (moves back on shot & reload!)
+        addTube(0, 0.036, 0.20, 0.46, 0.012, 0.011, 8, '#334155');
+        addBox(-0.033, 0.016, 0.10 - slideBack * 0.9, 0.013, 0.014, 0.038, th.trim, { stroke: th.glow });
+        addBox(-0.030, 0.014, 0.15, 0.004, 0.015, 0.38, th.glow, { emissive: true });
+        addTube(0, 0.012, 0.43, 0.62, 0.014, 0.013, 8, '#1e293b');
+        addBox(0, 0.012, 0.625, 0.028, 0.028, 0.056, '#1e293b', { stroke: th.glow });
+        addOptic(0.053, 0.02, 'holo');
+        addRifleHands(-0.05, 0.28, -0.034);
+        muzzleLocal = [0, 0.012, 0.66];
+      } else if (wid === 'operatorx') {
+        // OPERATOR-X: Long heavy Valorant Operator Sniper Rifle (huge scope tube, fluted long barrel, heavy compensator, bolt knob, bipod rail!)
+        addBox(0, -0.016, -0.25, 0.052, 0.088, 0.27, '#0f172a', { taperB: 1.15, stroke: th.trim });
+        addBox(0, -0.090, -0.055, 0.038, 0.112, 0.046, '#0b1120', { skewZ: -0.024 });
+        addBox(magDropX, -0.086 + magDropY, 0.105, 0.034, 0.105, 0.072, '#0b1120', { stroke: th.glow });
+        addBox(0, 0.008, 0.15, 0.062, 0.082, 0.50, th.p1, skinOpt);
+        // Glowing side energy rail & bolt action handle
+        addBox(-0.033, 0.016, 0.16, 0.005, 0.016, 0.44, th.glow, { emissive: true });
+        addBox(-0.042, 0.022, -0.01 - slideBack * 1.1, 0.024, 0.016, 0.024, th.trim, { stroke: th.glow });
+        // Long sniper barrel + oversized heavy muzzle brake
+        addTube(0, 0.016, 0.39, 0.80, 0.016, 0.014, 10, '#1e293b', { stroke: '#475569' });
+        addBox(0, 0.016, 0.82, 0.044, 0.034, 0.088, '#1e293b', { stroke: th.glow });
+        // Oversized dual-stage sniper scope on top rail
+        addBox(0, 0.056, 0.04, 0.024, 0.022, 0.032, '#0f172a');
+        addBox(0, 0.056, 0.22, 0.024, 0.022, 0.032, '#0f172a');
+        addTube(0, 0.084, -0.04, 0.34, 0.028, 0.034, 12, '#0f172a', { stroke: th.trim });
+        addTube(0, 0.084, 0.28, 0.31, 0.036, 0.036, 12, th.glow, { emissive: true });
+        addRifleHands(-0.055, 0.30, -0.038);
+        muzzleLocal = [0, 0.016, 0.87];
       } else if (wid === 'titan47') {
         addBox(0, -0.014, -0.22, 0.048, 0.082, 0.24, '#111827', { taperB: 1.08 });
         addBox(0, -0.088, -0.05, 0.038, 0.11, 0.046, '#0f172a', { skewZ: -0.026 });
@@ -8502,7 +8890,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const cx = w * 0.5, cy = h * 0.5;
       const skCol = (GAME.getAgentSkinColor ? GAME.getAgentSkinColor(viewer, wep.id) : null) || '#38bdf8';
       const cosA = Math.cos(viewer.angle), sinA = Math.sin(viewer.angle);
-      const wh = GEOM.raycastWalls(viewer.x, viewer.y, cosA, sinA, 2400, GAME.map.walls);
+      const wh = GEOM.raycastWalls(viewer.x, viewer.y, cosA, sinA, 3600, GAME.map.walls);
       let rangeDist = wh.dist, onEnemy = false;
       for (let i = 0; i < GAME.agents.length; i++) {
         const e = GAME.agents[i];
@@ -8711,41 +9099,70 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       for (let y = 0; y <= m.height; y += 80) { ctx.moveTo(0, y); ctx.lineTo(m.width, y); }
       ctx.stroke();
 
-      // Spawn Zone Pads
+      // Spawn Zone Pads (Dynamic for both 2600x1800 and 3600x2400 maps)
+      const cxM = m.width * 0.5;
+      const padW = Math.round(m.width * 0.30);
+      const padH = Math.round(m.height * 0.116);
       ctx.fillStyle = 'rgba(244, 63, 94, 0.08)';
-      ctx.fillRect(920, 1520, 760, 210);
+      ctx.fillRect(cxM - padW * 0.5, m.height - padH - 70, padW, padH);
       ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
-      ctx.fillRect(920, 70, 760, 210);
+      ctx.fillRect(cxM - padW * 0.5, 70, padW, padH);
 
       ctx.font = '900 24px Inter, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(244, 63, 94, 0.25)';
-      ctx.fillText('ATTACKER SPAWN', 1300, 1700);
+      ctx.fillText('ATTACKER SPAWN', cxM, m.height - 96);
       ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
-      ctx.fillText('DEFENDER SPAWN', 1300, 112);
+      ctx.fillText('DEFENDER SPAWN', cxM, 118);
 
-      // Bombsite A & B
+      // Bombsite A & B (High-Contrast Valorant-Style Glowing Perimeter + Corner Brackets)
       m.sites.forEach(s => {
         const isPlantedHere = GAME.spike.state === 'planted' && GAME.spike.siteId === s.id;
-        ctx.fillStyle = isPlantedHere ? 'rgba(239, 68, 68, 0.17)' : 'rgba(251, 191, 36, 0.085)';
+        const cStroke = isPlantedHere ? '#ef4444' : '#fbbf24';
+        ctx.fillStyle = isPlantedHere ? 'rgba(239, 68, 68, 0.18)' : 'rgba(251, 191, 36, 0.10)';
         ctx.fillRect(s.x, s.y, s.w, s.h);
-        ctx.strokeStyle = isPlantedHere ? 'rgba(239, 68, 68, 0.85)' : 'rgba(251, 191, 36, 0.5)';
-        ctx.lineWidth = 3.5;
-        ctx.setLineDash([14, 10]);
+
+        ctx.save();
+        ctx.strokeStyle = cStroke;
+        ctx.shadowColor = cStroke;
+        ctx.shadowBlur = isPlantedHere ? 18 : 11;
+        ctx.lineWidth = 4.5;
         ctx.strokeRect(s.x, s.y, s.w, s.h);
+
+        // Inner dashed safety line
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = isPlantedHere ? 'rgba(254, 202, 202, 0.65)' : 'rgba(254, 240, 138, 0.52)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([14, 10]);
+        ctx.strokeRect(s.x + 8, s.y + 8, s.w - 16, s.h - 16);
         ctx.setLineDash([]);
 
+        // Bold Corner L-Brackets
+        const br = 36;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y + br); ctx.lineTo(s.x, s.y); ctx.lineTo(s.x + br, s.y);
+        ctx.moveTo(s.x + s.w - br, s.y); ctx.lineTo(s.x + s.w, s.y); ctx.lineTo(s.x + s.w, s.y + br);
+        ctx.moveTo(s.x, s.y + s.h - br); ctx.lineTo(s.x, s.y + s.h); ctx.lineTo(s.x + br, s.y + s.h);
+        ctx.moveTo(s.x + s.w - br, s.y + s.h); ctx.lineTo(s.x + s.w, s.y + s.h); ctx.lineTo(s.x + s.w, s.y + s.h - br);
+        ctx.stroke();
+        ctx.restore();
+
         ctx.font = '900 96px Inter, sans-serif';
-        ctx.fillStyle = isPlantedHere ? 'rgba(239, 68, 68, 0.24)' : 'rgba(251, 191, 36, 0.15)';
+        ctx.fillStyle = isPlantedHere ? 'rgba(239, 68, 68, 0.28)' : 'rgba(251, 191, 36, 0.20)';
         ctx.fillText(s.id, s.x + s.w / 2, s.y + s.h / 2 + 34);
+        ctx.font = '900 14px Inter, sans-serif';
+        ctx.fillStyle = isPlantedHere ? '#fca5a5' : '#fde68a';
+        ctx.fillText(isPlantedHere ? '💣 SPIKE PLANTED' : `SITE ${s.id} · PLANT ZONE`, s.x + s.w / 2, s.y + 26);
       });
 
       ctx.font = '900 28px Inter, sans-serif';
       ctx.fillStyle = 'rgba(148, 163, 184, 0.14)';
-      ctx.fillText(m.midLabel || 'MID COURTYARD', 1300, m.midLabelY || 710);
+      ctx.fillText(m.midLabel || 'MID COURTYARD', cxM, m.midLabelY || Math.round(m.height * 0.40));
       ctx.font = '700 18px Inter, sans-serif';
-      ctx.fillText('A LINK', 655, 730);
-      ctx.fillText('B MARKET', 1945, 730);
+      ctx.fillText('A LINK', Math.round(m.width * 0.252), Math.round(m.height * 0.405));
+      ctx.fillText('B MARKET', Math.round(m.width * 0.748), Math.round(m.height * 0.405));
 
       if (GAME.isTutorial && GAME.tutZone) {
         const z = GAME.tutZone, pulse = Math.sin(performance.now() * 0.005) * 6;
@@ -9021,9 +9438,24 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         ctx.save();
         ctx.rotate(a.angle);
         if (w.def.isMelee) {
+          const knSk2d = GAME.getKnifeSkin ? GAME.getKnifeSkin(a) : null;
+          const knC = (knSk2d && knSk2d.color) || '#38bdf8';
+          const swingAng = a.knifeSlashTimer > 0 ? Math.sin((a.knifeSlashTimer / (a.knifeSlashHeavy ? 0.28 : 0.20)) * Math.PI) * (a.knifeSlashHeavy ? 0.85 : 1.1) : 0;
+          ctx.save();
+          ctx.rotate(-swingAng * 0.55);
           ctx.fillStyle = '#e2e8f0';
-          ctx.beginPath(); ctx.moveTo(10, -3); ctx.lineTo(29, 0); ctx.lineTo(10, 4); ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(10, -3.5); ctx.lineTo(31, 0); ctx.lineTo(10, 4.5); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = knC; ctx.lineWidth = 1.8; ctx.stroke();
+          ctx.restore();
+          if (a.knifeSlashTimer > 0) {
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, a.knifeSlashTimer * 4.5);
+            ctx.strokeStyle = a.knifeSlashHeavy ? '#fde047' : knC;
+            ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 10;
+            ctx.lineWidth = a.knifeSlashHeavy ? 5 : 3.2;
+            ctx.beginPath(); ctx.arc(0, 0, a.knifeSlashHeavy ? 42 : 34, -0.85, 0.85); ctx.stroke();
+            ctx.restore();
+          }
         } else {
           const barrelLen = w.def.slot === 'primary' ? 28 : 21;
           ctx.fillStyle = '#0f172a'; ctx.fillRect(6, -4, barrelLen, 8);
@@ -10857,11 +11289,15 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         T.AUDIO.init();
         const mp = T.MP;
         if (!(mp && mp.role === 'guest')) {
-          if (T.GAME.premierMatch && T.GAME.premierMatch.mapId && T.MAPS[T.GAME.premierMatch.mapId]) {
+          if (T.GAME.customGame && T.GAME.customGame.mapId && T.MAPS[T.GAME.customGame.mapId]) {
+            T.GAME.map = T.MAPS[T.GAME.customGame.mapId];
+          } else if (T.GAME.premierMatch && T.GAME.premierMatch.mapId && T.MAPS[T.GAME.premierMatch.mapId]) {
             T.GAME.map = T.MAPS[T.GAME.premierMatch.mapId];
+          } else if (T.GAME.fpsMode && T.MAPS.ascentArc) {
+            T.GAME.map = T.MAPS.ascentArc;
           } else {
-            const list = Object.values(T.MAPS);
-            T.GAME.map = list[Math.floor(Math.random() * list.length)];
+            const list = Object.values(T.MAPS).filter((m) => !m.fpsPreferred);
+            T.GAME.map = list[Math.floor(Math.random() * list.length)] || T.MAPS.neoArc;
           }
         }
         T.GAME.startMatch(T.GAME.selectedAgentId);
@@ -10892,6 +11328,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           }
           if (__TP.leaveRoom) __TP.leaveRoom();
           GAME.premierMatch = null;
+          GAME.customGame = null;
+          GAME.resetCustomCheats();
           GAME.fpsMode = true;
           GAME.fpsRanked = !!isRanked;
           if (INPUT.isTouchDevice || !INPUT.isPcOnlyAllowed()) {
@@ -10925,6 +11363,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const wasPremier = !!GAME.premierMatch;
         const pmTabAfter = (GAME.premierMatch && GAME.premierMatch.kind === 'playoff') ? 'playoff' : 'schedule';
         GAME.premierMatch = null;
+        GAME.customGame = null;
+        GAME.resetCustomCheats();
         GAME.fpsMode = false;
         GAME.fpsRanked = false;
         INPUT.exitPointerLock();
@@ -10952,6 +11392,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       });
 
       document.getElementById('openShopHudBtn').addEventListener('click', () => this.toggleBuyMenu());
+      const cheatHudBtn = document.getElementById('openCheatHudBtn');
+      if (cheatHudBtn) cheatHudBtn.addEventListener('click', () => { AUDIO.init(); if (__TP.openCheatModal) __TP.openCheatModal(); });
       const pmToBtn = document.getElementById('premierTimeoutBtn');
       if (pmToBtn) pmToBtn.addEventListener('click', () => { AUDIO.init(); GAME.requestTimeout(); });
       const endToBtn = document.getElementById('endTimeoutBtn');
@@ -11330,48 +11772,78 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (!p) return;
       document.getElementById('buyMenuCredits').textContent = p.credits;
 
-      const secWrap = document.getElementById('buyListSecondary');
-      const priWrap = document.getElementById('buyListPrimary');
-      const armWrap = document.getElementById('buyListArmor');
-      secWrap.innerHTML = ''; priWrap.innerHTML = ''; armWrap.innerHTML = '';
+      // Team Loadout Strip (Valorant Style)
+      const tStrip = document.getElementById('buyTeamStrip');
+      if (tStrip) {
+        const allies = GAME.agents.filter((a) => a.team === p.team);
+        tStrip.innerHTML = allies.map((a) => {
+          const gw = a.primary || a.secondary;
+          return `<div class="px-2.5 py-1 rounded-lg border text-[10px] font-bold flex items-center gap-1.5 ${a.isPlayer ? 'bg-cyan-950/60 border-cyan-400/60 text-white' : 'bg-slate-900/80 border-slate-700/70 text-slate-300'}">` +
+            `<span>${a.agentDef.badge} ${this.escHtml(a.name)}</span>` +
+            `<span class="text-cyan-300">${gw ? gw.def.name : '스파크-9'}</span>` +
+            `<span class="text-sky-300">🛡${Math.ceil(a.shield)}</span>` +
+            `<span class="text-amber-300 tabular-nums">¤${a.credits}</span>` +
+          `</div>`;
+        }).join('');
+      }
 
-      Object.values(DATA_WEAPONS).forEach(w => {
+      const secWrap = document.getElementById('buyListSecondary');
+      const smgWrap = document.getElementById('buyListSmg');
+      const priWrap = document.getElementById('buyListPrimary');
+      const hvyWrap = document.getElementById('buyListHeavy');
+      const armWrap = document.getElementById('buyListArmor');
+      secWrap.innerHTML = ''; if (smgWrap) smgWrap.innerHTML = ''; priWrap.innerHTML = ''; if (hvyWrap) hvyWrap.innerHTML = ''; armWrap.innerHTML = '';
+
+      const wepOrder = ['spark9', 'rapid', 'sting', 'hush', 'eagle50', 'vectorx', 'pump', 'bulldog', 'guardian', 'titan47', 'ghostm4', 'vandalv', 'breaker', 'operatorx'];
+      wepOrder.forEach((wid) => {
+        const w = DATA_WEAPONS[wid];
+        if (!w) return;
+        const lockedByMode = !!(w.fpsOnly && !GAME.fpsMode);
         const inst = w.slot === 'primary' ? p.primary : p.secondary;
         const owned = !!(inst && inst.id === w.id);
         const sellable = owned && !!inst.refund;
         const refundOld = (!owned && inst && inst.refund) ? inst.refund : 0;
-        const canBuy = !owned && (p.credits + refundOld) >= w.cost;
+        const canBuy = !lockedByMode && !owned && (p.credits + refundOld) >= w.cost;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `tac-btn text-left p-2 sm:p-3 rounded-xl border transition-all ${
-          sellable ? 'bg-rose-950/40 border-rose-400/70 hover:border-rose-300 cursor-pointer'
-          : owned ? 'bg-cyan-950/50 border-cyan-400/70'
+        btn.className = `tac-btn text-left p-2 rounded-xl border transition-all ${
+          lockedByMode ? 'bg-slate-950/40 border-slate-800/80 opacity-45 cursor-not-allowed'
+          : sellable ? 'bg-rose-950/45 border-rose-400/75 hover:border-rose-300 cursor-pointer'
+          : owned ? 'bg-cyan-950/55 border-cyan-400/75'
                 : canBuy ? 'bg-slate-900/90 border-slate-700 hover:border-amber-400 cursor-pointer'
                          : 'bg-slate-950/60 border-slate-800 opacity-50 cursor-not-allowed'
         }`;
         const eqSk = GAME.getWeaponSkin ? GAME.getWeaponSkin(w.id) : null;
         const headDmg = Math.round(w.dmg * w.critMult);
         const skBadge = eqSk && eqSk.id !== 'default'
-          ? `<span class="text-[9px] font-black px-1.5 py-px rounded bg-slate-950/80 border border-white/15 ml-1" style="color:${eqSk.color || '#cbd5e1'}">${eqSk.name}</span>`
+          ? `<span class="text-[8.5px] font-black px-1 py-px rounded bg-slate-950/80 border border-white/15 ml-1" style="color:${eqSk.color || '#cbd5e1'}">${eqSk.name}</span>`
           : '';
         btn.innerHTML = `
           <div class="flex items-center justify-between gap-1 mb-0.5">
-            <span class="font-black text-xs sm:text-sm text-white truncate">${w.name}${skBadge}</span>
-            <span class="text-[11px] sm:text-xs font-black shrink-0 ${sellable ? 'text-rose-300' : owned ? 'text-cyan-300' : 'text-amber-300'}">${sellable ? '판매 +¤' + inst.refund : owned ? '보유' : (w.cost === 0 ? '무료' : '¤' + w.cost)}</span>
+            <span class="font-black text-[11px] sm:text-xs text-white truncate">${w.name}${skBadge}</span>
+            <span class="text-[10px] sm:text-[11px] font-black shrink-0 ${lockedByMode ? 'text-slate-500' : sellable ? 'text-rose-300' : owned ? 'text-cyan-300' : 'text-amber-300'}">${lockedByMode ? '1인칭전용' : sellable ? '환불 +¤' + inst.refund : owned ? '보유' : (w.cost === 0 ? '무료' : '¤' + w.cost)}</span>
           </div>
-          <div class="text-[10px] sm:text-[11px] text-slate-400 leading-snug">${w.desc}</div>
-          <div class="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[9px] sm:text-[10px] font-bold text-slate-300">
-            <span>몸통 ${w.dmg}${w.pellets ? '×' + w.pellets : ''}</span>
+          <div class="text-[9.5px] text-slate-400 leading-tight line-clamp-1">${w.desc}</div>
+          <div class="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[9px] font-bold text-slate-300">
+            <span>몸 ${w.dmg}${w.pellets ? '×' + w.pellets : ''}</span>
             <span class="text-amber-300">헤드 ${headDmg}${w.pellets ? '×' + w.pellets : ''}</span>
-            <span>연사 ${w.rpm}</span>
-            <span>탄창 ${w.mag}</span>
-            <span>장전 ${w.reloadTime}s</span>
+            <span>${w.rpm}RPM</span>
+            <span>탄 ${w.mag}</span>
             ${w.silenced ? '<span class="text-purple-300">소음</span>' : ''}
+            ${w.isSniper ? '<span class="text-cyan-300">🔭4.2x</span>' : ''}
           </div>
         `;
         if (canBuy) btn.addEventListener('click', () => GAME.buyWeapon(w.id));
         else if (sellable) btn.addEventListener('click', () => GAME.sellWeapon(w.slot));
-        (w.slot === 'primary' ? priWrap : secWrap).appendChild(btn);
+        btn.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          if (sellable) GAME.sellWeapon(w.slot);
+        });
+        const targetCol = w.slot === 'secondary' ? secWrap
+          : (w.id === 'vectorx' || w.id === 'pump') ? (smgWrap || priWrap)
+          : (w.id === 'breaker' || w.id === 'operatorx') ? (hvyWrap || priWrap)
+          : priWrap;
+        targetCol.appendChild(btn);
       });
 
       Object.values(DATA_ARMOR).forEach(ar => {
@@ -11383,27 +11855,31 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const canBuy = !hasBoughtThisRound && p.shield < ar.shield && p.credits >= ar.cost;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `tac-btn text-left p-2 sm:p-3 rounded-xl border transition-all ${
-          sellable ? 'bg-rose-950/40 border-rose-400/70 hover:border-rose-300 cursor-pointer'
-          : exactCarried ? 'bg-sky-950/50 border-sky-400/70'
+        btn.className = `tac-btn text-left p-2 rounded-xl border transition-all ${
+          sellable ? 'bg-rose-950/45 border-rose-400/75 hover:border-rose-300 cursor-pointer'
+          : exactCarried ? 'bg-sky-950/55 border-sky-400/75'
           : canBuy ? 'bg-slate-900/90 border-slate-700 hover:border-sky-400 cursor-pointer'
                    : 'bg-slate-950/60 border-slate-800 opacity-50 cursor-not-allowed'
         }`;
-        const statusTxt = sellable ? ('판매 +¤' + p.armorRefund)
-          : blockedByOther ? '판매 후 교체'
+        const statusTxt = sellable ? ('환불 +¤' + p.armorRefund)
+          : blockedByOther ? '환불 후 교체'
           : exactCarried ? '장착 중'
           : higherCarried ? '상위 보유'
           : ('¤' + ar.cost);
         const statusCls = sellable ? 'text-rose-300' : (exactCarried ? 'text-sky-300' : (blockedByOther || higherCarried ? 'text-slate-400' : 'text-amber-300'));
         btn.innerHTML = `
           <div class="flex items-center justify-between gap-1 mb-0.5">
-            <span class="font-black text-xs sm:text-sm text-white">🛡 ${ar.name}</span>
-            <span class="text-[11px] sm:text-xs font-black shrink-0 ${statusCls}">${statusTxt}</span>
+            <span class="font-black text-[11px] sm:text-xs text-white">🛡 ${ar.name}</span>
+            <span class="text-[10px] sm:text-[11px] font-black shrink-0 ${statusCls}">${statusTxt}</span>
           </div>
-          <div class="text-[10px] sm:text-[11px] text-slate-400">${ar.desc}</div>
+          <div class="text-[9.5px] text-slate-400">${ar.desc}</div>
         `;
         if (sellable) btn.addEventListener('click', () => GAME.sellArmor());
         else if (canBuy) btn.addEventListener('click', () => GAME.buyArmor(ar.id));
+        btn.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          if (sellable) GAME.sellArmor();
+        });
         armWrap.appendChild(btn);
       });
     },
@@ -11505,6 +11981,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         }
       }
 
+      const chBtnHud = document.getElementById('openCheatHudBtn');
+      if (chBtnHud) chBtnHud.classList.toggle('hidden', !GAME.isCustomCheatsActive());
       const fpsBar = document.getElementById('fpsModeBar');
       const fpsPrompt = document.getElementById('fpsLockPrompt');
       if (fpsBar) {
@@ -12470,15 +12948,17 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const ptOv = GAME._partyTierOverride;
       GAME._partyTierOverride = null;
       const pmCtx = GAME.premierMatch;
-      if (pmCtx) {
+      if (GAME.customGame) {
+        applyAiDifficulty('custom', ptOv != null ? ptOv : 2);
+      } else if (pmCtx) {
         GAME.fpsMode = false;
         GAME.fpsRanked = false;
         applyAiDifficulty('premier', pmCtx.aiTier != null ? pmCtx.aiTier : Math.max(1, tier()));
       } else if (GAME.fpsMode) {
         if (GAME.fpsRanked) {
-          applyAiDifficulty('fps_ranked', fpsTier());
+          applyAiDifficulty('fps_ranked', ptOv != null ? ptOv : fpsTier());
         } else {
-          applyAiDifficulty('normal', null);
+          applyAiDifficulty('normal', ptOv);
         }
       } else {
         applyAiDifficulty(S.mode, ptOv);
@@ -12507,6 +12987,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (GAME.isTutorial) return;
       if (__TP.clearActiveMatch) __TP.clearActiveMatch();
       _se.apply(UI, arguments);
+      if (GAME.customGame) return;
       if (GAME._rewarded) return; GAME._rewarded = true;
       const p = GAME.getPlayer();
       const mvp = [...GAME.agents].sort((a, b) => (b.kills * 120 + b.damageDealt) - (a.kills * 120 + a.damageDealt))[0];
@@ -12550,14 +13031,31 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             deltaRp = Math.min(isGmPlus ? -15 : -13, baseLoss + perfSave);
             detail = perfSave > 0 ? ` (${isGmPlus ? '그마+ 구간' : '마스터 구간'} · 활약 감점 완화)` : ` (${isGmPlus ? '그마+ 구간' : '마스터 구간'} 감점)`;
           }
+        } else if (beforeTier <= 2) {
+          // 브론즈 · 실버 · 골드 저티어 빠른 승급 가속 (2D & 1인칭 모두 적용!)
+          if (victory) {
+            const baseRp = beforeTier === 0 ? 52 : (beforeTier === 1 ? 46 : 40);
+            const killRp = Math.min(22, Math.round(kills * 1.8));
+            const dmgRp = Math.min(12, Math.floor(dmg / 180) * 2);
+            const mvpRp = isMvp ? 12 : 0;
+            const domRp = scDiff >= 4 ? 10 : scDiff >= 3 ? 6 : scDiff >= 2 ? 3 : 0;
+            const stkRp = S.achStats.winStreak >= 2 ? Math.min(14, (S.achStats.winStreak - 1) * 5) : 0;
+            deltaRp = Math.min(92, baseRp + killRp + dmgRp + mvpRp + domRp + stkRp);
+            const perfRp = deltaRp - baseRp;
+            detail = ` (저티어 승급 가속 · 기본 +${baseRp}${perfRp > 0 ? ' · 활약 +' + perfRp : ''})`;
+          } else {
+            const perfSave = (isMvp ? 5 : 0) + Math.min(4, Math.floor(kills / 3) * 2);
+            deltaRp = Math.min(-4, -10 + perfSave);
+            detail = ' (저티어 감점 완화)';
+          }
         } else if (victory) {
-          const baseRp = 24;
+          const baseRp = 28;
           const killRp = Math.min(18, Math.round(kills * 1.4));
           const dmgRp = Math.min(10, Math.floor(dmg / 220) * 2);
           const mvpRp = isMvp ? 10 : 0;
           const domRp = scDiff >= 4 ? 8 : scDiff >= 3 ? 5 : scDiff >= 2 ? 2 : 0;
           const stkRp = S.achStats.winStreak >= 2 ? Math.min(12, (S.achStats.winStreak - 1) * 4) : 0;
-          deltaRp = Math.min(68, baseRp + killRp + dmgRp + mvpRp + domRp + stkRp);
+          deltaRp = Math.min(72, baseRp + killRp + dmgRp + mvpRp + domRp + stkRp);
           const perfRp = deltaRp - baseRp;
           detail = perfRp > 0 ? ` (기본 +${baseRp} · 활약 보너스 +${perfRp})` : '';
         } else {
@@ -12791,7 +13289,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     const armory = document.createElement('div');
     armory.className = 'modal-scroll hidden fixed inset-0 z-50 bg-slate-950/92 flex items-center justify-center p-2 sm:p-3 overflow-y-auto';
     document.body.appendChild(armory);
-    const WEAPON_ORDER = ['spark9', 'rapid', 'sting', 'hush', 'eagle50', 'vectorx', 'pump', 'bulldog', 'guardian', 'titan47', 'ghostm4', 'breaker'];
+    const WEAPON_ORDER = ['spark9', 'rapid', 'sting', 'hush', 'eagle50', 'vectorx', 'pump', 'bulldog', 'guardian', 'titan47', 'ghostm4', 'vandalv', 'breaker', 'operatorx'];
     let armWeapon = 'titan47', armView = 'detail', armSort = 'cost', armAsc = true, armPreviewSkin = null, armKnifePreview = null, prevRaf = 0, prevFw = null;
 
     function drawKnifeGraphic(k) {
@@ -12968,7 +13466,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         : isPrime ? '#fbbf24' : isAraxys || isMyst ? '#fde047' : isGlitch || isEvori ? '#f472b6' : isFrost ? '#0284c7' : isIdol ? '#fde047' : isNoct ? '#881337'
         : k.id === 'aurora' ? '#f43f5e' : k.id === 'beta_pulse' ? '#22d3ee' : (k.color ? k.color + '88' : '#475569');
       const isPistol = w.slot === 'secondary';
-      const isLmg = w.id === 'breaker', isShotgun = !!w.pellets, isSniper = w.id === 'guardian';
+      const isLmg = w.id === 'breaker', isShotgun = !!w.pellets, isSniper = (w.id === 'guardian' || w.id === 'operatorx');
       const strokeMain = isChamp || isFist || isPrime || isJade || isTime ? '#ffd84d' : isPrism || isStorm || isFrost || isEvori ? '#7dd3fc' : isBeat || isGlitch || isIdol || isMyst ? '#f472b6' : isArcade ? '#facc15' : isNova || isDragon || isPrim ? '#fef08a' : isReaver || isAraxys || isSing ? '#d8b4fe' : isChaos || isNoct ? '#fda4af' : isOni ? '#2dd4bf' : isRgx ? '#22c55e' : isGaia ? '#f43f5e' : '#e2e8f0';
       const bodySvg = isPistol
         ? `<rect x="78" y="34" width="128" height="24" rx="4" fill="url(#${gid})" stroke="${strokeMain}" stroke-opacity=".85" stroke-width="${isChamp || isFist || isArcade || isPrime ? 2 : 1.5}"/>
@@ -13835,7 +14333,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 @media (min-width:640px){.mdl .sm\\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.mdl .sm\\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-height:480px){.mwrap{padding:6px}.mwrap>.mdl{padding:12px;border-radius:16px}.mdl h2{font-size:16px}.mdl .abtn{min-height:32px}.mdl .menubtn{min-height:42px;padding:.45rem .9rem}.tpToast{padding:8px 14px;font-size:13px}}`;
     document.head.appendChild(st2);
-    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.45)';
+    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.47)';
     document.querySelectorAll('#startScreen div').forEach((d) => { if (d.children.length === 0 && /STAGE 3/.test(d.textContent)) d.textContent = 'STAGE 5-2 · REAL MULTIPLAYER · 가로 전용'; });
 
     function toast(t) {
@@ -18922,7 +19420,25 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     function patchNotesModal() {
       const notes = [
         {
-          ver: 'BETA v0.9.45 · 🔭 전 총기 스코프 줌 · 🤖 모바일 전용 오토 사격 · 🔪 칼 스킨 11종 리모델링', date: '2026.12', tag: 'LATEST', col: '#38bdf8',
+          ver: 'BETA v0.9.47 · 🔧 사설 5v5/치트 · 멀티 1인칭/칼 · 대형 맵 시야 대규모 버그 수정', date: '2026.12', tag: 'LATEST', col: '#38bdf8',
+          items: [
+            '<b>🔧 사용자 설정(사설) 방 핵심 버그 4종 수정:</b> A/B 상대 팀 간 요원 중복이 잘못 차단되던 버그 수정, 사설 방 내부 요원 선택기 복구, 방장이 B팀 이동 후 시작 시 정상 반영, AI 미충원 시 스파이크 유실 방지 및 사설 게임 나가기 시 탈주 페널티·자동저장 완전 면제',
+            '<b>🔧 멀티플레이 게스트 1인칭 & 칼 버그 수정:</b> 참가자(게스트)가 칼 공격 시 총소리가 나거나 휘두르기가 막히던 버그 수정, 게스트 1인칭 사격 반동·총구화염·오퍼레이터 볼트모션·히트마커·피격 비네트·재접속 시 1인칭/사설 상태 완벽 동기화',
+            '<b>🔧 1인칭 대형 맵 [어센트 아크 (3600×2400)] 시야·바닥·오퍼레이터 수정:</b> 대형 맵 미드 광장 원거리 적이 투명해지지 않도록 1인칭 가시거리 및 스코프 거리측정기(3600px) 확장, 2D 바닥 스폰패드/구역 라벨 좌표 보정, 오퍼레이터-X 볼트 장전 중 강제 재줌 방지, 2D AI가 1인칭 전용 오퍼레이터-X를 구매하던 버그 차단'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.46 · 🏛 1인칭 대형 발로란트 맵 · 🎯 오퍼레이터-X & 밴달-V · 🛠 5v5 사용자 설정+치트 · 파티 1인칭', date: '2026.12', tag: 'UPDATE', col: '#34d399',
+          items: [
+            '<b>🏛 1인칭 전용 대형 발로란트 스타일 맵 [어센트 아크 (3600×2400)]:</b> 1인칭 모드 진입 시 발로란트 어센트 감성의 따뜻한 석재·테라코타·청록 하늘과 A정원/제너레이터·넓은 미드 광장·B마켓을 갖춘 대형 전술 맵으로 자동 배치됩니다',
+            '<b>🎯 신규 무기 2종 [오퍼레이터-X (1인칭 저격총 · ¤4,500)] & [밴달-V (돌격소총 · ¤2,900)]:</b> 몸통 145 / 헤드 290에 <b>2.8x/4.2x 2단 저격 스코프 & 볼트액션 모션</b>을 갖춘 오퍼레이터-X와, 거리 무관 헤드 160 원탭의 밴달-V가 추가되었습니다',
+            '<b>🛒 대기시간 발로란트식 5열 상점 & 4단계 3D 재장전 모션:</b> 팀원 보유 무기/크레드 현황, 카테고리 5열 그리드, 우클릭 즉시 환불을 지원하며, 1인칭에서 탄창 뽑기→새 탄창 삽입→노리쇠 당기기 4단계 재장전 모션과 중앙 원형 게이지가 추가되었습니다',
+            '<b>🛠 사용자 설정 게임 (최대 5v5 + 사설 전용 치트):</b> 로비 <b>[사용자 설정]</b>에서 친구들과 최대 5대5 A/B팀 자유 구성, 맵/시점/승리라운드 선택 및 사설 전용 치트(<b>🛡무적 · 👻유령(벽통과) · ⚡스킬 허용/불가 · 🔥무한 스킬 · ♾무한 탄약/돈 · ⏸타이머 정지</b>)를 즐길 수 있습니다',
+            '<b>🏠 파티 개편 & 저티어 승급 가속 & 밸런스:</b> 파티에서 <b>1인칭 일반전/경쟁전</b> 가능 + <b>파티원 전원 같은 팀 고정</b> + <b>파티 내 최고 티어 기준 매칭</b>으로 개편되었습니다. 2D/1인칭 모두 브론즈~골드 빠른 승급 가속, 2D 칼(이속 +14%), 사이트 윤곽선(2D/3D), 1인칭 킬배너, 샷건 및 사냥꾼의 분노 밸런스 조정이 적용되었습니다'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.45 · 🔭 전 총기 스코프 줌 · 🤖 모바일 전용 오토 사격 · 🔪 칼 스킨 11종 리모델링', date: '2026.12', tag: 'UPDATE', col: '#38bdf8',
           items: [
             '<b>🔭 전 총기 1인칭 스코프 줌(ADS) 완벽 지원:</b> 12종 모든 총기에서 <b>PC 우클릭(유지) / V키(토글) · 모바일 🔭 줌 버튼</b>으로 스코프를 열어 원거리 적까지 선명하게 볼 수 있습니다 (가디언-R 2.4x 저격 스코프·거리측정기 / 소총·LMG ACOG 전술 스코프 / SMG·샷건·권총 홀로 스코프, 줌 중 명중률·반동·시야 거리 대폭 강화)',
             '<b>🤖 모바일 전용 오토 사격 (PC 완전 차단):</b> 실제 모바일 기기에서 조준점을 적에게 갖다 대기만 하면 즉시 자동 발사되며, 조준점에 빨간 <b>AUTO 락온 링</b>이 표시됩니다. 인게임 좌측 <b>🤖 오토ON/OFF</b> 버튼으로 언제든 켜고 끌 수 있습니다',
@@ -19303,7 +19819,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     /* ---------- 진행 중 게임 자동 저장 · 재접속 · 중도 탈주 페널티 ---------- */
     const activeMatchKey = () => 'tp_active_match_' + (me ? me.uid : (lme ? 'local_' + lme : 'guest'));
     function saveActiveMatchState() {
-      if (!isLoggedIn() || GM.state !== 'playing' || GM.isTutorial || !GM.agents.length) return;
+      if (!isLoggedIn() || GM.state !== 'playing' || GM.isTutorial || GM.customGame || !GM.agents.length) return;
       const MPn = __TP.MP;
       const snap = {
         uid: me ? me.uid : ('local_' + lme),
@@ -19339,10 +19855,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     }
     __TP.clearActiveMatch = clearActiveMatchState;
 
-    setInterval(() => { if (GM.state === 'playing' && !GM.isTutorial) saveActiveMatchState(); }, 2000);
-    window.addEventListener('pagehide', () => { if (GM.state === 'playing' && !GM.isTutorial) saveActiveMatchState(); });
+    setInterval(() => { if (GM.state === 'playing' && !GM.isTutorial && !GM.customGame) saveActiveMatchState(); }, 2000);
+    window.addEventListener('pagehide', () => { if (GM.state === 'playing' && !GM.isTutorial && !GM.customGame) saveActiveMatchState(); });
     window.addEventListener('beforeunload', (e) => {
-      if (GM.state === 'playing' && !GM.isTutorial) {
+      if (GM.state === 'playing' && !GM.isTutorial && !GM.customGame) {
         saveActiveMatchState();
         e.preventDefault();
         e.returnValue = '경기 중 탈주 시 코인(-150)과 배틀패스(-120 BP) 페널티가 적용됩니다.';
@@ -19354,7 +19870,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const mapObj = __TP.MAPS[snap.mapId] || __TP.MAPS.neoArc;
       GM.map = mapObj;
       GM.map.walls = GM.map.walls.filter((w) => !w.temp);
-      if (!GM.map.waypoints || !GM.map.waypoints.length) GM.map.waypoints = __TP.buildGridNav ? __TP.buildGridNav(GM.map.walls) : [];
+      if (!GM.map.waypoints || !GM.map.waypoints.length) GM.map.waypoints = __TP.buildGridNav ? __TP.buildGridNav(GM.map.walls, GM.map.width > 3000 ? 120 : 100, GM.map.width, GM.map.height) : [];
       const hm = $('hudMapName'); if (hm) hm.textContent = GM.map.name;
       GM.isTutorial = false; GM.tutZone = null;
       GM.state = 'playing';
@@ -19510,6 +20026,16 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       leaveMatchBtn.addEventListener('click', () => {
         if (GM.state !== 'playing' || GM.isTutorial) return;
         UIo.setScoreboardVisible(false);
+        if (GM.customGame) {
+          clearActiveMatchState();
+          GM.customGame = null;
+          GM.resetCustomCheats();
+          if (__TP.MP && __TP.MP.role) __TP.MP.stop();
+          if (room) leaveRoom();
+          kickToLobby();
+          toast('🛠 사용자 설정 게임을 종료하고 로비로 돌아왔습니다 (페널티 없음)');
+          return;
+        }
         const m = modal(head('⚠️ 경기 중도 탈주 확인') +
           '<div class="box text-xs text-slate-200 mb-3" style="border-color:rgba(244,63,94,.55)">' +
             '<div class="font-black text-rose-300 mb-1">지금 경기를 포기하고 나가면 탈주 페널티가 적용됩니다!</div>' +
@@ -19544,7 +20070,19 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     const myName = () => (me ? getMyName() : '');
     const clean = (t) => { let x = String(t); (UIo.badWords || []).forEach((w) => { x = x.replace(new RegExp(w, 'gi'), '***'); }); return x; };
     const genCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = ''; for (let i = 0; i < 5; i++) c += A[Math.floor(Math.random() * A.length)]; return c; };
-    const startFromRoom = () => { GM.fpsMode = false; GM.fpsRanked = false; if (__TP.INPUT && __TP.INPUT.exitPointerLock) __TP.INPUT.exitPointerLock(); if (rm) { rm.close(); rm = null; } if (!$('startScreen').classList.contains('hidden')) __TP.realStart(); };
+    const startFromRoom = () => {
+      const rd = room && room.data;
+      const wf = !!(rd && (rd.isCustom ? (rd.customCfg && rd.customCfg.fpsMode) : rd.fpsMode));
+      const wr = !!(wf && rd && !rd.isCustom && rd.mode === 'ranked');
+      GM.customGame = (rd && rd.isCustom) ? Object.assign({ teamSize: 5, fpsMode: wf, mapId: 'neoArc', winTarget: 5, fillAi: true, cheatsAllowed: true }, rd.customCfg || {}) : null;
+      GM.resetCustomCheats();
+      GM.fpsMode = wf; GM.fpsRanked = wr;
+      if (wf && __TP.INPUT && (__TP.INPUT.isTouchDevice || !__TP.INPUT.isPcOnlyAllowed())) __TP.INPUT.isMobileUI = true;
+      if (__TP.INPUT && __TP.INPUT.isMobileUI && __TP.INPUT.exitPointerLock) __TP.INPUT.exitPointerLock();
+      if (__TP.INPUT) __TP.INPUT.syncMobileVisibility();
+      if (rm) { rm.close(); rm = null; }
+      if (!$('startScreen').classList.contains('hidden')) __TP.realStart();
+    };
 
     __TP.clearAutoT = () => { clearTimeout(autoT); autoT = null; };
     /* ---------- 파티 내 동일 요원 중복 방지 · 실시간 동기화 ---------- */
@@ -19561,7 +20099,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       return out;
     }
     function isRoomPrivateParty(d) {
-      return !!(d && (d.isParty === true || (d.open === false && (!d.status || d.status === 'waiting'))));
+      if (!d || d.isCustom === true) return false;
+      return !!(d.isParty === true || (d.open === false && (!d.status || d.status === 'waiting')));
     }
     function isPrivatePartyWaiting(d) {
       return !!(d && isRoomPrivateParty(d) && (!d.status || d.status === 'waiting'));
@@ -19746,20 +20285,28 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         } catch (e) { console.warn('WebRTC signal err:', e); }
       }), () => {}));
     }
-    async function createRoom(isPublicMatch = true, password = '') {
+    async function createRoom(isPublicMatch = true, password = '', customOpts = null) {
       if (!me) throw new Error('로그인이 필요합니다');
       if (room) return room.code;
       let code; for (let i = 0; i < 5; i++) { code = genCode(); if (!(await db.collection('rooms').doc(code).get()).exists) break; }
       const now = serverNow();
-      const myT = M.tier(), myRp = M.get().rp || 0;
+      const myT = M.tier(), myFT = M.fpsTier ? M.fpsTier() : 0, myRp = M.get().rp || 0;
+      const isCustom = !!customOpts;
       const cleanPw = (!isPublicMatch && password) ? String(password).trim().slice(0, 12) : '';
+      const defCustom = isCustom ? Object.assign({
+        teamSize: 5, fpsMode: false, mapId: 'neoArc', winTarget: 5, fillAi: true, cheatsAllowed: true
+      }, customOpts) : null;
       await db.collection('rooms').doc(code).set({
         host: me.uid, hostName: myName(),
-        members: [{ uid: me.uid, name: myName(), tier: myT }],
+        members: [{ uid: me.uid, name: myName(), tier: myT, fpsTier: myFT }],
         memberAgents: { [me.uid]: GM.selectedAgentId },
-        mode: M.get().mode || 'normal',
-        tier: myT, rp: myRp,
-        status: 'waiting', open: !!isPublicMatch, isParty: !isPublicMatch,
+        memberTeams: { [me.uid]: 'ally' },
+        mode: isCustom ? 'custom' : (M.get().mode || 'normal'),
+        fpsMode: isCustom ? !!defCustom.fpsMode : false,
+        isCustom,
+        customCfg: defCustom,
+        tier: myT, fpsTier: myFT, rp: myRp,
+        status: 'waiting', open: !!isPublicMatch, isParty: !isPublicMatch && !isCustom,
         locked: !!cleanPw,
         pwHash: cleanPw ? hash('room_' + cleanPw) : '',
         createdAt: now, hostPing: now, hostPingTs: FV().serverTimestamp(), startedAt: 0
@@ -19826,10 +20373,16 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         }
       }
       if (!alreadyIn) {
-        if (d.members.length >= 6) { if (!requireOpen) toast('방이 가득 찼어요 (최대 6명)'); return false; }
+        const isCustTarget = !!d.isCustom;
+        const isPartyTarget = !isCustTarget && d.open === false;
+        const maxCap = isCustTarget ? Math.max(2, Math.min(10, ((d.customCfg && +d.customCfg.teamSize) || 5) * 2)) : (isPartyTarget ? 3 : 6);
+        if (d.members.length >= maxCap) {
+          if (!requireOpen) toast(isPartyTarget ? '파티 방은 같은 팀 최대 3명까지 입장할 수 있어요! (5v5 대결은 사용자 설정 게임 이용)' : ('방이 가득 찼어요 (최대 ' + maxCap + '명)'));
+          return false;
+        }
         let joinAgent = GM.selectedAgentId;
         let autoSwitchedFrom = '';
-        if (d.open === false) {
+        if (isPartyTarget) {
           const takenInTarget = getPartyTakenAgents(d);
           if (takenInTarget[joinAgent]) {
             autoSwitchedFrom = (__TP.DATA_AGENTS[joinAgent] && __TP.DATA_AGENTS[joinAgent].name) || joinAgent;
@@ -19837,8 +20390,18 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             GM.selectedAgentId = joinAgent;
           }
         }
-        const entry = { uid: me.uid, name: myName(), tier: M.tier() };
-        try { await withTimeout(ref.update({ members: FV().arrayUnion(entry), ['memberAgents.' + me.uid]: joinAgent }), 8000); }
+        let assignTeam = 'ally';
+        if (isCustTarget) {
+          const mt = (d.memberTeams && typeof d.memberTeams === 'object') ? d.memberTeams : {};
+          const half = Math.floor(maxCap / 2);
+          const aCnt = d.members.filter((m) => (mt[m.uid] || 'ally') === 'ally').length;
+          const bCnt = d.members.filter((m) => mt[m.uid] === 'enemy').length;
+          assignTeam = (bCnt < aCnt && bCnt < half) ? 'enemy' : (aCnt < half ? 'ally' : 'enemy');
+        }
+        const entry = { uid: me.uid, name: myName(), tier: M.tier(), fpsTier: M.fpsTier ? M.fpsTier() : 0 };
+        const updObj = { members: FV().arrayUnion(entry), ['memberAgents.' + me.uid]: joinAgent };
+        if (isCustTarget) updObj['memberTeams.' + me.uid] = assignTeam;
+        try { await withTimeout(ref.update(updObj), 8000); }
         catch (e) { if (!requireOpen) toast('입장 실패: ' + (e.code || e.message)); return false; }
         if (autoSwitchedFrom) {
           const newNm = (__TP.DATA_AGENTS[joinAgent] && __TP.DATA_AGENTS[joinAgent].name) || joinAgent;
@@ -19874,15 +20437,25 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (!me || !curRoom || !curRoom.data || curRoom.data.host !== me.uid || curRoom.startingHost) return;
       curRoom.startingHost = true;
       const t = serverNow();
-      const isPublic = curRoom.data.isParty === true ? false : (curRoom.data.open !== false);
-      const roomMode = (!isPublic && (curRoom.data.mode === 'ranked' || curRoom.data.mode === 'normal')) ? curRoom.data.mode : (M.get().mode || 'normal');
-      if (M.get().mode !== roomMode) { M.apply({ mode: roomMode }); }
-      let partyTier = M.tier();
-      if (!isPublic && Array.isArray(curRoom.data.members) && curRoom.data.members.length > 0) {
-        const tiers = curRoom.data.members.map((m) => (m.uid === me.uid ? M.tier() : (Number.isFinite(+m.tier) ? +m.tier : M.tier())));
-        partyTier = Math.round(tiers.reduce((s, x) => s + x, 0) / tiers.length);
+      const isCustom = !!curRoom.data.isCustom;
+      const isPublic = (isCustom || curRoom.data.isParty === true) ? false : (curRoom.data.open !== false);
+      const wantFps = isCustom
+        ? !!(curRoom.data.customCfg && curRoom.data.customCfg.fpsMode)
+        : (!isPublic && !!curRoom.data.fpsMode);
+      const roomMode = isCustom ? 'custom' : ((!isPublic && (curRoom.data.mode === 'ranked' || curRoom.data.mode === 'normal')) ? curRoom.data.mode : (M.get().mode || 'normal'));
+      if (!isCustom && M.get().mode !== roomMode) { M.apply({ mode: roomMode }); }
+      const wantFpsRanked = !!(wantFps && !isCustom && roomMode === 'ranked');
+
+      // 파티 매칭 티어: 평균이 아닌 파티원 중 가장 높은 티어(Math.max) 기준!
+      let partyTier = wantFps ? (M.fpsTier ? M.fpsTier() : 0) : M.tier();
+      if (!isPublic && !isCustom && Array.isArray(curRoom.data.members) && curRoom.data.members.length > 0) {
+        const tiers = curRoom.data.members.map((m) => {
+          if (wantFps) return m.uid === me.uid ? (M.fpsTier ? M.fpsTier() : 0) : (Number.isFinite(+m.fpsTier) ? +m.fpsTier : 0);
+          return m.uid === me.uid ? M.tier() : (Number.isFinite(+m.tier) ? +m.tier : 0);
+        });
+        partyTier = Math.max.apply(null, tiers);
       }
-      if (!isPublic) {
+      if (!isPublic && !isCustom) {
         const ma = getPartyAgentMap(curRoom.data);
         const seen = {};
         let dupAgentName = '';
@@ -19899,16 +20472,31 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           return;
         }
       }
+      const customObj = isCustom ? Object.assign({ teamSize: 5, fpsMode: false, mapId: 'neoArc', winTarget: 5, fillAi: true, cheatsAllowed: true }, curRoom.data.customCfg || {}) : null;
+      const memberTeams = isCustom ? (curRoom.data.memberTeams || {}) : null;
+      const applyHostModeFlags = () => {
+        GM.customGame = customObj;
+        GM.resetCustomCheats();
+        GM.fpsMode = wantFps;
+        GM.fpsRanked = wantFpsRanked;
+        if (wantFps && (__TP.INPUT.isTouchDevice || !__TP.INPUT.isPcOnlyAllowed())) __TP.INPUT.isMobileUI = true;
+        if (__TP.INPUT.isMobileUI) __TP.INPUT.exitPointerLock();
+        __TP.INPUT.syncMobileVisibility();
+      };
       const guests = (curRoom.data.members || []).filter((m) => m.uid !== me.uid), MPn = __TP.MP;
       try {
         if (!guests.length || !MPn) {
-          GM._partyTierOverride = isPublic ? null : partyTier;
-          await curRoom.ref.update({ status: 'playing', open: false, mode: roomMode, startedAt: t });
+          GM._partyTierOverride = (isPublic || isCustom) ? null : partyTier;
+          applyHostModeFlags();
+          await curRoom.ref.update({ status: 'playing', open: false, mode: roomMode, fpsMode: wantFps, startedAt: t });
           if (room !== curRoom || !me || isBannedSession) return;
-          curRoom.lastStart = t; curRoom.startingHost = false; startFromRoom(); return;
+          curRoom.lastStart = t; curRoom.startingHost = false;
+          if (rm) { rm.close(); rm = null; }
+          if (!$('startScreen').classList.contains('hidden')) __TP.realStart();
+          return;
         }
         toast('🔗 참가자 ' + guests.length + '명과 연결 중…'); MPn.stop();
-        await curRoom.ref.update({ status: 'connecting', open: false, mode: roomMode, mpToken: t });
+        await curRoom.ref.update({ status: 'connecting', open: false, mode: roomMode, fpsMode: wantFps, mpToken: t });
         await Promise.all(guests.map(async (m) => {
           const sdp = await MPn.hostOffer(m.uid);
           if (room === curRoom && me) await curRoom.ref.collection('signals').doc('o_' + m.uid + '_' + t).set({ from: me.uid, to: m.uid, kind: 'offer', sdp, token: t });
@@ -19922,12 +20510,25 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         if (connectedCount === 0) {
           MPn.stop();
           toast('연결된 참가자가 없어 AI 봇전으로 시작해요');
-          GM._partyTierOverride = isPublic ? null : partyTier;
-          await curRoom.ref.update({ status: 'playing', mode: roomMode, startedAt: t }).catch(() => {});
-          curRoom.lastStart = t; curRoom.startingHost = false; startFromRoom(); return;
+          GM._partyTierOverride = (isPublic || isCustom) ? null : partyTier;
+          applyHostModeFlags();
+          await curRoom.ref.update({ status: 'playing', mode: roomMode, fpsMode: wantFps, startedAt: t }).catch(() => {});
+          curRoom.lastStart = t; curRoom.startingHost = false;
+          if (rm) { rm.close(); rm = null; }
+          if (!$('startScreen').classList.contains('hidden')) __TP.realStart();
+          return;
         }
-        MPn.hostBegin({ hostName: myName(), balanceTeams: isPublic, partyTier: isPublic ? null : partyTier });
-        await curRoom.ref.update({ status: 'playing', mode: roomMode, startedAt: t });
+        applyHostModeFlags();
+        MPn.hostBegin({
+          hostName: myName(),
+          balanceTeams: isPublic,
+          partyTier: (isPublic || isCustom) ? null : partyTier,
+          fpsMode: wantFps,
+          fpsRanked: wantFpsRanked,
+          customGame: customObj,
+          memberTeams
+        });
+        await curRoom.ref.update({ status: 'playing', mode: roomMode, fpsMode: wantFps, startedAt: t });
         curRoom.lastStart = t; curRoom.startingHost = false; if (rm) { rm.close(); rm = null; }
       } catch (e) {
         curRoom.startingHost = false;
@@ -20246,9 +20847,34 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             '<div class="text-xs text-slate-400 flex items-center gap-1.5 flex-wrap">방 코드 <span style="font-size:11px">(눌러 복사)</span> <b id="rCodeLbl" class="text-2xl text-amber-300 tracking-widest"></b> <span id="rLockBadge" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200"></span></div>' +
             '<div class="flex items-center gap-1"><button id="rLockBtn" type="button" class="hidden abtn bg-slate-700" style="font-size:11px">🔒 비번 설정</button><button id="rLeave" type="button" class="abtn bg-rose-600">나가기</button></div>' +
           '</div>' +
-          '<div id="rModeBar" class="hidden mb-2 flex items-center justify-between gap-2 box" style="padding:.4rem .6rem">' +
-            '<span class="text-[11px] font-black text-slate-300">⚔ 파티 매치 모드</span>' +
-            '<div class="flex gap-1"><button id="rModeNorm" type="button" class="abtn" style="font-size:11px;padding:.25rem .6rem">일반전</button><button id="rModeRank" type="button" class="abtn" style="font-size:11px;padding:.25rem .6rem">경쟁전</button></div>' +
+          '<div id="rModeBar" class="hidden mb-2 space-y-1.5 box" style="padding:.45rem .6rem">' +
+            '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+              '<span class="text-[11px] font-black text-slate-300">⚔ 파티 시점 · 모드 <span class="text-[10px] font-normal text-cyan-300">(파티원 전원 같은 팀 고정)</span></span>' +
+              '<div class="flex gap-1 flex-wrap">' +
+                '<button id="rView2d" type="button" class="abtn" style="font-size:11px;padding:.22rem .55rem">🕹 2D</button>' +
+                '<button id="rViewFps" type="button" class="abtn" style="font-size:11px;padding:.22rem .55rem">🎯 1인칭</button>' +
+                '<button id="rModeNorm" type="button" class="abtn" style="font-size:11px;padding:.22rem .55rem">일반전</button>' +
+                '<button id="rModeRank" type="button" class="abtn" style="font-size:11px;padding:.22rem .55rem">경쟁전</button>' +
+              '</div>' +
+            '</div>' +
+            '<div id="rTierInfo" class="text-[10px] font-bold text-amber-300"></div>' +
+          '</div>' +
+          '<div id="rCustomBar" class="hidden mb-2 space-y-1.5 box" style="padding:.5rem .65rem;border-color:rgba(52,211,153,.5)">' +
+            '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+              '<span class="text-[11px] font-black text-emerald-300">🛠 사용자 설정 게임 (최대 5v5 · 사설 전용)</span>' +
+              '<div class="flex gap-1">' +
+                '<button id="rMyTeamA" type="button" class="abtn bg-cyan-700" style="font-size:10px;padding:.2rem .5rem">🔵 A팀 이동</button>' +
+                '<button id="rMyTeamB" type="button" class="abtn bg-rose-700" style="font-size:10px;padding:.2rem .5rem">🔴 B팀 이동</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[10px]">' +
+              '<label class="flex flex-col gap-0.5"><span class="text-slate-400 font-bold">인원</span><select id="rcSize" class="inp" style="margin:0;padding:.25rem;font-size:11px"><option value="1">1 vs 1</option><option value="2">2 vs 2</option><option value="3">3 vs 3</option><option value="4">4 vs 4</option><option value="5">5 vs 5</option></select></label>' +
+              '<label class="flex flex-col gap-0.5"><span class="text-slate-400 font-bold">시점</span><select id="rcView" class="inp" style="margin:0;padding:.25rem;font-size:11px"><option value="2d">🕹 2D</option><option value="fps">🎯 1인칭 BETA</option></select></label>' +
+              '<label class="flex flex-col gap-0.5"><span class="text-slate-400 font-bold">맵</span><select id="rcMap" class="inp" style="margin:0;padding:.25rem;font-size:11px"></select></label>' +
+              '<label class="flex flex-col gap-0.5"><span class="text-slate-400 font-bold">승리 조건</span><select id="rcWin" class="inp" style="margin:0;padding:.25rem;font-size:11px"><option value="3">3선승</option><option value="5">5선승</option><option value="13">13선승</option></select></label>' +
+              '<label class="flex items-center gap-1.5 font-bold text-slate-200 pt-3"><input id="rcFillAi" type="checkbox" class="accent-cyan-400"> 빈자리 AI 채움</label>' +
+              '<label class="flex items-center gap-1.5 font-bold text-emerald-300 pt-3"><input id="rcCheats" type="checkbox" class="accent-emerald-400"> 🛠 치트 허용</label>' +
+            '</div>' +
           '</div>' +
           '<div id="rMem" class="mb-2 flex flex-wrap gap-1"></div>' +
           '<div id="rAgentBox" class="box mb-2" style="padding:.5rem">' +
@@ -20314,13 +20940,23 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       }
       const ma = getPartyAgentMap(d);
       const takenMap = getPartyTakenAgents(d);
-      const isPrivateRoom = isRoomPrivateParty(d);
+      const isCustomRoom = !!d.isCustom;
+      const isPrivateRoom = !isCustomRoom && isRoomPrivateParty(d);
       const rModeBar = b.querySelector('#rModeBar');
       if (rModeBar) {
         rModeBar.classList.toggle('hidden', !isPrivateRoom);
         if (isPrivateRoom) {
           const curM = d.mode === 'ranked' ? 'ranked' : 'normal';
+          const curFps = !!d.fpsMode;
+          const v2 = b.querySelector('#rView2d'), vf = b.querySelector('#rViewFps');
           const bn = b.querySelector('#rModeNorm'), br = b.querySelector('#rModeRank');
+          if (v2 && vf) {
+            v2.className = 'abtn ' + (!curFps ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-400');
+            vf.className = 'abtn ' + (curFps ? 'bg-fuchsia-600 text-white' : 'bg-slate-800 text-slate-400');
+            v2.disabled = !isHost; vf.disabled = !isHost;
+            v2.onclick = () => { if (!isHost || !room || !room.ref) return; room.ref.update({ fpsMode: false }).catch(() => {}); };
+            vf.onclick = () => { if (!isHost || !room || !room.ref) return; room.ref.update({ fpsMode: true }).catch(() => {}); };
+          }
           if (bn && br) {
             bn.className = 'abtn ' + (curM === 'normal' ? 'bg-cyan-600 text-white' : 'bg-slate-800 text-slate-400');
             br.className = 'abtn ' + (curM === 'ranked' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400');
@@ -20333,21 +20969,73 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
               M.apply({ mode: 'ranked' }); room.ref.update({ mode: 'ranked' }).catch(() => {});
             };
           }
+          const tInfo = b.querySelector('#rTierInfo');
+          if (tInfo) {
+            const memTiers = (d.members || []).map((m) => {
+              if (curFps) return m.uid === me.uid ? (M.fpsTier ? M.fpsTier() : 0) : (Number.isFinite(+m.fpsTier) ? +m.fpsTier : 0);
+              return m.uid === me.uid ? M.tier() : (Number.isFinite(+m.tier) ? +m.tier : 0);
+            });
+            const hiT = memTiers.length ? Math.max.apply(null, memTiers) : 0;
+            tInfo.textContent = `🏆 매칭 기준: ${M.TIERS[hiT] || '브론즈'} (파티 내 최고 티어 자동 적용 · ${curFps ? '1인칭' : '2D'} ${curM === 'ranked' ? '경쟁전' : '일반전'})`;
+          }
+        }
+      }
+      const rCustBar = b.querySelector('#rCustomBar');
+      if (rCustBar) {
+        rCustBar.classList.toggle('hidden', !isCustomRoom);
+        if (isCustomRoom) {
+          const cfg = Object.assign({ teamSize: 5, fpsMode: false, mapId: 'neoArc', winTarget: 5, fillAi: true, cheatsAllowed: true }, d.customCfg || {});
+          const sSz = b.querySelector('#rcSize'), sVw = b.querySelector('#rcView'), sMp = b.querySelector('#rcMap'), sWn = b.querySelector('#rcWin'), cAi = b.querySelector('#rcFillAi'), cCh = b.querySelector('#rcCheats');
+          if (sMp && !sMp.options.length) {
+            sMp.innerHTML = Object.values(__TP.MAPS).map((mp) => '<option value="' + esc(mp.id) + '">' + esc(mp.name) + ' (' + mp.width + '×' + mp.height + ')</option>').join('');
+          }
+          if (sSz) { sSz.value = String(cfg.teamSize); sSz.disabled = !isHost; }
+          if (sVw) { sVw.value = cfg.fpsMode ? 'fps' : '2d'; sVw.disabled = !isHost; }
+          if (sMp) { sMp.value = __TP.MAPS[cfg.mapId] ? cfg.mapId : 'neoArc'; sMp.disabled = !isHost; }
+          if (sWn) { sWn.value = String(cfg.winTarget || 5); sWn.disabled = !isHost; }
+          if (cAi) { cAi.checked = cfg.fillAi !== false; cAi.disabled = !isHost; }
+          if (cCh) { cCh.checked = !!cfg.cheatsAllowed; cCh.disabled = !isHost; }
+          const saveCustomCfg = () => {
+            if (!isHost || !room || !room.ref) return;
+            const nextFps = sVw.value === 'fps';
+            let nextMap = sMp.value;
+            if (nextFps && !cfg.fpsMode && __TP.MAPS.ascentArc) nextMap = 'ascentArc';
+            const next = { teamSize: Math.max(1, Math.min(5, +sSz.value || 5)), fpsMode: nextFps, mapId: nextMap, winTarget: +sWn.value || 5, fillAi: !!cAi.checked, cheatsAllowed: !!cCh.checked };
+            room.ref.update({ customCfg: next, fpsMode: nextFps }).catch(() => {});
+          };
+          [sSz, sVw, sMp, sWn, cAi, cCh].forEach((el) => { if (el) el.onchange = saveCustomCfg; });
+          const setMyTeam = (tm) => {
+            if (!room || !room.ref || !me) return;
+            const mt = (d.memberTeams && typeof d.memberTeams === 'object') ? d.memberTeams : {};
+            const cnt = (d.members || []).filter((m) => m.uid !== me.uid && (mt[m.uid] || 'ally') === tm).length;
+            if (cnt >= cfg.teamSize) { toast('해당 팀 정원(' + cfg.teamSize + '명)이 가득 찼습니다'); return; }
+            room.ref.update({ ['memberTeams.' + me.uid]: tm }).catch(() => {});
+          };
+          const bA = b.querySelector('#rMyTeamA'), bB = b.querySelector('#rMyTeamB');
+          if (bA) bA.onclick = () => setMyTeam('ally');
+          if (bB) bB.onclick = () => setMyTeam('enemy');
         }
       }
       const myAgObj = __TP.DATA_AGENTS[GM.selectedAgentId] || __TP.DATA_AGENTS.volt;
-      b.querySelector('#rMem').innerHTML = d.members.map((m, idx) => {
+      const mtMap = (d.memberTeams && typeof d.memberTeams === 'object') ? d.memberTeams : {};
+      const maxPartySlots = isCustomRoom ? (((d.customCfg && +d.customCfg.teamSize) || 5) * 2) : (isPrivateRoom ? 3 : 6);
+      b.querySelector('#rMem').innerHTML = d.members.map((m) => {
         const agId = ma[m.uid] || (m.uid === me.uid ? GM.selectedAgentId : '');
         const ag = __TP.DATA_AGENTS[agId];
-        const teamTag = isPrivateRoom && d.members.length > 3 ? (idx < 3 ? '<span class="text-cyan-300">[A]</span> ' : '<span class="text-rose-300">[B]</span> ') : '';
+        const mTm = isCustomRoom ? (mtMap[m.uid] || 'ally') : 'ally';
+        const teamTag = isCustomRoom
+          ? (mTm === 'ally' ? '<span class="text-cyan-300">[A팀]</span> ' : '<span class="text-rose-300">[B팀]</span> ')
+          : (isPrivateRoom ? '<span class="text-cyan-300">[아군]</span> ' : '');
         const agTag = ag ? (' <span style="color:' + ag.color + '">· ' + ag.badge + ' ' + esc(ag.name) + '</span>') : '';
-        return '<span class="abtn bg-slate-700" style="font-size:11px;padding:.3rem .55rem">' + teamTag + (m.uid === d.host ? '👑 ' : '') + esc(m.name) + agTag + '</span>';
-      }).join('') + '<span class="abtn bg-slate-900" style="font-size:11px;padding:.3rem .55rem">🤖 AI</span>'.repeat(Math.max(0, 6 - d.members.length));
+        const tIdx = d.fpsMode ? (m.uid === me.uid ? (M.fpsTier ? M.fpsTier() : 0) : (+m.fpsTier || 0)) : (m.uid === me.uid ? M.tier() : (+m.tier || 0));
+        return '<span class="abtn bg-slate-700" style="font-size:11px;padding:.3rem .55rem">' + teamTag + (m.uid === d.host ? '👑 ' : '') + esc(m.name) + ' <span class="text-amber-300">[' + (M.TIERS[tIdx] || '브론즈') + ']</span>' + agTag + '</span>';
+      }).join('') + '<span class="abtn bg-slate-900" style="font-size:11px;padding:.3rem .55rem">' + (isPrivateRoom ? '아군 빈자리' : '🤖 AI') + '</span>'.repeat(Math.max(0, maxPartySlots - d.members.length));
 
       const agBox = b.querySelector('#rAgentBox');
       if (agBox) {
-        agBox.classList.toggle('hidden', !isPrivateRoom);
-        if (isPrivateRoom) {
+        const showAgBox = isPrivateRoom || isCustomRoom;
+        agBox.classList.toggle('hidden', !showAgBox);
+        if (showAgBox) {
           const myLbl = b.querySelector('#rMyAgLbl');
           if (myLbl && myAgObj) myLbl.innerHTML = '내 요원: <span style="color:' + myAgObj.color + '">' + myAgObj.badge + ' ' + esc(myAgObj.name) + '</span>';
           const rGrid = b.querySelector('#rAgentGrid');
@@ -20381,7 +21069,14 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
                 if (GM.selectedAgentId === pickId) return;
                 __TP.AUDIO.playUiClick(700);
                 GM.selectedAgentId = pickId;
-                syncMyPartyAgent(pickId);
+                if (isCustomRoom && room && room.ref && me) {
+                  if (!room.data.memberAgents || typeof room.data.memberAgents !== 'object') room.data.memberAgents = {};
+                  room.data.memberAgents[me.uid] = pickId;
+                  room.ref.update({ ['memberAgents.' + me.uid]: pickId }).catch(() => {});
+                  drawRoom();
+                } else {
+                  syncMyPartyAgent(pickId);
+                }
                 UIo.renderAgentCards();
               };
             });
@@ -20390,14 +21085,124 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       }
 
       const log = b.querySelector('#rLog'); log.innerHTML = chatLog.map((m) => '<div><b class="text-white">' + esc(m.name) + ':</b> ' + esc(clean(m.text)) + '</div>').join(''); log.scrollTop = log.scrollHeight;
-      const st = b.querySelector('#rStart'); st.textContent = isHost ? '▶ 매치 시작 (빈자리 AI ' + Math.max(0, 6 - d.members.length) + '명)' : '호스트가 시작하길 기다리는 중…'; st.disabled = !isHost; st.style.opacity = isHost ? 1 : 0.5;
+      const st = b.querySelector('#rStart');
+      const totalSlots = isCustomRoom ? (((d.customCfg && +d.customCfg.teamSize) || 5) * 2) : 6;
+      const aiFillCnt = (isCustomRoom && d.customCfg && d.customCfg.fillAi === false) ? 0 : Math.max(0, totalSlots - d.members.length);
+      st.textContent = isHost
+        ? (isCustomRoom
+          ? `▶ 사용자 설정 시작 (${(d.customCfg && d.customCfg.teamSize) || 5}v${(d.customCfg && d.customCfg.teamSize) || 5}${d.fpsMode ? ' · 1인칭' : ' · 2D'}${aiFillCnt > 0 ? ' · AI ' + aiFillCnt + '명' : ''})`
+          : `▶ 파티 매치 시작 (${d.fpsMode ? '🎯 1인칭' : '🕹 2D'} · 빈자리 AI ${aiFillCnt}명)`)
+        : '호스트가 시작하길 기다리는 중…';
+      st.disabled = !isHost; st.style.opacity = isHost ? 1 : 0.5;
     }
 
     const roomBtn = document.createElement('button');
     roomBtn.type = 'button'; roomBtn.className = 'nav-item lobby-anim';
-    roomBtn.innerHTML = '<span class="nav-title">파티</span><span class="nav-sub">친구와 함께 방 만들기</span>';
+    roomBtn.innerHTML = '<span class="nav-title">파티</span><span class="nav-sub">같은 팀 1~3인 · 2D/1인칭 · 최고티어 매칭</span>';
     roomBtn.style.display = 'none';
     roomBtn.onclick = roomModal; $('navPartySlot').appendChild(roomBtn);
+
+    function openCustomGameModal() {
+      if (!isLoggedIn()) { toast('사용자 설정 게임은 로그인 후 이용할 수 있습니다'); authModal(); return; }
+      if (room && room.data && room.data.isCustom) { roomModal(); return; }
+      const cm = modal(head('🛠 사용자 설정 게임 (최대 5 vs 5 · 사설 전용)') +
+        '<div class="text-xs text-slate-300 mb-2.5">친구들과 방 코드로 최대 <b class="text-emerald-300">5대5</b> 사설 대결을 즐기거나, <b>무적 · 유령(벽통과) · 스킬 허용/불가</b> 등 사설 전용 치트를 켜고 연습할 수 있습니다!</div>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">' +
+          '<div class="box">' +
+            '<div class="font-black text-emerald-300 mb-1.5">🛠 새 사용자 설정 방 만들기</div>' +
+            '<div class="grid grid-cols-2 gap-1.5 mb-1.5">' +
+              '<select id="cgInitSize" class="inp" style="margin:0;padding:.35rem;font-size:11px"><option value="1">1 vs 1</option><option value="2">2 vs 2</option><option value="3">3 vs 3</option><option value="4">4 vs 4</option><option value="5" selected>5 vs 5</option></select>' +
+              '<select id="cgInitView" class="inp" style="margin:0;padding:.35rem;font-size:11px"><option value="2d">🕹 2D</option><option value="fps">🎯 1인칭 BETA</option></select>' +
+            '</div>' +
+            '<input id="cgInitPw" class="inp" type="password" maxlength="12" placeholder="🔒 방 비밀번호 (선택)">' +
+            '<label class="flex items-center gap-1.5 text-[11px] font-bold text-emerald-300 mb-2 cursor-pointer"><input id="cgInitCheat" type="checkbox" class="accent-emerald-400" checked> 🛠 사설 전용 치트 허용</label>' +
+            '<button id="cgCreateBtn" type="button" class="abtn bg-emerald-600 w-full py-2">➕ 사용자 설정 방 생성</button>' +
+          '</div>' +
+          '<div class="box">' +
+            '<div class="font-black text-cyan-300 mb-1.5">🔑 친구 사설 방 코드 입장</div>' +
+            '<input id="cgJoinCode" class="inp" maxlength="5" placeholder="방 코드 5자리" style="text-transform:uppercase">' +
+            '<input id="cgJoinPw" class="inp" type="password" maxlength="12" placeholder="🔒 비밀번호 (잠긴 방일 경우)">' +
+            '<button id="cgJoinBtn" type="button" class="abtn bg-cyan-600 w-full py-2">🚪 사설 방 입장</button>' +
+          '</div>' +
+        '</div>');
+      cm.querySelector('#cgCreateBtn').onclick = async () => {
+        const sz = +cm.querySelector('#cgInitSize').value || 5;
+        const fps = cm.querySelector('#cgInitView').value === 'fps';
+        const pw = cm.querySelector('#cgInitPw').value.trim();
+        const ch = !!cm.querySelector('#cgInitCheat').checked;
+        const mapId = (fps && __TP.MAPS.ascentArc) ? 'ascentArc' : 'neoArc';
+        if (!me || !db) {
+          cm.close();
+          GM.customGame = { teamSize: sz, fpsMode: fps, mapId, winTarget: 5, fillAi: true, cheatsAllowed: ch };
+          GM.resetCustomCheats();
+          GM.fpsMode = fps; GM.fpsRanked = false;
+          if (fps && (__TP.INPUT.isTouchDevice || !__TP.INPUT.isPcOnlyAllowed())) __TP.INPUT.isMobileUI = true;
+          __TP.INPUT.syncMobileVisibility();
+          __TP.realStart();
+          return;
+        }
+        try {
+          if (room) await leaveRoom();
+          await createRoom(false, pw, { teamSize: sz, fpsMode: fps, mapId, winTarget: 5, fillAi: true, cheatsAllowed: ch });
+          cm.close();
+          roomModal();
+        } catch (e) { toast('생성 실패: ' + (e.code || e.message)); }
+      };
+      cm.querySelector('#cgJoinBtn').onclick = async () => {
+        const c = cm.querySelector('#cgJoinCode').value;
+        const pw = cm.querySelector('#cgJoinPw').value;
+        if (c.trim().length !== 5) { toast('방 코드 5자리를 입력해 주세요'); return; }
+        if (await joinRoom(c, false, pw)) { cm.close(); roomModal(); }
+      };
+    }
+    const navCgBtn = $('navCustomGameBtn');
+    if (navCgBtn) navCgBtn.addEventListener('click', () => { __TP.AUDIO.init(); openCustomGameModal(); });
+
+    __TP.openCheatModal = () => {
+      if (!GM.isCustomCheatsActive()) { toast('🚫 치트는 사용자 설정(사설) 방에서만 사용할 수 있습니다'); return; }
+      if (GM.fpsMode && __TP.INPUT.exitPointerLock) __TP.INPUT.exitPointerLock();
+      const ch = GM.customCheats;
+      const isHostOrSolo = !(__TP.MP && __TP.MP.role === 'guest');
+      const m = modal(head('🛠 사설 전용 치트 패널') +
+        '<div class="text-[11px] text-emerald-300 mb-2.5">※ 사용자 설정 게임 전용 · 일반전/경쟁전/프리미어에서는 완전 차단됩니다.</div>' +
+        '<div class="grid grid-cols-2 gap-2 text-xs mb-3">' +
+          '<button id="chGod" type="button" class="abtn py-2.5 ' + (ch.god ? 'bg-emerald-600' : 'bg-slate-800') + '">🛡 무적: ' + (ch.god ? 'ON' : 'OFF') + '</button>' +
+          '<button id="chGhost" type="button" class="abtn py-2.5 ' + (ch.ghost ? 'bg-cyan-600' : 'bg-slate-800') + '">👻 유령(벽통과): ' + (ch.ghost ? 'ON' : 'OFF') + '</button>' +
+          '<button id="chSkillAllow" type="button" class="abtn py-2.5 ' + (!ch.skillsDisabled ? 'bg-indigo-600' : 'bg-rose-700') + '"' + (isHostOrSolo ? '' : ' disabled style="opacity:.5"') + '>⚡ 스킬: ' + (!ch.skillsDisabled ? '허용' : '불가(차단)') + '</button>' +
+          '<button id="chInfSkill" type="button" class="abtn py-2.5 ' + (ch.infSkills ? 'bg-amber-600' : 'bg-slate-800') + '"' + (isHostOrSolo ? '' : ' disabled style="opacity:.5"') + '>🔥 무한 스킬: ' + (ch.infSkills ? 'ON' : 'OFF') + '</button>' +
+          '<button id="chInfAmmo" type="button" class="abtn py-2.5 ' + (ch.infAmmo ? 'bg-fuchsia-600' : 'bg-slate-800') + '"' + (isHostOrSolo ? '' : ' disabled style="opacity:.5"') + '>♾ 무한 탄약/돈: ' + (ch.infAmmo ? 'ON' : 'OFF') + '</button>' +
+          '<button id="chPause" type="button" class="abtn py-2.5 ' + (ch.pauseTimer ? 'bg-sky-600' : 'bg-slate-800') + '"' + (isHostOrSolo ? '' : ' disabled style="opacity:.5"') + '>⏸ 타이머 정지: ' + (ch.pauseTimer ? 'ON' : 'OFF') + '</button>' +
+        '</div>' +
+        (isHostOrSolo
+          ? '<div class="flex gap-2 mb-2"><button id="chGoBuy" type="button" class="abtn bg-amber-600 flex-1 py-2">🛒 구매페이즈로 이동</button><button id="chRestartRnd" type="button" class="abtn bg-slate-700 flex-1 py-2">🔄 라운드 재시작</button></div>'
+          : '<div class="text-[10px] text-slate-400 mb-2">※ 전역 규칙(스킬 허용/불가·무한·타이머)은 방장만 변경할 수 있습니다.</div>') +
+        '<button data-x type="button" class="abtn bg-slate-700 w-full py-2">닫기</button>');
+      const toggle = (key) => {
+        if (__TP.MP && __TP.MP.role === 'guest') {
+          if (key === 'god' || key === 'ghost') {
+            ch[key] = !ch[key];
+            if (__TP.MP.sendCheatRpc) __TP.MP.sendCheatRpc(key, ch[key]);
+          }
+        } else {
+          ch[key] = !ch[key];
+          if (key === 'infAmmo' && ch.infAmmo) {
+            GM.agents.forEach((a) => { if (a.isPlayer || a.isHuman) a.credits = 9000; });
+          }
+        }
+        m.close();
+        __TP.openCheatModal();
+      };
+      m.querySelector('#chGod').onclick = () => toggle('god');
+      m.querySelector('#chGhost').onclick = () => toggle('ghost');
+      m.querySelector('#chSkillAllow').onclick = () => { if (isHostOrSolo) toggle('skillsDisabled'); };
+      m.querySelector('#chInfSkill').onclick = () => { if (isHostOrSolo) toggle('infSkills'); };
+      m.querySelector('#chInfAmmo').onclick = () => { if (isHostOrSolo) toggle('infAmmo'); };
+      m.querySelector('#chPause').onclick = () => { if (isHostOrSolo) toggle('pauseTimer'); };
+      const bBuy = m.querySelector('#chGoBuy');
+      if (bBuy) bBuy.onclick = () => { GM.phase = 'buy'; GM.phaseTimer = 20; m.close(); toast('🛒 구매 페이즈로 전환되었습니다'); };
+      const bRst = m.querySelector('#chRestartRnd');
+      if (bRst) bRst.onclick = () => { GM.startRound(false); m.close(); toast('🔄 라운드를 재시작했습니다'); };
+    };
 
     /* ---------- 조준 자동 발사 (실제 모바일 기기 전용 · PC 완전 차단!) ---------- */
     const canUseAutoFire = () => !!(INPUT.isMobileUI && INPUT.isRealMobileDevice && INPUT.isRealMobileDevice());
@@ -20447,7 +21252,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         return false;
       }
       const adsBoost = (G.fpsMode && G.fpsAds > 0.3) ? 1.45 : 1.0;
-      const maxVis = (G.fpsMode && G.fpsAds > 0.15) ? (CONFIG.VISION_RANGE + G.fpsAds * 1250) : CONFIG.VISION_RANGE;
+      const isLg = !!(G.map && G.map.width > 3000);
+      const baseV = G.fpsMode ? (isLg ? 1850 : 1580) : CONFIG.VISION_RANGE;
+      const maxVis = (G.fpsMode && G.fpsAds > 0.15) ? (baseV + G.fpsAds * 1550) : baseV;
       const R = Math.min(w.def.range * adsBoost, maxVis);
       const tolMult = G.fpsMode ? (G.fpsAds > 0.3 ? 1.32 : 1.22) : 1.05;
       for (let i = 0; i < G.agents.length; i++) {
@@ -20580,7 +21387,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     /* ---------- 방장: 참가자 입력 처리 ---------- */
     const RPC = {
       buyWeapon: (a, id) => G.buyWeapon(String(id)), sellWeapon: (a, s) => G.sellWeapon(s === 'primary' ? 'primary' : 'secondary'),
-      buyArmor: (a, id) => G.buyArmor(String(id)), sellArmor: () => G.sellArmor(), switchPlayerSlot: (a, s) => G.switchPlayerSlot(s === 'primary' ? 'primary' : 'secondary'),
+      buyArmor: (a, id) => G.buyArmor(String(id)), sellArmor: () => G.sellArmor(), switchPlayerSlot: (a, s) => G.switchPlayerSlot(s === 'primary' ? 'primary' : (s === 'melee' ? 'melee' : 'secondary')),
+      cheatSelf: (a, k, v) => { if (!G.isCustomCheatsActive()) return; if (k === 'god') a.cheatGod = !!v; else if (k === 'ghost') a.cheatGhost = !!v; },
       reload: (a) => { if (a.alive) G.startReload(a); },
       dropSpike: (a) => { if (a.alive && G.dropSpike) G.dropSpike(a); },
       q: (a, x, y) => { if (a.alive) G.castSkillQ(a, +x || 0, +y || 0); },
@@ -20656,7 +21464,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
               banner: a.fxBanner || null, title: a.fxTitle || null, tier: a.fxTier || null,
               skin: a.fxSkin || 'default', wskins: a.fxWeaponSkins || {}, finisher: a.fxFinisher || 'auto'
             }));
-            send(peer.ch, { t: 'start', map: G.map.name, mode: G.matchMode, agents: roster, me: ag.id, rejoin: true });
+            send(peer.ch, { t: 'start', map: G.map.name, mode: G.matchMode, fpsMode: !!G.fpsMode, fpsRanked: !!G.fpsRanked, customGame: G.customGame || null, agents: roster, me: ag.id, rejoin: true });
             toast('🔄 ' + peer.name + ' 님이 경기에 재접속했습니다!');
             UI.addChatMessage('시스템', peer.name + ' 님이 경기에 재접속했습니다.', 'system');
           }
@@ -20705,7 +21513,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     MP.hostBegin = (opts) => {
       MP.role = 'host'; MP.hostName = (opts && opts.hostName) || '방장';
       MP.balanceTeams = !!(opts && opts.balanceTeams);
-      MP.guests = Object.values(MP.peers).filter((p) => p.open && p.hi).slice(0, 5);
+      MP.memberTeams = (opts && opts.memberTeams) || null;
+      const maxGuests = (opts && opts.customGame) ? 9 : (MP.balanceTeams ? 5 : 2);
+      MP.guests = Object.values(MP.peers).filter((p) => p.open && p.hi).slice(0, maxGuests);
       G._partyTierOverride = (opts && opts.partyTier != null) ? opts.partyTier : null;
       __TP.realStart();
       clearInterval(snapTimer); snapTimer = setInterval(hostTick, 50);
@@ -20734,10 +21544,44 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         usedTeam[team].add(chosen);
         return chosen;
       };
-      const slotOrder = MP.balanceTeams ? [3, 1, 4, 2, 5] : [1, 2, 3, 4, 5];
-      const strictPartyMode = !MP.balanceTeams;
+      const isCustHost = !!G.customGame;
+      if (isCustHost && MP.memberTeams && p1 && MP.memberTeams[p1.uid] === 'enemy') {
+        const swapIdx = G.agents.findIndex((ag) => ag.team === 'enemy');
+        if (swapIdx > 0) {
+          const eBot = G.agents[swapIdx];
+          const hx = p1.x, hy = p1.y, hs = p1.side, ha = p1.angle;
+          p1.team = 'enemy'; p1.side = eBot.side; p1.x = eBot.x; p1.y = eBot.y; p1.angle = eBot.angle;
+          eBot.team = 'ally'; eBot.side = hs; eBot.x = hx; eBot.y = hy; eBot.angle = ha;
+          G.camera.x = p1.x; G.camera.y = p1.y;
+        }
+      }
+      const allyIdxList = [], enemyIdxList = [];
+      G.agents.forEach((ag, idx) => {
+        if (idx === 0) return;
+        if (ag.team === 'ally') allyIdxList.push(idx);
+        else enemyIdxList.push(idx);
+      });
+      const balOrder = [];
+      for (let k = 0; k < Math.max(allyIdxList.length, enemyIdxList.length); k++) {
+        if (enemyIdxList[k] != null) balOrder.push(enemyIdxList[k]);
+        if (allyIdxList[k] != null) balOrder.push(allyIdxList[k]);
+      }
+      const partyOrder = allyIdxList.slice();
+      const strictPartyMode = !MP.balanceTeams && !isCustHost;
+      const usedSlotIdx = new Set([0]);
       MP.guests.forEach((g, i) => {
-        const idx = slotOrder[i];
+        let idx = -1;
+        if (isCustHost && MP.memberTeams) {
+          const wantT = MP.memberTeams[g.id] === 'enemy' ? 'enemy' : 'ally';
+          const pool = wantT === 'enemy' ? enemyIdxList : allyIdxList;
+          idx = pool.find((ix) => !usedSlotIdx.has(ix));
+          if (idx == null) idx = balOrder.find((ix) => !usedSlotIdx.has(ix));
+        } else {
+          const ord = MP.balanceTeams ? balOrder : partyOrder;
+          idx = ord[i];
+        }
+        if (idx == null || idx < 0) return;
+        usedSlotIdx.add(idx);
         const old = G.agents[idx]; if (!old) return;
         const assignedAg = pickUniqueAg(DATA_AGENTS[g.agentId] ? g.agentId : old.agentId, old.team, strictPartyMode);
         const na = G.createAgent({ id: old.id, uid: g.id, name: g.name, isPlayer: false, team: old.team, side: old.side, agentId: assignedAg, x: old.x, y: old.y });
@@ -20759,21 +21603,32 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           G.agents[idx] = rep;
         }
       });
-      // 1라운드에도 실제 공격팀 유저 중 공정하게 랜덤 스파이크 배정
+      if (G.customGame && G.customGame.fillAi === false) {
+        G.agents = G.agents.filter((a) => a.isPlayer || a.remote || a.isHuman);
+      }
+      // 1라운드에도 실제 공격팀 유저 중 공정하게 랜덤 스파이크 배정 (AI 미충원 필터링 후 안전 검증!)
       const hAtks = G.agents.filter((a) => a.side === 'attack' && (a.isPlayer || a.isHuman || a.remote));
-      if (hAtks.length > 1 && G.spike && G.spike.state === 'carried') {
-        const pickC = hAtks[Math.floor(Math.random() * hAtks.length)];
-        G.spike.carrierId = pickC.id; G.spike.x = pickC.x; G.spike.y = pickC.y;
+      if (G.spike && G.spike.state === 'carried') {
+        const hasValidCarrier = G.agents.some((a) => a.id === G.spike.carrierId);
+        if (hAtks.length > 1 || !hasValidCarrier) {
+          const fallbackAtk = hAtks.length ? hAtks[Math.floor(Math.random() * hAtks.length)] : G.agents.find((a) => a.side === 'attack');
+          if (fallbackAtk) { G.spike.carrierId = fallbackAtk.id; G.spike.x = fallbackAtk.x; G.spike.y = fallbackAtk.y; }
+          else { G.spike.state = 'dropped'; G.spike.carrierId = null; }
+        }
       }
       if (__TP.REC) __TP.REC.syncAgents();
-      const roster = G.agents.map((a) => ({
+      const finalRoster = G.agents.map((a) => ({
         id: a.id, uid: a.uid || '', name: a.id === 'p1' ? MP.hostName : a.name, agentId: a.agentId, team: a.team,
         side: a.side, x: r1(a.x), y: r1(a.y),
         isHuman: !!a.isHuman, banner: a.fxBanner || null, title: a.fxTitle || null, tier: a.fxTier || null,
         skin: a.fxSkin || 'default', wskins: a.fxWeaponSkins || {}, finisher: a.fxFinisher || 'auto'
       }));
       const pmLabel = (G.premierMatch && G.premierMatch.label) ? ('🏆 PREMIER · ' + G.premierMatch.label) : '';
-      MP.guests.forEach((g) => send(g.ch, { t: 'start', map: G.map.name, mode: G.matchMode, pmLabel, agents: roster, me: g.agent.id }));
+      MP.guests.forEach((g) => send(g.ch, {
+        t: 'start', map: G.map.name, mode: G.matchMode, pmLabel,
+        fpsMode: !!G.fpsMode, fpsRanked: !!G.fpsRanked, customGame: G.customGame || null,
+        agents: finalRoster, me: g.agent.id
+      }));
       EV = []; lastTw = '[]';
     }
     const _sm = G.startMatch;
@@ -20799,22 +21654,47 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     const _fw = G.fireWeapon;
     G.fireWeapon = function (sh, alt) {
       if (MP.role === 'guest') {
-        const me = G.getPlayer(); if (!me || sh !== me || !me.alive || G.phase !== 'combat') return false;
+        const me = G.getPlayer(); if (!me || sh !== me || !me.alive) return false;
+        const w = G.getWeapon(me);
+        if (w && w.def && w.def.isMelee) {
+          if (me.fireCooldown > 0) return false;
+          me.fireCooldown = alt ? 0.70 : 0.40;
+          me.knifeSlashTimer = alt ? 0.28 : 0.20;
+          me.knifeSlashHeavy = !!alt;
+          if (G.fpsMode) {
+            G.fpsInspect.active = false;
+            const nextSide = alt ? 1 : -(G.fpsKnifeAnim.side || 1);
+            G.fpsKnifeAnim = { active: true, heavy: !!alt, side: nextSide, time: 0, duration: alt ? 0.42 : 0.28, backstab: false };
+          }
+          AUDIO.playKnifeSwing(!!alt);
+          if (G.phase === 'combat') { MP.ff = true; if (alt) MP.fa = true; }
+          return true;
+        }
+        if (G.phase !== 'combat') return false;
         if (me.agentId === 'hunter' && me.sovaUltShots > 0) {
           if (me.sovaUltCd > 0) return false;
-          me.sovaUltCd = 0.62;
+          me.sovaUltCd = 0.72;
           const tx = INPUT.isMobileUI ? me.x + Math.cos(me.angle) * 600 : INPUT.mouseWorld.x;
           const ty = INPUT.isMobileUI ? me.y + Math.sin(me.angle) * 600 : INPUT.mouseWorld.y;
           send(MP.hostCh, { t: 'r', m: 'x', a: [r1(tx), r1(ty)] });
           return true;
         }
         if (me.reloading || me.fireCooldown > 0) return false;
-        const w = G.getWeapon(me);
         if (w.mag <= 0) { if (w.reserve > 0) G.triggerPlayerReload(); return false; }
         const burstN = ((alt && w.def.burstAlt) || w.def.burstFire) ? Math.min(3, w.mag) : 1;
         const rpmMult = me.overclockTimer > 0 ? 1.38 : (me.phoenixTimer > 0 ? 1.25 : 1.0);
         me.fireCooldown = (60 / ((w.def.rpm || 300) * rpmMult)) * (burstN > 1 ? 2.4 : 1.0);
         me.recoil = Math.min(w.def.maxSpread, me.recoil + w.def.recoilPerShot * burstN);
+        const kickAmt = (w.id === 'operatorx') ? 1.0 : (w.id === 'eagle50' || w.id === 'pump' || w.id === 'guardian') ? 0.82 : (w.def.slot === 'primary' ? 0.50 : 0.40);
+        me.fpsRecoil = Math.min(1.0, (me.fpsRecoil || 0) + kickAmt);
+        me.fpsMuzzle = 0.055;
+        if (G.fpsMode) {
+          G.fpsInspect.active = false;
+          G.fpsRecoilKick = Math.min(1.0, (G.fpsRecoilKick || 0) + kickAmt);
+          G.fpsMuzzleTimer = 0.055;
+          if (w.id === 'pump') G.fpsPumpTimer = 0.34;
+          if (w.id === 'operatorx') { G.fpsBoltTimer = 0.72; G.fpsAdsToggle = false; G.fpsAds = 0; }
+        }
         MP.ff = true; if (alt) MP.fa = true; return true;
       }
       if (MP.role !== 'host') return _fw.apply(G, arguments);
@@ -20848,12 +21728,13 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     MP.onHostPing = (x, y, k, team, name, lbl) => { if (MP.role === 'host') EV.push(['pg', r1(x), r1(y), k, team, name, lbl]); };
     MP.sendPing = (x, y, k, lbl) => { if (MP.role === 'guest') send(MP.hostCh, { t: 'pg', x: r1(x), y: r1(y), k, l: lbl }); };
     MP.sendTimeoutRpc = (act) => { if (MP.role === 'guest') send(MP.hostCh, { t: 'r', m: act === 'end' ? 'endTimeout' : 'timeout', a: [] }); };
+    MP.sendCheatRpc = (key, val) => { if (MP.role === 'guest') send(MP.hostCh, { t: 'r', m: 'cheatSelf', a: [key, !!val] }); };
 
     function hostTick() {
       if (MP.role !== 'host') return;
       const open = MP.guests.filter((g) => g.open);
       if (!open.length || (G.state !== 'playing' && G.state !== 'matchEnd')) { EV = []; return; }
-      const A = G.agents.map((a) => [a.id, r1(a.x), r1(a.y), r2(a.angle), Math.round(a.hp), Math.round(a.shield), a.maxShield, a.alive ? 1 : 0, a.activeSlot === 'primary' ? 1 : 0,
+      const A = G.agents.map((a) => [a.id, r1(a.x), r1(a.y), r2(a.angle), Math.round(a.hp), Math.round(a.shield), a.maxShield, a.alive ? 1 : 0, a.activeSlot === 'primary' ? 1 : (a.activeSlot === 'melee' ? 2 : 0),
         a.primary ? a.primary.id : 0, a.secondary.id, a.primary ? a.primary.mag : 0, a.primary ? a.primary.reserve : 0, a.secondary.mag, a.secondary.reserve,
         a.reloading ? 1 : 0, r2(a.reloadTimer), a.walking ? 1 : 0, a.credits, r1(a.skillQCd), a.ultPoints, r1(a.overclockTimer), r1(a.flashedTimer), r1(a.revealedTimer), r1(a.slowedTimer),
         a.kills, a.deaths, a.roundKills, Math.round(a.damageDealt), a.side === 'attack' ? 1 : 0, r1(a.vx), r1(a.vy), a.dashTimer > 0 ? 1 : 0,
@@ -20863,7 +21744,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const gf = G.gravFields.map((x) => [r1(x.x), r1(x.y), Math.round(x.radius), r1(x.timer)]);
       const snr = G.sonarWaves.map((x) => [r1(x.x), r1(x.y), r1(x.radius), r1(x.maxRadius), x.isUlt ? 1 : 0]);
       const toSnap = G.isPremierMode() ? [G.timeoutActive ? 1 : 0, r1(G.timeoutTimer), G.timeoutTeam || '', G.timeoutsLeft.ally, G.timeoutsLeft.enemy, G.timeoutQueued.ally ? 1 : 0, G.timeoutQueued.enemy ? 1 : 0] : null;
-      const s = { t: 's', ph: G.phase, pt: r2(G.phaseTimer), rn: G.roundNum, as: G.allyScore, es: G.enemyScore, ps: G.playerSide, ot: G.isOvertime ? 1 : 0, st: G.state, sp: G.spike, sm: G.smokes, trp, hz, gf, snr, to: toSnap, A, ev: EV };
+      const chSnap = G.isCustomCheatsActive() ? [G.customCheats.skillsDisabled ? 1 : 0, G.customCheats.infSkills ? 1 : 0, G.customCheats.infAmmo ? 1 : 0, G.customCheats.pauseTimer ? 1 : 0] : null;
+      const s = { t: 's', ph: G.phase, pt: r2(G.phaseTimer), rn: G.roundNum, as: G.allyScore, es: G.enemyScore, ps: G.playerSide, ot: G.isOvertime ? 1 : 0, st: G.state, sp: G.spike, sm: G.smokes, trp, hz, gf, snr, to: toSnap, ch: chSnap, A, ev: EV };
       const twList = G.map.walls.filter((w) => w.temp);
       const twKey = twList.map((w) => `${Math.round(w.x)},${Math.round(w.y)},${Math.round(w.w)},${Math.round(w.h)}`).join('|');
       if (twKey !== lastTw) { s.tw = twList.map((w) => ({ x: r1(w.x), y: r1(w.y), w: r1(w.w), h: r1(w.h), type: w.type, height: w.height, temp: true, expire: 99 })); lastTw = twKey; }
@@ -20882,8 +21764,14 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       MP.role = 'guest'; MP.myId = m.me; MP.first = true; MP._buySig = ''; myRK = 0; MP._ok = true;
       if (__TP.hideSearch) __TP.hideSearch();
       if (__TP.closeRoomModal) __TP.closeRoomModal();
-      G.isTutorial = false; G.tutZone = null; G.fpsMode = false; G.fpsRanked = false;
-      if (INPUT && INPUT.exitPointerLock) INPUT.exitPointerLock();
+      G.isTutorial = false; G.tutZone = null;
+      G.customGame = m.customGame || null;
+      G.resetCustomCheats();
+      G.fpsMode = !!m.fpsMode;
+      G.fpsRanked = !!m.fpsRanked;
+      if (G.fpsMode && (INPUT.isTouchDevice || !INPUT.isPcOnlyAllowed())) INPUT.isMobileUI = true;
+      if (INPUT.isMobileUI && INPUT.exitPointerLock) INPUT.exitPointerLock();
+      INPUT.syncMobileVisibility();
       const tHudEl = document.getElementById('tutorialHud'); if (tHudEl) tHudEl.classList.add('hidden');
       const mp = Object.values(MAPS).find((x) => x.name === m.map); if (mp) G.map = mp;
       try { G.startMatch(G.selectedAgentId); } finally { MP._ok = false; }
@@ -20919,6 +21807,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         G.timeoutsLeft = { ally: +s.to[3] || 0, enemy: +s.to[4] || 0 };
         G.timeoutQueued = { ally: !!s.to[5], enemy: !!s.to[6] };
       }
+      if (Array.isArray(s.ch) && G.isCustomCheatsActive()) {
+        G.customCheats.skillsDisabled = !!s.ch[0];
+        G.customCheats.infSkills = !!s.ch[1];
+        G.customCheats.infAmmo = !!s.ch[2];
+        G.customCheats.pauseTimer = !!s.ch[3];
+      }
       G.spike = s.sp; G.smokes = s.sm || [];
       if (Array.isArray(s.trp)) G.traps = s.trp.map((x) => ({ x: x[0], y: x[1], team: x[2] ? 'enemy' : 'ally', life: 10 }));
       if (Array.isArray(s.hz)) G.hazards = s.hz.map((x) => ({ x: x[0], y: x[1], radius: x[2], timer: x[3], maxTimer: 5.5, tickAccum: 0, team: 'ally', owner: '' }));
@@ -20929,7 +21823,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const a = agentById(r[0]); if (!a) return; const oldHp = a.hp;
         a._tx = r[1]; a._ty = r[2]; if (MP.first) { a.x = r[1]; a.y = r[2]; }
         if (a.id !== MP.myId) a.angle = r[3];
-        a.hp = r[4]; a.shield = r[5]; a.maxShield = r[6]; a.alive = !!r[7]; a.activeSlot = r[8] ? 'primary' : 'secondary';
+        a.hp = r[4]; a.shield = r[5]; a.maxShield = r[6]; a.alive = !!r[7]; a.activeSlot = r[8] === 1 ? 'primary' : (r[8] === 2 ? 'melee' : 'secondary');
         setW(a, 'primary', r[9], r[11], r[12], r[33]); setW(a, 'secondary', r[10], r[13], r[14], r[34]);
         const wasRl = a.reloading;
         a.reloading = !!r[15]; a.reloadTimer = r[16];
@@ -20941,7 +21835,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         a.armorRefund = r[35] || 0; a.armorId = r[36] || (a.shield > 25 ? 'heavy' : (a.shield > 0 ? 'light' : null));
         a.phoenixTimer = r[37] || 0;
         a.sovaUltShots = r[38] || 0; a.sovaUltTimer = r[39] || 0;
-        if (a.alive && r[4] < oldHp) { a.hitFlash = 0.14; if (a.id === MP.myId) G.camera.shake = Math.max(G.camera.shake, 5); }
+        if (a.alive && r[4] < oldHp) { a.hitFlash = 0.14; if (a.id === MP.myId) { G.camera.shake = Math.max(G.camera.shake, 5); if (G.fpsMode) G.fpsHurtFlash = Math.min(1, (G.fpsHurtFlash || 0) + 0.45); } }
       });
       if (prev !== 'buy' && s.ph === 'buy') {
         G.tracers = []; G.particles = []; G.ripples = []; G.traps = []; G.hazards = []; G.gravFields = []; G.sovaBeams = []; G.floatingTexts = []; G.finisherWaves = []; G.finisherCam = null; myRK = 0; G.slowMoTimer = 0; G.timeScale = 1; G.camera.targetZoom = G.getBaseZoom();
@@ -20973,6 +21867,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     function applyEv(e) {
       if (e[0] === 'tr') G.tracers.push({ x1: e[1], y1: e[2], x2: e[3], y2: e[4], color: e[5], life: 0.085, maxLife: 0.085, width: e[6] });
       else if (e[0] === 'gs') {
+        if (e[1] === 'knife') {
+          if (e[4] !== MP.myId) AUDIO.playKnifeSwing(false);
+          return;
+        }
         const me = G.getPlayer(), d = me ? GEOM.dist(e[2], e[3], me.x, me.y) : 0, vol = GEOM.clamp(1 - d / (e[5] ? 560 : 1200), 0.05, 1);
         const pan = (me && e[4] !== MP.myId) ? GEOM.clamp((e[2] - me.x) / 680, -0.82, 0.82) : 0;
         AUDIO.playGunshot(e[1], e[4] === MP.myId ? 0.92 : vol * 0.78, pan);
@@ -20981,7 +21879,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const at = agentById(e[1]), vi = agentById(e[2]); if (!at || !vi) return;
         if (e[1] === MP.myId) myRK++;
         UI.pushKillFeed(at, vi, e[3], !!e[4]);
-        if (e[1] === MP.myId && !TPFX) { AUDIO.playKillChime(myRK); UI.showKillBanner(myRK, !!e[4]); }
+        if (e[1] === MP.myId) {
+          if (G.fpsMode) {
+            G.fpsKillBanner = { streak: myRK, victim: vi.name, weapon: e[3] || '', crit: !!e[4], color: '#38bdf8', life: 2.6, maxLife: 2.6 };
+          }
+          if (!TPFX) { AUDIO.playKillChime(myRK); UI.showKillBanner(myRK, !!e[4]); }
+        }
       } else if (e[0] === 're') {
         const me = G.getPlayer(), myTeam = me ? me.team : 'ally', won = e[1] === myTeam;
         if (won && TPFX && __TP && __TP.triggerRoundWinFx) __TP.triggerRoundWinFx(myRK, e[2]);
@@ -21000,7 +21903,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       } else if (e[0] === 'sb') {
         const ang = Math.atan2(e[4] - e[2], e[3] - e[1]);
         const len = Math.hypot(e[3] - e[1], e[4] - e[2]) || 2400;
-        G.sovaBeams.push({ x1: e[1], y1: e[2], x2: e[3], y2: e[4], ang, len, width: 38, team: e[5] ? 'enemy' : 'ally', ownerId: '', charge: 0.25, maxCharge: 0.25, life: 0.52, maxLife: 0.52, fired: false });
+        G.sovaBeams.push({ x1: e[1], y1: e[2], x2: e[3], y2: e[4], ang, len, width: 32, team: e[5] ? 'enemy' : 'ally', ownerId: '', charge: 0.32, maxCharge: 0.32, life: 0.52, maxLife: 0.52, fired: false });
         AUDIO.playSovaBeam('charge');
         G.spawnParticles(e[1], e[2], '#38bdf8', 16, 180);
       } else if (e[0] === 'rb') {
@@ -21014,6 +21917,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         }
       } else if (e[0] === 'ht') {
         if (e[1] === MP.myId) {
+          if (G.fpsMode) G.fpsHitMarker = { timer: e[3] ? 0.24 : 0.16, crit: !!e[3] };
           AUDIO.playHit(!!e[3]);
           G.floatingTexts.push({ x: e[4] + (Math.random() - 0.5) * 14, y: e[5] - 12, text: e[3] ? `${e[2]}!` : `${e[2]}`, color: e[3] ? '#fde047' : '#f8fafc', life: 0.65, maxLife: 0.65, big: !!e[3] });
         }
@@ -21044,6 +21948,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         if (MP.role !== 'guest') return o.apply(G, arguments);
         const p = G.getPlayer(); if (!p || !p.alive) return;
         const canBuyQ = k === 'Q' && G.phase === 'buy' && p.agentId === 'snare';
+        if (G.isCustomCheatsActive() && G.customCheats.skillsDisabled) { toast('🚫 사설 치트 설정으로 스킬 사용이 비활성화되어 있습니다'); return; }
         if (G.phase !== 'combat' && !canBuyQ) return;
         const tx = INPUT.isMobileUI ? p.x + Math.cos(p.angle) * dist : INPUT.mouseWorld.x, ty = INPUT.isMobileUI ? p.y + Math.sin(p.angle) * dist : INPUT.mouseWorld.y;
         send(MP.hostCh, { t: 'r', m: k.toLowerCase(), a: [r1(tx), r1(ty)] });
@@ -21064,6 +21969,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const a = G.agents[i];
         if (a._tx !== undefined) { a.x += (a._tx - a.x) * k; a.y += (a._ty - a.y) * k; }
         if (a.hitFlash > 0) a.hitFlash = Math.max(0, a.hitFlash - dt);
+        if (a.knifeSlashTimer > 0) a.knifeSlashTimer = Math.max(0, a.knifeSlashTimer - dt);
+        if (a.fpsRecoil > 0) a.fpsRecoil = Math.max(0, a.fpsRecoil - dt * 4.4);
+        if (a.fpsMuzzle > 0) a.fpsMuzzle = Math.max(0, a.fpsMuzzle - dt);
         if (a.reloading && a.reloadTimer > 0) a.reloadTimer = Math.max(0, a.reloadTimer - dt);
         a.recoil = Math.max(0, a.recoil - dt * 0.28); if (a.fireCooldown > 0) a.fireCooldown -= dt;
       }
@@ -21172,7 +22080,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         { id: 'guardian', tip: '¤2,400 단발 정밀 소총. 반동이 크고 이동 탄퍼짐이 심하지만 정지 헤드샷(158) 한 방 즉사가 가능합니다.' },
         { id: 'titan47',  tip: '¤2,600 고화력 돌격소총. 헤드샷 119로 압도적 파괴력! 대신 반동과 이동 탄퍼짐이 커 멈춰서 2~3발 끊어 쏘세요.' },
         { id: 'ghostm4',  tip: '¤2,600 소음 돌격소총. 타이탄보다 단발은 약하지만 연사가 빠르고 반동·이동 탄퍼짐이 훨씬 부드러워 입문자에게 최고입니다.' },
-        { id: 'breaker',  tip: '¤3,200 100발 경기관총. 연막·통로 제압 사격에 압도적이지만 이동속도와 장전이 매우 느립니다.' }
+        { id: 'vandalv',  tip: '¤2,900 발로란트 돌격소총. 거리 무관 헤드샷 160 원탭 파괴력을 갖춘 최상위 주력 라이플입니다.' },
+        { id: 'breaker',  tip: '¤3,200 100발 경기관총. 연막·통로 제압 사격에 압도적이지만 이동속도와 장전이 매우 느립니다.' },
+        { id: 'operatorx',tip: '¤4,500 1인칭 전용 볼트액션 저격총. 몸통 145 / 헤드 290 한 방 화력과 2.8x/4.2x 2단 스코프를 갖추고 있습니다.' }
       ]
     }
   ];
