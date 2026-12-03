@@ -116,6 +116,19 @@
       -webkit-backdrop-filter: blur(6px);
     }
 
+    /* Valorant-Style Clean Minimal HUD */
+    .val-hud-bar {
+      background: linear-gradient(180deg, rgba(11, 16, 28, 0.78), rgba(7, 11, 20, 0.86));
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+    }
+    .val-ribbon {
+      background: linear-gradient(90deg, rgba(8, 12, 22, 0), rgba(8, 12, 22, 0.86) 20%, rgba(8, 12, 22, 0.86) 80%, rgba(8, 12, 22, 0));
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    }
     /* Mobile-Only Compact Landscape HUD (Zero Overlap Guaranteed) */
     body.mobile-ui-active #desktopBottomHud {
       display: none !important;
@@ -473,6 +486,67 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       .skb-sub{font-size:9px;padding:1px 7px}
     }
 
+    /* ===== VALORANT-STYLE STORE OVERLAY ===== */
+    #valStoreOv{position:fixed;inset:0;height:100dvh;z-index:85;display:flex;flex-direction:column;overflow:hidden;color:#fff;
+      background:radial-gradient(ellipse 85% 65% at 50% 18%,#1b2c43 0%,#0f1926 52%,#080e17 100%);
+      font-family:'Noto Sans KR','Inter',sans-serif}
+    #valStoreOv::before{content:'';position:absolute;inset:0;pointer-events:none;
+      background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+      background-size:48px 48px;opacity:.55}
+    .vs-top{position:relative;z-index:3;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:10px 24px;border-bottom:1px solid rgba(255,255,255,.12);background:rgba(7,12,20,.78);backdrop-filter:blur(10px)}
+    .vs-body{position:relative;z-index:2;flex:1;min-height:0;overflow-y:auto;padding:16px 24px 20px;display:flex;flex-direction:column;gap:14px;max-width:1240px;width:100%;margin:0 auto;-webkit-overflow-scrolling:touch}
+    .vs-feat{position:relative;width:100%;min-height:240px;flex:1.25 1 250px;border:1px solid rgba(255,255,255,.24);background:#0c1420;overflow:hidden;cursor:pointer;
+      box-shadow:0 18px 44px rgba(0,0,0,.55);transition:border-color .18s,transform .18s}
+    .vs-feat:hover{border-color:rgba(255,255,255,.58)}
+    .vs-feat-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+    .vs-feat-grad{position:absolute;inset:0;pointer-events:none;
+      background:linear-gradient(90deg,rgba(7,11,18,.88) 0%,rgba(7,11,18,.42) 38%,rgba(7,11,18,.12) 70%,rgba(7,11,18,.68) 100%),
+                 linear-gradient(180deg,rgba(7,11,18,.35) 0%,transparent 35%,rgba(7,11,18,.72) 100%)}
+    .vs-feat-info{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:18px 22px}
+    .vs-feat-tag{font-size:11px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;color:#cbd5e1;display:flex;align-items:center;gap:8px}
+    .vs-feat-title{font-size:clamp(26px,4vw,50px);font-weight:900;letter-spacing:.04em;line-height:1.02;text-transform:uppercase;color:#f8fafc;text-shadow:0 4px 22px rgba(0,0,0,.7)}
+    .vs-feat-sub{font-size:12px;font-weight:800;letter-spacing:.26em;text-transform:uppercase;color:#cbd5e1;margin-top:2px}
+    .vs-feat-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;background:linear-gradient(180deg,#f3e6ce,#decba6);color:#111827;
+      font-weight:900;font-size:15px;letter-spacing:.06em;border:1px solid #fff7e6;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer;transition:filter .14s,transform .12s}
+    .vs-feat-cta:hover{filter:brightness(1.06);transform:translateY(-1px)}
+    .vs-feat-cta.owned{background:linear-gradient(180deg,#164e63,#0e3a4d);color:#67e8f9;border-color:#22d3ee}
+    .vs-div{display:flex;align-items:center;gap:14px;flex-shrink:0}
+    .vs-div::before,.vs-div::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.18)}
+    .vs-div-txt{font-size:11px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:#e2e8f0;white-space:nowrap}
+    .vs-div-cd{color:#fde68a;font-variant-numeric:tabular-nums;margin-left:6px}
+    .vs-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;flex:0.85 0 auto}
+    .vs-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:168px;padding:12px 14px 10px;
+      border:1px solid rgba(255,255,255,.2);background:linear-gradient(180deg,rgba(24,36,56,.72),rgba(10,16,28,.92));
+      overflow:hidden;cursor:pointer;transition:transform .16s,border-color .16s,box-shadow .16s;text-align:left}
+    .vs-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.68);box-shadow:0 12px 28px rgba(0,0,0,.5)}
+    .vs-card.owned{border-color:rgba(103,232,249,.55);background:linear-gradient(180deg,rgba(14,44,62,.62),rgba(9,18,30,.94))}
+    .vs-card-glow{position:absolute;inset:0;pointer-events:none;opacity:.34}
+    .vs-card-art{position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;padding:4px 0}
+    .vs-card-art svg{max-height:92px;width:100%;transition:transform .22s ease}
+    .vs-card:hover .vs-card-art svg{transform:scale(1.06) rotate(-2deg)}
+    .vs-card-ft{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:6px;margin-top:4px}
+    .vs-card-nm{font-size:12px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:#f8fafc;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .vs-card-price{font-size:12px;font-weight:900;color:#fde68a;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}
+    .vs-card-owned{font-size:12px;font-weight:800;letter-spacing:.06em;color:#e2e8f0;white-space:nowrap;flex-shrink:0}
+    .vs-thanks{grid-column:1 / -1;min-height:168px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;
+      border:1px solid rgba(251,191,36,.45);background:linear-gradient(135deg,rgba(16,24,42,.92),rgba(30,41,59,.78),rgba(15,23,42,.94));padding:24px}
+    .vs-thanks-bar{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 14px;border:1px solid rgba(251,191,36,.5);
+      background:linear-gradient(90deg,rgba(15,23,42,.85),rgba(120,53,15,.38),rgba(15,23,42,.85));font-size:12px;font-weight:900;color:#fde68a;letter-spacing:.06em}
+    @media (max-width:860px){.vs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-height:560px){
+      .vs-top{padding:6px 14px}
+      .vs-body{padding:8px 14px 10px;gap:8px}
+      .vs-feat{min-height:142px;flex:1 1 150px}
+      .vs-feat-info{padding:10px 14px}
+      .vs-feat-title{font-size:22px}
+      .vs-feat-cta{padding:6px 14px;font-size:12px}
+      .vs-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+      .vs-card{min-height:112px;padding:7px 9px}
+      .vs-card-art svg{max-height:58px}
+      .vs-card-nm,.vs-card-price,.vs-card-owned{font-size:10.5px}
+    }
+
     /* ===== VALORANT-STYLE UNIFIED PLAY HUB OVERLAY ===== */
     #playHubOv{position:fixed;inset:0;height:100dvh;z-index:82;display:flex;flex-direction:column;overflow:hidden;color:#fff;
       background:radial-gradient(ellipse 80% 62% at 50% 24%,#192844 0%,#0b1224 48%,#050812 100%);
@@ -592,135 +666,94 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
   <!-- ===================== IN-GAME HUD OVERLAY ===================== -->
   <div id="hudLayer" class="fixed inset-0 pointer-events-none z-10 hidden">
 
-    <!-- Top-Left: Tactical Minimap (2600x1800 Proportional, Tap to Expand on Mobile) -->
-    <div id="minimapWrap" class="absolute top-2 left-2 sm:top-3 sm:left-3 flex flex-col gap-1 transition-transform duration-150 pointer-events-auto cursor-pointer" title="터치/클릭하여 미니맵 확대">
-      <div class="tac-panel rounded-xl p-1 overflow-hidden">
-        <canvas id="minimapCanvas" width="182" height="126" class="w-[126px] h-[87px] sm:w-[182px] sm:h-[126px] rounded-lg block"></canvas>
+    <!-- Top-Left: Clean Valorant Minimap ONLY -->
+    <div id="minimapWrap" class="absolute top-2 left-2 sm:top-3 sm:left-3 flex flex-col gap-1 transition-transform duration-150 pointer-events-auto cursor-pointer" title="미니맵">
+      <div class="val-hud-bar rounded-[3px] p-0.5 overflow-hidden">
+        <canvas id="minimapCanvas" width="182" height="126" class="w-[120px] h-[83px] sm:w-[174px] sm:h-[120px] block"></canvas>
       </div>
-      <div id="mapBadgeText" class="text-[10px] sm:text-xs font-bold tracking-wider text-slate-300 bg-slate-900/85 border border-slate-700/70 rounded-lg px-2 py-0.5 w-fit">
+      <div id="mapBadgeText" class="hidden">
         <span id="hudMapName">네오 아크</span> <span id="hudMapSize">(2600×1800)</span> · <span id="playerSideLabel" class="text-rose-400">공격팀</span>
       </div>
     </div>
 
-    <!-- Top-Center: Scoreboard, Timer & Buy Lockout Banner -->
-    <div id="topScoreboardWrap" class="absolute top-1.5 sm:top-2 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1">
-      <div id="topScoreboardPanel" class="tac-panel rounded-2xl px-2.5 py-1.5 sm:px-4 sm:py-2 flex items-center gap-2 sm:gap-4">
+    <!-- Top-Center: Clean Valorant Scoreboard & Timer ONLY -->
+    <div id="topScoreboardWrap" class="absolute top-2 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1">
+      <div id="topScoreboardPanel" class="val-hud-bar rounded-[3px] px-2.5 py-1 sm:px-3.5 sm:py-1 flex items-center gap-2 sm:gap-3.5">
         <div class="flex items-center gap-2">
           <div id="allyAliveIcons" class="hidden md:flex items-center gap-1"></div>
-          <div class="text-center">
-            <div class="team-lbl text-[9px] sm:text-[10px] font-bold text-cyan-400 tracking-wider">아군</div>
-            <div id="allyScore" class="text-xl sm:text-2xl font-black text-cyan-300 leading-none">0</div>
-          </div>
+          <div id="allyScore" class="text-xl sm:text-2xl font-black text-cyan-300 leading-none tabular-nums min-w-[22px] text-center">0</div>
         </div>
 
-        <div id="timerBox" class="flex flex-col items-center justify-center min-w-[70px] sm:min-w-[88px] px-2 py-0.5 rounded-xl bg-slate-900/95 border border-slate-700/70">
-          <div id="phaseLabel" class="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-amber-400">구매</div>
-          <div id="roundTimer" class="text-base sm:text-xl font-black tabular-nums text-white leading-tight">20</div>
+        <div id="timerBox" class="flex flex-col items-center justify-center min-w-[64px] sm:min-w-[76px] px-2 py-0.5 bg-black/45 border-x border-white/15">
+          <div id="phaseLabel" class="text-[8.5px] sm:text-[9px] font-black uppercase tracking-widest text-amber-300 leading-none mb-0.5">구매</div>
+          <div id="roundTimer" class="text-base sm:text-xl font-black tabular-nums text-white leading-none">20</div>
         </div>
 
         <div class="flex items-center gap-2">
-          <div class="text-center">
-            <div class="team-lbl text-[9px] sm:text-[10px] font-bold text-rose-400 tracking-wider">적군</div>
-            <div id="enemyScore" class="text-xl sm:text-2xl font-black text-rose-400 leading-none">0</div>
-          </div>
+          <div id="enemyScore" class="text-xl sm:text-2xl font-black text-rose-400 leading-none tabular-nums min-w-[22px] text-center">0</div>
           <div id="enemyAliveIcons" class="hidden md:flex items-center gap-1"></div>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-center gap-1.5 pointer-events-auto">
-        <span id="roundNumberBadge" class="text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-900/85 border border-slate-700 text-slate-300">
-          라운드 1 · 5선승
-        </span>
-        <button id="premierTimeoutBtn" type="button" class="hidden tac-btn text-[10px] sm:text-xs font-black px-2.5 py-0.5 rounded-full bg-sky-600/90 hover:bg-sky-500 border border-sky-300/70 text-white shadow cursor-pointer">
+      <div class="flex items-center justify-center gap-1.5 pointer-events-auto">
+        <span id="roundNumberBadge" class="hidden"></span>
+        <button id="premierTimeoutBtn" type="button" class="hidden tac-btn text-[10px] font-black px-2 py-0.5 rounded bg-sky-600/85 hover:bg-sky-500 border border-sky-300/60 text-white cursor-pointer">
           ⏸ 타임아웃 (1/1)
         </button>
       </div>
 
-      <div id="timeoutBanner" class="hidden pointer-events-auto flex items-center gap-2 px-3 py-1 rounded-xl bg-sky-500/25 border border-sky-300/80 text-sky-100 text-[10px] sm:text-xs font-black tracking-wide shadow-lg">
+      <div id="timeoutBanner" class="hidden pointer-events-auto flex items-center gap-2 px-3 py-1 rounded bg-sky-950/85 border border-sky-400/60 text-sky-100 text-[10px] sm:text-xs font-black tracking-wide">
         <span id="timeoutBannerText">⏸ 전술 타임아웃 · 60초</span>
-        <button id="endTimeoutBtn" type="button" class="hidden tac-btn px-2 py-0.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[10px] font-black cursor-pointer">▶ 조기 종료</button>
+        <button id="endTimeoutBtn" type="button" class="hidden tac-btn px-2 py-0.5 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[10px] font-black cursor-pointer">▶ 종료</button>
       </div>
 
-      <div id="buyPhaseLockBanner" class="hidden px-2.5 py-0.5 rounded-xl bg-amber-500/20 border border-amber-400/60 text-amber-200 text-[10px] sm:text-xs font-bold tracking-wide shadow-md text-center">
-        🔒 구매 페이즈 · 장비를 준비하세요 (사격/스킬 차단 중)
-      </div>
-
-      <div id="fpsModeBar" class="hidden pointer-events-auto flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-950/85 border border-cyan-400/60 text-[10px] font-black text-cyan-200 shadow">
-        <span id="fpsModeTitleLbl">🎯 1인칭 BETA</span>
-        <span class="text-slate-400">·</span>
-        <span id="fpsSensLabel">감도 1.00</span>
-        <button id="fpsSensDownBtn" type="button" class="px-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white cursor-pointer">-</button>
-        <button id="fpsSensUpBtn" type="button" class="px-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white cursor-pointer">+</button>
-        <button id="fpsZoomHudBtn" type="button" title="스코프 줌 전환 (우클릭 / V)" class="px-1.5 rounded bg-emerald-700/85 hover:bg-emerald-600 text-white cursor-pointer">🔭V</button>
-        <button id="fpsKnifeHudBtn" type="button" title="택티컬 나이프 꺼내기 (3)" class="px-1.5 rounded bg-sky-700/85 hover:bg-sky-600 text-white cursor-pointer">🔪3</button>
-        <button id="fpsInspectHudBtn" type="button" title="무기 자세히보기 (Y)" class="px-1.5 rounded bg-fuchsia-700/80 hover:bg-fuchsia-600 text-white cursor-pointer">🔍Y</button>
+      <!-- Hidden legacy elements kept off-screen so zero JS errors -->
+      <div id="buyPhaseLockBanner" class="hidden"></div>
+      <div id="fpsModeBar" class="hidden">
+        <span id="fpsModeTitleLbl"></span><span id="fpsSensLabel"></span>
+        <button id="fpsSensDownBtn" type="button"></button><button id="fpsSensUpBtn" type="button"></button>
+        <button id="fpsZoomHudBtn" type="button"></button><button id="fpsKnifeHudBtn" type="button"></button><button id="fpsInspectHudBtn" type="button"></button>
       </div>
     </div>
 
-    <!-- First-Person Pointer Lock Prompt (PC Only) -->
-    <div id="fpsLockPrompt" class="hidden fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none text-center">
-      <div class="tac-panel rounded-2xl px-5 py-3 border border-cyan-400/70 shadow-2xl">
-        <div class="text-sm sm:text-base font-black text-cyan-300 mb-0.5">🎯 1인칭 시점 (BETA)</div>
-        <div class="text-xs sm:text-sm font-bold text-white">화면을 클릭해 마우스 360° 시점을 잠그세요</div>
-        <div class="text-[10px] text-slate-300 mt-1">WASD 이동 · Space 점프 · Ctrl/C 앉기(명중률↑) · 우클릭/V 스코프 · 3 칼 · Y 자세히보기 · ESC 설정</div>
+    <!-- Subtle Minimal Pointer-Lock Hint (Never blocks center crosshair) -->
+    <div id="fpsLockPrompt" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-20 pointer-events-none text-center">
+      <div class="px-3 py-1 rounded-[3px] bg-black/55 border border-white/15 text-[11px] font-bold text-slate-200 tracking-wide">
+        화면을 클릭하여 조작
       </div>
     </div>
 
-    <!-- Top-Right: Utility Buttons & Kill Feed -->
-    <div class="absolute top-1.5 right-1.5 sm:top-3 sm:right-3 flex flex-col items-end gap-1.5">
+    <!-- Top-Right: Pure Valorant Kill Feed + Single Tiny Settings Gear -->
+    <div class="absolute top-2 right-2 sm:top-3 sm:right-3 flex flex-col items-end gap-1.5">
       <div class="flex items-center gap-1 pointer-events-auto justify-end">
-        <button id="openCheatHudBtn" type="button" title="사설 방 전용 치트 패널" class="hidden tac-btn tac-panel rounded-lg px-2 py-1 text-xs font-black text-emerald-300 border-emerald-400/70 hover:border-emerald-300 cursor-pointer">
-          🛠<span class="util-btn-label ml-1">치트</span>
-        </button>
-        <button id="openShopHudBtn" type="button" title="무기 상점 (B)" class="tac-btn tac-panel rounded-lg px-2 py-1 text-xs font-bold text-amber-300 border-amber-400/50 hover:border-amber-300 cursor-pointer">
-          🛒<span class="util-btn-label ml-1">상점(B)</span>
-        </button>
-        <button id="openScoreboardBtn" type="button" title="스코어보드 (Tab)" class="tac-btn tac-panel rounded-lg px-2 py-1 text-xs font-bold text-slate-200 hover:border-cyan-400 cursor-pointer">
-          📊<span class="util-btn-label ml-1">전적</span>
-        </button>
-        <button id="openReportHudBtn" type="button" title="유저 신고" class="tac-btn tac-panel rounded-lg px-2 py-1 text-xs font-bold text-rose-300 border-rose-400/50 hover:border-rose-300 cursor-pointer">
-          🚨<span class="util-btn-label ml-1">신고</span>
-        </button>
-        <button id="toggleSkinMusicBtn" type="button" title="스킨 테마곡 켜기/끄기 (Y)" class="hidden tac-btn tac-panel rounded-lg px-2 py-1 text-xs font-bold text-fuchsia-300 border-fuchsia-400/60 hover:border-fuchsia-300 cursor-pointer">
-          🎵<span class="util-btn-label ml-1">비트(Y)</span>
-        </button>
-        <button id="openSettingsHudBtn" type="button" title="설정 · 감도 & 발로란트 조준점 (ESC)" class="tac-btn tac-panel rounded-lg px-2 py-1 text-xs font-bold text-cyan-200 border-cyan-400/50 hover:border-cyan-300 cursor-pointer">
-          ⚙️<span class="util-btn-label ml-1">설정</span>
-        </button>
-        <button id="toggleSoundBtn" type="button" title="사운드 켜기/끄기" class="tac-btn tac-panel rounded-lg px-2 py-1 text-xs font-bold text-slate-200 hover:border-cyan-400 cursor-pointer">
-          🔊<span class="util-btn-label ml-1">SFX</span>
-        </button>
-        <button id="toggleMobileUIBtn" type="button" title="모바일/PC UI 전환" class="tac-btn tac-panel rounded-lg px-2 py-1 text-xs font-bold text-cyan-300 border-cyan-400/40 hover:border-cyan-300 cursor-pointer">
-          📱<span class="util-btn-label ml-1">터치 UI</span>
-        </button>
+        <button id="openCheatHudBtn" type="button" title="사설 방 치트" class="hidden tac-btn val-hud-bar rounded-[3px] px-2 py-1 text-[11px] font-black text-emerald-300 cursor-pointer">🛠</button>
+        <button id="openSettingsHudBtn" type="button" title="설정 (ESC)" class="tac-btn rounded-[3px] w-7 h-7 flex items-center justify-center bg-black/35 hover:bg-black/70 border border-white/15 text-slate-300 hover:text-white text-xs opacity-65 hover:opacity-100 cursor-pointer transition">⚙️</button>
       </div>
-      <div id="killFeed" class="flex flex-col items-end gap-1.5 max-w-[230px] sm:max-w-[350px]"></div>
+      <div id="killFeed" class="flex flex-col items-end gap-1 max-w-[230px] sm:max-w-[340px]"></div>
     </div>
 
     <!-- Center-Bottom Contextual Prompt (Plant / Defuse) -->
-    <div id="actionPrompt" class="hidden absolute bottom-[120px] sm:bottom-[128px] left-1/2 -translate-x-1/2 z-30 tac-panel rounded-lg px-2.5 py-1 flex flex-col items-center gap-1 border-amber-400/50">
+    <div id="actionPrompt" class="hidden absolute bottom-[108px] sm:bottom-[116px] left-1/2 -translate-x-1/2 z-30 val-hud-bar rounded-[3px] px-3 py-1 flex flex-col items-center gap-1">
       <div id="actionPromptText" class="text-[10px] sm:text-xs font-bold text-amber-300 tracking-wide"></div>
-      <div id="actionProgressWrap" class="hidden w-28 sm:w-32 h-1.5 bg-slate-800 rounded-full overflow-hidden border border-slate-600 relative">
+      <div id="actionProgressWrap" class="hidden w-32 sm:w-36 h-1.5 bg-slate-800 rounded-full overflow-hidden border border-white/15 relative">
         <div id="actionProgressBar" class="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-none" style="width: 0%"></div>
         <div id="actionHalfMarker" class="hidden absolute top-0 bottom-0 left-1/2 w-0.5 bg-white/90"></div>
       </div>
     </div>
 
     <!-- Kill Banner Container (Unified 2D + 1st-Person Skin Kill Banner) -->
-    <div id="killBannerContainer" class="fixed bottom-[7.4rem] sm:bottom-[8.2rem] left-1/2 z-30 pointer-events-none"></div>
+    <div id="killBannerContainer" class="fixed bottom-[6.2rem] sm:bottom-[6.8rem] left-1/2 z-30 pointer-events-none"></div>
 
-    <!-- Round Announcement Banner -->
-    <div id="roundBanner" class="hidden fixed top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none text-center">
-      <div class="tac-panel rounded-xl px-4 py-2 border border-cyan-400/60 shadow-xl">
-        <div id="roundBannerSub" class="text-[9px] sm:text-[10px] font-bold tracking-widest uppercase text-cyan-300 mb-0.5"></div>
-        <div id="roundBannerTitle" class="text-base sm:text-xl font-black text-white tracking-wider"></div>
+    <!-- Sleek Valorant-Style Round Ribbon (No bulky box) -->
+    <div id="roundBanner" class="hidden fixed top-[22%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none text-center">
+      <div class="val-ribbon px-10 py-1.5">
+        <div id="roundBannerSub" class="text-[9px] sm:text-[10px] font-bold tracking-[0.22em] uppercase text-slate-300"></div>
+        <div id="roundBannerTitle" class="text-base sm:text-xl font-black text-white tracking-[0.14em] uppercase"></div>
       </div>
     </div>
 
-    <!-- Spectator Notice -->
-    <div id="spectatorBanner" class="hidden absolute top-24 left-1/2 -translate-x-1/2 tac-panel rounded-xl px-4 py-1.5 border-rose-500/50 text-xs sm:text-sm font-bold text-rose-300">
-      관전 모드 · <span id="spectateTargetName" class="text-white"></span> 시점
-    </div>
+    <!-- Hidden duplicate spectator banner (single clean indicator rendered cleanly) -->
+    <div id="spectatorBanner" class="hidden"><span id="spectateTargetName"></span></div>
 
     <!-- Interactive Tutorial HUD Banner (Compact & Collapsible) -->
     <div id="tutorialHud" class="hidden absolute top-11 sm:top-16 left-1/2 -translate-x-1/2 z-20 pointer-events-auto max-w-[84vw] w-[320px] sm:w-[400px] tac-panel rounded-xl px-2.5 py-1.5 border border-emerald-400/60 shadow-xl" style="background:rgba(10,17,32,0.84)">
@@ -742,92 +775,87 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       <div id="tutDots" class="flex items-center gap-1 mt-1"></div>
     </div>
 
-    <!-- Mobile-Only Slim Bottom-Center Unified HUD (Zero Overlap with Joysticks) -->
-    <div id="mobileCenterHud" class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 flex-col items-center gap-1.5 z-10 pointer-events-none">
+    <!-- Mobile-Only Ultra-Slim Valorant Bottom Strip -->
+    <div id="mobileCenterHud" class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 flex-col items-center gap-1 z-10 pointer-events-none">
       <div id="mobileBuyQuickBar" class="hidden pointer-events-auto flex items-center gap-2">
-        <button id="mQuickShopBtn" type="button" class="tac-btn px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs shadow-xl border border-white/60 cursor-pointer">
-          🛒 무기 상점 열기 (¤<span id="mQuickCredits">800</span>)
+        <button id="mQuickShopBtn" type="button" class="tac-btn px-3.5 py-1.5 rounded-[3px] bg-amber-400 text-slate-950 font-black text-[11px] shadow-lg cursor-pointer">
+          🛒 상점 · ¤<span id="mQuickCredits">800</span>
         </button>
       </div>
-      <div class="tac-panel rounded-2xl px-3 py-1.5 flex items-center gap-3 text-[11px] font-bold shadow-xl border-slate-600/50">
+      <div class="val-hud-bar rounded-[3px] px-3 py-1 flex items-center gap-2.5 text-[11px] font-bold">
+        <span id="mHudBadge" class="hidden"></span>
         <div class="flex items-center gap-1.5">
-          <span id="mHudBadge" class="text-sm">⚡</span>
-          <div class="flex flex-col w-16">
-            <div class="flex justify-between text-[10px] leading-none mb-0.5">
-              <span class="text-emerald-300 font-black" id="mHudHp">100</span>
-              <span class="text-sky-300 font-bold">🛡<span id="mHudShield">0</span></span>
-            </div>
-            <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
-              <div id="mHudHpBar" class="h-full bg-emerald-400" style="width:100%"></div>
-            </div>
-          </div>
+          <span class="text-[10px] text-sky-300 font-bold tabular-nums">🛡<span id="mHudShield">0</span></span>
+          <span class="text-sm text-white font-black tabular-nums" id="mHudHp">100</span>
+          <div class="w-10 h-1 bg-white/15 overflow-hidden"><div id="mHudHpBar" class="h-full bg-white" style="width:100%"></div></div>
         </div>
-        <div class="h-5 w-px bg-slate-700"></div>
-        <div class="flex items-center gap-2">
-          <span id="mHudWeapon" class="text-white font-black">스파크-9</span>
-          <span class="text-cyan-300 font-black tabular-nums"><span id="mHudMag">12</span><span class="text-slate-400 font-normal">/<span id="mHudRes">36</span></span></span>
-          <span class="text-amber-300 font-bold">¤<span id="mHudCredits">800</span></span>
+        <div class="h-3.5 w-px bg-white/15"></div>
+        <div class="flex items-center gap-1.5">
+          <span id="mHudWeapon" class="hidden">스파크-9</span>
+          <span class="text-sm text-white font-black tabular-nums"><span id="mHudMag">12</span><span class="text-[10px] text-slate-400 font-semibold">/<span id="mHudRes">36</span></span></span>
+          <span class="text-[10px] text-amber-300 font-bold tabular-nums">¤<span id="mHudCredits">800</span></span>
         </div>
       </div>
     </div>
 
-    <!-- Desktop Bottom HUD Bar -->
-    <div id="desktopBottomHud" class="absolute bottom-2.5 left-2.5 right-2.5 sm:bottom-4 sm:left-4 sm:right-4 flex items-end justify-between gap-2">
-      <!-- Bottom-Left: Agent + HP / Shield -->
-      <div class="tac-panel rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 flex items-center gap-3 min-w-[165px] sm:min-w-[235px]">
-        <div id="hudAgentAvatar" class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center font-black text-base sm:text-lg border-2 shadow-inner">⚡</div>
-        <div class="flex-1">
-          <div class="flex items-center justify-between text-[11px] sm:text-xs font-bold mb-1">
-            <span id="hudAgentName" class="text-white">볼트</span>
-            <span id="hudWalkIndicator" class="hidden text-[10px] px-1.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">은신 걷기</span>
-          </div>
-          <div class="flex items-center gap-1.5 mb-1">
-            <span class="text-[10px] font-bold text-sky-300 w-7">🛡 <span id="hudShieldVal">0</span></span>
-            <div class="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
-              <div id="hudShieldBar" class="h-full bg-sky-400 transition-all duration-150" style="width: 0%"></div>
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs sm:text-sm font-black text-emerald-300 w-7"><span id="hudHpVal">100</span></span>
-            <div class="flex-1 h-2.5 bg-slate-800 rounded-full overflow-hidden">
-              <div id="hudHpBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-150" style="width: 100%"></div>
-            </div>
-          </div>
+    <!-- Desktop Authentic Valorant Centered Bottom HUD -->
+    <div id="desktopBottomHud" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-end gap-2">
+      <!-- Hidden legacy spans so JS updates stay 100% safe -->
+      <span id="hudAgentAvatar" class="hidden"></span>
+      <span id="hudAgentName" class="hidden"></span>
+      <span id="hudWalkIndicator" class="hidden"></span>
+      <span id="hudWeaponSlotBadge" class="hidden"></span>
+      <span id="hudReloadingBadge" class="hidden"></span>
+
+      <!-- Left: Shield + HP (Valorant Style) -->
+      <div class="val-hud-bar rounded-[3px] px-3.5 py-2 flex items-center gap-3 min-w-[138px]">
+        <div class="flex flex-col items-center">
+          <span class="text-[9px] font-bold text-slate-400 leading-none">🛡</span>
+          <span id="hudShieldVal" class="text-sm font-black text-sky-300 tabular-nums leading-tight">0</span>
+          <div class="w-6 h-0.5 bg-white/15 mt-0.5 overflow-hidden"><div id="hudShieldBar" class="h-full bg-sky-300" style="width: 0%"></div></div>
+        </div>
+        <div class="h-7 w-px bg-white/15"></div>
+        <div class="flex flex-col flex-1">
+          <span id="hudHpVal" class="text-2xl font-black text-white tabular-nums leading-none">100</span>
+          <div class="w-full h-1 bg-white/15 mt-1 overflow-hidden"><div id="hudHpBar" class="h-full bg-white transition-all duration-150" style="width: 100%"></div></div>
         </div>
       </div>
 
-      <!-- Bottom-Center: Skills (Q / X) & Spike -->
-      <div class="hidden md:flex items-center gap-2.5 tac-panel rounded-2xl px-3.5 py-2">
-        <div class="relative flex flex-col items-center w-20 p-1.5 rounded-xl bg-slate-900/90 border border-slate-700">
-          <span class="absolute -top-2 -left-1 text-[10px] font-black px-1.5 rounded bg-cyan-500 text-slate-950">Q</span>
-          <div id="hudSkillQIcon" class="text-lg leading-none mb-0.5">⚡</div>
-          <div id="hudSkillQName" class="text-[10px] font-bold text-slate-200 truncate w-full text-center">순간 대시</div>
-          <div id="hudSkillQStatus" class="text-[10px] font-black text-cyan-300">준비됨</div>
+      <!-- Center: Abilities [Q] & [X] (Flat Valorant Style) -->
+      <div class="val-hud-bar rounded-[3px] px-3 py-1.5 flex items-center gap-3">
+        <div class="flex flex-col items-center min-w-[54px]">
+          <div class="flex items-center gap-1">
+            <span class="text-[9px] font-black px-1 rounded-[2px] bg-white/15 text-slate-200">Q</span>
+            <span id="hudSkillQIcon" class="text-base leading-none">⚡</span>
+          </div>
+          <div id="hudSkillQName" class="hidden">순간 대시</div>
+          <div id="hudSkillQStatus" class="text-[10px] font-black text-cyan-300 mt-0.5 leading-none">준비됨</div>
         </div>
-        <div class="relative flex flex-col items-center w-24 p-1.5 rounded-xl bg-slate-900/90 border border-slate-700">
-          <span class="absolute -top-2 -left-1 text-[10px] font-black px-1.5 rounded bg-amber-400 text-slate-950">X</span>
-          <div id="hudSkillXIcon" class="text-lg leading-none mb-0.5">🔥</div>
-          <div id="hudSkillXName" class="text-[10px] font-bold text-slate-200 truncate w-full text-center">오버클럭</div>
-          <div id="hudUltPips" class="flex items-center gap-0.5 mt-0.5"></div>
+        <div class="h-7 w-px bg-white/15"></div>
+        <div class="flex flex-col items-center min-w-[68px]">
+          <div class="flex items-center gap-1">
+            <span class="text-[9px] font-black px-1 rounded-[2px] bg-amber-400/25 text-amber-200">X</span>
+            <span id="hudSkillXIcon" class="text-base leading-none">🔥</span>
+          </div>
+          <div id="hudSkillXName" class="hidden">오버클럭</div>
+          <div id="hudUltPips" class="flex items-center gap-0.5 mt-1"></div>
         </div>
-        <div id="hudSpikeSlot" class="hidden flex-col items-center w-12 p-1 rounded-lg bg-rose-950/70 border border-rose-500/70">
-          <span class="text-[10px] font-black text-rose-300">4 / E</span>
-          <div class="text-sm leading-none">💣</div>
-          <div class="text-[9px] font-bold text-rose-200">스파이크</div>
+        <div id="hudSpikeSlot" class="hidden items-center gap-1 pl-2 border-l border-white/15">
+          <span class="text-sm leading-none">💣</span>
+          <span class="text-[9px] font-black text-rose-300">4</span>
         </div>
       </div>
 
-      <!-- Bottom-Right: Weapon, Ammo, Credits -->
-      <div class="tac-panel rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 flex flex-col items-end min-w-[150px] sm:min-w-[220px]">
-        <div class="flex items-center justify-between w-full gap-2 mb-0.5">
-          <span class="text-[10px] sm:text-xs font-bold text-amber-300">¤ <span id="hudCredits">800</span></span>
-          <span id="hudWeaponSlotBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">2: 보조무기</span>
-        </div>
-        <div id="hudWeaponName" class="text-xs sm:text-sm font-black text-white tracking-wide">스파크-9</div>
+      <!-- Right: Ammo & Credits (Valorant Style) -->
+      <div class="val-hud-bar rounded-[3px] px-3.5 py-2 flex items-center gap-3 min-w-[144px]">
         <div class="flex items-baseline gap-1">
-          <span id="hudAmmoMag" class="text-xl sm:text-2xl font-black text-cyan-300 tabular-nums leading-none">12</span>
-          <span class="text-xs font-bold text-slate-400">/ <span id="hudAmmoReserve">36</span></span>
-          <span id="hudReloadingBadge" class="hidden ml-1 text-[10px] font-bold text-amber-400 animate-pulse">장전 중...</span>
+          <span id="hudAmmoMag" class="text-2xl font-black text-white tabular-nums leading-none">12</span>
+          <span class="text-xs font-bold text-slate-400 tabular-nums">/ <span id="hudAmmoReserve">36</span></span>
+        </div>
+        <div class="h-7 w-px bg-white/15"></div>
+        <div class="flex flex-col items-end">
+          <div id="hudWeaponName" class="text-[10px] font-black text-slate-200 leading-tight truncate max-w-[78px]">스파크-9</div>
+          <div class="text-[10px] font-bold text-amber-300 tabular-nums leading-tight">¤ <span id="hudCredits">800</span></div>
         </div>
       </div>
     </div>
@@ -874,7 +902,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       <!-- 1인칭 Mobile FPS Fire + Drag-Aim Button (Valorant Mobile / CODM Style) -->
       <button id="mFpsFireBtn" type="button" class="hidden touch-action-btn pointer-events-auto absolute bottom-4 right-5 w-24 h-24 rounded-full border-2 border-rose-300/90 text-white shadow-2xl flex flex-col items-center justify-center leading-tight" style="background: radial-gradient(circle, rgba(244,63,94,0.82) 0%, rgba(159,18,57,0.88) 100%);">
         <span id="mFpsFireIcon" class="text-2xl leading-none">🔥</span>
-        <span id="mFpsFireLbl" class="text-[10px] font-black tracking-wide mt-0.5">발사·드래그</span>
+        <span id="mFpsFireLbl" class="text-[10px] font-black tracking-wide mt-0.5">발사</span>
       </button>
 
       <!-- 1인칭 Mobile FPS Left-Hand Secondary Fire Button (Claw / Aim+Fire) -->
@@ -1001,8 +1029,17 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="settingsLeaveMatchBtn" type="button" class="hidden tac-btn px-2.5 py-1.5 rounded-xl bg-rose-800/85 hover:bg-rose-700 text-rose-100 text-xs font-black cursor-pointer">🚪 경기 나가기</button>
-          <button id="closeSettingsBtn" type="button" class="tac-btn px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-black cursor-pointer">적용 / 닫기 (ESC)</button>
+          <button id="closeSettingsBtn" type="button" class="tac-btn px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-black cursor-pointer">닫기 (ESC)</button>
         </div>
+      </div>
+      <!-- Quick Match Tools inside ESC Settings (Keeps Gameplay HUD 100% Clean!) -->
+      <div class="flex flex-wrap items-center gap-1.5 mb-3 pb-2.5 border-b border-slate-800">
+        <button id="openShopHudBtn" type="button" class="tac-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-400/40 text-amber-300 text-xs font-bold cursor-pointer">🛒 상점 (B)</button>
+        <button id="openScoreboardBtn" type="button" class="tac-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold cursor-pointer">📊 전적 (Tab)</button>
+        <button id="toggleSoundBtn" type="button" class="tac-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold cursor-pointer">🔊<span class="util-btn-label ml-1">SFX</span></button>
+        <button id="toggleMobileUIBtn" type="button" class="tac-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-cyan-400/40 text-cyan-300 text-xs font-bold cursor-pointer">📱<span class="util-btn-label ml-1">터치 UI</span></button>
+        <button id="openReportHudBtn" type="button" class="tac-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-rose-400/40 text-rose-300 text-xs font-bold cursor-pointer">🚨 신고</button>
+        <button id="toggleSkinMusicBtn" type="button" class="hidden tac-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-fuchsia-400/50 text-fuchsia-300 text-xs font-bold cursor-pointer">🎵<span class="util-btn-label ml-1">비트(Y)</span></button>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -1190,8 +1227,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-5 h-5 sm:w-6 sm:h-6 rotate-45 rounded-[4px] bg-gradient-to-br from-cyan-400 via-sky-400 to-rose-500 shrink-0"></div>
         <div class="text-[11px] sm:text-sm font-black tracking-[0.28em] uppercase truncate">Tactical <span class="text-rose-400">Pulse</span></div>
-        <span class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-black tracking-wider px-1.5 py-0.5 rounded border border-emerald-400/60 bg-emerald-500/15 text-emerald-300 shrink-0">🧪 OPEN BETA</span>
-        <span class="hidden md:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">v0.9.54 · 3v3~5v5</span>
+        <span class="hidden sm:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">BETA v0.9.56</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button id="tierBadge" type="button" title="경쟁 티어 & 보상 보기" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 hover:border-cyan-400/60 text-[11px] font-bold text-cyan-300 cursor-pointer transition"></button>
@@ -1213,7 +1249,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             <span class="nav-title">요원</span><span class="nav-sub" id="navAgentSub">볼트</span>
           </button>
           <button id="openArmoryBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.12s">
-            <span class="nav-title">무기고</span><span class="nav-sub">총기 · 스킨 · 나이프 · 배너 · 칭호</span>
+            <span class="nav-title">무기고</span><span class="nav-sub">장착 · 미리보기 · 배너 · 칭호</span>
+          </button>
+          <button id="openStoreBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.14s">
+            <span class="nav-title" style="color:#67e8f9">상점</span><span class="nav-sub" id="openStoreSub">추천 번들 · 일일 랜덤 4종</span>
           </button>
           <button id="navBattlePassBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.16s">
             <span class="nav-title" style="color:#fcd34d">배틀패스</span><span class="nav-sub" id="navBpSub">BETA 프리시즌 · T1/30</span>
@@ -1232,8 +1271,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           <button id="navAchieveBtn" type="button" class="dock-pill" title="업적 & 도전과제">
             <span class="text-sm leading-none">🏅</span><span class="nav-title text-yellow-300">업적</span><span class="nav-sub" id="navAchSub"></span>
           </button>
-          <button id="navPatchNotesBtn" type="button" class="dock-pill" title="BETA v0.9.54 패치노트">
-            <span class="text-sm leading-none">📋</span><span class="nav-title text-cyan-300">패치</span><span class="nav-sub">v0.9.54</span>
+          <button id="navPatchNotesBtn" type="button" class="dock-pill" title="BETA v0.9.56 패치노트">
+            <span class="text-sm leading-none">📋</span><span class="nav-title text-cyan-300">패치</span><span class="nav-sub">v0.9.56</span>
           </button>
           <button id="navInquiryBtn" type="button" class="dock-pill" title="AI 1차 문의 · 운영자 이관">
             <span class="text-sm leading-none">💬</span><span class="nav-title text-slate-200">문의</span><span class="nav-sub" id="navInquirySub"></span>
@@ -4532,8 +4571,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       UI.hideStartScreen();
       UI.hideMatchEnd();
       UI.clearChat();
-      const vsTxt = `${teamSize}대${teamSize}`;
-      UI.addChatMessage('시스템', `${this.map.name} ${vsTxt} ${this.customGame ? '사용자 설정 ' : ''}매치 시작! 구매 페이즈 중 사격/스킬이 차단됩니다.`, 'system');
+      // Clean Valorant start: no verbose system chat spam
       this.startRound(true);
       if (__TP && __TP.REC) __TP.REC.syncAgents();
     },
@@ -8065,31 +8103,16 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       } else if (GAME.fpsHitMarker && GAME.fpsHitMarker.timer > 0) {
         this.drawFpsHitMarkerOnly(w * 0.5, h * 0.5, GAME.fpsHitMarker);
       }
-      if (GAME.mobileAutoLock && INPUT.isMobileUI && INPUT.isRealMobileDevice()) {
-        ctx.save();
-        const pulse = 1 + Math.sin(now * 24) * 0.09;
-        ctx.strokeStyle = '#f43f5e';
-        ctx.shadowColor = '#f43f5e'; ctx.shadowBlur = 10;
-        ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, 16 * pulse, 0, Math.PI * 2); ctx.stroke();
-        ctx.font = '900 9px Inter, sans-serif';
-        ctx.fillStyle = '#fde047'; ctx.textAlign = 'center';
-        ctx.fillText('AUTO', w * 0.5, h * 0.5 + 27);
-        ctx.restore();
-      }
-
-      // 9.5) Crisp Circular Reload Progress Ring around Crosshair
+      // 9.5) Subtle Valorant-style Ultra-Thin Reload Bar below crosshair (no clunky ring/text)
       if (viewer.reloading && viewer.isPlayer) {
         const dur = Math.max(0.2, viewer.reloadDur || 1.5);
         const rp = GEOM.clamp(1 - viewer.reloadTimer / dur, 0, 1);
+        const bw = 64, bx = w * 0.5 - bw * 0.5, by = h * 0.5 + 32;
         ctx.save();
-        ctx.strokeStyle = 'rgba(15, 23, 42, 0.72)'; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, 26, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = '#fbbf24'; ctx.shadowColor = '#fbbf24'; ctx.shadowBlur = 8; ctx.lineWidth = 3.2;
-        ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, 26, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * rp); ctx.stroke();
-        ctx.shadowBlur = 0;
-        ctx.font = '900 10px Inter, sans-serif'; ctx.fillStyle = '#fde047'; ctx.textAlign = 'center';
-        ctx.fillText('재장전 ' + Math.max(0, viewer.reloadTimer).toFixed(1) + 's', w * 0.5, h * 0.5 + 42);
+        ctx.fillStyle = 'rgba(8, 12, 22, 0.55)';
+        ctx.fillRect(bx, by, bw, 3);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(bx, by, bw * rp, 3);
         ctx.restore();
       }
 
@@ -8133,21 +8156,17 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         ctx.restore();
       }
 
-      // 10) Smooth AI Spectator Info Pill (when spectating AI teammate)
+      // 10) Minimal Valorant Spectator Strip
       if (isSpec) {
-        const sw = GAME.getWeapon(viewer);
-        const sTxt = `🎥 AI 관전 시점 · ${viewer.agentDef.badge} ${viewer.name}  |  HP ${Math.ceil(viewer.hp)}  ·  ${sw.def.name}  (${INPUT.isMobileUI ? '화면 탭: 아군 전환' : '클릭/스페이스: 아군 전환'})`;
+        const sTxt = `관전 · ${viewer.name}`;
         ctx.save();
-        ctx.font = '800 12px Noto Sans KR, sans-serif';
-        const tw = ctx.measureText(sTxt).width + 28;
-        const bx = w * 0.5 - tw * 0.5, by = h - 104;
-        ctx.fillStyle = 'rgba(8, 13, 24, 0.84)';
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)'; ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect ? ctx.roundRect(bx, by, tw, 28, 10) : ctx.rect(bx, by, tw, 28);
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#e0f2fe'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(sTxt, w * 0.5, by + 14);
+        ctx.font = '700 11px Noto Sans KR, sans-serif';
+        const tw = ctx.measureText(sTxt).width + 22;
+        const bx = w * 0.5 - tw * 0.5, by = h - 94;
+        ctx.fillStyle = 'rgba(8, 12, 22, 0.72)';
+        ctx.fillRect(bx, by, tw, 22);
+        ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(sTxt, w * 0.5, by + 11);
         ctx.restore();
       }
     },
@@ -13078,12 +13097,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           }
           if (INPUT.isMobileUI) INPUT.exitPointerLock();
           INPUT.syncMobileVisibility();
-          const hint = INPUT.isMobileUI
-            ? '화면 드래그로 360° 시점 회전 · 우측 발사 버튼으로 사격+추적!'
-            : '화면을 클릭해 시점을 잠그세요';
-          __TP.toast && __TP.toast(isRanked
-            ? ('🏆 1인칭 경쟁전 시작! (' + hint + ')')
-            : ('🎯 1인칭 일반전(BETA) 시작! ' + hint));
+          // Clean launch: no popup toast banner
           __TP.realStart();
         } catch (err) { console.error(err); __TP.toast && __TP.toast('1인칭 시작 오류: ' + err.message); }
       };
@@ -13132,7 +13146,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         }
       });
 
-      document.getElementById('openShopHudBtn').addEventListener('click', () => this.toggleBuyMenu());
+      document.getElementById('openShopHudBtn').addEventListener('click', () => { this.setSettingsVisible(false); this.toggleBuyMenu(); });
       const cheatHudBtn = document.getElementById('openCheatHudBtn');
       if (cheatHudBtn) cheatHudBtn.addEventListener('click', () => { AUDIO.init(); if (__TP.openCheatModal) __TP.openCheatModal(); });
       const pmToBtn = document.getElementById('premierTimeoutBtn');
@@ -13165,9 +13179,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       this.initSettingsModal();
       document.getElementById('mQuickShopBtn').addEventListener('click', () => this.toggleBuyMenu());
       document.getElementById('closeBuyMenuBtn').addEventListener('click', () => this.setBuyMenuVisible(false));
-      document.getElementById('openScoreboardBtn').addEventListener('click', () => this.setScoreboardVisible(true));
+      document.getElementById('openScoreboardBtn').addEventListener('click', () => { this.setSettingsVisible(false); this.setScoreboardVisible(true); });
       const repHudBtn = document.getElementById('openReportHudBtn');
-      if (repHudBtn) repHudBtn.addEventListener('click', () => { AUDIO.init(); if (__TP.openReport) __TP.openReport(); });
+      if (repHudBtn) repHudBtn.addEventListener('click', () => { AUDIO.init(); this.setSettingsVisible(false); if (__TP.openReport) __TP.openReport(); });
       document.getElementById('closeScoreboardBtn').addEventListener('click', () => this.setScoreboardVisible(false));
 
       document.getElementById('minimapWrap').addEventListener('click', () => {
@@ -13726,16 +13740,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (chBtnHud) chBtnHud.classList.toggle('hidden', !GAME.isCustomCheatsActive());
       const fpsBar = document.getElementById('fpsModeBar');
       const fpsPrompt = document.getElementById('fpsLockPrompt');
-      if (fpsBar) {
-        fpsBar.classList.toggle('hidden', !GAME.fpsMode);
-        const fsl = document.getElementById('fpsSensLabel');
-        if (fsl && GAME.fpsMode) fsl.textContent = '감도 ' + SETTINGS.sens.toFixed(2);
-        const ftl = document.getElementById('fpsModeTitleLbl');
-        if (ftl && GAME.fpsMode) {
-          ftl.textContent = GAME.isTutorial ? '🎓 1인칭 튜토리얼' : (GAME.fpsRanked ? '🏆 1인칭 경쟁전' : '🎯 1인칭 일반전 BETA');
-          ftl.style.color = GAME.isTutorial ? '#6ee7b7' : (GAME.fpsRanked ? '#f0abfc' : '#a5f3fc');
-        }
-      }
+      if (fpsBar) fpsBar.classList.add('hidden');
       if (fpsPrompt) {
         const anyModal = !document.getElementById('buyMenuModal').classList.contains('hidden') ||
           !document.getElementById('scoreboardModal').classList.contains('hidden') ||
@@ -13761,10 +13766,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         lockBanner.classList.add('hidden');
       } else if (GAME.phase === 'buy') {
         phaseLabel.textContent = '구매 단계';
-        phaseLabel.className = 'text-[9px] sm:text-[10px] font-bold tracking-widest text-amber-400';
+        phaseLabel.className = 'text-[8.5px] sm:text-[9px] font-black tracking-widest text-amber-300 leading-none mb-0.5';
         timerEl.textContent = Math.max(0, Math.ceil(GAME.phaseTimer));
         timerBox.classList.remove('spike-alert', 'border-rose-500', 'border-sky-400');
-        lockBanner.classList.remove('hidden');
+        lockBanner.classList.add('hidden');
       } else if (GAME.spike.state === 'planted') {
         phaseLabel.textContent = `💣 ${GAME.spike.siteId} 폭파`;
         phaseLabel.className = 'text-[9px] sm:text-[10px] font-black tracking-widest text-rose-400';
@@ -13803,13 +13808,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       renderAlivePips('enemyAliveIcons', oppTeam);
 
       const specEl = document.getElementById('spectatorBanner');
-      if (!p.alive && GAME.phase !== 'roundEnd') {
-        const target = GAME.getSpectateTarget();
-        specEl.classList.remove('hidden');
-        document.getElementById('spectateTargetName').textContent = target ? (target.name + (GAME.fpsMode ? (INPUT.isMobileUI ? ' (화면 탭: 전환)' : ' (클릭/스페이스: 전환)') : '')) : '아군';
-      } else {
-        specEl.classList.add('hidden');
-      }
+      if (specEl) specEl.classList.add('hidden');
 
       const hudTarget = (!p.alive && GAME.phase !== 'roundEnd') ? (GAME.getSpectateTarget() || p) : p;
       const av = document.getElementById('hudAgentAvatar');
@@ -13903,7 +13902,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           const fIc = document.getElementById('mFpsFireIcon');
           const fLb = document.getElementById('mFpsFireLbl');
           if (fIc) fIc.textContent = isK ? '🔪' : '🔥';
-          if (fLb) fLb.textContent = isK ? '베기·드래그' : '발사·드래그';
+          if (fLb) fLb.textContent = isK ? '베기' : '발사';
         }
       }
       if (mFpsFireL) mFpsFireL.classList.toggle('hidden', !fpsMob);
@@ -14828,19 +14827,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       }
       GAME._rewarded = false;
       const res = _sm.apply(GAME, arguments);
-      if (GAME.fpsMode && !GAME.isTutorial) {
-        if (GAME.fpsRanked) {
-          const ftNm = TIERS[GAME.aiTier] || '브론즈';
-          UI.addChatMessage('시스템', `🏆 [1인칭 경쟁전 · ${ftNm}] 2D 경쟁전과 별도 랭크 적용! 화면 클릭: 시점 잠금 · 3: 칼 · Y: 자세히보기`, 'system');
-        } else {
-          UI.addChatMessage('시스템', '🎯 [1인칭 일반전 BETA] 화면 클릭: 시점 잠금 · 3: 칼 · Y: 무기 자세히보기 · ESC(2회) 또는 ⚙️: 감도 & 발로란트 조준점', 'system');
-        }
-      } else if (pmCtx && !GAME.isTutorial) {
-        UI.addChatMessage('시스템', `🏆 PREMIER [${pmCtx.divName}] ${pmCtx.label} · [${pmCtx.teamTag}] vs [${pmCtx.rivalTag}] (${GAME.map.name})`, 'system');
-      } else if (GAME.matchMode === 'ranked' && !GAME.isTutorial) {
-        const tNm = TIERS[GAME.aiTier] || '브론즈';
-        UI.addChatMessage('시스템', `⚔ 경쟁전 [${tNm}] 티어 난이도 적용 (적 AI: ${tNm})`, 'system');
-      }
+      // Clean Valorant start: no control-hint chat wall
       return res;
     };
 
@@ -15608,7 +15595,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             : `<button id="armEquipKnifeBtn" type="button" class="tac-btn px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black cursor-pointer">✅ ${pvKn.name} 장착</button>`)
           : (pvKn.limitedOnly && !pvKnLimOpen)
           ? `<span class="px-3 py-1.5 rounded-lg bg-rose-950/75 border border-rose-500/45 text-rose-300 text-xs font-black">${pvKn.launchFree ? '🔒 정식 오픈 시 무료 배포 예정 (미리보기)' : '🔒 한정 판매 기간 외 (미리보기 전용)'}</span>`
-          : `<button id="armBuyKnifeBtn" type="button" class="tac-btn px-3 py-1.5 rounded-lg ${(pvKn.cost === 0 || S.coins >= pvKn.cost) ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-300'} text-xs font-black cursor-pointer">${pvKn.cost === 0 ? '🎁 무료 수령 & 장착 (¤0)' : ('🛒 ' + (pvKn.limitedOnly ? '한정 구매 & 장착' : '구매 & 장착') + ' (¤' + pvKn.cost.toLocaleString() + ')')}</button>`;
+          : (!pvKn.limitedOnly && !isItemInTodayStore('knife', pvKn.id))
+          ? `<button id="armGoStoreBtn" type="button" class="tac-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-cyan-400/50 text-cyan-200 text-xs font-black cursor-pointer">🔒 상점 로테이션 대기 · 🛒 상점 보기</button>`
+          : `<button id="armBuyKnifeBtn" type="button" class="tac-btn px-3 py-1.5 rounded-lg ${(pvKn.cost === 0 || S.coins >= pvKn.cost) ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-300'} text-xs font-black cursor-pointer">${pvKn.cost === 0 ? '🎁 무료 수령 & 장착 (¤0)' : ('🛒 ' + (pvKn.limitedOnly ? '한정 구매 & 장착' : '오늘의 상점 구매') + ' (¤' + pvKn.cost.toLocaleString() + ')')}</button>`;
         const knCards = KNIFE_SKINS.map(k => {
           const own = S.ownedKnives.includes(k.id), eq = eqKn.id === k.id, isPv = pvKn.id === k.id, isLim = !!k.limitedOnly;
           const limI = isLim ? getLimitedInfo(k.id) : null;
@@ -15765,7 +15754,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             ? `<span class="px-2 py-1 rounded-lg bg-amber-950/70 border border-amber-500/40 text-amber-300 text-[10px] font-black">🎖 배틀패스 티어 ${pvK.bpTier} 보상 (미리보기 중)</span>`
             : (pvK.limitedOnly && !pvLimOpen)
             ? `<span class="px-2 py-1 rounded-lg bg-rose-950/70 border border-rose-500/40 text-rose-300 text-[10px] font-black">${pvK.launchFree ? '🔒 정식 오픈 시 무료 배포 예정 (미리보기)' : '🔒 한정 판매 기간 외 (미리보기 전용)'}</span>`
-            : `<button id="armBuySelBtn" type="button" class="tac-btn px-2.5 py-1 rounded-lg ${(pvK.cost === 0 || S.coins >= pvK.cost) ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-300'} text-[11px] font-black cursor-pointer">${pvK.cost === 0 ? '🎁 무료 수령 & 장착 (¤0)' : ('🛒 ' + (pvK.limitedOnly ? '한정 구매 ' : '구매 & 장착 ') + '(¤' + pvK.cost + ')')}</button>`);
+            : (!pvK.limitedOnly && !isItemInTodayStore('gun', pvK.id))
+            ? `<button id="armGoStoreBtn" type="button" class="tac-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-cyan-400/50 text-cyan-200 text-[11px] font-black cursor-pointer">🔒 상점 로테이션 대기 · 🛒 상점 보기</button>`
+            : `<button id="armBuySelBtn" type="button" class="tac-btn px-2.5 py-1 rounded-lg ${(pvK.cost === 0 || S.coins >= pvK.cost) ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-300'} text-[11px] font-black cursor-pointer">${pvK.cost === 0 ? '🎁 무료 수령 & 장착 (¤0)' : ('🛒 ' + (pvK.limitedOnly ? '한정 구매 ' : '오늘의 상점 구매 ') + '(¤' + pvK.cost + ')')}</button>`);
 
         bodyHtml = limBannerHtml + `<div class="grid grid-cols-1 md:grid-cols-12 gap-3">` +
           `<div class="md:col-span-4 max-h-[58vh] overflow-y-auto pr-1">${listGroup('보조 무기 (권총)', 'secondary')}${listGroup('주무기 (SMG · 소총 · 샷건 · LMG)', 'primary')}</div>` +
@@ -15867,6 +15858,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         __TP.toast && __TP.toast(`${curW.name}에 "${pvK.name}" 스킨을 장착했습니다`);
         renderArmory();
       };
+      const goStoreBtn = armory.querySelector('#armGoStoreBtn');
+      if (goStoreBtn) goStoreBtn.onclick = () => openValStore();
       const buySelBtn = armory.querySelector('#armBuySelBtn');
       if (buySelBtn) buySelBtn.onclick = () => {
         if (pvK.devGiftOnly && !S.owned.includes(pvK.id)) { __TP.toast && __TP.toast('👊 관리자(OWNER)가 직접 선물해주는 특별 주먹인사 스킨입니다'); return; }
@@ -16057,9 +16050,438 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       AUDIO.playUiClick(640);
     }
 
+
+    /* ============================================================================
+     * VALORANT-STYLE STORE ENGINE (FEATURED BUNDLE + DAILY 4 RANDOM OFFERS)
+     * ========================================================================== */
+    const STORE_THEMES = {
+      prime_gold:     { name: '프라임 골드',    bg: 'radial-gradient(ellipse 80% 90% at 62% 45%,#4c2d7a 0%,#1d1736 45%,#0b0f1b 100%)', accent: '#fde047', accent2: '#a855f7' },
+      premier_purple: { name: '프리미어 일식',  bg: 'radial-gradient(ellipse 80% 90% at 62% 45%,#581c87 0%,#1c1030 48%,#080914 100%)', accent: '#ffd84d', accent2: '#c084fc' },
+      cyber_neon:     { name: '사이버 네온',    bg: 'radial-gradient(ellipse 80% 90% at 62% 45%,#0e4f6e 0%,#0b1d33 48%,#060b14 100%)', accent: '#22d3ee', accent2: '#f472b6' },
+      blood_chaos:    { name: '카오스 크림슨',  bg: 'radial-gradient(ellipse 80% 90% at 62% 45%,#7f1d1d 0%,#26090e 48%,#0a060a 100%)', accent: '#f43f5e', accent2: '#fbbf24' },
+      sakura_zen:     { name: '벚꽃 오니',      bg: 'radial-gradient(ellipse 80% 90% at 62% 45%,#831843 0%,#2b0f22 48%,#0d0812 100%)', accent: '#fb7185', accent2: '#fbcfe8' },
+      frost_ice:      { name: '프로스트 아이스',bg: 'radial-gradient(ellipse 80% 90% at 62% 45%,#0c4a6e 0%,#0f2238 48%,#060d18 100%)', accent: '#38bdf8', accent2: '#e0f2fe' }
+    };
+
+    const getLocalDateKey = () => {
+      const d = new Date();
+      const z = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
+    };
+    const getMsUntilMidnight = () => {
+      const now = new Date();
+      const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+      return Math.max(0, next.getTime() - now.getTime());
+    };
+    const fmtHms = (ms) => {
+      const sec = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const z = (n) => String(n).padStart(2, '0');
+      return `${z(h)}:${z(m)}:${z(s)}`;
+    };
+    const fmtFeaturedCd = (ms) => {
+      const sec = Math.max(0, Math.floor(ms / 1000));
+      const d = Math.floor(sec / 86400);
+      const h = Math.floor((sec % 86400) / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const z = (n) => String(n).padStart(2, '0');
+      return `${z(d)}:${z(h)}:${z(m)}:${z(s)}`;
+    };
+
+    const seedHash32 = (str) => {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return h >>> 0;
+    };
+    const seededRand = (seed) => {
+      let a = seed >>> 0;
+      return () => {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    };
+
+    const getStoreUserKey = () => {
+      const acct = __TP.getAccount ? __TP.getAccount() : null;
+      if (acct && acct.uid) return String(acct.uid);
+      try {
+        let gid = localStorage.getItem('tp5_store_gid');
+        if (!gid) { gid = 'g_' + Math.random().toString(36).slice(2, 10); localStorage.setItem('tp5_store_gid', gid); }
+        return gid;
+      } catch (e) { return 'guest'; }
+    };
+
+    const getDailyStorePool = () => {
+      const guns = SKINS
+        .filter((k) => k.id !== 'default' && !k.devGiftOnly && !k.betaOnly && !k.bpOnly && !k.limitedOnly && !k.hiddenInArmory && k.cost > 0)
+        .map((k) => ({ kind: 'gun', id: k.id, name: k.name, rar: k.rar, cost: k.cost, color: k.color || '#38bdf8', raw: k }));
+      const knives = KNIFE_SKINS
+        .filter((k) => k.id !== 'default_knife' && !k.limitedOnly && k.cost > 0)
+        .map((k) => ({ kind: 'knife', id: k.id, name: k.name, rar: k.rar, cost: k.cost, color: k.color || '#38bdf8', raw: k }));
+      return guns.concat(knives);
+    };
+
+    const isStoreItemOwned = (item) => {
+      if (!item) return false;
+      return item.kind === 'knife' ? S.ownedKnives.includes(item.id) : S.owned.includes(item.id);
+    };
+
+    const getDailyOffersData = () => {
+      const pool = getDailyStorePool();
+      const poolMap = new Map(pool.map((x) => [x.kind + ':' + x.id, x]));
+      const dateKey = getLocalDateKey();
+      const uKey = getStoreUserKey();
+      const lsKey = 'tp5_daily_store_' + uKey;
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(lsKey) || 'null'); } catch (e) { saved = null; }
+
+      let items = [];
+      if (saved && saved.date === dateKey && Array.isArray(saved.keys)) {
+        items = saved.keys.map((k) => poolMap.get(k)).filter(Boolean);
+      } else {
+        const unowned = pool.filter((it) => !isStoreItemOwned(it));
+        if (unowned.length > 0) {
+          const rng = seededRand(seedHash32(uKey + '|daily_v1|' + dateKey));
+          const arr = unowned.slice();
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(rng() * (i + 1));
+            const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+          }
+          items = arr.slice(0, Math.min(4, arr.length));
+        } else {
+          items = [];
+        }
+        try {
+          localStorage.setItem(lsKey, JSON.stringify({ date: dateKey, keys: items.map((x) => x.kind + ':' + x.id) }));
+        } catch (e) {}
+      }
+      const allPoolOwned = pool.length > 0 && pool.every((it) => isStoreItemOwned(it));
+      return { dateKey, items, allPoolOwned, totalPool: pool.length };
+    };
+
+    const isItemInTodayStore = (kind, id) => {
+      const { items } = getDailyOffersData();
+      if (items.some((x) => x.kind === kind && x.id === id)) return true;
+      const fb = __TP.getFeaturedBundle ? __TP.getFeaturedBundle() : null;
+      if (fb && fb.active) {
+        if (kind === 'gun' && Array.isArray(fb.guns) && fb.guns.includes(id)) return true;
+        if (kind === 'knife' && Array.isArray(fb.knives) && fb.knives.includes(id)) return true;
+      }
+      return false;
+    };
+
+    const pickShowcaseWeaponForSkin = (skinId) => {
+      const wIds = ['vandalv', 'titan47', 'ghostm4', 'eagle50', 'vectorx', 'operatorx', 'guardian', 'bulldog'];
+      const idx = seedHash32('wep_' + skinId) % wIds.length;
+      return DATA_WEAPONS[wIds[idx]] || DATA_WEAPONS.titan47;
+    };
+
+    const rarCardStyle = (rar, col) => {
+      const c = col || '#38bdf8';
+      if (/신화|한정/.test(rar || '')) return { bg: `radial-gradient(ellipse 90% 80% at 50% 42%,${c}44 0%,rgba(14,18,32,.92) 78%)`, bd: `${c}99`, badge: '✦' };
+      if (/전설|레전드/.test(rar || '')) return { bg: `radial-gradient(ellipse 90% 80% at 50% 42%,${c}38 0%,rgba(14,18,32,.92) 78%)`, bd: `${c}80`, badge: '◆' };
+      if (/에픽/.test(rar || '')) return { bg: `radial-gradient(ellipse 90% 80% at 50% 42%,${c}32 0%,rgba(14,18,32,.92) 78%)`, bd: `${c}70`, badge: '▲' };
+      return { bg: `radial-gradient(ellipse 90% 80% at 50% 42%,${c}28 0%,rgba(14,18,32,.92) 78%)`, bd: `${c}60`, badge: '●' };
+    };
+
+    let valStoreOv = null;
+    let storeRenderDateKey = '';
+
+    const closeValStore = () => {
+      AUDIO.stopSkinMusic();
+      if (valStoreOv) { valStoreOv.remove(); valStoreOv = null; }
+    };
+
+    const buildFeaturedCollageHtml = (bundle) => {
+      const guns = (bundle.guns || []).map((id) => SKINS.find((x) => x.id === id)).filter(Boolean);
+      const knives = (bundle.knives || []).map((id) => KNIFE_SKINS.find((x) => x.id === id)).filter(Boolean);
+      const pieces = [];
+      knives.slice(0, 2).forEach((k) => pieces.push({ html: drawKnifeGraphic(k), nm: k.name }));
+      const repWeps = [DATA_WEAPONS.vandalv, DATA_WEAPONS.ghostm4, DATA_WEAPONS.operatorx, DATA_WEAPONS.eagle50, DATA_WEAPONS.vectorx].filter(Boolean);
+      guns.slice(0, Math.max(1, 4 - pieces.length)).forEach((g, idx) => {
+        pieces.push({ html: drawWeaponGraphic(repWeps[idx % repWeps.length], g), nm: g.name });
+      });
+      if (!pieces.length) return '';
+      return `<div class="absolute inset-y-0 right-0 w-[68%] sm:w-[64%] pointer-events-none flex items-center justify-center gap-2 pr-4 sm:pr-8 overflow-hidden">` +
+        pieces.map((p, idx) => {
+          const rot = idx % 2 === 0 ? -12 : 8;
+          const sc = idx === 0 ? 1.15 : 0.96;
+          return `<div class="flex-1 min-w-0 flex items-center justify-center" style="transform:rotate(${rot}deg) scale(${sc});filter:drop-shadow(0 12px 24px rgba(0,0,0,0.72))">${p.html}</div>`;
+        }).join('') +
+      `</div>`;
+    };
+
+    const getBundleStats = (b) => {
+      const gIds = Array.isArray(b.guns) ? b.guns.filter((id) => SKINS.some((x) => x.id === id)) : [];
+      const kIds = Array.isArray(b.knives) ? b.knives.filter((id) => KNIFE_SKINS.some((x) => x.id === id)) : [];
+      const totalItems = gIds.length + kIds.length;
+      const ownedCount = gIds.filter((id) => S.owned.includes(id)).length + kIds.filter((id) => S.ownedKnives.includes(id)).length;
+      const allOwned = totalItems > 0 && ownedCount >= totalItems;
+      return { gIds, kIds, totalItems, ownedCount, allOwned };
+    };
+
+    const openFeaturedBundleModal = (bundle) => {
+      const st = getBundleStats(bundle);
+      const basePrice = Math.max(0, Math.floor(+bundle.price || 0));
+      const canAfford = S.coins >= basePrice;
+      const ov = document.createElement('div');
+      ov.className = 'modal-scroll fixed inset-0 z-[93] bg-slate-950/88 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto';
+      const itemsHtml = st.gIds.map((id) => {
+        const k = skinById(id);
+        const own = S.owned.includes(id);
+        return `<div class="p-2 rounded-lg border ${own ? 'border-cyan-400/50 bg-cyan-950/30' : 'border-white/15 bg-slate-900/85'} flex flex-col items-center">` +
+          `${drawWeaponGraphic(pickShowcaseWeaponForSkin(id), k)}` +
+          `<div class="w-full flex items-center justify-between gap-1 mt-1"><span class="text-[11px] font-black text-white truncate">${k.name}</span>` +
+          `<span class="text-[10px] font-black ${own ? 'text-cyan-300' : 'text-amber-300'} shrink-0">${own ? 'Owned' : '총기 스킨'}</span></div></div>`;
+      }).join('') + st.kIds.map((id) => {
+        const k = knifeSkinById(id);
+        const own = S.ownedKnives.includes(id);
+        return `<div class="p-2 rounded-lg border ${own ? 'border-cyan-400/50 bg-cyan-950/30' : 'border-white/15 bg-slate-900/85'} flex flex-col items-center">` +
+          `${drawKnifeGraphic(k)}` +
+          `<div class="w-full flex items-center justify-between gap-1 mt-1"><span class="text-[11px] font-black text-white truncate">🔪 ${k.name}</span>` +
+          `<span class="text-[10px] font-black ${own ? 'text-cyan-300' : 'text-amber-300'} shrink-0">${own ? 'Owned' : '근접 칼'}</span></div></div>`;
+      }).join('');
+
+      ov.innerHTML =
+        `<div class="tac-panel rounded-2xl w-full max-w-3xl p-4 sm:p-5 border border-amber-300/60 my-auto max-h-[92dvh] overflow-y-auto">` +
+          `<div class="flex items-start justify-between gap-3 border-b border-white/10 pb-3 mb-3">` +
+            `<div>` +
+              `<div class="text-[10px] font-black tracking-[0.22em] text-amber-300 uppercase">FEATURED COLLECTION · 남은 시간 ${fmtFeaturedCd(bundle.remainMs)}</div>` +
+              `<h3 class="text-xl sm:text-2xl font-black text-white mt-0.5">${bundle.title || 'FEATURED BUNDLE'}</h3>` +
+              `<div class="text-xs text-slate-300 mt-0.5">구성품 총 <b>${st.totalItems}종</b> (${st.ownedCount}종 보유 중) · 구매 시 미보유 구성품 전체 즉시 지급</div>` +
+            `</div>` +
+            `<button id="fbClose" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-black cursor-pointer">✕</button>` +
+          `</div>` +
+          `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4">${itemsHtml || '<div class="col-span-full text-center text-slate-400 py-6 text-xs">구성품이 비어 있습니다.</div>'}</div>` +
+          `<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">` +
+            `<div class="text-xs text-slate-300 font-bold">보유 코인: <b class="text-amber-300">¤ ${S.coins.toLocaleString()}</b>${(!st.allOwned && canAfford) ? (' → 구매 후 <b class="text-emerald-300">¤ ' + (S.coins - basePrice).toLocaleString() + '</b>') : ''}</div>` +
+            `<div class="flex items-center gap-2">` +
+              `<button id="fbCancel" type="button" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">닫기</button>` +
+              (st.allOwned
+                ? `<span class="px-4 py-2 rounded-lg bg-cyan-950/80 border border-cyan-400/60 text-cyan-300 text-xs font-black">✓ Owned (모두 보유 중)</span>`
+                : `<button id="fbBuy" type="button" ${canAfford && st.totalItems > 0 ? '' : 'disabled'} class="tac-btn px-5 py-2 rounded-lg ${canAfford && st.totalItems > 0 ? 'bg-gradient-to-r from-amber-300 to-amber-500 text-slate-950 cursor-pointer' : 'bg-slate-700 text-slate-400 cursor-not-allowed'} text-xs font-black">${canAfford ? ('🛒 번들 구매 (¤ ' + basePrice.toLocaleString() + ')') : ('코인 부족 (¤ ' + basePrice.toLocaleString() + ')')}</button>`) +
+            `</div>` +
+          `</div>` +
+        `</div>`;
+      const closeM = () => ov.remove();
+      ov.onclick = (e) => { if (e.target === ov) closeM(); };
+      ov.querySelector('#fbClose').onclick = closeM;
+      ov.querySelector('#fbCancel').onclick = closeM;
+      const buyBtn = ov.querySelector('#fbBuy');
+      if (buyBtn && !buyBtn.disabled) {
+        buyBtn.onclick = () => {
+          const curB = __TP.getFeaturedBundle ? __TP.getFeaturedBundle() : null;
+          if (!curB || !curB.active) { __TP.toast && __TP.toast('추천 번들 판매 기간이 종료되었습니다'); closeM(); renderValStore(); return; }
+          if (S.coins < basePrice) { __TP.toast && __TP.toast('코인이 부족합니다'); return; }
+          S.coins -= basePrice;
+          st.gIds.forEach((id) => { if (!S.owned.includes(id)) S.owned.push(id); });
+          st.kIds.forEach((id) => { if (!S.ownedKnives.includes(id)) S.ownedKnives.push(id); });
+          if (st.gIds.length) setWeaponSkin('__all__', st.gIds[0]);
+          if (st.kIds.length) S.knifeSkin = st.kIds[0];
+          syncShadow(); save(); refresh();
+          AUDIO.playKillChime(3);
+          __TP.toast && __TP.toast(`✨ [${bundle.title}] 번들 구매 완료! (${st.totalItems}종 지급)`);
+          closeM();
+          renderValStore();
+        };
+      }
+      document.body.appendChild(ov);
+      AUDIO.playUiClick(660);
+    };
+
+    function renderValStore() {
+      if (!valStoreOv || !valStoreOv.isConnected) return;
+      const isAdm = !!(__TP.isAdminNow && __TP.isAdminNow());
+      const feat = __TP.getFeaturedBundle ? __TP.getFeaturedBundle() : null;
+      const daily = getDailyOffersData();
+      storeRenderDateKey = daily.dateKey;
+      const msMid = getMsUntilMidnight();
+
+      let featHtml = '';
+      if (feat && feat.active) {
+        const fst = getBundleStats(feat);
+        const th = STORE_THEMES[feat.artTheme] || STORE_THEMES.prime_gold;
+        const bgVisual = (feat.artMode === 'upload' && feat.imgData)
+          ? `<img src="${feat.imgData}" alt="" class="vs-feat-bg" />`
+          : `<div class="vs-feat-bg" style="background:${th.bg}"></div>${buildFeaturedCollageHtml(feat)}`;
+        const priceNum = Math.max(0, Math.floor(+feat.price || 0));
+        featHtml =
+          `<div id="vsFeatCard" class="vs-feat">` +
+            `${bgVisual}` +
+            `<div class="vs-feat-grad"></div>` +
+            `<div class="vs-feat-info">` +
+              `<div class="max-w-[58%]">` +
+                `<div class="vs-feat-tag"><span>FEATURED</span><span class="opacity-40">|</span><span id="vsFeatCd" class="text-amber-200 tabular-nums">${fmtFeaturedCd(feat.remainMs)}</span></div>` +
+                `<div class="vs-feat-title mt-1">${feat.title || 'FEATURED BUNDLE'}</div>` +
+                `<div class="vs-feat-sub">${feat.subtitle || 'COLLECTION'} &nbsp;·&nbsp; ${fst.totalItems} ITEMS</div>` +
+                `<div class="mt-2 text-sm font-black ${fst.allOwned ? 'text-cyan-300' : 'text-amber-300'} tabular-nums">${fst.allOwned ? '✓ Owned' : ('¤ ' + priceNum.toLocaleString())}</div>` +
+              `</div>` +
+              `<div class="flex items-end justify-between gap-2">` +
+                `<div class="flex flex-wrap gap-1.5">` +
+                  fst.gIds.slice(0, 3).map((id) => `<span class="text-[10px] font-bold px-2 py-0.5 bg-black/55 border border-white/15 text-slate-200">${skinById(id).name}</span>`).join('') +
+                  fst.kIds.slice(0, 2).map((id) => `<span class="text-[10px] font-bold px-2 py-0.5 bg-black/55 border border-amber-400/35 text-amber-200">🔪 ${knifeSkinById(id).name}</span>`).join('') +
+                  (fst.totalItems > 5 ? `<span class="text-[10px] font-bold px-2 py-0.5 bg-black/55 border border-white/15 text-slate-300">+${fst.totalItems - 5}</span>` : '') +
+                `</div>` +
+                `<div class="flex items-center gap-2 shrink-0">` +
+                  `<button id="vsFeatBuyBtn" type="button" class="vs-feat-cta${fst.allOwned ? ' owned' : ''}">${fst.allOwned ? '✓ OWNED' : ('¤ ' + priceNum.toLocaleString())}</button>` +
+                `</div>` +
+              `</div>` +
+            `</div>` +
+          `</div>`;
+      } else {
+        featHtml =
+          `<div class="vs-feat" style="cursor:default;background:radial-gradient(ellipse 75% 80% at 50% 45%,#1a2940 0%,#0b1220 75%)">` +
+            `<div class="vs-feat-info items-center justify-center text-center">` +
+              `<div class="text-[11px] font-black tracking-[0.28em] text-slate-400 uppercase">FEATURED COLLECTION</div>` +
+              `<div class="text-xl sm:text-2xl font-black text-slate-200 mt-1">현재 진행 중인 추천 번들이 없습니다</div>` +
+              (isAdm ? `<button id="vsAdminBundleQuick" type="button" class="mt-3 tac-btn px-4 py-2 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer">👑 관리자 추천 번들 올리기</button>` : `<div class="text-xs text-slate-400 mt-1">운영자가 새 추천 번들을 등록하면 이곳에 실시간 표시됩니다</div>`) +
+            `</div>` +
+          `</div>`;
+      }
+
+      let dailyBodyHtml = '';
+      if (daily.items.length === 0 && daily.allPoolOwned) {
+        dailyBodyHtml =
+          `<div class="vs-thanks">` +
+            `<div class="text-2xl sm:text-3xl">✦</div>` +
+            `<div class="text-xl sm:text-2xl font-black text-amber-200 tracking-wide">지원해주셔서 감사합니다</div>` +
+            `<div class="text-xs text-slate-300">상점의 모든 스킨을 보유하고 계십니다! 무기고에서 자유롭게 장착해 보세요.</div>` +
+          `</div>`;
+      } else {
+        const cardsHtml = daily.items.map((item, idx) => {
+          const own = isStoreItemOwned(item);
+          const st = rarCardStyle(item.rar, item.color);
+          const svg = item.kind === 'knife'
+            ? drawKnifeGraphic(item.raw)
+            : drawWeaponGraphic(pickShowcaseWeaponForSkin(item.id), item.raw);
+          return `<button type="button" data-vs-daily="${idx}" class="vs-card${own ? ' owned' : ''}" style="border-color:${own ? 'rgba(103,232,249,.62)' : st.bd}">` +
+            `<div class="vs-card-glow" style="background:${st.bg}"></div>` +
+            `<div class="relative z-10 flex items-center justify-between gap-1 text-[9.5px] font-black tracking-wider uppercase">` +
+              `<span style="color:${item.color}">${st.badge} ${item.rar}</span>` +
+              `<span class="text-slate-400">${item.kind === 'knife' ? 'MELEE' : 'WEAPON'}</span>` +
+            `</div>` +
+            `<div class="vs-card-art">${svg}</div>` +
+            `<div class="vs-card-ft">` +
+              `<div class="min-w-0"><div class="vs-card-nm">${item.name}</div></div>` +
+              (own
+                ? `<div class="vs-card-owned">Owned</div>`
+                : `<div class="vs-card-price">¤ ${item.cost.toLocaleString()}</div>`) +
+            `</div>` +
+          `</button>`;
+        }).join('');
+        dailyBodyHtml = cardsHtml;
+      }
+
+      const topThanksBanner = (daily.allPoolOwned && daily.items.length > 0)
+        ? `<div class="vs-thanks-bar">✦ 지원해주셔서 감사합니다 — 모든 상점 스킨을 보유하셨습니다!</div>`
+        : '';
+
+      valStoreOv.innerHTML =
+        `<div class="vs-top">` +
+          `<div class="flex items-center gap-3">` +
+            `<button id="vsBackBtn" type="button" class="tac-btn px-3 py-1.5 rounded-[3px] bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-black text-white cursor-pointer">← 뒤로</button>` +
+            `<div><div class="text-base sm:text-lg font-black tracking-[0.18em] text-white uppercase leading-none">STORE <span class="text-xs font-bold text-slate-400 tracking-normal ml-1">상점</span></div></div>` +
+          `</div>` +
+          `<div class="flex items-center gap-2">` +
+            `<button id="vsGoArmoryBtn" type="button" class="tac-btn px-3 py-1.5 rounded-[3px] bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-bold text-slate-200 cursor-pointer">무기고</button>` +
+            (isAdm ? `<button id="vsAdminBundleBtn" type="button" class="tac-btn px-3 py-1.5 rounded-[3px] bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black cursor-pointer">👑 번들 설정</button>` : '') +
+            `<span class="px-3 py-1.5 rounded-[3px] bg-black/55 border border-amber-400/45 text-amber-300 font-black text-xs sm:text-sm tabular-nums">¤ ${S.coins.toLocaleString()}</span>` +
+          `</div>` +
+        `</div>` +
+        `<div class="vs-body">` +
+          `${featHtml}` +
+          `<div class="vs-div"><span class="vs-div-txt">DAILY OFFERS &nbsp;|&nbsp;<span id="vsDailyCd" class="vs-div-cd">${fmtHms(msMid)}</span></span></div>` +
+          `${topThanksBanner}` +
+          `<div class="vs-grid">${dailyBodyHtml}</div>` +
+        `</div>`;
+
+      valStoreOv.querySelector('#vsBackBtn').onclick = () => { AUDIO.playUiClick(480); closeValStore(); };
+      valStoreOv.querySelector('#vsGoArmoryBtn').onclick = () => { AUDIO.playUiClick(620); closeValStore(); openArmory(null, 'detail'); };
+      const admBtn1 = valStoreOv.querySelector('#vsAdminBundleBtn');
+      if (admBtn1) admBtn1.onclick = () => { AUDIO.playUiClick(700); closeValStore(); if (__TP.openAdminStoreBundle) __TP.openAdminStoreBundle(); };
+      const admBtn2 = valStoreOv.querySelector('#vsAdminBundleQuick');
+      if (admBtn2) admBtn2.onclick = () => { AUDIO.playUiClick(700); closeValStore(); if (__TP.openAdminStoreBundle) __TP.openAdminStoreBundle(); };
+
+      if (feat && feat.active) {
+        const fc = valStoreOv.querySelector('#vsFeatCard');
+        const fb = valStoreOv.querySelector('#vsFeatBuyBtn');
+        if (fc) fc.onclick = () => openFeaturedBundleModal(feat);
+        if (fb) fb.onclick = (e) => { e.stopPropagation(); openFeaturedBundleModal(feat); };
+      }
+
+      valStoreOv.querySelectorAll('[data-vs-daily]').forEach((card) => {
+        card.onclick = () => {
+          const item = daily.items[parseInt(card.dataset.vsDaily, 10)];
+          if (!item) return;
+          if (isStoreItemOwned(item)) {
+            if (item.kind === 'knife') {
+              S.knifeSkin = item.id; save(); refresh();
+              AUDIO.playKnifeSwing(false);
+              __TP.toast && __TP.toast(`🔪 "${item.name}" 칼 스킨 장착 완료!`);
+            } else {
+              setWeaponSkin('__all__', item.id);
+              AUDIO.playUiClick(820);
+              __TP.toast && __TP.toast(`✅ "${item.name}" 전체 무기 장착 완료!`);
+            }
+            return;
+          }
+          if (item.kind === 'knife') {
+            const k = item.raw;
+            const fakeSkin = { id: k.id, name: k.name, rar: k.rar, cost: k.cost, color: k.color, fin: k.sub, customSvg: drawKnifeGraphic(k) };
+            openBuyConfirmModal(fakeSkin, '근접 무기 (3번)', () => {
+              if (S.coins < k.cost) { __TP.toast && __TP.toast('코인이 부족합니다'); return; }
+              S.coins -= k.cost;
+              if (!S.ownedKnives.includes(k.id)) S.ownedKnives.push(k.id);
+              S.knifeSkin = k.id;
+              syncShadow(); save(); refresh();
+              AUDIO.playKillChime(2);
+              __TP.toast && __TP.toast(`🔪 "${k.name}" 구매 완료! (Owned)`);
+              renderValStore();
+            }, () => { closeValStore(); openArmory(null, 'knife'); });
+          } else {
+            const k = item.raw;
+            openBuyConfirmModal(k, '전체 무기 스킨', () => {
+              if (S.coins < k.cost) { __TP.toast && __TP.toast('코인이 부족합니다'); return; }
+              S.coins -= k.cost;
+              if (!S.owned.includes(k.id)) S.owned.push(k.id);
+              setWeaponSkin('__all__', k.id);
+              syncShadow(); save(); refresh();
+              AUDIO.playKillChime(2);
+              __TP.toast && __TP.toast(`✨ "${k.name}" 구매 완료! (Owned)`);
+              renderValStore();
+            }, () => { closeValStore(); armPreviewSkin = k.id; openArmory(null, 'detail'); });
+          }
+        };
+      });
+    }
+
+    const openValStore = () => {
+      AUDIO.init();
+      AUDIO.playUiClick(700);
+      if (__TP.closeDrawers) __TP.closeDrawers();
+      closeArmory();
+      closeValStore();
+      valStoreOv = document.createElement('div');
+      valStoreOv.id = 'valStoreOv';
+      document.body.appendChild(valStoreOv);
+      renderValStore();
+    };
+    __TP.openStore = openValStore;
+    const storeNavBtn = $('openStoreBtn');
+    if (storeNavBtn) storeNavBtn.addEventListener('click', openValStore);
+
     __TP.closeOverlays = () => {
       closeBuyConfirm();
       if (!armory.classList.contains('hidden')) closeArmory();
+      closeValStore();
     };
     refresh();
     const syncArmoryLimitedNav = () => {
@@ -16082,12 +16504,40 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       }
       return { gInfo, kInfo };
     };
+    const syncStoreNavSub = () => {
+      const sub = document.getElementById('openStoreSub');
+      if (!sub) return;
+      const fb = __TP.getFeaturedBundle ? __TP.getFeaturedBundle() : null;
+      if (fb && fb.active) {
+        sub.textContent = `✦ ${fb.title || 'FEATURED'} · 일일 4종`;
+        sub.style.color = '#fde68a';
+      } else {
+        sub.textContent = '일일 랜덤 4종 · ' + fmtHms(getMsUntilMidnight());
+        sub.style.color = '';
+      }
+    };
     __TP.onLimitedSaleUpdate = () => {
       syncArmoryLimitedNav();
+      syncStoreNavSub();
+      if (valStoreOv && valStoreOv.isConnected) renderValStore();
       if (!armory.classList.contains('hidden') && !prevRaf && (armView === 'detail' || armView === 'knife')) renderArmory();
     };
     setInterval(() => {
       const { gInfo, kInfo } = syncArmoryLimitedNav();
+      syncStoreNavSub();
+      if (valStoreOv && valStoreOv.isConnected) {
+        const curDk = getLocalDateKey();
+        if (storeRenderDateKey && curDk !== storeRenderDateKey) {
+          renderValStore();
+        } else {
+          const dcd = valStoreOv.querySelector('#vsDailyCd');
+          if (dcd) dcd.textContent = fmtHms(getMsUntilMidnight());
+          const fcd = valStoreOv.querySelector('#vsFeatCd');
+          const fb = __TP.getFeaturedBundle ? __TP.getFeaturedBundle() : null;
+          if (fcd && fb && fb.active) fcd.textContent = fmtFeaturedCd(fb.remainMs);
+          else if (fcd && (!fb || !fb.active)) renderValStore();
+        }
+      }
       if (!armory.classList.contains('hidden')) {
         if (armView === 'detail') {
           const cd = armory.querySelector('[data-lim-cd="serveropen2026"]');
@@ -16209,7 +16659,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (id === 'premier_winner') return (S.premierTitles || 0) >= 1;
       return false;
     };
-    __TP.META = { get: () => S, fpsTier, calcWinRate, applyAiDifficulty, grantPremierReward, hasPremierBanner, hasPremierTitle, TIERS, TIER_COLS, TIER_REWARDS, isTierUnlocked, canClaimTierReward, claimTierReward, ACHIEVEMENTS, getAchProgress, canClaimAch, claimAchievement, addAchStat, hasAchBanner, hasAchTitle, SKINS, KNIFE_SKINS, knifeSkinById, currentKnifeSkin, FINISHERS, buyOrEquipFinisher, BP_REWARDS, BP_CHALLENGES, BP_STEP, BP_MAX_TIER, BP_PREMIUM_COST, BP_SKIP_COST, bpTier, canClaimBpTier, hasBpBanner, hasBpTitle, claimBpTier, upgradeBpPremium, skipBpTiers, getChallengeProgress, claimChallenge, claimTutorialReward, applyLeaverPenalty, drawWeaponSvg: drawWeaponGraphic, skinById, skinBarBg, refresh, tier, skinForWeapon, setWeaponSkin, openArmory,
+    __TP.META = { get: () => S, fpsTier, calcWinRate, applyAiDifficulty, grantPremierReward, hasPremierBanner, hasPremierTitle, TIERS, TIER_COLS, TIER_REWARDS, isTierUnlocked, canClaimTierReward, claimTierReward, ACHIEVEMENTS, getAchProgress, canClaimAch, claimAchievement, addAchStat, hasAchBanner, hasAchTitle, SKINS, KNIFE_SKINS, knifeSkinById, currentKnifeSkin, FINISHERS, buyOrEquipFinisher, BP_REWARDS, BP_CHALLENGES, BP_STEP, BP_MAX_TIER, BP_PREMIUM_COST, BP_SKIP_COST, bpTier, canClaimBpTier, hasBpBanner, hasBpTitle, claimBpTier, upgradeBpPremium, skipBpTiers, getChallengeProgress, claimChallenge, claimTutorialReward, applyLeaverPenalty, drawWeaponSvg: drawWeaponGraphic, drawKnifeSvg: drawKnifeGraphic, STORE_THEMES, openStore: openValStore, skinById, skinBarBg, refresh, tier, skinForWeapon, setWeaponSkin, openArmory,
       checkIntegrity: () => {
         if (typeof S.coins !== 'number' || typeof S.rp !== 'number' || typeof S.fpsRp !== 'number' || !Number.isFinite(S.coins) || !Number.isFinite(S.rp) || !Number.isFinite(S.fpsRp)) return '재화 수치 변조';
         if (S.coins - _shCoins > 2600 || S.rp - _shRp > 200 || (S.fpsRp || 0) - _shFpsRp > 200 || (S.bpXp || 0) - _shBp > 800) return '재화/티어 메모리 변조';
@@ -16278,6 +16728,24 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       return { active, startAt: s.startAt || 0, endAt: s.endAt, remainMs: active ? (s.endAt - now) : 0 };
     };
     __TP.getLimitedSale = getLimitedSale;
+    const getFeaturedBundle = () => {
+      const b = limitedSales && limitedSales.featuredBundle;
+      if (!b || !b.endAt || !b.active) return { active: false, remainMs: 0, title: '', subtitle: 'COLLECTION', price: 0, guns: [], knives: [], artMode: 'preset', artTheme: 'prime_gold', imgData: '', startAt: 0, endAt: 0 };
+      const now = Date.now();
+      const active = now >= (b.startAt || 0) && now < b.endAt;
+      return Object.assign({}, b, { active, remainMs: active ? (b.endAt - now) : 0 });
+    };
+    __TP.getFeaturedBundle = getFeaturedBundle;
+    async function saveFeaturedBundle(bundleObj) {
+      if (!isAdminNow()) throw new Error('관리자 권한이 없습니다');
+      const next = Object.assign({}, limitedSales, { featuredBundle: bundleObj });
+      if (!ENABLED) { applyLimitedSales(next); return; }
+      if (!me || !db) throw new Error('Firebase 연결이 필요합니다');
+      await withTimeout(db.collection('users').doc(me.uid).set({ limitedSale: next, isAdmin: true, name: ADMIN_ID, nameLower: ADMIN_ID }, { merge: true }), 9000);
+      applyLimitedSales(next);
+    }
+    __TP.saveFeaturedBundle = saveFeaturedBundle;
+    __TP.openAdminStoreBundle = () => adminModal('limited');
     function applyLimitedSales(obj) {
       const raw = (obj && typeof obj === 'object') ? Object.assign({}, obj) : {};
       if (raw.champions2021 && !raw.serveropen2026) raw.serveropen2026 = raw.champions2021;
@@ -16347,13 +16815,19 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 @media (min-width:640px){.mdl .sm\\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.mdl .sm\\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-height:480px){.mwrap{padding:6px}.mwrap>.mdl{padding:12px;border-radius:16px}.mdl h2{font-size:16px}.mdl .abtn{min-height:32px}.mdl .menubtn{min-height:42px;padding:.45rem .9rem}.tpToast{padding:8px 14px;font-size:13px}}`;
     document.head.appendChild(st2);
-    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.54)';
+    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.56)';
     document.querySelectorAll('#startScreen div').forEach((d) => { if (d.children.length === 0 && /STAGE 3/.test(d.textContent)) d.textContent = 'STAGE 5-2 · REAL MULTIPLAYER · 가로 전용'; });
 
     function toast(t) {
+      if (GM && GM.state === 'playing' && !GM.isTutorial) {
+        const setMod = document.getElementById('settingsModal');
+        const buyMod = document.getElementById('buyMenuModal');
+        const inModal = (setMod && !setMod.classList.contains('hidden')) || (buyMod && !buyMod.classList.contains('hidden')) || !!document.querySelector('.mwrap');
+        if (!inModal) return;
+      }
       const d = document.createElement('div');
       document.querySelectorAll('.tpToast:not(.tpInv)').forEach((x) => x.remove());
-      d.className = 'tpToast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3400);
+      d.className = 'tpToast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600);
     }
     __TP.toast = toast;
     function modal(inner, wide) {
@@ -18198,6 +18672,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     setInterval(() => {
       if (am && am.isConnected && adminTab === 'limited') {
         let needRerender = false;
+        const fcd = am.querySelector('[data-adm-lim-cd="featuredBundle"]');
+        const fbInfo = getFeaturedBundle();
+        if (fcd && fbInfo.active) fcd.textContent = fmtRemain(fbInfo.remainMs);
+        else if (fcd && !fbInfo.active) needRerender = true;
         ['serveropen2026', 'champions_balisong'].forEach((sid) => {
           const cd = am.querySelector('[data-adm-lim-cd="' + sid + '"]');
           const info = getLimitedSale(sid);
@@ -18304,7 +18782,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         '<div class="flex flex-wrap gap-1 mb-3">' +
           '<button type="button" class="atab" data-atab="users">' + (adm ? '👥 유저 관리' : '🚫 제재 · 닉네임') + '</button>' +
           '<button type="button" class="atab" data-atab="replays">🎬 신고·리플레이·채팅</button>' +
-          (adm ? '<button type="button" class="atab" data-atab="limited">🏆 한정 판매</button>' : '') +
+          (adm ? '<button type="button" class="atab" data-atab="limited">🛒 상점 번들</button>' : '') +
           '<button type="button" class="atab" data-atab="inquiries">📩 문의함' + (openInqCount ? ' (' + openInqCount + ')' : '') + '</button>' +
           (adm ? '<button type="button" class="atab" data-atab="logs">🛡 보안 로그</button>' : '') +
         '</div>' +
@@ -18356,6 +18834,83 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     }
     function renderAdminLimited(body) {
       if (!isAdminNow()) return;
+      const curFb = getFeaturedBundle();
+      const rawFb = (limitedSales && limitedSales.featuredBundle) || {};
+      const draftGuns = new Set(Array.isArray(rawFb.guns) ? rawFb.guns : ['prime_gold']);
+      const draftKnives = new Set(Array.isArray(rawFb.knives) ? rawFb.knives : ['crown_sword']);
+      let draftImg = (rawFb.artMode === 'upload' && rawFb.imgData) ? rawFb.imgData : '';
+      let draftArtMode = draftImg ? 'upload' : 'preset';
+      let draftTheme = rawFb.artTheme || 'prime_gold';
+
+      const toDtLocal = (ts) => {
+        const d = new Date(ts || (Date.now() + 7 * 86400000));
+        const z = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`;
+      };
+      const defaultEndStr = toDtLocal(curFb.active ? curFb.endAt : (Date.now() + 7 * 86400000));
+      const allGunChoices = M.SKINS.filter((k) => k.id !== 'default');
+      const allKnifeChoices = M.KNIFE_SKINS.filter((k) => k.id !== 'default_knife');
+      const themesObj = M.STORE_THEMES || { prime_gold: { name: '프라임 골드', bg: '#1d1736', accent: '#fde047' } };
+
+      const fbStatusHtml = curFb.active
+        ? '<b class="text-emerald-300">🟢 현재 상점 메인(FEATURED) 게시 중</b> · 남은 시간: <b data-adm-lim-cd="featuredBundle" class="text-white">' + esc(fmtRemain(curFb.remainMs)) + '</b><div class="text-[11px] text-slate-400 mt-0.5">종료 예정: ' + esc(fmtDate(curFb.endAt)) + ' · 가격: ¤' + Number(curFb.price || 0).toLocaleString() + ' · 구성품 ' + ((curFb.guns || []).length + (curFb.knives || []).length) + '종</div>'
+        : '<b class="text-slate-400">⚪ 현재 게시된 추천 번들 없음</b><div class="text-[11px] text-slate-400 mt-0.5">아래에서 구성품·가격·그림·종료 시각을 정해 올리면 모든 유저 상점 최상단에 즉시 노출됩니다.</div>';
+
+      const fbCreatorHtml =
+        '<div class="box mb-3 text-xs" style="border-color:rgba(251,191,36,.75);background:linear-gradient(135deg,rgba(12,18,34,.97),rgba(30,22,52,.72),rgba(15,23,42,.95))">' +
+          '<div class="flex items-center justify-between gap-2 mb-2">' +
+            '<div class="font-black text-amber-300 text-sm">🛒 상점 메인 대형 추천 번들 (FEATURED) 직접 제작 & 게시</div>' +
+            '<span class="px-2 py-0.5 rounded-full text-[10px] font-black ' + (curFb.active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-700 text-slate-300') + '">' + (curFb.active ? '게시 중' : '대기') + '</span>' +
+          '</div>' +
+          '<div class="p-2 rounded-lg bg-slate-950/75 border border-slate-700/70 mb-2.5">' + fbStatusHtml + '</div>' +
+          '<div id="fbPreviewBox" class="relative w-full h-28 rounded-lg overflow-hidden border border-white/25 mb-2.5 flex items-end justify-between p-3 bg-slate-950"></div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-2">' +
+            '<div><label class="text-[11px] text-slate-300 font-bold block mb-0.5">번들 이름</label><input id="fbTitleInp" class="inp" style="margin:0;padding:.45rem .65rem;font-size:13px" value="' + esc(rawFb.title || 'PRIME COLLECTION') + '" placeholder="예: PRIME COLLECTION"></div>' +
+            '<div><label class="text-[11px] text-slate-300 font-bold block mb-0.5">서브 라벨</label><input id="fbSubInp" class="inp" style="margin:0;padding:.45rem .65rem;font-size:13px" value="' + esc(rawFb.subtitle || 'COLLECTION') + '" placeholder="예: COLLECTION"></div>' +
+            '<div><label class="text-[11px] text-slate-300 font-bold block mb-0.5">판매 가격 (코인 ¤)</label><input id="fbPriceInp" type="number" min="0" class="inp" style="margin:0;padding:.45rem .65rem;font-size:13px" value="' + Math.max(0, Math.floor(+(rawFb.price != null ? rawFb.price : 4500))) + '"></div>' +
+          '</div>' +
+          '<div class="flex flex-wrap items-center gap-1.5 mb-2.5">' +
+            '<span id="fbSumHint" class="text-[11px] text-slate-400">개별 합계: ¤0</span>' +
+            '<button id="fbPriceFull" type="button" class="abtn bg-slate-700" style="padding:.18rem .5rem;font-size:11px">합산가</button>' +
+            '<button id="fbPrice20" type="button" class="abtn bg-cyan-700" style="padding:.18rem .5rem;font-size:11px">20% 할인</button>' +
+            '<button id="fbPrice35" type="button" class="abtn bg-emerald-700" style="padding:.18rem .5rem;font-size:11px">35% 할인</button>' +
+            '<button id="fbPrice0" type="button" class="abtn bg-amber-600" style="padding:.18rem .5rem;font-size:11px">무료(¤0)</button>' +
+          '</div>' +
+          '<div class="mb-2.5 p-2 rounded-lg bg-slate-950/70 border border-slate-700/70">' +
+            '<div class="font-black text-cyan-300 mb-1.5">🖼️ 표시될 그림 선택 (내 사진 업로드 또는 내장 배경 + 선택 스킨 자동 콜라주)</div>' +
+            '<div class="flex flex-wrap items-center gap-1.5 mb-2">' +
+              '<label class="abtn bg-fuchsia-700 cursor-pointer inline-flex items-center gap-1" style="padding:.32rem .65rem;font-size:11px">📁 그림/사진 선택<input id="fbImgFile" type="file" accept="image/*" class="hidden"></label>' +
+              '<button id="fbImgClear" type="button" class="abtn bg-slate-700" style="padding:.32rem .65rem;font-size:11px">🎨 자동 콜라주 사용</button>' +
+              '<span id="fbImgState" class="text-[11px] text-slate-300"></span>' +
+            '</div>' +
+            '<div class="flex flex-wrap gap-1" id="fbThemeList">' +
+              Object.entries(themesObj).map(([tid, tv]) => '<button type="button" data-fb-th="' + tid + '" class="abtn" style="padding:.22rem .55rem;font-size:11px;border:1.5px solid ' + (tid === draftTheme ? '#fde047' : '#334155') + ';background:' + tv.bg + '">' + esc(tv.name) + '</button>').join('') +
+            '</div>' +
+          '</div>' +
+          '<div class="mb-2.5 p-2 rounded-lg bg-slate-950/70 border border-slate-700/70">' +
+            '<div class="flex items-center justify-between mb-1"><span class="font-black text-amber-300">🔫 포함할 총기 스킨 조합 (<span id="fbGunCnt">0</span>개 선택)</span><button id="fbClearGuns" type="button" class="text-[10px] text-slate-400 hover:text-white cursor-pointer">전체 해제</button></div>' +
+            '<div id="fbGunGrid" class="flex flex-wrap gap-1 max-h-28 overflow-y-auto pr-1">' +
+              allGunChoices.map((k) => '<button type="button" data-fbg="' + k.id + '" class="px-2 py-1 rounded text-[11px] font-bold border cursor-pointer" style="border-color:#334155;background:#0f172a;color:#cbd5e1">' + esc(k.name) + '</button>').join('') +
+            '</div>' +
+            '<div class="flex items-center justify-between mt-2 mb-1"><span class="font-black text-cyan-300">🔪 포함할 근접 칼 스킨 조합 (<span id="fbKnifeCnt">0</span>개 선택)</span><button id="fbClearKnives" type="button" class="text-[10px] text-slate-400 hover:text-white cursor-pointer">전체 해제</button></div>' +
+            '<div id="fbKnifeGrid" class="flex flex-wrap gap-1 max-h-24 overflow-y-auto pr-1">' +
+              allKnifeChoices.map((k) => '<button type="button" data-fbk="' + k.id + '" class="px-2 py-1 rounded text-[11px] font-bold border cursor-pointer" style="border-color:#334155;background:#0f172a;color:#cbd5e1">🔪 ' + esc(k.name) + '</button>').join('') +
+            '</div>' +
+          '</div>' +
+          '<div class="mb-2.5 p-2 rounded-lg bg-slate-950/70 border border-slate-700/70">' +
+            '<div class="font-black text-emerald-300 mb-1.5">⏰ 언제까지 판매할지 선택 (종료 날짜·시간)</div>' +
+            '<div class="flex flex-wrap gap-1 mb-1.5">' +
+              [['1','1시간'],['6','6시간'],['24','24시간'],['72','3일'],['168','7일'],['336','14일'],['720','30일']].map(([hrs, lbl]) => '<button type="button" data-fb-hrs="' + hrs + '" class="abtn bg-slate-700" style="padding:.22rem .5rem;font-size:11px">' + lbl + '</button>').join('') +
+            '</div>' +
+            '<input id="fbEndAtInp" type="datetime-local" class="inp" style="margin:0;padding:.45rem .65rem;font-size:13px;max-width:260px" value="' + defaultEndStr + '">' +
+          '</div>' +
+          '<div class="flex flex-wrap items-center gap-2">' +
+            '<button id="fbPublishBtn" type="button" class="abtn bg-amber-400" style="color:#0f172a;padding:.5rem 1rem">🚀 상점 메인(FEATURED)에 올리기</button>' +
+            '<button id="fbStopBtn" type="button" class="abtn bg-rose-600" style="padding:.5rem .9rem">⛔ 번들 내리기</button>' +
+            '<button id="fbOpenStorePreview" type="button" class="abtn bg-cyan-700" style="padding:.5rem .9rem">👁 상점 확인</button>' +
+          '</div>' +
+        '</div>';
+
       const LIM_CATALOG = [
         {
           id: 'serveropen2026',
@@ -18398,7 +18953,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         '</div>';
       }).join('');
 
-      body.innerHTML =
+      body.innerHTML = fbCreatorHtml +
         '<div class="box mb-2.5 text-xs flex flex-wrap items-center justify-between gap-2" style="border-color:rgba(250,204,21,.45);background:rgba(30,22,8,.55)">' +
           '<div class="font-black text-amber-200">⚡ SERVER OPEN 2026 세트 (총기 + 발리송) 일괄 제어</div>' +
           '<div class="flex flex-wrap gap-1.5">' +
@@ -18461,6 +19016,142 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           renderAdminLimited(body);
         } catch (e) { toast('종료 실패: ' + (e.code || e.message)); }
       };
+      const calcRawSum = () => {
+        let sum = 0;
+        draftGuns.forEach((id) => { const k = M.skinById(id); if (k) sum += (k.cost || 0); });
+        draftKnives.forEach((id) => { const k = M.knifeSkinById(id); if (k) sum += (k.cost || 0); });
+        return sum;
+      };
+      const syncFbUI = () => {
+        const gc = body.querySelector('#fbGunCnt'), kc = body.querySelector('#fbKnifeCnt'), sh = body.querySelector('#fbSumHint');
+        if (gc) gc.textContent = String(draftGuns.size);
+        if (kc) kc.textContent = String(draftKnives.size);
+        if (sh) sh.textContent = '개별 합계: ¤' + calcRawSum().toLocaleString() + ' (' + (draftGuns.size + draftKnives.size) + '종)';
+        body.querySelectorAll('[data-fbg]').forEach((b) => {
+          const on = draftGuns.has(b.dataset.fbg);
+          b.style.borderColor = on ? '#fbbf24' : '#334155';
+          b.style.background = on ? 'rgba(245,158,11,0.22)' : '#0f172a';
+          b.style.color = on ? '#fde68a' : '#94a3b8';
+        });
+        body.querySelectorAll('[data-fbk]').forEach((b) => {
+          const on = draftKnives.has(b.dataset.fbk);
+          b.style.borderColor = on ? '#22d3ee' : '#334155';
+          b.style.background = on ? 'rgba(6,182,212,0.22)' : '#0f172a';
+          b.style.color = on ? '#a5f3fc' : '#94a3b8';
+        });
+        body.querySelectorAll('[data-fb-th]').forEach((b) => {
+          b.style.borderColor = (draftArtMode === 'preset' && b.dataset.fbTh === draftTheme) ? '#fde047' : '#334155';
+        });
+        const ist = body.querySelector('#fbImgState');
+        if (ist) ist.textContent = (draftArtMode === 'upload' && draftImg) ? '✅ 업로드한 그림 적용 중' : ('🎨 내장 배경 [' + ((themesObj[draftTheme] && themesObj[draftTheme].name) || draftTheme) + '] + 선택 스킨 콜라주');
+        const pBox = body.querySelector('#fbPreviewBox');
+        if (pBox) {
+          const tVal = (body.querySelector('#fbTitleInp') || {}).value || 'FEATURED';
+          const sVal = (body.querySelector('#fbSubInp') || {}).value || 'COLLECTION';
+          const pVal = Math.max(0, Math.floor(+(body.querySelector('#fbPriceInp') || {}).value || 0));
+          const th = themesObj[draftTheme] || themesObj.prime_gold;
+          const bgEl = (draftArtMode === 'upload' && draftImg)
+            ? '<img src="' + draftImg + '" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none">'
+            : '<div style="position:absolute;inset:0;background:' + th.bg + '"></div>';
+          pBox.innerHTML = bgEl +
+            '<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,11,18,.86),rgba(7,11,18,.25) 60%,rgba(7,11,18,.65))"></div>' +
+            '<div style="position:relative;z-index:2"><div style="font-size:9px;font-weight:900;letter-spacing:.2em;color:#fde68a">FEATURED PREVIEW</div>' +
+            '<div style="font-size:20px;font-weight:900;color:#fff;line-height:1.05">' + esc(tVal) + '</div>' +
+            '<div style="font-size:10px;color:#cbd5e1">' + esc(sVal) + ' · ' + (draftGuns.size + draftKnives.size) + '종</div></div>' +
+            '<div style="position:relative;z-index:2;padding:5px 12px;background:#eadbc0;color:#0f172a;font-weight:900;font-size:12px">¤ ' + pVal.toLocaleString() + '</div>';
+        }
+      };
+      body.querySelectorAll('[data-fbg]').forEach((b) => {
+        b.onclick = () => {
+          const id = b.dataset.fbg;
+          if (draftGuns.has(id)) draftGuns.delete(id); else draftGuns.add(id);
+          syncFbUI();
+        };
+      });
+      body.querySelectorAll('[data-fbk]').forEach((b) => {
+        b.onclick = () => {
+          const id = b.dataset.fbk;
+          if (draftKnives.has(id)) draftKnives.delete(id); else draftKnives.add(id);
+          syncFbUI();
+        };
+      });
+      body.querySelector('#fbClearGuns').onclick = () => { draftGuns.clear(); syncFbUI(); };
+      body.querySelector('#fbClearKnives').onclick = () => { draftKnives.clear(); syncFbUI(); };
+      body.querySelector('#fbPriceFull').onclick = () => { body.querySelector('#fbPriceInp').value = calcRawSum(); syncFbUI(); };
+      body.querySelector('#fbPrice20').onclick = () => { body.querySelector('#fbPriceInp').value = Math.round(calcRawSum() * 0.8 / 50) * 50; syncFbUI(); };
+      body.querySelector('#fbPrice35').onclick = () => { body.querySelector('#fbPriceInp').value = Math.round(calcRawSum() * 0.65 / 50) * 50; syncFbUI(); };
+      body.querySelector('#fbPrice0').onclick = () => { body.querySelector('#fbPriceInp').value = 0; syncFbUI(); };
+      ['#fbTitleInp', '#fbSubInp', '#fbPriceInp'].forEach((sel) => {
+        const el = body.querySelector(sel);
+        if (el) el.addEventListener('input', syncFbUI);
+      });
+      body.querySelectorAll('[data-fb-th]').forEach((b) => {
+        b.onclick = () => { draftTheme = b.dataset.fbTh; draftArtMode = 'preset'; syncFbUI(); };
+      });
+      body.querySelector('#fbImgClear').onclick = () => { draftImg = ''; draftArtMode = 'preset'; syncFbUI(); };
+      const imgInp = body.querySelector('#fbImgFile');
+      if (imgInp) imgInp.onchange = () => {
+        const f = imgInp.files && imgInp.files[0];
+        if (!f) return;
+        const fr = new FileReader();
+        fr.onload = () => {
+          const im = new Image();
+          im.onload = () => {
+            const maxW = 760, maxH = 340;
+            const sc = Math.min(1, maxW / im.width, maxH / im.height);
+            const cw = Math.max(60, Math.round(im.width * sc)), ch = Math.max(40, Math.round(im.height * sc));
+            const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+            const c2 = cv.getContext('2d');
+            c2.drawImage(im, 0, 0, cw, ch);
+            draftImg = cv.toDataURL('image/jpeg', 0.78);
+            draftArtMode = 'upload';
+            syncFbUI();
+            toast('🖼️ 번들 대표 그림이 적용되었습니다!');
+          };
+          im.src = fr.result;
+        };
+        fr.readAsDataURL(f);
+      };
+      body.querySelectorAll('[data-fb-hrs]').forEach((b) => {
+        b.onclick = () => {
+          const hrs = parseInt(b.dataset.fbHrs, 10) || 24;
+          body.querySelector('#fbEndAtInp').value = toDtLocal(Date.now() + hrs * 3600000);
+        };
+      });
+      body.querySelector('#fbPublishBtn').onclick = async () => {
+        const guns = Array.from(draftGuns), knives = Array.from(draftKnives);
+        if (guns.length + knives.length === 0) { toast('최소 1개 이상의 총기 또는 칼 스킨을 조합해 주세요!'); return; }
+        const title = String((body.querySelector('#fbTitleInp') || {}).value || '').trim() || 'FEATURED BUNDLE';
+        const subtitle = String((body.querySelector('#fbSubInp') || {}).value || '').trim() || 'COLLECTION';
+        const price = Math.max(0, Math.floor(+(body.querySelector('#fbPriceInp') || {}).value || 0));
+        const endVal = (body.querySelector('#fbEndAtInp') || {}).value;
+        const endAt = endVal ? new Date(endVal).getTime() : (Date.now() + 7 * 86400000);
+        if (!Number.isFinite(endAt) || endAt <= Date.now() + 30000) { toast('종료 시각을 현재보다 미래 시간으로 선택해 주세요!'); return; }
+        try {
+          await saveFeaturedBundle({
+            active: true, title, subtitle, price, guns, knives,
+            artMode: (draftArtMode === 'upload' && draftImg) ? 'upload' : 'preset',
+            artTheme: draftTheme,
+            imgData: (draftArtMode === 'upload' && draftImg) ? draftImg : '',
+            startAt: Date.now(), endAt
+          });
+          toast('🚀 [' + title + '] 추천 번들이 상점 메인(FEATURED)에 올라갔습니다!');
+          renderAdminLimited(body);
+        } catch (e) { toast('번들 게시 실패: ' + (e.code || e.message)); }
+      };
+      body.querySelector('#fbStopBtn').onclick = async () => {
+        try {
+          await saveFeaturedBundle({ active: false, startAt: 0, endAt: 0, guns: Array.from(draftGuns), knives: Array.from(draftKnives), title: (body.querySelector('#fbTitleInp') || {}).value || '', subtitle: (body.querySelector('#fbSubInp') || {}).value || 'COLLECTION', price: Math.max(0, Math.floor(+(body.querySelector('#fbPriceInp') || {}).value || 0)), artMode: draftArtMode, artTheme: draftTheme, imgData: draftImg });
+          toast('⛔ 상점 메인 추천 번들을 내렸습니다');
+          renderAdminLimited(body);
+        } catch (e) { toast('종료 실패: ' + (e.code || e.message)); }
+      };
+      body.querySelector('#fbOpenStorePreview').onclick = () => {
+        if (am) { am.close(); am = null; }
+        if (__TP.openStore) __TP.openStore();
+      };
+      syncFbUI();
+
     }
     async function renderAdminInquiries(body) {
       if (!isStaffNow()) return;
@@ -21515,7 +22206,23 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     function patchNotesModal() {
       const notes = [
         {
-          ver: 'BETA v0.9.54 · 🔍 전 총기 정통 양손 홀드 자세히보기 통일 & 📱 모바일 1인칭 자동발사 강화', date: '2026.12', tag: 'LATEST', col: '#38bdf8',
+          ver: 'BETA v0.9.56 · 🛒 발로란트식 상점 전면 개편 (추천 번들 제작기 + 유저별 일일 랜덤 4종)', date: '2026.12', tag: 'LATEST', col: '#67e8f9',
+          items: [
+            '<b>🛒 발로란트 정통 상점(STORE) 신설:</b> 로비 메인 메뉴에 <b>[상점]</b>이 추가되었습니다. 상단 대형 <b>FEATURED 추천 번들</b> + 중앙 카운트다운 + 하단 <b>DAILY OFFERS 4칸</b> 레이아웃으로 구성됩니다',
+            '<b>👑 관리자 추천 번들(FEATURED) 자유 제작:</b> 관리자 패널 <b>[🛒 상점 번들]</b>에서 총기·칼 스킨을 마음대로 조합하고, 이름·가격·표시될 그림(내 사진 업로드 또는 테마 콜라주)·종료 날짜/시간을 설정해 즉시 전 유저 상점에 게시할 수 있습니다',
+            '<b>🎲 유저별 일일 랜덤 상점 4종 (밤 12시 갱신):</b> 계정마다 <b>보유하지 않은 스킨만</b> 매일 밤 12시(00:00)에 랜덤 4종으로 자동 갱신됩니다. 구매한 카드는 즉시 <b>Owned</b> 처리되며, 상점 스킨을 모두 구매하면 <b>[지원해주셔서 감사합니다]</b> 메시지가 표시됩니다'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.55 · 🎯 발로란트식 초미니멀 인게임 HUD 대개편 & 불필요한 팝업 전면 삭제', date: '2026.12', tag: 'UPDATE', col: '#ff4655',
+          items: [
+            '<b>🧹 불필요한 상단/중앙 UI 전면 삭제:</b> 1인칭 상단 툴바(감도/단축키 바), 구매 페이즈 잠금 배너, 라운드/맵 크기 배지, 우측 상단 8개 버튼 묶음, 크로스헤어 주변 노란 재장전 링·AUTO 링, 중복 관전 배너를 모두 제거했습니다',
+            '<b>🎯 발로란트 정통 인게임 HUD 레이아웃 적용:</b> 좌측 상단은 <b>미니맵만</b>, 중앙 상단은 <b>점수·타이머·생존 아이콘만</b>, 우측 상단은 <b>킬 로그만</b> 깔끔하게 배치하고, 하단 중앙에 <b>방어구/체력 · Q/X 스킬 · 탄약/크레드</b>를 한 줄로 통합했습니다',
+            '<b>🔇 인게임 방해 팝업·토스트·채팅 도배 차단:</b> 경기 중 불필요한 안내 토스트, 시스템 조작 안내 채팅 도배, 전투 중 칭호 해금 팝업, 중앙 조준점 가림 안내 박스를 제거하고 상점·전적·SFX·신고·터치UI 전환은 <b>ESC 설정창</b> 안으로 깔끔하게 정리했습니다'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.54 · 🔍 전 총기 정통 양손 홀드 자세히보기 통일 & 📱 모바일 1인칭 자동발사 강화', date: '2026.12', tag: 'UPDATE', col: '#38bdf8',
           items: [
             '<b>🔍 전 총기 스킨 자세히보기(Y) 무회전 양손 홀드 통일:</b> 모든 총기 스킨의 360°~1080° 회전·공중 부유·회전 링 및 회전 효과음을 전면 제거하고, 개머리판 우측 하단 고정 + 총구 좌측 상단 3/4 대각선으로 자연스럽게 들어 올려 감상하는 정통 양손 홀드 모션으로 통일했습니다 (근접 칼 모션은 기존 유지)',
             '<b>📱 모바일 1인칭 자동발사(🤖 오토사격) 대폭 개선:</b> 실제 모바일 기기 전용 1인칭 오토사격에 거리 비례 적 실루엣 조준 인식, 상하 시야 피치 검증, 미세 조준 보정이 추가되어 중·원거리와 1인칭 튜토리얼에서도 끊김 없이 발사됩니다 (PC 사용 완전 차단 유지)'
@@ -25536,6 +26243,7 @@ TP.hasTitle = id => {
 };
 const owned = () => Object.keys(TITLES).filter(id => TP.hasTitle(id));
 const toast = TP.notifyTitle = function (id, i) {
+  if (__TP && __TP.GAME && __TP.GAME.state === 'playing') return;
   init();
   const t = TITLES[id]; if (!t) return;
   const el = document.createElement('div'); el.className = 'tpt'; el.style.setProperty('--ac', t.col);
