@@ -486,6 +486,29 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       .skb-sub{font-size:9px;padding:1px 7px}
     }
 
+
+    /* ===== VALORANT SHOOTING RANGE HUD ===== */
+    #rangeHudBar{position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:22;pointer-events:auto;
+      display:flex;flex-direction:column;align-items:center;gap:4px;max-width:94vw}
+    #rangeHudBar.hidden{display:none!important}
+    .rng-pill{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;padding:4px 8px;border-radius:4px;
+      background:rgba(7,12,22,.84);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(0,0,0,.45)}
+    .rng-btn{padding:3px 7px;border-radius:3px;font-size:10px;font-weight:900;letter-spacing:.03em;cursor:pointer;border:1px solid rgba(255,255,255,.18);
+      background:rgba(30,41,59,.85);color:#f8fafc;transition:filter .12s,transform .1s;white-space:nowrap}
+    .rng-btn:hover{filter:brightness(1.16)}
+    .rng-btn:active{transform:scale(.96)}
+    .rng-btn.hot{background:linear-gradient(180deg,#ff4655,#e11d48);border-color:#fda4af;color:#fff}
+    .rng-btn.cyan{background:linear-gradient(180deg,#0891b2,#0e7490);border-color:#67e8f9;color:#fff}
+    .rng-btn.em{background:linear-gradient(180deg,#059669,#047857);border-color:#6ee7b7;color:#fff}
+    .rng-btn.gold{background:linear-gradient(180deg,#d97706,#b45309);border-color:#fde68a;color:#fff}
+    .rng-stats{display:flex;align-items:center;gap:10px;padding:3px 12px;border-radius:3px;background:rgba(6,10,18,.78);
+      border:1px solid rgba(56,189,248,.32);font-size:10.5px;font-weight:800;color:#e2e8f0;font-variant-numeric:tabular-nums;white-space:nowrap}
+    #rangeHudBar.rng-min .rng-stats{display:none}
+    body.mobile-ui-active #rangeHudBar{top:34px}
+    body.mobile-ui-active .rng-pill{padding:2px 5px;gap:3px}
+    body.mobile-ui-active .rng-btn{padding:2px 5px;font-size:8.5px}
+    body.mobile-ui-active .rng-stats{padding:2px 8px;font-size:8.5px;gap:6px}
+
     /* ===== VALORANT-STYLE STORE OVERLAY ===== */
     #valStoreOv{position:fixed;inset:0;height:100dvh;z-index:85;display:flex;flex-direction:column;overflow:hidden;color:#fff;
       background:radial-gradient(ellipse 85% 65% at 50% 18%,#1b2c43 0%,#0f1926 52%,#080e17 100%);
@@ -754,6 +777,28 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
     <!-- Hidden duplicate spectator banner (single clean indicator rendered cleanly) -->
     <div id="spectatorBanner" class="hidden"><span id="spectateTargetName"></span></div>
+
+    <!-- Valorant-Style Shooting Range Compact Control Bar (1인칭 & 2D) -->
+    <div id="rangeHudBar" class="hidden">
+      <div class="rng-pill">
+        <span id="rngModeChip" class="text-[10px] font-black px-1.5 py-0.5 rounded bg-rose-500/25 border border-rose-400/50 text-rose-200 tracking-wide">🎯 훈련장</span>
+        <button id="rngViewBtn" type="button" class="rng-btn cyan" title="시점 전환 (F2)">🕹 2D전환 (F2)</button>
+        <button id="rngStartBtn" type="button" class="rng-btn hot" title="테스트 시작 / 재시작 (F4)">▶ 시작 (F4)</button>
+        <button id="rngOptBtn" type="button" class="rng-btn gold" title="훈련장 설정 (F3)">⚙ 설정 (F3)</button>
+        <button id="rngBuyBtn" type="button" class="rng-btn" title="무기 상점 (B)">🛒 무기 (B)</button>
+        <button id="rngAgentBtn" type="button" class="rng-btn" title="요원 변경 (F5)">🧬 요원 (F5)</button>
+        <button id="rngArmoryBtn" type="button" class="rng-btn" title="스킨 · 칼 장착">🎨 스킨</button>
+        <button id="rngMinBtn" type="button" class="rng-btn" title="통계 접기/펼치기">▴</button>
+        <button id="rngExitBtn" type="button" class="rng-btn" style="background:rgba(159,18,57,.85);border-color:#fb7185" title="로비로 나가기">나가기</button>
+      </div>
+      <div id="rngStatsRow" class="rng-stats">
+        <span id="rngStatScore" class="text-amber-300 font-black">처치 0</span>
+        <span id="rngStatHs" class="text-cyan-300">헤드 0%</span>
+        <span id="rngStatAcc" class="text-emerald-300">명중 0%</span>
+        <span id="rngStatRt" class="text-fuchsia-300">반응 -</span>
+        <span id="rngStatBest" class="text-slate-300">최고 -</span>
+      </div>
+    </div>
 
     <!-- Interactive Tutorial HUD Banner (Compact & Collapsible) -->
     <div id="tutorialHud" class="hidden absolute top-11 sm:top-16 left-1/2 -translate-x-1/2 z-20 pointer-events-auto max-w-[84vw] w-[320px] sm:w-[400px] tac-panel rounded-xl px-2.5 py-1.5 border border-emerald-400/60 shadow-xl" style="background:rgba(10,17,32,0.84)">
@@ -1227,7 +1272,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-5 h-5 sm:w-6 sm:h-6 rotate-45 rounded-[4px] bg-gradient-to-br from-cyan-400 via-sky-400 to-rose-500 shrink-0"></div>
         <div class="text-[11px] sm:text-sm font-black tracking-[0.28em] uppercase truncate">Tactical <span class="text-rose-400">Pulse</span></div>
-        <span class="hidden sm:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">BETA v0.9.56</span>
+        <span class="hidden sm:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">BETA v0.9.58</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button id="tierBadge" type="button" title="경쟁 티어 & 보상 보기" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 hover:border-cyan-400/60 text-[11px] font-bold text-cyan-300 cursor-pointer transition"></button>
@@ -1243,7 +1288,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         <div class="flex flex-col gap-1.5 my-auto">
           <button id="openPlayHubBtn" type="button" class="nav-item is-active lobby-anim" style="animation-delay:.04s">
             <span class="nav-title" style="color:#ff4655;text-shadow:0 0 28px rgba(255,70,85,.55)">▶ 플레이</span>
-            <span class="nav-sub" id="openPlayHubSub">일반전 · 경쟁전 · 1인칭 · 프리미어 · 사설</span>
+            <span class="nav-sub" id="openPlayHubSub">일반전 · 경쟁전 · 1인칭 · 프리미어 · 훈련장</span>
           </button>
           <button id="navAgentBtn" type="button" class="nav-item lobby-anim" style="animation-delay:.08s">
             <span class="nav-title">요원</span><span class="nav-sub" id="navAgentSub">볼트</span>
@@ -1271,8 +1316,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           <button id="navAchieveBtn" type="button" class="dock-pill" title="업적 & 도전과제">
             <span class="text-sm leading-none">🏅</span><span class="nav-title text-yellow-300">업적</span><span class="nav-sub" id="navAchSub"></span>
           </button>
-          <button id="navPatchNotesBtn" type="button" class="dock-pill" title="BETA v0.9.56 패치노트">
-            <span class="text-sm leading-none">📋</span><span class="nav-title text-cyan-300">패치</span><span class="nav-sub">v0.9.56</span>
+          <button id="navPatchNotesBtn" type="button" class="dock-pill" title="BETA v0.9.58 패치노트">
+            <span class="text-sm leading-none">📋</span><span class="nav-title text-cyan-300">패치</span><span class="nav-sub">v0.9.58</span>
           </button>
           <button id="navInquiryBtn" type="button" class="dock-pill" title="AI 1차 문의 · 운영자 이관">
             <span class="text-sm leading-none">💬</span><span class="nav-title text-slate-200">문의</span><span class="nav-sub" id="navInquirySub"></span>
@@ -1505,7 +1550,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     rapid: mkW('rapid', '래피드-7', '연사 권총', 'secondary', 400, 21, 1.65, 630, 18, 54, 1.45, 0.032, 0.055, 0.015, 0.16, 1.0, true, 640, '#a3e635', '빠른 연사 · 저반동 자동 권총'),
     hush: mkW('hush', '허시-S', '소음 정밀 권총', 'secondary', 500, 35, 2.2, 310, 10, 30, 1.45, 0.009, 0.095, 0.028, 0.12, 1.0, false, 880, '#c084fc', '소음기 · 정밀 단발 사격', { silenced: true }),
     breaker: mkW('breaker', '브레이커', '경기관총(LMG)', 'primary', 3200, 26, 1.7, 740, 100, 100, 4.3, 0.022, 0.24, 0.02, 0.22, 0.84, true, 960, '#f59e0b', '100발 대용량 제압 사격 · 느린 기동'),
-    pump: mkW('pump', '펌프-12', '샷건', 'primary', 1650, 12, 1.25, 102, 6, 24, 2.1, 0.035, 0.10, 0.06, 0.16, 0.94, false, 430, '#f97316', '근거리 전용 산탄 · 코너 매복 특화', { pellets: 9, pelletSpread: 0.165 }),
+    pump: mkW('pump', '펌프-12', '샷건', 'primary', 1650, 13, 1.25, 102, 6, 30, 1.9, 0.035, 0.10, 0.06, 0.16, 0.94, false, 480, '#f97316', '근거리 전용 산탄 · 코너 매복 특화', { pellets: 9, pelletSpread: 0.15 }),
     bulldog: mkW('bulldog', '불독-B3', '점사 소총', 'primary', 2050, 30, 2.1, 330, 24, 72, 2.0, 0.008, 0.14, 0.03, 0.17, 0.93, true, 1000, '#fb7185', '3점사 · 중거리 정밀 소총', { burstFire: true }),
     guardian: mkW('guardian', '가디언-R', '단발 정밀 소총', 'primary', 2400, 70, 2.25, 155, 10, 30, 2.4, 0.004, 0.22, 0.095, 0.18, 0.9, false, 1100, '#67e8f9', '원샷 정밀 · 헤드샷 즉사'),
     vandalv: mkW('vandalv', '밴달-V', '발로란트 돌격소총', 'primary', 2900, 40, 4.0, 585, 25, 75, 2.2, 0.005, 0.15, 0.028, 0.19, 0.92, true, 1380, '#f43f5e', '발로란트 밴달 · 거리 무관 헤드 160 원탭!'),
@@ -2366,19 +2411,88 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       } catch (e) {}
     },
 
-    playKnifeSwing(isHeavy = false) {
+    playKnifeEquip(ks = 'default_knife') {
+      if (!this.enabled || !this.ctx) return;
+      try {
+        const now = this.ctx.currentTime, out = this.dest(0);
+        const tone = (ty, f1, f2, dur, amp, off = 0) => {
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = ty; o.frequency.setValueAtTime(f1, now + off);
+          o.frequency.exponentialRampToValueAtTime(f2, now + off + dur);
+          g.gain.setValueAtTime(amp, now + off);
+          g.gain.exponentialRampToValueAtTime(0.001, now + off + dur);
+          o.connect(g); g.connect(out); o.start(now + off); o.stop(now + off + dur + 0.015);
+        };
+        if (ks === 'butterfly_balisong' || ks === 'champions_balisong') {
+          // Crisp Balisong 3-step metallic handle clack!
+          tone('triangle', 2100, 980, 0.04, 0.14, 0.02);
+          tone('triangle', 2650, 1340, 0.04, 0.16, 0.14);
+          tone('triangle', ks === 'champions_balisong' ? 3200 : 2400, 1520, 0.055, 0.18, 0.27);
+          if (ks === 'champions_balisong') tone('sine', 1568, 2093, 0.18, 0.08, 0.26);
+        } else if (ks === 'oni_katana') {
+          // Authentic Iaido metallic blade draw "SHING!"
+          tone('sine', 1180, 2680, 0.28, 0.12, 0.03);
+          tone('triangle', 1760, 3120, 0.24, 0.08, 0.05);
+          this.playKnifeSwing(false, ks);
+        } else if (ks === 'rgx_blade') {
+          // Cybernetic RGB blade telescoping extend + LED boot chime
+          tone('sawtooth', 320, 1480, 0.22, 0.10, 0.02);
+          tone('sine', 880, 1760, 0.14, 0.10, 0.14);
+          tone('sine', 1320, 2240, 0.16, 0.08, 0.24);
+        } else if (ks === 'singularity_edge') {
+          // Singularity 3-shard magnetic snap assembly + void hum
+          tone('sine', 160, 72, 0.36, 0.20, 0.0);
+          tone('triangle', 620, 1180, 0.06, 0.12, 0.08);
+          tone('triangle', 840, 1460, 0.06, 0.13, 0.19);
+          tone('triangle', 1120, 1980, 0.08, 0.15, 0.31);
+        } else if (ks === 'kuro_chain') {
+          // Kunai chain rattle + metallic snap
+          [0.02, 0.09, 0.17, 0.25].forEach((d, idx) => tone('triangle', 2600 + idx * 240, 1400, 0.035, 0.09, d));
+          this.playKnifeSwing(false, ks);
+        } else if (ks === 'karambit_phantom' || ks === 'reaver_karambit' || ks === 'storm_kunai') {
+          // Ring spin whirr + crisp catch
+          this.playInspectSfx('spin');
+          if (ks === 'reaver_karambit') tone('sine', 240, 110, 0.32, 0.15, 0.04);
+          tone('triangle', 1850, 920, 0.05, 0.12, 0.22);
+        } else if (ks === 'crown_sword') {
+          // Royal broadsword draw chime
+          tone('triangle', 587, 1174, 0.24, 0.11, 0.04);
+          tone('sine', 1174, 1760, 0.28, 0.08, 0.12);
+          this.playKnifeSwing(true, ks);
+        } else {
+          this.playKnifeSwing(false, ks);
+        }
+      } catch (e) {}
+    },
+
+    playKnifeSwing(isHeavy = false, ks = 'default_knife') {
       if (!this.enabled || !this.ctx) return;
       try {
         const now = this.ctx.currentTime, out = this.dest(0);
         const n = this.ctx.createBufferSource(); n.buffer = this.crispNoiseBuffer || this.noiseBuffer;
         const bp = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
-        bp.type = 'bandpass'; bp.Q.value = 1.9;
-        bp.frequency.setValueAtTime(isHeavy ? 1450 : 2100, now);
-        bp.frequency.exponentialRampToValueAtTime(isHeavy ? 340 : 620, now + (isHeavy ? 0.16 : 0.11));
-        g.gain.setValueAtTime(isHeavy ? 0.32 : 0.22, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + (isHeavy ? 0.17 : 0.12));
+        const isLong = (ks === 'oni_katana' || ks === 'crown_sword' || ks === 'rgx_blade');
+        const isChain = (ks === 'kuro_chain');
+        const isVoid = (ks === 'reaver_karambit' || ks === 'singularity_edge');
+        bp.type = 'bandpass'; bp.Q.value = isLong ? 2.6 : 1.9;
+        bp.frequency.setValueAtTime(isHeavy ? (isLong ? 1220 : 1450) : (isLong ? 1850 : 2150), now);
+        bp.frequency.exponentialRampToValueAtTime(isHeavy ? 290 : 580, now + (isHeavy ? 0.19 : 0.12));
+        g.gain.setValueAtTime(isHeavy ? 0.34 : 0.23, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + (isHeavy ? 0.20 : 0.13));
         n.connect(bp); bp.connect(g); g.connect(out);
-        n.start(now); n.stop(now + 0.19);
+        n.start(now); n.stop(now + 0.22);
+
+        if (isLong || isChain || isVoid || ks === 'butterfly_balisong' || ks === 'champions_balisong') {
+          const o = this.ctx.createOscillator(), og = this.ctx.createGain();
+          o.type = isVoid ? 'sine' : (ks === 'rgx_blade' ? 'sawtooth' : 'triangle');
+          const f0 = isVoid ? (isHeavy ? 260 : 340) : (isChain ? 2400 : (isLong ? 1680 : 2100));
+          const f1 = isVoid ? 75 : (isChain ? 1200 : (isLong ? 740 : 1080));
+          o.frequency.setValueAtTime(f0, now);
+          o.frequency.exponentialRampToValueAtTime(f1, now + (isHeavy ? 0.18 : 0.11));
+          og.gain.setValueAtTime(isHeavy ? 0.12 : 0.08, now);
+          og.gain.exponentialRampToValueAtTime(0.001, now + (isHeavy ? 0.19 : 0.12));
+          o.connect(og); og.connect(out); o.start(now); o.stop(now + 0.21);
+        }
       } catch (e) {}
     },
 
@@ -2425,7 +2539,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             o.connect(g); g.connect(out); o.start(now + off); o.stop(now + off + dur + 0.01);
           });
         } else if (style === 'flourish') {
-          // Shimmering Valorant blade-sing harmonic chime + soft swoosh
+          // Shimmering Valorant blade-sing harmonic chime
           [880, 1318.5, 1760].forEach((f, idx) => {
             const o = this.ctx.createOscillator(), g = this.ctx.createGain();
             o.type = 'sine';
@@ -2434,6 +2548,31 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             g.gain.setValueAtTime(0.075, now + idx * 0.03);
             g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
             o.connect(g); g.connect(out); o.start(now + idx * 0.03); o.stop(now + 0.28);
+          });
+        } else if (style === 'chain') {
+          [0, 0.055, 0.11].forEach((off, idx) => {
+            const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(2400 + idx * 320, now + off);
+            o.frequency.exponentialRampToValueAtTime(1320, now + off + 0.04);
+            g.gain.setValueAtTime(0.09, now + off);
+            g.gain.exponentialRampToValueAtTime(0.001, now + off + 0.045);
+            o.connect(g); g.connect(out); o.start(now + off); o.stop(now + off + 0.05);
+          });
+        } else if (style === 'void') {
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(220, now); o.frequency.exponentialRampToValueAtTime(84, now + 0.26);
+          g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          o.connect(g); g.connect(out); o.start(now); o.stop(now + 0.29);
+        } else if (style === 'rgx') {
+          [660, 990, 1320].forEach((f, idx) => {
+            const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(f, now + idx * 0.025);
+            g.gain.setValueAtTime(0.08, now + idx * 0.025);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            o.connect(g); g.connect(out); o.start(now + idx * 0.025); o.stop(now + 0.15);
           });
         }
         // High-speed air whirl whoosh (for all styles!)
@@ -3482,6 +3621,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             if (xb && xb.style.display !== 'none') xb.click();
             return;
           }
+          const rngOv = document.querySelector('.range-ov');
+          if (rngOv) { rngOv.remove(); return; }
           const buyOpen = !document.getElementById('buyMenuModal').classList.contains('hidden');
           const sbOpen = !document.getElementById('scoreboardModal').classList.contains('hidden');
           if (buyOpen || sbOpen) {
@@ -3503,7 +3644,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             !document.getElementById('scoreboardModal').classList.contains('hidden') ||
             !document.getElementById('settingsModal').classList.contains('hidden') ||
             !document.getElementById('matchEndModal').classList.contains('hidden') ||
-            !!document.querySelector('.mwrap');
+            !!document.querySelector('.mwrap, .range-ov, .tut-ov') ||
+            !!(document.getElementById('armoryModal') && !document.getElementById('armoryModal').classList.contains('hidden'));
           if (GAME.state === 'playing' && !GAME.introActive && (!modalOpen || this.chatOpen)) { e.preventDefault(); UI.toggleChatInput(); }
           return;
         }
@@ -3547,6 +3689,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           if (e.code === 'KeyV' && !e.repeat && GAME.fpsMode && GAME.toggleFpsScope) GAME.toggleFpsScope();
           if (GAME.fpsMode && e.code === 'BracketLeft') this.adjustFpsSens(-0.1);
           if (GAME.fpsMode && e.code === 'BracketRight') this.adjustFpsSens(0.1);
+          if (GAME.isRange && __TP.RANGE) {
+            if (e.code === 'F2') { e.preventDefault(); __TP.RANGE.toggleView(); }
+            if (e.code === 'F3') { e.preventDefault(); __TP.RANGE.toggleSettings(); }
+            if (e.code === 'F4') { e.preventDefault(); __TP.RANGE.startOrRestart(); }
+            if (e.code === 'F5') { e.preventDefault(); __TP.RANGE.openAgentPicker(); }
+          }
         }
       });
 
@@ -3585,7 +3733,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             !document.getElementById('scoreboardModal').classList.contains('hidden') ||
             !document.getElementById('settingsModal').classList.contains('hidden') ||
             !document.getElementById('matchEndModal').classList.contains('hidden') ||
-            !!document.querySelector('.mwrap');
+            !!document.querySelector('.mwrap, .range-ov, .tut-ov') ||
+            !!(document.getElementById('armoryModal') && !document.getElementById('armoryModal').classList.contains('hidden'));
           if (pLock && pLock.alive && !modalOpen && !this.pointerLocked && canvas.requestPointerLock) {
             try { canvas.requestPointerLock(); } catch (err) {}
             if (e.button === 0) return;
@@ -3975,12 +4124,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     bp_phantom:     { tier: 'high',  name: '팬텀 크롬',       inspect: 'gun_hold',          inspectName: '양손 감상 · 크롬 광택',      emblem: '✦', crest: 'crown',   col: '#e2e8f0', col2: '#38bdf8', chime: 'cyber' },
     beta_pulse:     { tier: 'high',  name: '프로토타입 β',    inspect: 'gun_hold',          inspectName: '양손 감상 · β 프로토타입',   emblem: '🧪', crest: 'cyber',   col: '#00ffb8', col2: '#38bdf8', chime: 'cyber' },
     // High-Tier Knives (기존 칼 모션 유지)
-    karambit_phantom:   { tier: 'high', name: '팬텀 카람빗',       inspect: 'karambit_spin', inspectName: '카람빗 8회전 핑거 스핀',    emblem: '🌙', crest: 'cyber',  col: '#38bdf8', col2: '#0284c7', chime: 'cyber' },
-    storm_kunai:        { tier: 'high', name: '스톰 쿠나이',       inspect: 'kunai_twirl',   inspectName: '뇌전 쿠나이 10회전 트윌',   emblem: '⚡', crest: 'cyber',  col: '#7dd3fc', col2: '#0ea5e9', chime: 'cyber' },
-    butterfly_balisong: { tier: 'high', name: '발리송 버터플라이', inspect: 'balisong_flip', inspectName: '발리송 팬 플립 & 360° 토스',emblem: '🦋', crest: 'prism',  col: '#f472b6', col2: '#a855f7', chime: 'synth' },
-    oni_katana:         { tier: 'high', name: '오니 카타나',       inspect: 'oni_iaido',     inspectName: '오니 발도 360° 벚꽃 일섬',  emblem: '👹', crest: 'sakura', col: '#fb7185', col2: '#f43f5e', chime: 'crystal' },
-    reaver_karambit:    { tier: 'high', name: '소울 리퍼 카람빗',  inspect: 'reaver_kara',   inspectName: '암흑 영혼 역회전 카람빗',   emblem: '☠', crest: 'gothic', col: '#c084fc', col2: '#7e22ce', chime: 'bell' },
-    rgx_blade:          { tier: 'high', name: 'RGB 사이버 블레이드',inspect: 'rgx_toss',     inspectName: 'RGB 공중 720° 토스 캐치',   emblem: '🌈', crest: 'cyber',  col: '#22c55e', col2: '#a855f7', chime: 'cyber' },
+    karambit_phantom:   { tier: 'high', name: '팬텀 카람빗',       inspect: 'karambit_spin', inspectName: '카람빗 무한 핑거링 스핀',   emblem: '🌙', crest: 'cyber',  col: '#38bdf8', col2: '#0284c7', chime: 'cyber' },
+    storm_kunai:        { tier: 'high', name: '스톰 쿠나이',       inspect: 'kunai_twirl',   inspectName: '제트 쿠나이 핑거링 스핀',   emblem: '⚡', crest: 'cyber',  col: '#7dd3fc', col2: '#0ea5e9', chime: 'cyber' },
+    butterfly_balisong: { tier: 'high', name: '발리송 버터플라이', inspect: 'balisong_flip', inspectName: '발리송 더블 핸들 플립 루프',emblem: '🦋', crest: 'prism',  col: '#f472b6', col2: '#a855f7', chime: 'synth' },
+    oni_katana:         { tier: 'high', name: '오니 카타나',       inspect: 'oni_iaido',     inspectName: '오니 발도 & 검신 감상',     emblem: '👹', crest: 'sakura', col: '#fb7185', col2: '#f43f5e', chime: 'crystal' },
+    reaver_karambit:    { tier: 'high', name: '소울 리퍼 카람빗',  inspect: 'reaver_kara',   inspectName: '리버 역스핀 & 염동력 부유', emblem: '☠', crest: 'gothic', col: '#c084fc', col2: '#7e22ce', chime: 'bell' },
+    rgx_blade:          { tier: 'high', name: 'RGB 사이버 블레이드',inspect: 'rgx_katana',   inspectName: 'RGX 칼날 연장 & LED 전환',  emblem: '🌈', crest: 'cyber',  col: '#22c55e', col2: '#a855f7', chime: 'cyber' },
 
     // === [TIER 3: ULTRA · 아주 높은 등급(신화/한정/선물) — 정통 양손 홀드 감상 + 신화 킬배너 + 피니셔 + 🌟전용 킬 로그!] ===
     pulse_beat:     { tier: 'ultra', name: '펄스 비트',       inspect: 'gun_hold',          inspectName: '양손 감상 · 신스팝 비트',    emblem: '🎵', crest: 'prism',   col: '#f472b6', col2: '#22d3ee', chime: 'synth',   kfTag: 'BEAT',    kfBg: 'linear-gradient(90deg,rgba(46,10,56,.95),rgba(190,24,93,.72),rgba(14,116,144,.82))' },
@@ -3999,10 +4148,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     serveropen2026: { tier: 'ultra', name: '서버오픈 2026',   inspect: 'gun_hold',          inspectName: '양손 감상 · 2026 골드 광택', emblem: '👑', crest: 'crown',   col: '#ffd84d', col2: '#38bdf8', chime: 'brass',   kfTag: '2026',    kfBg: 'linear-gradient(90deg,rgba(12,18,36,.98),rgba(161,98,7,.86),rgba(14,116,144,.82))' },
     dev_fist:       { tier: 'ultra', name: '펄스 피스트',     inspect: 'gun_hold',          inspectName: '양손 감상 · DEV 골드 광택',  emblem: '👊', crest: 'fist',    col: '#ff3b5c', col2: '#ffd84d', chime: 'brass',   kfTag: 'DEV',     kfBg: 'linear-gradient(90deg,rgba(44,4,18,.98),rgba(190,18,60,.86),rgba(180,83,9,.80))' },
     // Ultra-Tier Mythic Knives (전용 킬 로그 포함!)
-    kuro_chain:         { tier: 'ultra', name: '쿠로나미 사슬 단검',   inspect: 'kuro_cyclone',        inspectName: '쿠로나미 14회전 사슬 사이클론', emblem: '⛓', crest: 'cyber',   col: '#38bdf8', col2: '#e0f2fe', chime: 'cyber',  kfTag: 'KURO',    kfBg: 'linear-gradient(90deg,rgba(6,22,48,.96),rgba(2,132,199,.84),rgba(56,189,248,.68))' },
-    crown_sword:        { tier: 'ultra', name: '임페리얼 크라운 소드', inspect: 'crown_levitate',      inspectName: '성검 부유 720° 왕관 광휘',     emblem: '👑', crest: 'crown',   col: '#fde047', col2: '#f59e0b', chime: 'brass',  kfTag: 'CROWN',   kfBg: 'linear-gradient(90deg,rgba(36,24,6,.96),rgba(180,83,9,.85),rgba(234,179,8,.72))' },
-    singularity_edge:   { tier: 'ultra', name: '블랙홀 특이점 블레이드',inspect: 'singularity_orbit_kn',inspectName: '특이점 파편 3축 염동력 회전',  emblem: '🌌', crest: 'vortex',  col: '#a855f7', col2: '#22d3ee', chime: 'void',   kfTag: 'VOID',    kfBg: 'linear-gradient(90deg,rgba(20,6,40,.98),rgba(107,33,168,.86),rgba(8,145,178,.78))' },
-    champions_balisong: { tier: 'ultra', name: '서버오픈 2026 발리송', inspect: 'champ_balisong',      inspectName: '2026 24K 발리송 720° 하이토스',emblem: '🏆', crest: 'crown',   col: '#ffd84d', col2: '#f59e0b', chime: 'brass',  kfTag: '2026',    kfBg: 'linear-gradient(90deg,rgba(16,14,26,.98),rgba(161,98,7,.88),rgba(234,179,8,.72))' }
+    kuro_chain:         { tier: 'ultra', name: '쿠로나미 사슬 단검',   inspect: 'kuro_cyclone',        inspectName: '쿠로나미 무한 사슬 스핀',      emblem: '⛓', crest: 'cyber',   col: '#38bdf8', col2: '#e0f2fe', chime: 'cyber',  kfTag: 'KURO',    kfBg: 'linear-gradient(90deg,rgba(6,22,48,.96),rgba(2,132,199,.84),rgba(56,189,248,.68))' },
+    crown_sword:        { tier: 'ultra', name: '임페리얼 크라운 소드', inspect: 'crown_sword_insp',    inspectName: '소버린 성검 수직 검례 감상',   emblem: '👑', crest: 'crown',   col: '#fde047', col2: '#f59e0b', chime: 'brass',  kfTag: 'CROWN',   kfBg: 'linear-gradient(90deg,rgba(36,24,6,.96),rgba(180,83,9,.85),rgba(234,179,8,.72))' },
+    singularity_edge:   { tier: 'ultra', name: '블랙홀 특이점 블레이드',inspect: 'singularity_orbit_kn',inspectName: '싱귤래리티 3파편 공중 분리·조립',emblem: '🌌', crest: 'vortex',  col: '#a855f7', col2: '#22d3ee', chime: 'void',   kfTag: 'VOID',    kfBg: 'linear-gradient(90deg,rgba(20,6,40,.98),rgba(107,33,168,.86),rgba(8,145,178,.78))' },
+    champions_balisong: { tier: 'ultra', name: '서버오픈 2026 발리송', inspect: 'champ_balisong',      inspectName: '챔피언스 발리송 플립 & 하이토스',emblem: '🏆', crest: 'crown',   col: '#ffd84d', col2: '#f59e0b', chime: 'brass',  kfTag: '2026',    kfBg: 'linear-gradient(90deg,rgba(16,14,26,.98),rgba(161,98,7,.88),rgba(234,179,8,.72))' }
   };
   const getSkinProfile = (skId) => SKIN_PROFILES[skId] || SKIN_PROFILES.default;
   __TP.SKIN_PROFILES = SKIN_PROFILES;
@@ -4052,6 +4201,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     fpsHitMarker: { timer: 0, crit: false },
     fpsHurtFlash: 0,
     fpsEquipTimer: 0,
+    fpsEquipDur: 0.34,
     fpsPumpTimer: 0,
     fpsSmoothKick: 0,
     fpsSwayX: 0,
@@ -4198,10 +4348,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const prof = getSkinProfile(activeSkId);
       const isBasicTier = prof.tier === 'basic';
       const isPremHold = prof.inspect === 'premier_hold';
+      const isLoopKnife = (w.id === 'knife' && ['karambit_spin', 'kunai_twirl', 'kuro_cyclone', 'balisong_flip', 'champ_balisong'].includes(prof.inspect));
+      const knifeDur = isBasicTier ? 2.6 : (isLoopKnife ? 6.2 : 4.6);
       this.fpsInspect = {
         active: true,
         time: 0,
-        duration: isBasicTier ? 2.4 : (isPremHold ? 13.0 : (hasMusic ? 7.2 : (prof.tier === 'ultra' ? 5.2 : 4.6))),
+        duration: w.id === 'knife' ? knifeDur : (isBasicTier ? 2.4 : (isPremHold ? 13.0 : (hasMusic ? 7.2 : (prof.tier === 'ultra' ? 5.2 : 4.6)))),
         weaponId: w.id,
         skinId: activeSkId,
         inspectType: prof.inspect,
@@ -4213,7 +4365,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         AUDIO.playUiClick(isPremHold ? 760 : (prof.tier === 'ultra' ? 720 : prof.tier === 'high' ? 640 : 540));
       } else {
         const sfxKind = prof.inspect.includes('balisong') ? 'butterfly'
-          : (prof.inspect.includes('katana') || prof.inspect.includes('iaido') || prof.inspect.includes('crown') || prof.inspect.includes('levitate')) ? 'flourish'
+          : prof.inspect === 'kuro_cyclone' ? 'chain'
+          : (prof.inspect === 'reaver_kara' || prof.inspect === 'singularity_orbit_kn') ? 'void'
+          : prof.inspect === 'rgx_katana' ? 'rgx'
+          : (prof.inspect === 'oni_iaido' || prof.inspect === 'crown_sword_insp') ? 'flourish'
           : 'spin';
         AUDIO.playInspectSfx(sfxKind);
       }
@@ -4468,9 +4623,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       }
       AUDIO.init();
       this.isTutorial = false;
+      this.isRange = false;
       this.tutZone = null;
       const tutEl = document.getElementById('tutorialHud');
       if (tutEl) tutEl.classList.add('hidden');
+      const rngEl = document.getElementById('rangeHudBar');
+      if (rngEl) rngEl.classList.add('hidden');
       this.selectedAgentId = agentId;
       this.map.walls = this.map.walls.filter(w => !w.temp);
       if (!this.map.waypoints) this.map.waypoints = buildGridNav(this.map.walls, this.map.width > 3000 ? 120 : 100, this.map.width, this.map.height);
@@ -4836,8 +4994,21 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         this.fpsInspect.active = false;
         this.fpsAdsToggle = false;
         this.fpsAds = 0;
-        this.fpsEquipTimer = 0.34;
-        if (slot === 'melee') AUDIO.playKnifeSwing(false);
+        if (slot === 'melee') {
+          const ks = this.getKnifeSkinId ? this.getKnifeSkinId(p) : 'default_knife';
+          const kEquipDur = {
+            default_knife: 0.40, karambit_phantom: 0.56, reaver_karambit: 0.60,
+            butterfly_balisong: 0.62, champions_balisong: 0.64, storm_kunai: 0.54,
+            kuro_chain: 0.62, oni_katana: 0.66, rgx_blade: 0.64,
+            crown_sword: 0.62, singularity_edge: 0.68
+          }[ks] || 0.46;
+          this.fpsEquipDur = kEquipDur;
+          this.fpsEquipTimer = kEquipDur;
+          AUDIO.playKnifeEquip(ks);
+        } else {
+          this.fpsEquipDur = 0.34;
+          this.fpsEquipTimer = 0.34;
+        }
       }
       if (!this._remoteRpc && slot !== 'melee') AUDIO.playUiClick(520);
     },
@@ -5256,15 +5427,18 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       shooter.fireCooldown = isHeavy ? 0.70 : 0.40;
       shooter.knifeSlashTimer = isHeavy ? 0.28 : 0.20;
       shooter.knifeSlashHeavy = !!isHeavy;
+      const kSkId = (this.getKnifeSkinId && shooter) ? this.getKnifeSkinId(shooter) : 'default_knife';
       if (shooter.isPlayer && this.fpsMode) {
         this.fpsInspect.active = false;
+        this.fpsEquipTimer = 0;
         const nextSide = isHeavy ? 1 : -(this.fpsKnifeAnim.side || 1);
+        const isLongBlade = (kSkId === 'oni_katana' || kSkId === 'crown_sword' || kSkId === 'rgx_blade' || kSkId === 'kuro_chain');
         this.fpsKnifeAnim = {
-          active: true, heavy: !!isHeavy, side: nextSide,
-          time: 0, duration: isHeavy ? 0.42 : 0.28, backstab: false
+          active: true, heavy: !!isHeavy, side: nextSide, skinId: kSkId,
+          time: 0, duration: isHeavy ? (isLongBlade ? 0.50 : 0.44) : (isLongBlade ? 0.34 : 0.29), backstab: false
         };
       }
-      AUDIO.playKnifeSwing(isHeavy);
+      AUDIO.playKnifeSwing(isHeavy, kSkId);
       // 구매 페이즈 중에는 칼 휘두르기 연습 모션만 재생 (피해/교전 완전 차단!)
       if (this.phase === 'buy') return true;
 
@@ -6031,7 +6205,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         walking = !!(INPUT.keys['ShiftLeft'] || INPUT.keys['ShiftRight'] || INPUT.mobileWalkToggle);
       }
 
-      const setOpen2D = !document.getElementById('settingsModal').classList.contains('hidden');
+      const setOpen2D = !document.getElementById('settingsModal').classList.contains('hidden') || !!document.querySelector('.range-ov, .tut-ov') || !!(document.getElementById('armoryModal') && !document.getElementById('armoryModal').classList.contains('hidden'));
       const isInteracting = this.spike.activeInteractorId === p.id;
       if (isInteracting || setOpen2D) { mx = 0; my = 0; }
 
@@ -6116,7 +6290,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const buyOpen = !document.getElementById('buyMenuModal').classList.contains('hidden');
       const sbOpen = !document.getElementById('scoreboardModal').classList.contains('hidden');
       const setOpen = !document.getElementById('settingsModal').classList.contains('hidden');
-      const uiBlocked = buyOpen || sbOpen || setOpen || INPUT.chatOpen || !!document.querySelector('.mwrap');
+      const uiBlocked = buyOpen || sbOpen || setOpen || INPUT.chatOpen || !!document.querySelector('.mwrap, .range-ov, .tut-ov') || !!(document.getElementById('armoryModal') && !document.getElementById('armoryModal').classList.contains('hidden'));
 
       const wCurAds = this.getWeapon(p);
       const isInteractingPre = this.spike.activeInteractorId === p.id;
@@ -7981,6 +8155,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const isPl = GAME.spike.state === 'planted' && GAME.spike.siteId === s.id;
         draw3dMarker(s.x + s.w * 0.5, s.y + s.h * 0.5, s.id, isPl ? '💣 설치됨' : '사이트', isPl ? '#ef4444' : '#fbbf24', 102);
       });
+      if (GAME.isRange && __TP.RANGE && __TP.RANGE.draw3DOverlay) {
+        __TP.RANGE.draw3DOverlay(ctx, w, h, viewer, projectPt, projDist, zBuf, step, nCols, now);
+      }
       if (GAME.isTutorial && GAME.tutZone) {
         const tz = GAME.tutZone;
         draw3dMarker(tz.x, tz.y, '★', tz.label || '목표 지점', tz.color || '#34d399', 82);
@@ -8419,9 +8596,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const bobY = Math.abs(Math.sin(bobPhase)) * 8.5 * moveRatio * bobScale;
       const kick = viewer.isPlayer ? (GAME.fpsRecoilKick || 0) : (viewer.fpsRecoil || 0);
       const muzTimer = viewer.isPlayer ? (GAME.fpsMuzzleTimer || 0) : (viewer.fpsMuzzle || 0);
-      const equipFrac = viewer.isPlayer ? GEOM.clamp((GAME.fpsEquipTimer || 0) / 0.34, 0, 1) : 0;
+      const equipDurNow = Math.max(0.18, GAME.fpsEquipDur || 0.34);
+      const equipFrac = viewer.isPlayer ? GEOM.clamp((GAME.fpsEquipTimer || 0) / equipDurNow, 0, 1) : 0;
+      const equipProg = 1 - equipFrac; // 0 -> 1 as equip progresses
       const equipDrop = equipFrac * equipFrac * 155;
-      const equipRot = equipFrac * (wep.id === 'knife' ? -1.4 : 0.36);
+      const equipRot = equipFrac * 0.36;
 
       // Reload animation (distinct magazine drop + slide tilt)
       let relDrop = 0, relTilt = 0, relX = 0;
@@ -8432,288 +8611,535 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         relX = -Math.sin(rp * Math.PI) * 28;
       }
 
-      // Weapon & Knife Inspect (Y key — Per-Skin Unique Choreography & Tier-Gated Effects!)
-      let inspX = 0, inspY = 0, inspRot = 0, inspScaleX = 1, inspSpin = 0, inspPivotX = 18, inspPivotY = -48, inspTrailAlpha = 0, inspTrailStyle = 'ring';
       const ins = GAME.fpsInspect;
       const inspecting = !!(viewer.isPlayer && ins && ins.active && ins.weaponId === wep.id);
       const activeProf = getSkinProfile(skId);
-      if (inspecting) {
-        const ip = GEOM.clamp(ins.time / Math.max(0.5, ins.duration), 0, 1);
-        const env = ip < 0.10 ? (ip / 0.10) : (ip > 0.88 ? (1 - ip) / 0.12 : 1);
-        const ease = env * env * (3 - 2 * env);
-        // Multi-beat spin SFX ONLY for melee knives (all firearms use quiet two-handed hold!)
-        if (wep.id === 'knife' && activeProf.tier !== 'basic') {
-          const beatStep = Math.floor(ip * 5);
-          if (beatStep > (ins.lastBeat || 0) && beatStep < 5) {
-            ins.lastBeat = beatStep;
-            const sfxT = activeProf.inspect.includes('balisong') ? 'butterfly'
-              : (activeProf.inspect.includes('iaido') || activeProf.inspect.includes('crown') || activeProf.inspect.includes('levitate')) ? 'flourish'
-              : 'spin';
-            AUDIO.playInspectSfx(sfxT);
-          }
-        }
-        if (wep.id === 'knife') {
-          const kMode = activeProf.inspect || 'basic_knife';
-          if (kMode === 'basic_knife') {
-            inspX = -w * 0.08 * ease;
-            inspY = -h * 0.06 * ease;
-            inspRot = 0.22 * ease + Math.sin(ip * Math.PI * 2) * 0.10 * ease;
-            inspScaleX = 0.88 + 0.12 * Math.cos(ip * Math.PI * 2);
-            inspTrailAlpha = 0;
-          } else if (kMode === 'karambit_spin') {
-            inspPivotX = 48; inspPivotY = -22;
-            inspX = -w * 0.15 * ease + Math.sin(ip * Math.PI * 2) * w * 0.02 * ease;
-            inspY = -h * 0.13 * ease - Math.sin(ip * Math.PI) * h * 0.025;
-            if (ip < 0.78) {
-              const s = ip / 0.78;
-              inspSpin = s * s * Math.PI * 12 + s * Math.PI * 4;
-              inspTrailAlpha = ease * 0.82;
-            } else {
-              const s = (ip - 0.78) / 0.22;
-              inspSpin = Math.PI * 16 - Math.sin(s * Math.PI) * 1.1;
-              inspTrailAlpha = (1 - s) * 0.4;
-            }
-            inspTrailStyle = 'karambit';
-          } else if (kMode === 'reaver_kara') {
-            inspPivotX = 48; inspPivotY = -22;
-            inspX = -w * 0.16 * ease;
-            inspY = -h * 0.14 * ease - Math.sin(ip * Math.PI * 3) * 18 * ease;
-            if (ip < 0.48) {
-              inspSpin = -(ip / 0.48) * Math.PI * 10;
-              inspTrailAlpha = ease * 0.88;
-            } else if (ip < 0.78) {
-              const t = (ip - 0.48) / 0.30;
-              inspSpin = -Math.PI * 10 + Math.sin(t * Math.PI) * 0.65;
-              inspRot = 0.28 * Math.sin(t * Math.PI);
-              inspTrailAlpha = 0.52;
-            } else {
-              const t = (ip - 0.78) / 0.22;
-              inspSpin = -Math.PI * 10 + t * Math.PI * 4;
-              inspTrailAlpha = (1 - t) * 0.8;
-            }
-            inspTrailStyle = 'reaver';
-          } else if (kMode === 'kunai_twirl') {
-            inspPivotX = 48; inspPivotY = -22;
-            inspX = -w * 0.15 * ease + Math.sin(ip * Math.PI * 3) * w * 0.035 * ease;
-            inspY = -h * 0.13 * ease;
-            inspSpin = ip * Math.PI * 20;
-            inspTrailAlpha = ease * 0.86;
-            inspTrailStyle = 'kunai';
-          } else if (kMode === 'kuro_cyclone') {
-            inspPivotX = 48; inspPivotY = -22;
-            inspX = -w * 0.16 * ease + Math.sin(ip * Math.PI * 4) * w * 0.072 * ease;
-            inspY = -h * 0.15 * ease + Math.sin(ip * Math.PI * 2) * h * 0.055 * ease;
-            inspSpin = ip * Math.PI * 28;
-            inspTrailAlpha = ease * 0.96;
-            inspTrailStyle = 'kunai';
-          } else if (kMode === 'balisong_flip' || kMode === 'champ_balisong') {
-            const isChampB = kMode === 'champ_balisong';
-            inspPivotX = -10; inspPivotY = -88;
-            if (ip < 0.40) {
-              const t = ip / 0.40;
-              inspX = -w * 0.14 * ease + Math.sin(t * Math.PI * (isChampB ? 5 : 3)) * 34;
-              inspY = -h * 0.11 * ease + Math.cos(t * Math.PI * 4) * 18;
-              inspSpin = t * Math.PI * (isChampB ? 8 : 4);
-              const cf = Math.cos(t * Math.PI * (isChampB ? 10 : 6));
-              inspScaleX = (cf >= 0 ? 1 : -1) * (0.38 + 0.62 * Math.abs(cf));
-              inspTrailAlpha = isChampB ? 0.90 : 0.72;
-            } else if (ip < 0.74) {
-              const t = (ip - 0.40) / 0.34;
-              const arc = Math.sin(t * Math.PI);
-              inspX = -w * 0.17 * ease;
-              inspY = -h * 0.11 * ease - arc * h * (isChampB ? 0.25 : 0.16);
-              inspSpin = (isChampB ? Math.PI * 8 : Math.PI * 4) + t * Math.PI * (isChampB ? 6 : 2);
-              inspScaleX = Math.cos(t * Math.PI * 4) >= 0 ? 1 : -1;
-              inspTrailAlpha = (isChampB ? 0.96 : 0.78) * arc;
-            } else {
-              const t = (ip - 0.74) / 0.26;
-              inspX = -w * 0.14 * ease;
-              inspY = -h * 0.10 * ease;
-              inspSpin = (isChampB ? Math.PI * 14 : Math.PI * 6) + Math.sin(t * Math.PI) * 1.5;
-              inspRot = (1 - t) * 0.36;
-              inspTrailAlpha = (1 - t) * 0.55;
-            }
-            inspTrailStyle = 'butterfly';
-          } else if (kMode === 'oni_iaido') {
-            inspPivotX = -46; inspPivotY = -126;
-            inspX = -w * 0.19 * ease;
-            inspY = -h * 0.13 * ease;
-            if (ip < 0.24) {
-              const t = ip / 0.24;
-              inspSpin = t * Math.PI * 2;
-              inspTrailAlpha = Math.sin(t * Math.PI) * 0.85;
-            } else if (ip < 0.78) {
-              const t = (ip - 0.24) / 0.54;
-              inspRot = 0.56 * ease + Math.sin(t * Math.PI * 2) * 0.20;
-              inspScaleX = 0.80 + 0.20 * Math.cos(t * Math.PI * 2);
-              inspTrailAlpha = 0.55;
-            } else {
-              const t = (ip - 0.78) / 0.22;
-              inspSpin = Math.PI * 2 - t * Math.PI * 2;
-              inspTrailAlpha = Math.sin(t * Math.PI) * 0.85;
-            }
-            inspTrailStyle = 'katana';
-          } else if (kMode === 'crown_levitate' || kMode === 'singularity_orbit_kn') {
-            const isSingK = kMode === 'singularity_orbit_kn';
-            inspPivotX = -46; inspPivotY = -126;
-            inspX = -w * 0.18 * ease + (isSingK ? Math.sin(ip * Math.PI * 4) * 34 * ease : 0);
-            inspY = -h * 0.15 * ease - Math.sin(ip * Math.PI) * (isSingK ? 46 : 36);
-            inspSpin = ip * Math.PI * (isSingK ? 10 : 6);
-            if (isSingK) inspScaleX = 0.55 + 0.45 * Math.cos(ip * Math.PI * 6);
-            inspTrailAlpha = ease * 0.94;
-            inspTrailStyle = isSingK ? 'reaver' : 'sword';
-          } else {
-            inspPivotX = -20; inspPivotY = -92;
-            if (ip < 0.38) {
-              const t = ip / 0.38;
-              const arc = Math.sin(t * Math.PI);
-              inspX = -w * 0.16 * ease;
-              inspY = -h * 0.10 * ease - arc * h * 0.22;
-              inspSpin = t * Math.PI * 4;
-              inspTrailAlpha = arc * 0.90;
-            } else if (ip < 0.76) {
-              const t = (ip - 0.38) / 0.38;
-              inspX = -w * 0.16 * ease;
-              inspY = -h * 0.11 * ease;
-              inspRot = 0.36 + Math.sin(t * Math.PI * 2) * 0.25;
-              const cf = Math.cos(t * Math.PI * 2);
-              inspScaleX = (cf >= 0 ? 1 : -1) * (0.42 + 0.58 * Math.abs(cf));
-              inspTrailAlpha = 0.45;
-            } else {
-              const t = (ip - 0.76) / 0.24;
-              inspX = -w * 0.12 * ease;
-              inspY = -h * 0.09 * ease;
-              inspSpin = Math.PI * 4 + t * Math.PI * 2;
-              inspTrailAlpha = Math.sin(t * Math.PI) * 0.80;
-            }
-            inspTrailStyle = 'default';
-          }
-        }
-      }
-
-      // Skill cast slight off-hand dip
       const skillDip = (viewer.isPlayer && sa && sa.active && sa.kind !== 'dash') ? Math.sin(GEOM.clamp(sa.time / sa.duration, 0, 1) * Math.PI) * 72 : 0;
-
-      // Knife Slash & Heavy Stab Swing Offset
-      let knX = 0, knY = 0, knRot = 0, knArc = 0;
-      const ka = GAME.fpsKnifeAnim;
-      if (wep.id === 'knife' && viewer.isPlayer && ka && ka.active) {
-        const kp = GEOM.clamp(ka.time / Math.max(0.08, ka.duration), 0, 1);
-        const swing = Math.sin(kp * Math.PI);
-        knArc = swing;
-        if (ka.heavy) {
-          // Heavy forward lunge stab
-          knX = -w * 0.16 * swing;
-          knY = -h * 0.15 * swing;
-          knRot = -0.58 * swing;
-        } else {
-          // Fast alternating diagonal slash
-          knX = (-w * 0.14 - ka.side * w * 0.10 * Math.cos(kp * Math.PI)) * swing;
-          knY = -h * 0.08 * swing;
-          knRot = -ka.side * 0.95 * swing;
-        }
-      }
 
       const isKnifeNow = wep.id === 'knife';
       if (!isKnifeNow) {
         this.drawFpsWeapon3D(w, h, viewer, wep, skId, skCol, agCol, now, moveRatio, bobPhase, kick, muzTimer, equipFrac, inspecting, ins, isMusicSkin && (musicOn || inspecting), beatPulse, skillDip);
       } else {
-        const gx = w * 0.68 + bobX + kick * 24 + relX + inspX + knX;
-        const gy = h * 0.96 + bobY + kick * 20 + relDrop + equipDrop + inspY + skillDip + knY;
+        // =========================================================================
+        // AUTHENTIC VALORANT 1ST-PERSON KNIFE ANIMATION ENGINE (11 DISTINCT SKINS!)
+        // Hand/Arm stays natural & grounded while the blade/handles articulate!
+        // =========================================================================
+        const ks = skId || 'default_knife';
+        const sm = (u) => { const c = GEOM.clamp(u, 0, 1); return c * c * (3 - 2 * c); };
+        const ka = GAME.fpsKnifeAnim;
+        const attacking = !!(viewer.isPlayer && ka && ka.active);
+        const kp = attacking ? GEOM.clamp(ka.time / Math.max(0.08, ka.duration), 0, 1) : 0;
+        const ip = inspecting ? GEOM.clamp(ins.time / Math.max(0.5, ins.duration), 0, 1) : 0;
+        const envI = inspecting ? (ip < 0.08 ? sm(ip / 0.08) : (ip > 0.88 ? sm((1 - ip) / 0.12) : 1)) : 0;
+
+        // Multi-beat SFX during knife inspect (matched per knife archetype)
+        if (inspecting && activeProf.tier !== 'basic') {
+          const beats = ['karambit_phantom', 'storm_kunai', 'kuro_chain', 'butterfly_balisong', 'champions_balisong'].includes(ks) ? 6 : 3;
+          const beatStep = Math.floor(ip * beats);
+          if (beatStep > (ins.lastBeat || 0) && beatStep < beats) {
+            ins.lastBeat = beatStep;
+            const sfxT = (ks === 'butterfly_balisong' || ks === 'champions_balisong') ? 'butterfly'
+              : ks === 'kuro_chain' ? 'chain'
+              : (ks === 'reaver_karambit' || ks === 'singularity_edge') ? 'void'
+              : ks === 'rgx_blade' ? 'rgx'
+              : (ks === 'oni_katana' || ks === 'crown_sword') ? 'flourish'
+              : 'spin';
+            AUDIO.playInspectSfx(sfxT);
+          }
+        }
+
+        // Default pose state (Hand transform vs Weapon-local articulation)
+        const pose = {
+          handX: 0, handY: 0, handRot: 0,
+          weapX: 0, weapY: 0, weapRot: 0, weapScaleX: 1,
+          pivotX: 18, pivotY: -54,
+          handleSpread: 0, handleSwing: 0,
+          bladeExtend: 1, rgbFlash: 0,
+          shardSpread: 0, shardOrbit: 0,
+          chainStretch: 0, reaverFloat: 0,
+          trailAlpha: 0, trailRadius: 108, trailSpin: 0, trailStyle: 'none',
+          slashArc: 0, slashStyle: ks
+        };
+
+        // --- A) EQUIP (PULLOUT) ANIMATION — Unique per Valorant Knife Archetype ---
+        if (equipFrac > 0.001 && !attacking && !inspecting) {
+          const ep = equipProg; // 0 -> 1
+          const up = 1 - sm(ep);
+          if (ks === 'karambit_phantom') {
+            // Prime 2.0 / RGX Karambit: 1.5x finger-ring spin into reverse grip!
+            pose.handY = up * 120;
+            pose.handRot = up * 0.28;
+            pose.pivotX = 48; pose.pivotY = -22;
+            pose.weapRot = (1 - sm(ep)) * Math.PI * 3.0;
+            pose.trailAlpha = Math.sin(ep * Math.PI) * 0.72;
+            pose.trailRadius = 112; pose.trailSpin = pose.weapRot; pose.trailStyle = 'karambit';
+          } else if (ks === 'reaver_karambit') {
+            // Reaver 2.0 Karambit: Counter-clockwise dark 1.5x spin + purple smoke rise
+            pose.handY = up * 125;
+            pose.handRot = -up * 0.25;
+            pose.pivotX = 48; pose.pivotY = -22;
+            pose.weapRot = -(1 - sm(ep)) * Math.PI * 3.0;
+            pose.reaverFloat = Math.sin(ep * Math.PI) * 0.45;
+            pose.trailAlpha = Math.sin(ep * Math.PI) * 0.80;
+            pose.trailRadius = 114; pose.trailSpin = pose.weapRot; pose.trailStyle = 'reaver';
+          } else if (ks === 'butterfly_balisong' || ks === 'champions_balisong') {
+            // Recon / Champions Balisong: 2-stage handle flare open & lock!
+            pose.handY = up * 110;
+            pose.handX = up * 24;
+            pose.handRot = Math.sin(ep * Math.PI) * 0.24;
+            pose.pivotX = -6; pose.pivotY = -84;
+            if (ep < 0.55) {
+              const t = ep / 0.55;
+              pose.handleSpread = Math.sin(t * Math.PI) * 1.0;
+              pose.handleSwing = Math.sin(t * Math.PI * 2) * 1.0;
+              pose.weapRot = -Math.PI * (1 - sm(t));
+              pose.weapScaleX = Math.cos(t * Math.PI * 2) >= 0 ? 1 : -1;
+            } else {
+              const t = (ep - 0.55) / 0.45;
+              pose.handleSpread = (1 - sm(t)) * 0.65;
+              pose.handleSwing = (1 - sm(t)) * 0.55;
+              pose.weapRot = Math.sin(t * Math.PI) * 0.35;
+            }
+            pose.trailAlpha = Math.sin(ep * Math.PI) * 0.55;
+            pose.trailRadius = 104; pose.trailSpin = ep * Math.PI * 4; pose.trailStyle = 'butterfly';
+          } else if (ks === 'storm_kunai') {
+            // Jett / Valorant Go! Kunai: Rapid 2x finger-ring twirl up!
+            pose.handY = up * 115;
+            pose.pivotX = 48; pose.pivotY = -22;
+            pose.weapRot = (1 - sm(ep)) * Math.PI * 4.0;
+            pose.trailAlpha = Math.sin(ep * Math.PI) * 0.78;
+            pose.trailRadius = 112; pose.trailSpin = pose.weapRot; pose.trailStyle = 'kunai';
+          } else if (ks === 'kuro_chain') {
+            // Kuronami no Yaiba: Chain whip pull-in + ring catch!
+            pose.handY = up * 95;
+            pose.handX = -Math.sin(ep * Math.PI) * 34;
+            pose.pivotX = 48; pose.pivotY = -22;
+            pose.chainStretch = Math.sin(ep * Math.PI) * 0.95;
+            pose.weapRot = (1 - sm(ep)) * Math.PI * 4.0;
+            pose.trailAlpha = Math.sin(ep * Math.PI) * 0.85;
+            pose.trailRadius = 124; pose.trailSpin = pose.weapRot; pose.trailStyle = 'kuro';
+          } else if (ks === 'oni_katana') {
+            // Onimaru Kunitsuna: Authentic Iaido diagonal draw from left-bottom scabbard!
+            const draw = sm(ep);
+            pose.handX = -(1 - draw) * w * 0.24;
+            pose.handY = (1 - draw) * 145;
+            pose.handRot = -(1 - draw) * 1.15;
+            pose.trailAlpha = Math.sin(ep * Math.PI) * 0.68;
+            pose.trailRadius = 148; pose.trailSpin = -1.2 + draw * 2.2; pose.trailStyle = 'katana';
+          } else if (ks === 'rgx_blade') {
+            // RGX 11z Pro Blade: Handle rises & cyber blade telescopes outward (0 -> 1)!
+            pose.handY = up * 120;
+            pose.handRot = up * 0.35;
+            pose.bladeExtend = ep < 0.22 ? 0.08 : sm((ep - 0.22) / 0.62);
+            pose.rgbFlash = Math.sin(ep * Math.PI);
+          } else if (ks === 'crown_sword') {
+            // Sovereign Sword: Weighty royal raise & wrist alignment
+            pose.handY = up * 145;
+            pose.handX = up * 38;
+            pose.handRot = up * 0.82;
+          } else if (ks === 'singularity_edge') {
+            // Singularity Knife: Hilt rises while 3 obsidian shards magnetically snap together!
+            pose.handY = up * 115;
+            pose.handRot = up * 0.28;
+            pose.shardSpread = 1 - sm(GEOM.clamp((ep - 0.12) / 0.78, 0, 1));
+            pose.shardOrbit = (1 - ep) * Math.PI * 2.2;
+          } else {
+            // Default Tactical Knife: Clean upward tactical draw
+            pose.handY = up * 135;
+            pose.handRot = -up * 0.68;
+          }
+        }
+
+        // --- B) ATTACK (LEFT-CLICK 2-HIT COMBO & RIGHT-CLICK HEAVY) — Per-Skin Valorant Motion ---
+        if (attacking) {
+          const sw = Math.sin(kp * Math.PI);
+          const snap = Math.pow(Math.sin(kp * Math.PI), 0.72);
+          pose.slashArc = sw;
+          if (ka.heavy) {
+            if (ks === 'oni_katana') {
+              // Katana Heavy: Dramatic overhead raise -> vertical cleave chop!
+              if (kp < 0.32) {
+                const t = sm(kp / 0.32);
+                pose.handX = -w * 0.05 * t; pose.handY = -h * 0.20 * t; pose.handRot = 0.62 * t;
+              } else {
+                const t = sm((kp - 0.32) / 0.68);
+                const chop = Math.sin(t * Math.PI);
+                pose.handX = -w * 0.16 * chop; pose.handY = -h * 0.20 * (1 - t) + h * 0.12 * chop;
+                pose.handRot = 0.62 * (1 - t) - 1.35 * chop;
+              }
+            } else if (ks === 'crown_sword') {
+              // Sovereign Broadsword Heavy: High-left windup -> mighty diagonal cleave!
+              if (kp < 0.30) {
+                const t = sm(kp / 0.30);
+                pose.handX = -w * 0.14 * t; pose.handY = -h * 0.16 * t; pose.handRot = -0.52 * t;
+              } else {
+                const t = sm((kp - 0.30) / 0.70);
+                const ch = Math.sin(t * Math.PI);
+                pose.handX = (-w * 0.14 * (1 - t)) + w * 0.10 * ch;
+                pose.handY = -h * 0.14 * (1 - t) + h * 0.08 * ch;
+                pose.handRot = -0.52 * (1 - t) + 1.12 * ch;
+              }
+            } else if (ks === 'karambit_phantom' || ks === 'reaver_karambit') {
+              // Karambit Heavy: Hook raise + reverse half-spin downward stab!
+              pose.pivotX = 48; pose.pivotY = -22;
+              pose.handX = -w * 0.15 * snap;
+              pose.handY = -h * 0.14 * Math.sin(kp * Math.PI * 1.15);
+              pose.handRot = -0.55 * snap;
+              pose.weapRot = (ks === 'reaver_karambit' ? -1 : 1) * sm(kp) * Math.PI * 2;
+              if (ks === 'reaver_karambit') pose.reaverFloat = sw * 0.35;
+            } else if (ks === 'kuro_chain') {
+              // Kuronami Heavy: X-cross whip slash across center screen!
+              pose.pivotX = 48; pose.pivotY = -22;
+              pose.handX = -w * 0.18 * snap;
+              pose.handY = -h * 0.10 * snap;
+              pose.handRot = -0.78 * snap;
+              pose.chainStretch = sw * 1.15;
+              pose.weapRot = sm(kp) * Math.PI * 2;
+            } else if (ks === 'storm_kunai') {
+              // Jett Kunai Heavy: Quick 180° flip into piercing center lunge!
+              pose.pivotX = 48; pose.pivotY = -22;
+              pose.handX = -w * 0.19 * snap;
+              pose.handY = -h * 0.15 * snap;
+              pose.handRot = -0.44 * snap;
+              pose.weapRot = Math.sin(kp * Math.PI) * Math.PI;
+            } else if (ks === 'butterfly_balisong' || ks === 'champions_balisong') {
+              // Balisong Heavy: Rollover flourish into forward stab!
+              pose.handX = -w * 0.17 * snap;
+              pose.handY = -h * 0.14 * snap;
+              pose.handRot = -0.52 * snap;
+              pose.handleSpread = sw * 0.72;
+              pose.handleSwing = Math.sin(kp * Math.PI * 2) * 0.85;
+            } else if (ks === 'rgx_blade') {
+              // RGX Katana Heavy: Wide horizontal neon energy slash!
+              pose.handX = (-w * 0.24 * Math.sin(kp * Math.PI)) + w * 0.06 * Math.cos(kp * Math.PI);
+              pose.handY = -h * 0.08 * snap;
+              pose.handRot = -1.25 * snap;
+              pose.rgbFlash = sw;
+            } else if (ks === 'singularity_edge') {
+              // Singularity Heavy: 3 shards elongate forward into a gravity spear thrust!
+              pose.handX = -w * 0.18 * snap;
+              pose.handY = -h * 0.16 * snap;
+              pose.handRot = -0.48 * snap;
+              pose.shardSpread = sw * 0.92;
+              pose.shardOrbit = kp * Math.PI * 1.5;
+            } else {
+              // Default Knife Heavy: Reverse-grip downward power stab!
+              pose.handX = -w * 0.16 * snap;
+              pose.handY = -h * 0.15 * snap;
+              pose.handRot = -0.68 * snap;
+            }
+          } else {
+            // Left-Click Light 2-Hit Combo (Tailored per knife)
+            const sgn = ka.side || 1;
+            if (ks === 'oni_katana' || ks === 'crown_sword' || ks === 'rgx_blade') {
+              // Sweeping wide blade slashes (1st: right-top to left-bottom, 2nd: left-bottom to right-top)
+              pose.handX = (-w * 0.16 - sgn * w * 0.13 * Math.cos(kp * Math.PI)) * sw;
+              pose.handY = (-h * 0.07 + sgn * h * 0.06 * Math.cos(kp * Math.PI)) * sw;
+              pose.handRot = -sgn * 1.18 * sw;
+              if (ks === 'rgx_blade') pose.rgbFlash = sw * 0.85;
+            } else if (ks === 'kuro_chain') {
+              // Whip-like chain slash
+              pose.handX = (-w * 0.16 - sgn * w * 0.12 * Math.cos(kp * Math.PI)) * sw;
+              pose.handY = -h * 0.09 * sw;
+              pose.handRot = -sgn * 1.05 * sw;
+              pose.chainStretch = sw * 0.85;
+            } else if (ks === 'karambit_phantom' || ks === 'reaver_karambit') {
+              // Crisp reverse-grip karambit hook cuts
+              pose.handX = (-w * 0.13 - sgn * w * 0.11 * Math.cos(kp * Math.PI)) * sw;
+              pose.handY = -h * 0.10 * sw;
+              pose.handRot = -sgn * 0.92 * sw;
+              pose.pivotX = 48; pose.pivotY = -22;
+              pose.weapRot = sgn * 0.42 * sw;
+            } else if (ks === 'butterfly_balisong' || ks === 'champions_balisong') {
+              // Snappy balisong jab slashes with handle twitch
+              pose.handX = (-w * 0.14 - sgn * w * 0.09 * Math.cos(kp * Math.PI)) * sw;
+              pose.handY = -h * 0.09 * sw;
+              pose.handRot = -sgn * 0.88 * sw;
+              pose.handleSpread = sw * 0.45;
+              pose.handleSwing = sgn * sw * 0.65;
+            } else if (ks === 'singularity_edge') {
+              // Shards briefly flare on slash impact
+              pose.handX = (-w * 0.15 - sgn * w * 0.10 * Math.cos(kp * Math.PI)) * sw;
+              pose.handY = -h * 0.09 * sw;
+              pose.handRot = -sgn * 0.96 * sw;
+              pose.shardSpread = sw * 0.55;
+            } else if (ks === 'storm_kunai') {
+              // 1st hit: sharp forward jab; 2nd hit: diagonal slash
+              if (sgn > 0) {
+                pose.handX = -w * 0.17 * sw; pose.handY = -h * 0.13 * sw; pose.handRot = -0.32 * sw;
+              } else {
+                pose.handX = (-w * 0.14 + w * 0.10 * Math.cos(kp * Math.PI)) * sw;
+                pose.handY = -h * 0.08 * sw; pose.handRot = 0.86 * sw;
+              }
+            } else {
+              pose.handX = (-w * 0.14 - sgn * w * 0.10 * Math.cos(kp * Math.PI)) * sw;
+              pose.handY = -h * 0.08 * sw;
+              pose.handRot = -sgn * 0.94 * sw;
+            }
+          }
+        }
+
+        // --- C) INSPECT (Y KEY) — Authentic Valorant Motions (Hand Steady, Weapon Articulates!) ---
+        if (inspecting && !attacking) {
+          if (ks === 'default_knife') {
+            // Default Tactical Knife: Calm wrist flip showing front & back bevel (ZERO spin!)
+            pose.handX = -w * 0.09 * envI;
+            pose.handY = -h * 0.07 * envI;
+            pose.handRot = (0.20 + Math.sin(ip * Math.PI * 2) * 0.12) * envI;
+            pose.weapScaleX = 0.86 + 0.14 * Math.cos(ip * Math.PI * 2);
+          } else if (ks === 'karambit_phantom') {
+            // Prime 2.0 / RGX Karambit: Infinite finger-ring loop spin (Hand steady, ONLY karambit spins!)
+            pose.handX = -w * 0.12 * envI + Math.sin(ip * Math.PI * 2) * 14 * envI;
+            pose.handY = -h * 0.11 * envI;
+            pose.handRot = 0.14 * envI;
+            pose.pivotX = 48; pose.pivotY = -22;
+            const spinAngle = ip < 0.86
+              ? (ip / 0.86) * Math.PI * 22
+              : (Math.PI * 22 + sm((ip - 0.86) / 0.14) * Math.PI * 2);
+            pose.weapRot = spinAngle;
+            pose.trailAlpha = envI * (ip < 0.86 ? 0.82 : (1 - (ip - 0.86) / 0.14) * 0.55);
+            pose.trailRadius = 112; pose.trailSpin = spinAngle; pose.trailStyle = 'karambit';
+          } else if (ks === 'reaver_karambit') {
+            // Reaver 2.0 Karambit: Reverse finger spin -> Telekinetic hover above palm -> Catch spin!
+            pose.handX = -w * 0.13 * envI;
+            pose.handY = -h * 0.11 * envI;
+            pose.handRot = 0.12 * envI;
+            pose.pivotX = 48; pose.pivotY = -22;
+            if (ip < 0.34) {
+              const t = ip / 0.34;
+              pose.weapRot = -t * Math.PI * 8;
+              pose.trailAlpha = envI * 0.84;
+              pose.trailRadius = 114; pose.trailSpin = pose.weapRot; pose.trailStyle = 'reaver';
+            } else if (ip < 0.78) {
+              const t = (ip - 0.34) / 0.44;
+              const lev = Math.sin(t * Math.PI);
+              pose.reaverFloat = lev;
+              pose.weapY = -44 * lev;
+              pose.weapX = Math.sin(t * Math.PI * 2) * 10;
+              pose.weapRot = -Math.PI * 8 + Math.sin(t * Math.PI * 2) * 0.24;
+              pose.trailAlpha = 0.35 * lev;
+              pose.trailRadius = 96; pose.trailSpin = now * 4; pose.trailStyle = 'reaver';
+            } else {
+              const t = (ip - 0.78) / 0.22;
+              pose.weapRot = -Math.PI * 8 - sm(t) * Math.PI * 2;
+              pose.trailAlpha = (1 - t) * 0.72;
+              pose.trailRadius = 114; pose.trailSpin = pose.weapRot; pose.trailStyle = 'reaver';
+            }
+          } else if (ks === 'butterfly_balisong') {
+            // Recon / RGX Balisong: Real dual-handle rollover + fanning flip loop (Hand steady!)
+            pose.handX = -w * 0.11 * envI + Math.sin(ip * Math.PI * 6) * 14 * envI;
+            pose.handY = -h * 0.10 * envI + Math.cos(ip * Math.PI * 6) * 8 * envI;
+            pose.handRot = (0.14 + Math.sin(ip * Math.PI * 6) * 0.16) * envI;
+            pose.pivotX = -6; pose.pivotY = -84;
+            pose.handleSpread = (0.55 + 0.45 * Math.sin(ip * Math.PI * 12)) * envI;
+            pose.handleSwing = Math.sin(ip * Math.PI * 10) * envI;
+            const cf = Math.cos(ip * Math.PI * 10);
+            pose.weapScaleX = (cf >= 0 ? 1 : -1) * (0.45 + 0.55 * Math.abs(cf));
+            pose.weapRot = Math.sin(ip * Math.PI * 10) * 0.52 * envI;
+            pose.trailAlpha = 0.62 * envI;
+            pose.trailRadius = 104; pose.trailSpin = ip * Math.PI * 16; pose.trailStyle = 'butterfly';
+          } else if (ks === 'champions_balisong') {
+            // Champions 2022 Balisong: Fast handle flip -> Mid-air high toss & 2-spin catch -> Gold sheen!
+            pose.handX = -w * 0.12 * envI;
+            pose.handY = -h * 0.10 * envI;
+            pose.pivotX = -6; pose.pivotY = -84;
+            if (ip < 0.38) {
+              const t = ip / 0.38;
+              pose.handRot = (0.12 + Math.sin(t * Math.PI * 4) * 0.16) * envI;
+              pose.handleSpread = (0.6 + 0.4 * Math.sin(t * Math.PI * 8)) * envI;
+              pose.handleSwing = Math.sin(t * Math.PI * 6) * envI;
+              const cf = Math.cos(t * Math.PI * 6);
+              pose.weapScaleX = (cf >= 0 ? 1 : -1) * (0.45 + 0.55 * Math.abs(cf));
+              pose.trailAlpha = 0.72 * envI;
+              pose.trailRadius = 106; pose.trailSpin = t * Math.PI * 10; pose.trailStyle = 'butterfly';
+            } else if (ip < 0.74) {
+              const t = (ip - 0.38) / 0.36;
+              const arc = Math.sin(t * Math.PI);
+              // Hand dips slightly to toss & waits open while the knife flies up & spins 2x!
+              pose.handY = -h * 0.08 * envI + Math.sin(t * Math.PI) * 18;
+              pose.weapY = -arc * h * 0.28;
+              pose.weapX = -arc * 24;
+              pose.weapRot = t * Math.PI * 4;
+              pose.handleSpread = 0.85 * arc;
+              pose.trailAlpha = 0.92 * arc;
+              pose.trailRadius = 114; pose.trailSpin = pose.weapRot; pose.trailStyle = 'butterfly';
+            } else {
+              const t = (ip - 0.74) / 0.26;
+              pose.handRot = (1 - t) * 0.22 * envI;
+              pose.handleSpread = (1 - sm(t)) * 0.6;
+              pose.handleSwing = Math.sin(t * Math.PI) * 0.5;
+              pose.trailAlpha = (1 - t) * 0.45;
+              pose.trailRadius = 100; pose.trailSpin = Math.PI * 4 + t * 2; pose.trailStyle = 'butterfly';
+            }
+          } else if (ks === 'storm_kunai') {
+            // Jett Kunai: Infinite ultra-fast finger-ring spin (Hand steady!)
+            pose.handX = -w * 0.12 * envI + Math.sin(ip * Math.PI * 3) * 16 * envI;
+            pose.handY = -h * 0.11 * envI;
+            pose.handRot = Math.sin(ip * Math.PI * 3) * 0.12 * envI;
+            pose.pivotX = 48; pose.pivotY = -22;
+            pose.weapRot = ip * Math.PI * 26;
+            pose.trailAlpha = envI * 0.86;
+            pose.trailRadius = 114; pose.trailSpin = pose.weapRot; pose.trailStyle = 'kunai';
+          } else if (ks === 'kuro_chain') {
+            // Kuronami no Yaiba: Infinite chain cyclone spin (Hand steady, chain stretches outward!)
+            pose.handX = -w * 0.13 * envI + Math.sin(ip * Math.PI * 4) * 20 * envI;
+            pose.handY = -h * 0.12 * envI + Math.cos(ip * Math.PI * 4) * 12 * envI;
+            pose.handRot = Math.sin(ip * Math.PI * 4) * 0.18 * envI;
+            pose.pivotX = 48; pose.pivotY = -22;
+            pose.chainStretch = envI * (0.78 + 0.22 * Math.sin(ip * Math.PI * 8));
+            pose.weapRot = ip * Math.PI * 28;
+            pose.trailAlpha = envI * 0.94;
+            pose.trailRadius = 132; pose.trailSpin = pose.weapRot; pose.trailStyle = 'kuro';
+          } else if (ks === 'oni_katana') {
+            // Oni 2.0 Katana: Authentic calm diagonal blade inspection + graceful 1x flourish at end (NO helicopter!)
+            pose.handX = -w * 0.16 * envI;
+            pose.handY = -h * 0.11 * envI;
+            if (ip < 0.74) {
+              const t = ip / 0.74;
+              pose.handRot = (0.44 + Math.sin(t * Math.PI * 1.5) * 0.16) * envI;
+              pose.weapScaleX = 0.84 + 0.16 * Math.cos(t * Math.PI * 2);
+              pose.trailAlpha = 0.28 * envI;
+              pose.trailRadius = 148; pose.trailSpin = now * 2.2; pose.trailStyle = 'katana';
+            } else {
+              const t = (ip - 0.74) / 0.26;
+              pose.pivotX = 10; pose.pivotY = -66;
+              pose.handRot = 0.44 * (1 - sm(t)) * envI;
+              pose.weapRot = sm(t) * Math.PI * 2;
+              pose.trailAlpha = Math.sin(t * Math.PI) * 0.75;
+              pose.trailRadius = 146; pose.trailSpin = pose.weapRot; pose.trailStyle = 'katana';
+            }
+          } else if (ks === 'rgx_blade') {
+            // RGX 11z Pro Blade: Calm angled inspection -> Click LED color-switch flash -> Clean wrist flourish!
+            pose.handX = -w * 0.15 * envI;
+            pose.handY = -h * 0.11 * envI;
+            if (ip < 0.42) {
+              pose.handRot = (0.36 + Math.sin(ip * Math.PI * 3) * 0.08) * envI;
+            } else if (ip < 0.68) {
+              // Button press & RGB LED wave flash!
+              const t = (ip - 0.42) / 0.26;
+              pose.handRot = (0.36 - Math.sin(t * Math.PI) * 0.14) * envI;
+              pose.rgbFlash = Math.sin(t * Math.PI);
+              pose.trailAlpha = Math.sin(t * Math.PI) * 0.65;
+              pose.trailRadius = 136; pose.trailSpin = t * Math.PI * 3; pose.trailStyle = 'rgx';
+            } else {
+              const t = (ip - 0.68) / 0.32;
+              pose.pivotX = 12; pose.pivotY = -64;
+              pose.handRot = 0.36 * (1 - sm(t)) * envI;
+              pose.weapRot = sm(t) * Math.PI * 2;
+              pose.trailAlpha = Math.sin(t * Math.PI) * 0.72;
+              pose.trailRadius = 138; pose.trailSpin = pose.weapRot; pose.trailStyle = 'rgx';
+            }
+          } else if (ks === 'crown_sword') {
+            // Sovereign / Imperial Sword: Dignified vertical knightly blade showcase (NO silly helicopter!)
+            pose.handX = -w * 0.15 * envI;
+            pose.handY = -h * 0.12 * envI + Math.sin(now * 2.2) * 4 * envI;
+            pose.handRot = (0.52 + Math.sin(ip * Math.PI * 2) * 0.15) * envI;
+            pose.weapScaleX = 0.82 + 0.18 * Math.cos(ip * Math.PI * 2);
+            pose.trailAlpha = 0.34 * envI;
+            pose.trailRadius = 152; pose.trailSpin = now * 2.4; pose.trailStyle = 'sword';
+          } else if (ks === 'singularity_edge') {
+            // Singularity Knife: Hand holds hilt steady while 3 obsidian blade shards detach, float & orbit, then snap back!
+            pose.handX = -w * 0.14 * envI;
+            pose.handY = -h * 0.11 * envI;
+            pose.handRot = (0.28 + Math.sin(ip * Math.PI * 2) * 0.10) * envI;
+            const sep = ip < 0.18 ? sm(ip / 0.18) : (ip > 0.80 ? sm((1 - ip) / 0.20) : 1);
+            pose.shardSpread = sep * 1.15;
+            pose.shardOrbit = ip * Math.PI * 4.5;
+            pose.trailAlpha = sep * 0.68;
+            pose.trailRadius = 128; pose.trailSpin = pose.shardOrbit; pose.trailStyle = 'singularity';
+          }
+        }
+
+        const gx = w * 0.68 + bobX + kick * 24 + relX + pose.handX;
+        const gy = h * 0.96 + bobY + kick * 20 + relDrop + skillDip + pose.handY;
 
         ctx.save();
         ctx.translate(gx, gy);
-        ctx.scale(sc * inspScaleX, sc);
-        ctx.rotate(relTilt + equipRot + inspRot - kick * 0.14 + knRot);
-        // Glowing Valorant Circular Motion-Blur Spin Trails & Skin Aura behind spinning knife!
-        if (inspecting && inspTrailAlpha > 0.04) {
+        ctx.scale(sc, sc);
+        ctx.rotate(relTilt + pose.handRot - kick * 0.14);
+
+        // Glowing Valorant Circular Motion-Blur Spin Trail around local weapon pivot (behind blade)
+        if (pose.trailAlpha > 0.04) {
           ctx.save();
-          ctx.translate(inspPivotX, inspPivotY);
-          const ringR = inspTrailStyle === 'katana' || inspTrailStyle === 'sword' ? 148 : (inspTrailStyle === 'butterfly' ? 116 : 108);
-          const spinA = inspSpin || (now * 10);
-          ctx.shadowColor = skCol; ctx.shadowBlur = 18;
-          for (let t = 0; t < 3; t++) {
-            ctx.globalAlpha = inspTrailAlpha * (0.58 - t * 0.16);
+          ctx.translate(pose.pivotX + pose.weapX, pose.pivotY + pose.weapY);
+          const ringR = pose.trailRadius || 108;
+          const spinA = pose.trailSpin || (now * 10);
+          ctx.shadowColor = skCol; ctx.shadowBlur = 16;
+          const rings = (pose.trailStyle === 'katana' || pose.trailStyle === 'sword') ? 1 : 3;
+          for (let t = 0; t < rings; t++) {
+            ctx.globalAlpha = pose.trailAlpha * (0.54 - t * 0.14);
             ctx.strokeStyle = t === 0 ? '#ffffff' : skCol;
-            ctx.lineWidth = (5.5 - t * 1.4);
+            ctx.lineWidth = (5.0 - t * 1.3);
             ctx.lineCap = 'round';
             ctx.beginPath();
-            ctx.arc(0, 0, ringR - t * 16, spinA - 1.75 - t * 0.35, spinA + 0.15);
+            ctx.arc(0, 0, ringR - t * 15, spinA - 1.65 - t * 0.3, spinA + 0.15);
             ctx.stroke();
           }
-          // Floating inspect sparkles / petals around spinning blade!
-          for (let p = 0; p < 7; p++) {
-            const pa = spinA * 0.7 + (p / 7) * Math.PI * 2;
-            const pr = ringR * (0.55 + 0.45 * Math.sin(now * 5 + p));
-            ctx.globalAlpha = inspTrailAlpha * 0.78;
+          for (let p = 0; p < 6; p++) {
+            const pa = spinA * 0.7 + (p / 6) * Math.PI * 2;
+            const pr = ringR * (0.58 + 0.42 * Math.sin(now * 5 + p));
+            ctx.globalAlpha = pose.trailAlpha * 0.75;
             ctx.fillStyle = p % 2 ? '#ffffff' : skCol;
-            if (inspTrailStyle === 'katana') {
+            if (pose.trailStyle === 'katana') {
               ctx.beginPath(); ctx.ellipse(Math.cos(pa) * pr, Math.sin(pa) * pr, 6, 3, pa, 0, Math.PI * 2); ctx.fill();
             } else {
-              ctx.beginPath(); ctx.arc(Math.cos(pa) * pr, Math.sin(pa) * pr, 3.2, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(Math.cos(pa) * pr, Math.sin(pa) * pr, 3.0, 0, Math.PI * 2); ctx.fill();
             }
           }
           ctx.restore();
         }
-        if (inspSpin) {
-          ctx.translate(inspPivotX, inspPivotY);
-          ctx.rotate(inspSpin);
-          ctx.translate(-inspPivotX, -inspPivotY);
-        }
-        this.drawUniqueFpsWeapon('knife', skId, skCol, agCol, now, beatPulse, inspecting, viewer.roundKills || 0);
-        ctx.restore();
-      }
 
-      // Knife Slash Arc Trail Effect across center-right screen!
-      if (wep.id === 'knife' && knArc > 0.08) {
-        const ka = GAME.fpsKnifeAnim;
-        const trailCol = ka.backstab ? '#fde047' : ((knifeSk && knifeSk.id !== 'default_knife') ? skCol : '#cbd5e1');
-        ctx.save();
-        ctx.globalAlpha = knArc * (SETTINGS.eyeComfort ? 0.55 : 0.82);
-        ctx.strokeStyle = trailCol;
-        ctx.shadowColor = ka.backstab ? '#f59e0b' : trailCol;
-        ctx.shadowBlur = 16;
-        ctx.lineWidth = ka.heavy ? 9 * knArc : 5.5 * knArc;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        if (ka.heavy) {
-          ctx.moveTo(w * 0.64, h * 0.72);
-          ctx.quadraticCurveTo(w * 0.54, h * 0.56, w * 0.48, h * 0.48);
-        } else if (ka.side > 0) {
-          ctx.moveTo(w * 0.74, h * 0.36);
-          ctx.quadraticCurveTo(w * 0.53, h * 0.50, w * 0.32, h * 0.68);
-        } else {
-          ctx.moveTo(w * 0.30, h * 0.38);
-          ctx.quadraticCurveTo(w * 0.52, h * 0.50, w * 0.74, h * 0.66);
-        }
-        ctx.stroke();
+        this.drawUniqueFpsWeapon('knife', skId, skCol, agCol, now, beatPulse, inspecting, viewer.roundKills || 0, pose);
         ctx.restore();
-      }
 
-      // Inspect Weapon / Skin Nameplate Banner (Shows Tier & Unique Skin Inspect Motion!)
-      if (inspecting) {
-        const ip = GEOM.clamp(ins.time / Math.max(0.5, ins.duration), 0, 1);
-        const a = ip < 0.12 ? ip / 0.12 : (ip > 0.85 ? (1 - ip) / 0.15 : 1);
-        const tierBadge = activeProf.tier === 'ultra' ? '👑 신화' : activeProf.tier === 'high' ? '✨ 고급' : '🎨 외형전용';
-        const skTitle = activeProf.name || (knifeSk ? knifeSk.name : wep.def.name);
-        const txt = `${activeProf.emblem} [${tierBadge}] ${wep.def.name} · ${skTitle} — ${activeProf.inspectName}`;
-        ctx.save();
-        ctx.globalAlpha = a * 0.94;
-        ctx.font = '900 12.5px Noto Sans KR, sans-serif';
-        const tw = ctx.measureText(txt).width + 28;
-        const bx = w * 0.5 - tw * 0.5, by = h - 106;
-        ctx.fillStyle = activeProf.tier === 'ultra' ? 'rgba(18, 8, 28, 0.88)' : 'rgba(7, 12, 24, 0.84)';
-        ctx.strokeStyle = activeProf.tier === 'basic' ? '#64748b' : skCol;
-        ctx.lineWidth = activeProf.tier === 'ultra' ? 2.2 : 1.5;
-        if (activeProf.tier === 'ultra') { ctx.shadowColor = skCol; ctx.shadowBlur = 14; }
-        ctx.beginPath();
-        ctx.roundRect ? ctx.roundRect(bx, by, tw, 26, 9) : ctx.rect(bx, by, tw, 26);
-        ctx.fill(); ctx.stroke();
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = activeProf.tier === 'ultra' ? '#fef08a' : '#f8fafc';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(txt, w * 0.5, by + 13);
-        ctx.restore();
+        // Authentic Per-Knife Attack Slash Trail Arc across viewport!
+        if (pose.slashArc > 0.08) {
+          const trailCol = (ka && ka.backstab) ? '#fde047' : ((knifeSk && knifeSk.id !== 'default_knife') ? skCol : '#cbd5e1');
+          const sArc = pose.slashArc;
+          ctx.save();
+          ctx.globalAlpha = sArc * (SETTINGS.eyeComfort ? 0.56 : 0.84);
+          ctx.strokeStyle = trailCol;
+          ctx.shadowColor = (ka && ka.backstab) ? '#f59e0b' : trailCol;
+          ctx.shadowBlur = 16;
+          ctx.lineWidth = (ka && ka.heavy) ? 9 * sArc : 5.5 * sArc;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          if (ka && ka.heavy) {
+            if (ks === 'oni_katana') {
+              // Vertical overhead katana cleave
+              ctx.moveTo(w * 0.52, h * 0.18);
+              ctx.quadraticCurveTo(w * 0.50, h * 0.48, w * 0.47, h * 0.78);
+            } else if (ks === 'kuro_chain') {
+              // Kuronami twin X-cross whip slash
+              ctx.moveTo(w * 0.24, h * 0.28); ctx.quadraticCurveTo(w * 0.50, h * 0.50, w * 0.76, h * 0.72);
+              ctx.moveTo(w * 0.76, h * 0.28); ctx.quadraticCurveTo(w * 0.50, h * 0.50, w * 0.24, h * 0.72);
+            } else if (ks === 'rgx_blade') {
+              // RGX wide horizontal neon cleave
+              ctx.moveTo(w * 0.82, h * 0.52);
+              ctx.quadraticCurveTo(w * 0.50, h * 0.44, w * 0.18, h * 0.54);
+            } else if (ks === 'crown_sword') {
+              // Sovereign grand diagonal downward sweep
+              ctx.moveTo(w * 0.26, h * 0.24);
+              ctx.quadraticCurveTo(w * 0.52, h * 0.46, w * 0.76, h * 0.74);
+            } else if (ks === 'karambit_phantom' || ks === 'reaver_karambit') {
+              // Karambit downward hook arc
+              ctx.moveTo(w * 0.62, h * 0.30);
+              ctx.quadraticCurveTo(w * 0.44, h * 0.50, w * 0.56, h * 0.74);
+            } else {
+              // Precision forward lunge / spear thrust
+              ctx.moveTo(w * 0.64, h * 0.72);
+              ctx.quadraticCurveTo(w * 0.54, h * 0.56, w * 0.48, h * 0.46);
+            }
+          } else if (ka && ka.side > 0) {
+            ctx.moveTo(w * 0.76, h * 0.34);
+            ctx.quadraticCurveTo(w * 0.52, h * 0.50, w * 0.28, h * 0.68);
+          } else {
+            ctx.moveTo(w * 0.28, h * 0.36);
+            ctx.quadraticCurveTo(w * 0.52, h * 0.50, w * 0.76, h * 0.66);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
       }
     },
 
@@ -8762,11 +9188,25 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       return map[skId] || { p1: '#2a3547', p2: '#141c2c', top: '#3c4a60', trim: skCol || '#38bdf8', glow: skCol || '#38bdf8', metal: '#1e293b', pat: 'stripe' };
     },
 
-    drawUniqueFpsWeapon(wid, skId, skCol, agCol, now, beatPulse, showEq, roundKills) {
-      // 1) HIGH-DETAIL 1ST-PERSON KNIFE ENGINE (11 SKINS + TACTICAL GLOVE + ANIMATED VFX!)
+    drawUniqueFpsWeapon(wid, skId, skCol, agCol, now, beatPulse, showEq, roundKills, kPose = null) {
+      // 1) HIGH-DETAIL 1ST-PERSON KNIFE ENGINE (11 SKINS + SEPARATE HAND & WEAPON ARTICULATION!)
       if (wid === 'knife') {
         const ks = skId || 'default_knife';
         const sheen = ((now * 1.15) % 1.8);
+        const kp = kPose || {};
+        const beginWeaponLocal = () => {
+          ctx.save();
+          if (kp.weapX || kp.weapY) ctx.translate(kp.weapX || 0, kp.weapY || 0);
+          const px = kp.pivotX != null ? kp.pivotX : 18;
+          const py = kp.pivotY != null ? kp.pivotY : -54;
+          if (kp.weapRot || (kp.weapScaleX != null && kp.weapScaleX !== 1)) {
+            ctx.translate(px, py);
+            if (kp.weapRot) ctx.rotate(kp.weapRot);
+            if (kp.weapScaleX != null && kp.weapScaleX !== 1) ctx.scale(kp.weapScaleX, 1);
+            ctx.translate(-px, -py);
+          }
+        };
+        const endWeaponLocal = () => { ctx.restore(); };
 
         const drawGloveBack = (x0 = 26, y0 = -44) => {
           const armG = ctx.createLinearGradient(x0 - 20, y0 - 20, x0 + 115, 70);
@@ -8833,6 +9273,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         drawGloveBack(26, -44);
 
         if (ks === 'karambit_phantom') {
+          beginWeaponLocal();
           ctx.save();
           ctx.strokeStyle = '#334155'; ctx.lineWidth = 8.5;
           ctx.beginPath(); ctx.arc(48, -22, 16, 0, Math.PI * 2); ctx.stroke();
@@ -8864,10 +9305,22 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           drawBladeSheen(kPath, -4, -100, -148, -176, 'rgba(186,230,253,0.62)');
           ctx.save(); ctx.strokeStyle = skCol; ctx.shadowColor = skCol; ctx.shadowBlur = 18; ctx.lineWidth = 3.6;
           ctx.beginPath(); ctx.moveTo(-22, -98); ctx.quadraticCurveTo(-80, -146, -145, -175); ctx.stroke(); ctx.restore();
+          endWeaponLocal();
           drawGloveFront(16, -54);
           return { x: -146, y: -176 };
 
         } else if (ks === 'reaver_karambit') {
+          if (kp.reaverFloat > 0.04) {
+            ctx.save();
+            const rf = kp.reaverFloat;
+            const rg = ctx.createRadialGradient(-20, -120, 6, -20, -120, 74 * rf);
+            rg.addColorStop(0, 'rgba(192,132,252,0.55)');
+            rg.addColorStop(1, 'rgba(88,28,135,0)');
+            ctx.fillStyle = rg;
+            ctx.beginPath(); ctx.arc(-20, -120, 74 * rf, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+          beginWeaponLocal();
           ctx.save();
           for (let i = 0; i < 5; i++) {
             const ph = (now * 0.9 + i * 0.2) % 1;
@@ -8910,23 +9363,37 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 3.4;
           ctx.beginPath(); ctx.moveTo(-22, -98); ctx.quadraticCurveTo(-82, -144, -152, -176); ctx.stroke();
           ctx.restore();
+          endWeaponLocal();
           drawGloveFront(16, -54);
           return { x: -152, y: -176 };
 
         } else if (ks === 'butterfly_balisong' || ks === 'champions_balisong') {
+          beginWeaponLocal();
           const isChamp = ks === 'champions_balisong';
           const cMain = isChamp ? '#ffd84d' : skCol;
           const cSub = isChamp ? '#f59e0b' : '#a855f7';
-          const flip = showEq ? (Math.sin(now * 24) * 26) : (Math.sin(now * 6.5) * 4.5);
+          const hSpread = kp.handleSpread || 0;
+          const hSwing = kp.handleSwing || 0;
+          const safeAng = -hSpread * 0.58 + hSwing * 0.25;
+          const biteAng = hSpread * 1.15 + hSwing * 0.72 + Math.sin(now * 5.2) * 0.03;
 
+          // Safe Handle (pivots around upper pin (-6, -90))
+          ctx.save();
+          ctx.translate(-6, -90); ctx.rotate(safeAng); ctx.translate(6, 90);
           ctx.fillStyle = isChamp ? '#11131c' : '#181326'; ctx.strokeStyle = cMain; ctx.lineWidth = 2.2;
           ctx.beginPath(); ctx.moveTo(46, -24); ctx.lineTo(-14, -84); ctx.lineTo(0, -98); ctx.lineTo(58, -38); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(26, -14 + flip * 0.45); ctx.lineTo(-30, -72); ctx.lineTo(-18, -84); ctx.lineTo(38, -26 + flip * 0.45); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillStyle = cMain;
-          for (let i = 0; i < 4; i++) {
-            ctx.beginPath(); ctx.arc(32 - i * 12, -40 - i * 12, 2.8, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.arc(14 - i * 11, -30 - i * 11 + flip * 0.3, 2.3, 0, Math.PI * 2); ctx.fill();
-          }
+          for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(32 - i * 12, -40 - i * 12, 2.8, 0, Math.PI * 2); ctx.fill(); }
+          ctx.restore();
+
+          // Bite Handle (swings wide around lower pin (-20, -78)!)
+          ctx.save();
+          ctx.translate(-20, -78); ctx.rotate(biteAng); ctx.translate(20, 78);
+          ctx.fillStyle = isChamp ? '#11131c' : '#181326'; ctx.strokeStyle = cMain; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(26, -14); ctx.lineTo(-30, -72); ctx.lineTo(-18, -84); ctx.lineTo(38, -26); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = cMain;
+          for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(14 - i * 11, -30 - i * 11, 2.3, 0, Math.PI * 2); ctx.fill(); }
+          ctx.restore();
           ctx.fillStyle = '#fef08a';
           ctx.beginPath(); ctx.arc(-6, -90, 4.2, 0, Math.PI * 2); ctx.arc(-20, -78, 4.2, 0, Math.PI * 2); ctx.fill();
 
@@ -8952,20 +9419,27 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             ctx.beginPath(); ctx.arc(-40 - k * 28 + Math.sin(now * 6 + k) * 9, -120 - k * 24 - sp * 18, 2.8, 0, Math.PI * 2); ctx.fill();
           }
           ctx.restore();
+          endWeaponLocal();
           drawGloveFront(16, -54);
           return { x: -156, y: -216 };
 
         } else if (ks === 'storm_kunai' || ks === 'kuro_chain') {
+          beginWeaponLocal();
           const isKuro = ks === 'kuro_chain';
           const cEdge = isKuro ? '#38bdf8' : '#7dd3fc';
+          const cStr = kp.chainStretch || 0;
 
           if (isKuro) {
             ctx.save();
-            ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3.2;
-            for (let c = 0; c < 6; c++) {
-              const sway = Math.sin(now * 5.2 + c * 0.55) * (4 + c * 2.4);
-              const lx = 54 + c * 6 + sway, ly = -12 + c * 15;
-              ctx.beginPath(); ctx.ellipse(lx, ly, 5.5, 8.5, 0.25 + sway * 0.02, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = cStr > 0.2 ? '#bae6fd' : '#cbd5e1';
+            ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = cStr > 0.2 ? 10 : 0;
+            ctx.lineWidth = 3.2;
+            const links = cStr > 0.25 ? 9 : 6;
+            for (let c = 0; c < links; c++) {
+              const sway = Math.sin(now * (5.2 + cStr * 14) + c * 0.55) * (4 + c * (2.4 + cStr * 2.8));
+              const lx = 54 + c * (6 + cStr * 5) + sway;
+              const ly = -12 + c * (15 + cStr * 6);
+              ctx.beginPath(); ctx.ellipse(lx, ly, 5.5, 8.5 + cStr * 2, 0.25 + sway * 0.02, 0, Math.PI * 2); ctx.stroke();
             }
             ctx.restore();
           }
@@ -9011,10 +9485,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           }
           ctx.stroke();
           ctx.restore();
+          endWeaponLocal();
           drawGloveFront(16, -54);
           return { x: -160, y: -220 };
 
         } else if (ks === 'oni_katana') {
+          beginWeaponLocal();
           ctx.fillStyle = '#240914'; ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2.2;
           ctx.beginPath(); ctx.moveTo(50, -18); ctx.lineTo(-12, -80); ctx.lineTo(4, -96); ctx.lineTo(64, -34); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#fda4af';
@@ -9059,14 +9535,23 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             ctx.beginPath(); ctx.ellipse(px, py, 6.2, 3, now * 2.5 + p, 0, Math.PI * 2); ctx.fill();
           }
           ctx.restore();
+          endWeaponLocal();
           drawGloveFront(18, -52);
           return { x: -204, y: -260 };
 
         } else if (ks === 'rgx_blade') {
-          const rgbCol = `hsl(${(now * 170 + roundKills * 48) % 360}, 98%, 60%)`;
-          const rgbCol2 = `hsl(${(now * 170 + roundKills * 48 + 90) % 360}, 98%, 62%)`;
+          beginWeaponLocal();
+          const rgbF = kp.rgbFlash || 0;
+          const bExt = kp.bladeExtend != null ? kp.bladeExtend : 1;
+          const hueShift = rgbF * 165;
+          const rgbCol = `hsl(${(now * 170 + roundKills * 48 + hueShift) % 360}, 98%, ${60 + rgbF * 18}%)`;
+          const rgbCol2 = `hsl(${(now * 170 + roundKills * 48 + 90 + hueShift) % 360}, 98%, 64%)`;
           ctx.fillStyle = '#090d1a'; ctx.strokeStyle = rgbCol; ctx.lineWidth = 2.4;
           ctx.beginPath(); ctx.moveTo(46, -24); ctx.lineTo(-14, -84); ctx.lineTo(4, -100); ctx.lineTo(62, -40); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+          // Telescoping RGX cyber blade extends smoothly out of the hilt on equip!
+          ctx.save();
+          ctx.translate(-8, -92); ctx.scale(bExt, bExt); ctx.translate(8, 92);
           const rgPath = () => {
             ctx.beginPath();
             ctx.moveTo(-18, -84); ctx.lineTo(-176, -234); ctx.lineTo(-146, -244);
@@ -9076,48 +9561,66 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           bG.addColorStop(0, 'rgba(226,232,240,0.92)'); bG.addColorStop(0.35, 'rgba(30,41,59,0.88)'); bG.addColorStop(1, 'rgba(9,13,26,0.94)');
           rgPath(); ctx.fillStyle = bG; ctx.fill(); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.2; ctx.stroke();
           ctx.save();
-          ctx.strokeStyle = rgbCol; ctx.shadowColor = rgbCol; ctx.shadowBlur = 22; ctx.lineWidth = 6.5;
+          ctx.strokeStyle = rgbCol; ctx.shadowColor = rgbCol; ctx.shadowBlur = 22 + rgbF * 14; ctx.lineWidth = 6.5 + rgbF * 2.4;
           ctx.beginPath(); ctx.moveTo(-10, -92); ctx.lineTo(-162, -232); ctx.stroke();
           ctx.strokeStyle = rgbCol2; ctx.lineWidth = 2.4;
           ctx.beginPath(); ctx.moveTo(-2, -102); ctx.lineTo(-144, -238); ctx.stroke();
           ctx.fillStyle = '#ffffff';
           for (let i = 0; i < 5; i++) {
             const pulse = 0.55 + 0.45 * Math.sin(now * 9 - i * 1.1);
-            ctx.globalAlpha = pulse;
+            ctx.globalAlpha = Math.min(1, pulse + rgbF * 0.4);
             ctx.fillRect(-26 - i * 28, -108 - i * 26, 7.5, 7.5);
           }
-          ctx.globalAlpha = 1;
+          ctx.restore();
+          ctx.restore();
+
+          // Hilt Kill-Counter LED stays fixed on hilt
+          ctx.save();
           ctx.fillStyle = '#020617'; ctx.strokeStyle = rgbCol; ctx.lineWidth = 1.5;
           ctx.fillRect(-16, -98, 22, 16); ctx.strokeRect(-16, -98, 22, 16);
           ctx.fillStyle = rgbCol; ctx.font = '900 11px Inter, sans-serif'; ctx.textAlign = 'center';
           ctx.fillText(String(roundKills || 0), -5, -86);
           ctx.restore();
+          endWeaponLocal();
           drawGloveFront(16, -54);
           return { x: -174, y: -236 };
 
         } else if (ks === 'singularity_edge') {
+          beginWeaponLocal();
           const float1 = Math.sin(now * 5.2) * 4;
           const float2 = Math.cos(now * 6.0) * 5;
+          const sSpr = kp.shardSpread || 0;
+          const sOrb = kp.shardOrbit || 0;
           ctx.fillStyle = '#110722'; ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2.2;
           ctx.beginPath(); ctx.moveTo(46, -24); ctx.lineTo(-12, -82); ctx.lineTo(4, -98); ctx.lineTo(60, -40); ctx.closePath(); ctx.fill(); ctx.stroke();
 
           ctx.save();
-          const cg = ctx.createRadialGradient(-10, -96, 2, -10, -96, 20);
+          const cg = ctx.createRadialGradient(-10, -96, 2, -10, -96, 20 + sSpr * 12);
           cg.addColorStop(0, '#020108'); cg.addColorStop(0.55, '#a855f7'); cg.addColorStop(0.85, '#22d3ee'); cg.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(-10, -96, 20, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#22d3ee'; ctx.shadowColor = '#a855f7'; ctx.shadowBlur = 22; ctx.lineWidth = 4.5;
-          ctx.beginPath(); ctx.moveTo(-12, -96); ctx.lineTo(-186, -254); ctx.stroke();
+          ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(-10, -96, 20 + sSpr * 12, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#22d3ee'; ctx.shadowColor = '#a855f7'; ctx.shadowBlur = 22 + sSpr * 12; ctx.lineWidth = 4.5 - sSpr * 1.4;
+          ctx.beginPath(); ctx.moveTo(-12, -96); ctx.lineTo(-186 - sSpr * 24, -254 - sSpr * 22); ctx.stroke();
           ctx.restore();
 
-          const drawShard = (pts) => {
-            ctx.fillStyle = '#0d061c'; ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2;
+          const drawShard = (pts, ox, oy, rot) => {
+            ctx.save();
+            const cxS = pts.reduce((a, p) => a + p[0], 0) / pts.length;
+            const cyS = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+            ctx.translate(cxS + ox, cyS + oy);
+            if (rot) ctx.rotate(rot);
+            ctx.translate(-cxS, -cyS);
+            ctx.fillStyle = '#0d061c'; ctx.strokeStyle = sSpr > 0.2 ? '#22d3ee' : '#c084fc'; ctx.lineWidth = 2;
             ctx.beginPath();
             pts.forEach((p, idx) => ctx[idx ? 'lineTo' : 'moveTo'](p[0], p[1]));
             ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.restore();
           };
-          drawShard([[-26 + float1 * 0.4, -96], [-80 + float1 * 0.6, -148], [-64 + float1 * 0.6, -162], [-10 + float1 * 0.4, -110]]);
-          drawShard([[-86 - float2 * 0.5, -154], [-144 - float2 * 0.5, -206], [-126 - float2 * 0.5, -220], [-72 - float2 * 0.5, -168]]);
-          drawShard([[-150 + float1 * 0.6, -214], [-196 + float1 * 0.6, -262], [-162 + float1 * 0.6, -248], [-134 + float1 * 0.6, -226]]);
+          drawShard([[-26 + float1 * 0.4, -96], [-80 + float1 * 0.6, -148], [-64 + float1 * 0.6, -162], [-10 + float1 * 0.4, -110]],
+            Math.cos(sOrb) * 24 * sSpr - 6 * sSpr, Math.sin(sOrb) * 20 * sSpr - 10 * sSpr, Math.sin(sOrb) * 0.35 * sSpr);
+          drawShard([[-86 - float2 * 0.5, -154], [-144 - float2 * 0.5, -206], [-126 - float2 * 0.5, -220], [-72 - float2 * 0.5, -168]],
+            Math.cos(sOrb + 2.1) * 34 * sSpr - 14 * sSpr, Math.sin(sOrb + 2.1) * 28 * sSpr - 18 * sSpr, -Math.cos(sOrb) * 0.42 * sSpr);
+          drawShard([[-150 + float1 * 0.6, -214], [-196 + float1 * 0.6, -262], [-162 + float1 * 0.6, -248], [-134 + float1 * 0.6, -226]],
+            Math.cos(sOrb + 4.2) * 42 * sSpr - 22 * sSpr, Math.sin(sOrb + 4.2) * 34 * sSpr - 26 * sSpr, Math.sin(sOrb + 1.2) * 0.48 * sSpr);
 
           ctx.save();
           for (let k = 0; k < 7; k++) {
@@ -9130,10 +9633,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             ctx.beginPath(); ctx.arc(ox, oy, 2.8, 0, Math.PI * 2); ctx.fill();
           }
           ctx.restore();
+          endWeaponLocal();
           drawGloveFront(16, -54);
           return { x: -194, y: -260 };
 
         } else if (ks === 'crown_sword') {
+          beginWeaponLocal();
           ctx.fillStyle = '#451a03'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.4;
           ctx.beginPath(); ctx.moveTo(48, -18); ctx.lineTo(-10, -76); ctx.lineTo(6, -92); ctx.lineTo(62, -34); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#f43f5e'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.2;
@@ -9168,10 +9673,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             ctx.beginPath(); ctx.arc(sx, sy, Math.max(1, sr), 0, Math.PI * 2); ctx.fill();
           }
           ctx.restore();
+          endWeaponLocal();
           drawGloveFront(16, -54);
           return { x: -202, y: -262 };
 
         } else {
+          beginWeaponLocal();
           ctx.fillStyle = '#334155'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.moveTo(46, -22); ctx.lineTo(58, -34); ctx.lineTo(44, -48); ctx.lineTo(32, -36); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.2;
@@ -9197,6 +9704,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           ctx.beginPath(); ctx.moveTo(-18, -88); ctx.lineTo(-128, -188); ctx.lineTo(-164, -220); ctx.stroke();
           ctx.strokeStyle = 'rgba(15, 23, 42, 0.8)'; ctx.lineWidth = 3.8;
           ctx.beginPath(); ctx.moveTo(-26, -106); ctx.lineTo(-102, -174); ctx.stroke();
+          endWeaponLocal();
           drawGloveFront(16, -54);
           return { x: -164, y: -220 };
         }
@@ -10743,6 +11251,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       for (let y = 0; y <= m.height; y += 80) { ctx.moveTo(0, y); ctx.lineTo(m.width, y); }
       ctx.stroke();
 
+      if (GAME.isRange && __TP.RANGE && __TP.RANGE.draw2DFloor) {
+        __TP.RANGE.draw2DFloor(ctx, m);
+        return;
+      }
       // Spawn Zone Pads (Dynamic for both 2600x1800 and 3600x2400 maps)
       const cxM = m.width * 0.5;
       const padW = Math.round(m.width * 0.30);
@@ -13747,7 +14259,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           !document.getElementById('settingsModal').classList.contains('hidden') ||
           !document.getElementById('matchEndModal').classList.contains('hidden') ||
           !!document.querySelector('.mwrap') ||
-          !!document.querySelector('.tut-ov');
+          !!document.querySelector('.tut-ov, .range-ov') ||
+          !!(document.getElementById('armoryModal') && !document.getElementById('armoryModal').classList.contains('hidden'));
         const showHint = !!(GAME.fpsMode && GAME.state === 'playing' && !GAME.introActive && p.alive && !INPUT.isMobileUI && !INPUT.pointerLocked && !INPUT.chatOpen && !anyModal);
         fpsPrompt.classList.toggle('hidden', !showHint);
       }
@@ -13777,8 +14290,13 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         timerBox.classList.remove('border-sky-400');
         timerBox.classList.add('spike-alert', 'border-rose-500');
         lockBanner.classList.add('hidden');
+      } else if (GAME.isRange && __TP.RANGE) {
+        const rs = __TP.RANGE.getTopBar();
+        phaseLabel.textContent = rs.label;
+        phaseLabel.className = 'text-[9px] sm:text-[10px] font-black tracking-widest ' + rs.cls;
+        timerEl.textContent = rs.val;
       } else if (GAME.isTutorial) {
-        phaseLabel.textContent = '🎓 훈련장';
+        phaseLabel.textContent = '🎓 튜토리얼';
         phaseLabel.className = 'text-[9px] sm:text-[10px] font-bold tracking-widest text-emerald-400';
         timerEl.textContent = '∞';
         timerBox.classList.remove('spike-alert', 'border-rose-500');
@@ -15139,6 +15657,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
     /* ---------- 발로란트식 무기고 (12종 총기 성능 한눈에 보기 + 총별 스킨 장착 + 피니셔 미리보기) ---------- */
     const armory = document.createElement('div');
+    armory.id = 'armoryModal';
     armory.className = 'modal-scroll hidden fixed inset-0 z-50 bg-slate-950/92 flex items-center justify-center p-2 sm:p-3 overflow-y-auto';
     document.body.appendChild(armory);
     const WEAPON_ORDER = ['spark9', 'rapid', 'sting', 'hush', 'eagle50', 'vectorx', 'pump', 'bulldog', 'guardian', 'titan47', 'ghostm4', 'vandalv', 'breaker', 'operatorx'];
@@ -16815,7 +17334,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 @media (min-width:640px){.mdl .sm\\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.mdl .sm\\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-height:480px){.mwrap{padding:6px}.mwrap>.mdl{padding:12px;border-radius:16px}.mdl h2{font-size:16px}.mdl .abtn{min-height:32px}.mdl .menubtn{min-height:42px;padding:.45rem .9rem}.tpToast{padding:8px 14px;font-size:13px}}`;
     document.head.appendChild(st2);
-    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.56)';
+    document.title = 'TACTICAL PULSE: 3v3 — OPEN BETA (v0.9.58)';
     document.querySelectorAll('#startScreen div').forEach((d) => { if (d.children.length === 0 && /STAGE 3/.test(d.textContent)) d.textContent = 'STAGE 5-2 · REAL MULTIPLAYER · 가로 전용'; });
 
     function toast(t) {
@@ -17665,8 +18184,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
               if (bNow) bNow.onclick = () => { pm.close(); pwModal(); };
             }).catch((err) => {
               const pErr = parseFbErr(err);
-              ref.update({ pwResetPending: false, pwResetErr: pErr.code || pErr.msg || 'requires-recent-login' }).catch(() => {});
-              toast('🔑 관리자가 비밀번호 초기화를 요청했습니다. 재로그인 후 비밀번호를 변경해 주세요.');
+              const needRelogin = /requires-recent-login/.test(String(pErr.code || pErr.msg || ''));
+              // 오래된 세션이라 즉시 변경이 막힌 경우: 요청을 지우지 않고 유지 → 다음 로그인 직후 즉시 자동 적용
+              ref.update(needRelogin ? { pwResetErr: 'requires-recent-login' } : { pwResetPending: false, pwResetErr: pErr.code || pErr.msg || 'unknown' }).catch(() => {});
+              toast(needRelogin ? '🔑 관리자가 비밀번호 초기화를 요청했습니다. 다시 로그인하면 즉시 000000으로 적용됩니다.' : '🔑 비밀번호 초기화 적용에 실패했습니다. 관리자에게 문의해 주세요.');
             });
           }
           if (!s.metadata.hasPendingWrites && !isBannedSession) {
@@ -19925,7 +20446,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
       const targetEmail = (d.authEmail && isRealEmail(d.authEmail)) ? String(d.authEmail) : '';
       const pwStatusTxt = d.pwResetPending
-        ? '<span class="text-amber-300 font-bold">⏳ 000000 초기화 대기 중 (유저 접속 시 자동 적용)</span>'
+        ? '<span class="text-amber-300 font-bold">⏳ 000000 초기화 대기 중 (' + (d.pwResetErr ? '유저 재로그인 시 즉시 적용' : '유저 접속 시 즉시 적용') + ')</span>'
         : d.pwResetDoneAt
         ? '<span class="text-emerald-300 font-bold">✅ 000000 초기화 완료 (' + esc(fmtDate(d.pwResetDoneAt)) + ')</span>'
         : d.pwResetErr
@@ -20182,6 +20703,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         }
         if (!p) return;
         selBusy = true;
+        if (a === 'pwReset000000') toast('🔑 비밀번호 000000 초기화 처리 중…');
         try {
           await updU(uid, p, fbP);
           if ((a === 'tier' || a === 'fpsTier' || a === 'forceNick') && __TP.refreshLeaderboard) await __TP.refreshLeaderboard();
@@ -22206,7 +22728,22 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     function patchNotesModal() {
       const notes = [
         {
-          ver: 'BETA v0.9.56 · 🛒 발로란트식 상점 전면 개편 (추천 번들 제작기 + 유저별 일일 랜덤 4종)', date: '2026.12', tag: 'LATEST', col: '#67e8f9',
+          ver: 'BETA v0.9.58 · 🎯 발로란트 정통 사격 훈련장 (THE RANGE · 1인칭 & 2D 실시간 전환)', date: '2026.12', tag: 'LATEST', col: '#38bdf8',
+          items: [
+            '<b>🎯 발로란트 사격 훈련장(THE RANGE) 신설:</b> 플레이 허브(<b>▶ 플레이 → 🎯 훈련장</b>)에서 <b>1인칭(3D)</b> 또는 <b>2D 탑뷰</b>로 즉시 입장할 수 있으며, 훈련 도중 <b>[F2]</b> 또는 상단 버튼으로 1인칭↔2D 시점을 실시간 전환합니다',
+            '<b>⚡ 발로란트 동일 훈련 모드 5종:</b> 자유 사격 <b>연습(10봇 즉시 리스폰)</b> · <b>속도 테스트 30봇(쉬움 2.25초 / 보통 1.35초 / 어려움 0.85초)</b> · <b>50봇/100봇 타임어택</b> · <b>스파이크 설치/해체 실전</b>을 모두 지원하며 최고 기록(PB)·헤드샷률·명중률·반응속도(ms)를 실시간 기록합니다',
+            '<b>⚙ [F3] 훈련장 설정 & 거리별 탄착군 과녁판:</b> 봇 방어구(없음/경형/중형), 봇 좌우 무빙(Strafe), 봇 반격, 무한 탄약/스킬을 자유 설정하고, <b>[B] 무기 상점</b>·<b>[F5] 요원 즉시 변경</b>·<b>[🎨 스킨] 무기고</b>와 우측 <b>과녁판(거리·피해량·탄착군 표시)</b>까지 완벽 지원합니다'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.57 · 🔪 1인칭 근접 칼 스킨 11종 발로란트 정통 모션 전면 개편', date: '2026.12', tag: 'UPDATE', col: '#f43f5e',
+          items: [
+            '<b>✋ 팔·손목 분리 렌더링 도입:</b> 자세히보기·꺼내기 시 팔까지 통째로 돌던 현상을 완전히 제거하고, 손은 자연스럽게 고정된 상태에서 칼날·핑거링·양쪽 핸들·파편만 실제 발로란트처럼 움직이도록 개편했습니다',
+            '<b>🔪 11종 스킨별 꺼내기(3) · 좌클릭 2연타 · 우클릭 강공격 · 자세히보기(Y) 완전 차별화:</b> 카람빗 무한 핑거 스핀, 리버 역스핀 & 염동력 부유, 발리송 듀얼 핸들 플립 & 챔피언스 공중 하이토스, 쿠나이·쿠로나미 무한 사슬 스핀 & X자 채찍 강공격, 오니 카타나 발도 & 머리 위 강베기, RGX 칼날 연장 & LED 전환 플래시, 소버린 대검 검례 감상, 싱귤래리티 3파편 공중 분리·자석 조립 모션 및 전용 사운드가 모두 적용되었습니다'
+          ]
+        },
+        {
+          ver: 'BETA v0.9.56 · 🛒 발로란트식 상점 전면 개편 (추천 번들 제작기 + 유저별 일일 랜덤 4종)', date: '2026.12', tag: 'UPDATE', col: '#67e8f9',
           items: [
             '<b>🛒 발로란트 정통 상점(STORE) 신설:</b> 로비 메인 메뉴에 <b>[상점]</b>이 추가되었습니다. 상단 대형 <b>FEATURED 추천 번들</b> + 중앙 카운트다운 + 하단 <b>DAILY OFFERS 4칸</b> 레이아웃으로 구성됩니다',
             '<b>👑 관리자 추천 번들(FEATURED) 자유 제작:</b> 관리자 패널 <b>[🛒 상점 번들]</b>에서 총기·칼 스킨을 마음대로 조합하고, 이름·가격·표시될 그림(내 사진 업로드 또는 테마 콜라주)·종료 날짜/시간을 설정해 즉시 전 유저 상점에 게시할 수 있습니다',
@@ -24532,12 +25069,15 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           me.fireCooldown = alt ? 0.70 : 0.40;
           me.knifeSlashTimer = alt ? 0.28 : 0.20;
           me.knifeSlashHeavy = !!alt;
+          const gkSk = G.getKnifeSkinId ? G.getKnifeSkinId(me) : 'default_knife';
           if (G.fpsMode) {
             G.fpsInspect.active = false;
+            G.fpsEquipTimer = 0;
             const nextSide = alt ? 1 : -(G.fpsKnifeAnim.side || 1);
-            G.fpsKnifeAnim = { active: true, heavy: !!alt, side: nextSide, time: 0, duration: alt ? 0.42 : 0.28, backstab: false };
+            const isLongB = (gkSk === 'oni_katana' || gkSk === 'crown_sword' || gkSk === 'rgx_blade' || gkSk === 'kuro_chain');
+            G.fpsKnifeAnim = { active: true, heavy: !!alt, side: nextSide, skinId: gkSk, time: 0, duration: alt ? (isLongB ? 0.50 : 0.44) : (isLongB ? 0.34 : 0.29), backstab: false };
           }
-          AUDIO.playKnifeSwing(!!alt);
+          AUDIO.playKnifeSwing(!!alt, gkSk);
           if (G.phase === 'combat') { MP.ff = true; if (alt) MP.fa = true; }
           return true;
         }
@@ -24962,7 +25502,13 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       rules: ['👥 1v1 ~ 최대 5v5 팀 인원 & A/B팀 자유 이동', '🕹 2D / 🎯 1인칭 모드 · 원하는 맵 · 승수 자유 설정', '🛠 사설 전용 치트 (무적/유령/스킬차단/무한탄약/타이머정지)', '🚪 사설 방은 탈주 페널티 및 랭크 변동 완전 면제']
     },
     {
-      id: 'tutorial', tab: '튜토리얼', tag: '2D · 1인칭 연습장', accent: '#6ee7b7', btnCls: 'em', startTxt: '🎓 튜토리얼 · 연습장 열기',
+      id: 'range', tab: '🎯 훈련장', tag: 'THE RANGE · 1인칭 & 2D', accent: '#38bdf8', btnCls: 'cyan', startTxt: '🎯 1인칭 훈련장 입장',
+      title: '발로란트 사격 훈련장 (THE RANGE)',
+      desc: '1인칭(3D)과 2D 시점을 실시간으로 자유 전환(F2)하며 발로란트와 동일한 사격 연습을 즐기세요! 속도 테스트(30봇 쉬움/보통/어려움), 50/100봇 타임어택, 봇 아머·무빙, 거리별 과녁판, 스파이크 실전 연습을 모두 지원합니다.',
+      rules: ['🎯 1인칭 3D ↔ 2D 탑뷰 버튼/F2 1초 즉시 전환', '⚡ 속도 테스트 30봇 (쉬움·보통·어려움) + 50/100봇 타임어택 & 최고기록 저장', '⚙ F3 훈련장 설정: 봇 방어구(없음/경형/중형) · 좌우 무빙 · 무한 탄약 · 무한 스킬', '🔫 B 무기 상점 전 총기 무제한 · F5 요원 즉시 교체 · 무기고 스킨·칼 즉시 테스트']
+    },
+    {
+      id: 'tutorial', tab: '튜토리얼', tag: '초보자 가이드', accent: '#6ee7b7', btnCls: 'em', startTxt: '🎓 튜토리얼 센터 열기',
       title: '전술 튜토리얼 & 요원 연습장 (2D · 1인칭)',
       desc: '2D 탑뷰와 1인칭(FPS) 시점을 자유롭게 오가며 이동·점프·앉기·스코프·칼·사격·스파이크 설치/해체 및 13명 요원 스킬을 무제한 연습해 보세요.',
       rules: ['🕹🎯 2D · 1인칭(FPS) 튜토리얼 & 연습장 실시간 전환 지원', '🎯 6단계 기초 전술 훈련 + 1인칭 3D 표적·오퍼레이터/칼 연습', '🧬 13명 전 요원 Q/X 스킬 무한 충전 체험 가능', '🎁 첫 완료 시 환영 코인 보상 지급']
@@ -25061,6 +25607,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           '<button id="phStartBtn" type="button" class="ph-start-btn ' + (cur.btnCls || '') + '">' + cur.startTxt + '</button>' +
           (cur.id === 'normal'
             ? '<button id="phQuickAiBtn" type="button" class="tac-btn px-4 py-3 rounded bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-300/70 text-xs sm:text-sm font-black text-white cursor-pointer">🤖 30초 스킵 · AI 즉시 시작</button>'
+            : cur.id === 'range'
+            ? '<button id="phStartRange2DBtn" type="button" class="tac-btn px-5 py-3 rounded bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-300/70 text-xs sm:text-sm font-black text-white cursor-pointer">🕹 2D 훈련장 입장</button>'
             : cur.id === 'tutorial'
             ? '<button id="phQuickFpsTutBtn" type="button" class="tac-btn px-4 py-3 rounded bg-cyan-600/90 hover:bg-cyan-500 border border-cyan-300/70 text-xs sm:text-sm font-black text-white cursor-pointer">🎯 1인칭 튜토리얼 바로 시작</button>'
             : '') +
@@ -25101,6 +25649,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           const b = $('navPremierBtn'); if (b) b.click();
         } else if (target === 'custom') {
           const b = $('navCustomGameBtn'); if (b) b.click();
+        } else if (target === 'range') {
+          if (T.startRange) T.startRange(true);
         } else if (target === 'tutorial') {
           const b = $('navTutorialBtn'); if (b) b.click();
         }
@@ -25110,6 +25660,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         closePlayHub();
         const b = $('modeNormalBtn'); if (b) b.click();
         const q = $('quickAiNormalBtn'); if (q) q.click();
+      };
+      const qRng2D = ov.querySelector('#phStartRange2DBtn');
+      if (qRng2D) qRng2D.onclick = () => {
+        closePlayHub();
+        if (T.startRange) T.startRange(false);
       };
       const qFpsTut = ov.querySelector('#phQuickFpsTutBtn');
       if (qFpsTut) qFpsTut.onclick = () => {
@@ -25456,7 +26011,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
   function renderTutorialHud(force = false) {
     const box = $('tutorialHud');
     if (!box) return;
-    if (!G.isTutorial || G.state !== 'playing') { box.classList.add('hidden'); G.tutZone = null; lastHudKey = ''; return; }
+    if (!G.isTutorial || G.isRange || G.state !== 'playing') { box.classList.add('hidden'); if (!G.isRange) G.tutZone = null; lastHudKey = ''; return; }
     const p = G.getPlayer();
     const agId = (p && p.agentId) || G.selectedAgentId || 'volt';
     const ag = DATA_AGENTS[agId] || DATA_AGENTS.volt;
@@ -25844,7 +26399,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
   const _updTut = G.update;
   G.update = function (realDt) {
     const r = _updTut.apply(G, arguments);
-    if (!G.isTutorial || G.state !== 'playing') return r;
+    if (!G.isTutorial || G.isRange || G.state !== 'playing') return r;
     G.phaseTimer = 999;
     const p = G.getPlayer();
     if (!p) return r;
@@ -25875,6 +26430,1078 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     const phEl = document.getElementById('playHubOv'); if (phEl) phEl.remove();
     if (_origCloseOv) _origCloseOv();
   };
+})();
+
+
+/* ===================== VALORANT-STYLE SHOOTING RANGE (THE RANGE · 1인칭 & 2D) ===================== */
+(function () {
+  const { GAME: G, UI, AUDIO, INPUT, GEOM, DATA_AGENTS, DATA_WEAPONS } = __TP;
+  const $ = (id) => document.getElementById(id);
+
+  /* Dedicated Valorant Shooting Range Map (1800 x 1500, Mediterranean Sunlit Theme) */
+  const RANGE_MAP = {
+    id: 'theRange',
+    name: '더 레인지 (훈련장)',
+    desc: '발로란트 정통 사격 훈련장 (1인칭 · 2D 실시간 전환)',
+    theme: 'valorant',
+    width: 1800,
+    height: 1500,
+    attackerBarrierY: 1080,
+    defenderBarrierY: 980,
+    spawns: {
+      attack: [{ x: 900, y: 1210 }, { x: 840, y: 1210 }, { x: 960, y: 1210 }],
+      defense: [{ x: 900, y: 420 }, { x: 700, y: 460 }, { x: 1100, y: 460 }]
+    },
+    sites: [
+      { id: 'S', name: '스파이크 연습장', x: 95, y: 190, w: 300, h: 310, plantPos: { x: 245, y: 345 } }
+    ],
+    holds: {
+      defA: { x: 260, y: 360 }, defB: { x: 1220, y: 420 }, defM: { x: 900, y: 480 },
+      atkA: { x: 340, y: 1060 }, atkB: { x: 1220, y: 1060 }
+    },
+    midLabel: 'THE RANGE',
+    midLabelY: 620,
+    walls: [
+      // Outer Perimeter
+      { x: 0, y: 0, w: 1800, h: 45, type: 'wall', height: 30 },
+      { x: 0, y: 1455, w: 1800, h: 45, type: 'wall', height: 30 },
+      { x: 0, y: 0, w: 45, h: 1500, type: 'wall', height: 30 },
+      { x: 1755, y: 0, w: 45, h: 1500, type: 'wall', height: 30 },
+      // Shooting Booth Flanking Counters (Wide open center 650..1150!)
+      { x: 480, y: 1080, w: 165, h: 38, type: 'crate', height: 15 },
+      { x: 1155, y: 1080, w: 165, h: 38, type: 'crate', height: 15 },
+      // Left Spike Practice Bay Divider (with wide entry)
+      { x: 430, y: 190, w: 36, h: 320, type: 'wall', height: 26 },
+      { x: 185, y: 310, w: 72, h: 72, type: 'crate', height: 18 },
+      // Right Bullseye Target Lane Divider
+      { x: 1380, y: 190, w: 36, h: 320, type: 'wall', height: 26 },
+      // Tactical Jiggle-Peek Side Cover Pillars
+      { x: 475, y: 740, w: 68, h: 68, type: 'crate', height: 20 },
+      { x: 1257, y: 740, w: 68, h: 68, type: 'crate', height: 20 }
+    ],
+    waypoints: null
+  };
+
+  const TARGET_BOARD = { x: 1585, y: 420, w: 140, hits: [], lastDmg: 0, lastDistM: 0, lastCrit: false };
+  const RANGE_PB_KEY = 'tp5_range_pb_v1';
+  let pbStore = {};
+  try { pbStore = JSON.parse(localStorage.getItem(RANGE_PB_KEY) || '{}') || {}; } catch (e) { pbStore = {}; }
+  const savePb = () => { try { localStorage.setItem(RANGE_PB_KEY, JSON.stringify(pbStore)); } catch (e) {} };
+
+  const MODE_META = {
+    practice: { name: '연습',       en: 'PRACTICE',      desc: '봇 10기 동시 배치 · 처치 즉시 리스폰' },
+    speed:    { name: '속도 테스트', en: 'SPEED 30',      desc: '30봇 1기씩 출현 · 제한 시간 내 처치' },
+    elim50:   { name: '50봇 처치',   en: 'ELIMINATE 50',  desc: '50기 최단 시간 타임어택' },
+    elim100:  { name: '100봇 처치',  en: 'ELIMINATE 100', desc: '100기 최단 시간 마라톤' },
+    spike:    { name: '스파이크 실전',en: 'SPIKE DRILL',   desc: '좌측 사이트 설치·해체 실전 훈련' }
+  };
+  const DIFF_META = {
+    easy:   { name: '쉬움',   en: 'EASY',   ttl: 2.25, strafeSpd: 75,  aiSpread: 0.14 },
+    medium: { name: '보통',   en: 'MEDIUM', ttl: 1.35, strafeSpd: 135, aiSpread: 0.08 },
+    hard:   { name: '어려움', en: 'HARD',   ttl: 0.85, strafeSpd: 190, aiSpread: 0.03 }
+  };
+  const ARMOR_META = {
+    none:  { name: '없음 (100)', shield: 0 },
+    light: { name: '경형 (125)', shield: 25 },
+    heavy: { name: '중형 (150)', shield: 50 }
+  };
+
+  const RS = {
+    mode: 'practice',
+    diff: 'medium',
+    armor: 'heavy',
+    strafe: false,
+    botShoot: false,
+    infAmmo: true,
+    infSkills: true,
+    spikeRole: 'plant',
+
+    phase: 'active',
+    countdown: 0,
+    spawned: 0,
+    score: 0,
+    missed: 0,
+    targetTotal: 30,
+    elapsed: 0,
+    shotsFired: 0,
+    shotsHit: 0,
+    headshots: 0,
+    killsTotal: 0,
+    reactSumMs: 0,
+    reactCount: 0,
+    speedBotTimer: 0,
+    nextSpawnDelay: 0,
+    bannerMsg: '',
+    hudTickAccum: 0
+  };
+
+  let botSeq = 1;
+  const pbKeyFor = () => `${G.fpsMode ? 'fps' : '2d'}_${RS.mode}_${RS.diff}_${RS.strafe ? 'mv' : 'st'}`;
+
+  function resetRangeFpsStates() {
+    G.fpsPitch = 0; G.fpsBobPhase = 0; G.fpsRecoilKick = 0; G.fpsSmoothKick = 0; G.fpsMuzzleTimer = 0;
+    G.fpsHitMarker = { timer: 0, crit: false }; G.fpsHurtFlash = 0; G.fpsEquipTimer = 0.34; G.fpsEquipDur = 0.34; G.fpsPumpTimer = 0;
+    G.fpsSwayX = 0; G.fpsSwayY = 0; G.fpsStrafeRoll = 0; G.fpsAds = 0; G.fpsAdsToggle = false; G.fpsAdsStage = 1;
+    G.fpsBoltTimer = 0; G.fpsKillBanner = null; G.fpsZ = 0; G.fpsVz = 0; G.fpsCrouch = 0; G.fpsLandDip = 0;
+    G.fpsShells = []; G.wallDecals = []; G.fpsDmgDirs = []; G.deathEffects = []; G.fpsSmokePuffs = [];
+    INPUT.mobileFpsCrouchToggle = false;
+    if (G.fpsInspect) G.fpsInspect.active = false;
+    if (G.fpsKnifeAnim) G.fpsKnifeAnim.active = false;
+    if (G.fpsSkillAnim) G.fpsSkillAnim.active = false;
+  }
+
+  function clearRangeBots() {
+    G.agents = G.agents.filter((a) => a.isPlayer);
+    G.traps = []; G.hazards = []; G.gravFields = []; G.smokes = []; G.sonarWaves = []; G.sovaBeams = [];
+    G.finisherCam = null; G.slowMoTimer = 0; G.timeScale = 1;
+  }
+
+  function pickBotPos(existingBots, forSpike = false) {
+    if (forSpike) {
+      const pts = [
+        { x: 150, y: 240 }, { x: 350, y: 250 }, { x: 140, y: 440 },
+        { x: 360, y: 450 }, { x: 255, y: 230 }
+      ];
+      return pts[Math.floor(Math.random() * pts.length)];
+    }
+    for (let tries = 0; tries < 24; tries++) {
+      const x = 540 + Math.random() * 720;
+      const y = 240 + Math.random() * 520;
+      const blocked = RANGE_MAP.walls.some((w) => x > w.x - 36 && x < w.x + w.w + 36 && y > w.y - 36 && y < w.y + w.h + 36);
+      if (blocked) continue;
+      const tooClose = existingBots.some((b) => b.alive && GEOM.dist(x, y, b.x, b.y) < 76);
+      if (!tooClose) return { x, y };
+    }
+    return { x: 640 + Math.random() * 520, y: 320 + Math.random() * 320 };
+  }
+
+  function spawnOneRangeBot(opts = {}) {
+    const existing = G.agents.filter((a) => !a.isPlayer && a.alive);
+    const pos = opts.pos || pickBotPos(existing, !!opts.forSpike);
+    const agList = ['volt', 'echo', 'mist', 'rift', 'nova', 'aegis', 'blaze', 'hunter'];
+    const aid = agList[botSeq % agList.length];
+    const arm = ARMOR_META[RS.armor] || ARMOR_META.heavy;
+    const b = G.createAgent({
+      id: 'rb_' + (botSeq++),
+      name: opts.label || ('훈련 봇 #' + ((botSeq - 1) % 99 + 1)),
+      isPlayer: false, team: 'enemy', side: 'defense',
+      agentId: aid, x: pos.x, y: pos.y
+    });
+    b.isRangeBot = true;
+    b.isDummy = true;
+    b.hp = 100; b.maxHp = 100;
+    b.shield = arm.shield; b.maxShield = arm.shield;
+    b.angle = Math.PI / 2;
+    b.rangeSpawnMs = performance.now();
+    b.rangeStrafeDir = Math.random() < 0.5 ? -1 : 1;
+    b.rangeStrafeT = 0.4 + Math.random() * 0.9;
+    b.rangeCanShoot = !!opts.canShoot;
+    b.rangeOriginX = pos.x;
+    b.rangeForSpike = !!opts.forSpike;
+    if (opts.canShoot) {
+      b.primary = G.makeWeaponInstance('ghostm4');
+      b.activeSlot = 'primary';
+    }
+    G.agents.push(b);
+    G.spawnParticles(pos.x, pos.y, '#38bdf8', 10, 140);
+    return b;
+  }
+
+  function resetStats() {
+    RS.spawned = 0; RS.score = 0; RS.missed = 0; RS.elapsed = 0;
+    RS.shotsFired = 0; RS.shotsHit = 0; RS.headshots = 0; RS.killsTotal = 0;
+    RS.reactSumMs = 0; RS.reactCount = 0; RS.speedBotTimer = 0; RS.nextSpawnDelay = 0;
+    RS.bannerMsg = '';
+  }
+
+  function positionPlayerForMode() {
+    const p = G.getPlayer();
+    if (!p) return;
+    p.hp = p.maxHp; p.alive = true; p.credits = 9000;
+    p.reloading = false; p.reloadTimer = 0;
+    if (RS.mode === 'spike') {
+      if (RS.spikeRole === 'plant') {
+        p.x = 340; p.y = 920; p.angle = -Math.PI / 2;
+        p.side = 'attack'; G.playerSide = 'attack';
+        G.spike = { state: 'carried', carrierId: p.id, x: p.x, y: p.y, siteId: null, timer: 35, beepAccum: 0, plantProgress: 0, defuseProgress: 0, defuseHalfReached: false, activeInteractorId: null };
+      } else {
+        p.x = 360; p.y = 860; p.angle = -Math.PI / 2;
+        p.side = 'defense'; G.playerSide = 'defense';
+        G.spike = { state: 'planted', carrierId: null, x: 245, y: 345, siteId: 'S', timer: 35, beepAccum: 0, plantProgress: 0, defuseProgress: 0, defuseHalfReached: false, activeInteractorId: null };
+      }
+    } else {
+      p.x = 900; p.y = 1190; p.angle = -Math.PI / 2;
+      p.side = 'attack'; G.playerSide = 'attack';
+      G.spike = { state: 'none', carrierId: null, x: p.x, y: p.y, siteId: null, timer: 99, beepAccum: 0, plantProgress: 0, defuseProgress: 0, defuseHalfReached: false, activeInteractorId: null };
+    }
+    G.camera.x = p.x; G.camera.y = p.y;
+    G.fpsPitch = 0;
+  }
+
+  function startOrRestart() {
+    if (!G.isRange || G.state !== 'playing') return;
+    clearRangeBots();
+    resetStats();
+    const p = G.getPlayer();
+    if (p) {
+      p.credits = 9000;
+      p.skillQCd = 0; p.ultPoints = p.ultMax;
+      if (p.primary) { p.primary.mag = p.primary.def.mag; p.primary.reserve = p.primary.def.reserve; }
+      if (p.secondary) { p.secondary.mag = p.secondary.def.mag; p.secondary.reserve = p.secondary.def.reserve; }
+    }
+    positionPlayerForMode();
+
+    if (RS.mode === 'practice') {
+      RS.phase = 'active';
+      RS.targetTotal = 0;
+      for (let i = 0; i < 10; i++) spawnOneRangeBot({ canShoot: RS.botShoot });
+      UI.showRoundBanner('자유 사격 · F3 설정 · B 무기 · F2 시점 전환', '🎯 사격 연습 시작', 1.6);
+      AUDIO.playUiClick(780);
+    } else if (RS.mode === 'speed') {
+      RS.targetTotal = 30;
+      RS.phase = 'countdown';
+      RS.countdown = 3.0;
+      AUDIO.playSpikeBeep(720, 0.14, 0.18);
+      UI.showRoundBanner(`난이도: ${DIFF_META[RS.diff].name} (${DIFF_META[RS.diff].ttl}초) · 준비하세요!`, '⚡ 30봇 속도 테스트', 1.8);
+    } else if (RS.mode === 'elim50' || RS.mode === 'elim100') {
+      RS.targetTotal = RS.mode === 'elim50' ? 50 : 100;
+      RS.phase = 'countdown';
+      RS.countdown = 3.0;
+      AUDIO.playSpikeBeep(720, 0.14, 0.18);
+      UI.showRoundBanner(`${RS.targetTotal}기 최단 시간 처치 도전!`, `🏃 ${RS.targetTotal}봇 타임어택`, 1.8);
+    } else if (RS.mode === 'spike') {
+      RS.targetTotal = 3;
+      RS.phase = 'active';
+      for (let i = 0; i < 3; i++) spawnOneRangeBot({ forSpike: true, canShoot: true, label: '사이트 수비 봇 ' + (i + 1) });
+      UI.showRoundBanner(RS.spikeRole === 'plant' ? '좌측 S 사이트 적을 제압하고 [4/E] 스파이크 설치!' : '좌측 S 사이트 적을 제압하고 [4/E] 스파이크 해체!', '💣 스파이크 실전 연습', 2.2);
+      AUDIO.playBarrierDrop();
+    }
+    syncRangeHud(true);
+  }
+
+  function finishRangeRun(title, sub) {
+    RS.phase = 'done';
+    clearRangeBots();
+    AUDIO.playKillChime(3);
+    const key = pbKeyFor();
+    let isNewBest = false;
+    if (RS.mode === 'speed') {
+      const prev = pbStore[key];
+      if (prev == null || RS.score > prev) { pbStore[key] = RS.score; savePb(); isNewBest = true; }
+    } else if (RS.mode === 'elim50' || RS.mode === 'elim100') {
+      const prev = pbStore[key];
+      if (prev == null || RS.elapsed < prev) { pbStore[key] = Number(RS.elapsed.toFixed(2)); savePb(); isNewBest = true; }
+    }
+    const hsPct = RS.killsTotal ? Math.round((RS.headshots / RS.killsTotal) * 100) : 0;
+    const avgRt = RS.reactCount ? Math.round(RS.reactSumMs / RS.reactCount) : 0;
+    RS.bannerMsg = isNewBest ? '🏆 신기록 달성!' : '테스트 완료';
+    UI.showRoundBanner(
+      `${sub} · 헤드 ${hsPct}%${avgRt ? (' · 평균 ' + avgRt + 'ms') : ''}${isNewBest ? ' · 🏆 신기록!' : ''}`,
+      title,
+      3.6
+    );
+    if (__TP.toast) __TP.toast(`${title} — ${sub} (헤드 ${hsPct}%${isNewBest ? ' · 🏆 NEW BEST!' : ''})`);
+    syncRangeHud(true);
+  }
+
+  function closeRangeModals() {
+    document.querySelectorAll('.range-ov').forEach((el) => el.remove());
+  }
+
+  function toggleSettings() {
+    if (!G.isRange || G.state !== 'playing') return;
+    const existing = $('rangeSettingsOv');
+    if (existing) { existing.remove(); return; }
+    closeRangeModals();
+    UI.setBuyMenuVisible(false);
+    INPUT.exitPointerLock();
+    AUDIO.playUiClick(700);
+
+    const ov = document.createElement('div');
+    ov.id = 'rangeSettingsOv';
+    ov.className = 'range-ov modal-scroll fixed inset-0 z-[88] bg-slate-950/82 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto';
+
+    const draw = () => {
+      if (!ov.isConnected) return;
+      const chip = (on, col = 'bg-cyan-500 text-slate-950 border-cyan-300') =>
+        'tac-btn px-2.5 py-1.5 rounded-lg text-xs font-black border cursor-pointer ' +
+        (on ? col : 'bg-slate-900/90 text-slate-300 border-slate-700 hover:border-slate-500');
+
+      const pbNow = pbStore[pbKeyFor()];
+      const pbTxt = pbNow != null
+        ? (RS.mode === 'speed' ? `${pbNow} / 30` : `${Number(pbNow).toFixed(2)}초`)
+        : '기록 없음';
+
+      ov.innerHTML =
+        `<div class="tac-panel rounded-2xl w-full max-w-2xl p-4 sm:p-5 border-cyan-400/55 my-auto max-h-[92dvh] overflow-y-auto">` +
+          `<div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-700/80">` +
+            `<div>` +
+              `<div class="text-[10px] font-black tracking-[0.22em] text-cyan-300 uppercase">THE RANGE · SETTINGS [F3]</div>` +
+              `<h2 class="text-lg sm:text-xl font-black text-white">🎯 발로란트 훈련장 설정</h2>` +
+            `</div>` +
+            `<button id="rsClose" type="button" class="tac-btn px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-black cursor-pointer">닫기 (F3 / ESC)</button>` +
+          `</div>` +
+
+          `<div class="space-y-3 text-xs">` +
+            `<div class="p-3 rounded-xl bg-slate-900/85 border border-slate-700/75 flex flex-wrap items-center justify-between gap-2">` +
+              `<div><div class="font-black text-white">시점 모드 [F2]</div><div class="text-[11px] text-slate-400">훈련 중 1인칭 3D와 2D 탑뷰를 언제든 전환할 수 있습니다</div></div>` +
+              `<div class="flex gap-1.5">` +
+                `<button type="button" data-rs-fps="1" class="${chip(G.fpsMode)}">🎯 1인칭 3D</button>` +
+                `<button type="button" data-rs-fps="0" class="${chip(!G.fpsMode, 'bg-emerald-500 text-slate-950 border-emerald-300')}">🕹 2D 탑뷰</button>` +
+              `</div>` +
+            `</div>` +
+
+            `<div class="p-3 rounded-xl bg-slate-900/85 border border-slate-700/75">` +
+              `<div class="flex items-center justify-between mb-2"><span class="font-black text-amber-300">훈련 모드 선택</span><span class="text-[11px] text-slate-400">현재 최고 기록: <b class="text-amber-300">${pbTxt}</b></span></div>` +
+              `<div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">` +
+                Object.entries(MODE_META).map(([k, m]) =>
+                  `<button type="button" data-rs-mode="${k}" class="${chip(RS.mode === k, 'bg-rose-600 text-white border-rose-300')} text-left">` +
+                    `<div>${m.name}</div><div class="text-[9.5px] opacity-80 font-bold mt-0.5">${m.en}</div>` +
+                  `</button>`
+                ).join('') +
+              `</div>` +
+              `<div class="text-[11px] text-slate-300 mt-2">• ${MODE_META[RS.mode].desc}</div>` +
+            `</div>` +
+
+            `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">` +
+              `<div class="p-3 rounded-xl bg-slate-900/85 border border-slate-700/75">` +
+                `<div class="font-black text-cyan-300 mb-2">난이도 (속도 · 무빙 속도)</div>` +
+                `<div class="flex gap-1.5">` +
+                  Object.entries(DIFF_META).map(([k, d]) =>
+                    `<button type="button" data-rs-diff="${k}" class="flex-1 ${chip(RS.diff === k)}">${d.name}</button>`
+                  ).join('') +
+                `</div>` +
+                `<div class="text-[10.5px] text-slate-400 mt-1.5">속도 테스트 봇 유지시간: <b class="text-white">${DIFF_META[RS.diff].ttl}초</b></div>` +
+              `</div>` +
+              `<div class="p-3 rounded-xl bg-slate-900/85 border border-slate-700/75">` +
+                `<div class="font-black text-sky-300 mb-2">봇 방어구 (Bot Armor)</div>` +
+                `<div class="flex gap-1.5">` +
+                  Object.entries(ARMOR_META).map(([k, a]) =>
+                    `<button type="button" data-rs-armor="${k}" class="flex-1 ${chip(RS.armor === k)}">${a.name.split(' ')[0]}</button>`
+                  ).join('') +
+                `</div>` +
+                `<div class="text-[10.5px] text-slate-400 mt-1.5">봇 총 체력: <b class="text-white">${100 + ARMOR_META[RS.armor].shield}</b> (HP 100 + 갑옷 ${ARMOR_META[RS.armor].shield})</div>` +
+              `</div>` +
+            `</div>` +
+
+            `<div class="p-3 rounded-xl bg-slate-900/85 border border-slate-700/75 grid grid-cols-2 sm:grid-cols-4 gap-2">` +
+              `<button type="button" id="rsTogStrafe" class="${chip(RS.strafe, 'bg-amber-400 text-slate-950 border-amber-200')}">🏃 봇 무빙: ${RS.strafe ? 'ON' : '정지'}</button>` +
+              `<button type="button" id="rsTogAmmo" class="${chip(RS.infAmmo, 'bg-emerald-500 text-slate-950 border-emerald-200')}">∞ 무한 탄약: ${RS.infAmmo ? 'ON' : 'OFF'}</button>` +
+              `<button type="button" id="rsTogSkill" class="${chip(RS.infSkills, 'bg-fuchsia-500 text-white border-fuchsia-200')}">⚡ 무한 스킬: ${RS.infSkills ? 'ON' : 'OFF'}</button>` +
+              `<button type="button" id="rsTogShoot" class="${chip(RS.botShoot, 'bg-rose-500 text-white border-rose-200')}">🔫 봇 반격: ${RS.botShoot ? 'ON' : 'OFF'}</button>` +
+            `</div>` +
+            (RS.mode === 'spike'
+              ? `<div class="p-2.5 rounded-xl bg-rose-950/40 border border-rose-500/45 flex items-center justify-between gap-2">` +
+                  `<span class="font-black text-rose-200">💣 스파이크 실전 역할</span>` +
+                  `<div class="flex gap-1.5">` +
+                    `<button type="button" data-rs-srole="plant" class="${chip(RS.spikeRole === 'plant', 'bg-rose-500 text-white border-rose-300')}">설치 연습 (공격)</button>` +
+                    `<button type="button" data-rs-srole="defuse" class="${chip(RS.spikeRole === 'defuse', 'bg-cyan-500 text-slate-950 border-cyan-300')}">해체 연습 (수비)</button>` +
+                  `</div>` +
+                `</div>`
+              : '') +
+
+            `<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">` +
+              `<button id="rsClearTarget" type="button" class="tac-btn px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold cursor-pointer">🎯 우측 과녁 탄착군 초기화</button>` +
+              `<button id="rsApplyStart" type="button" class="tac-btn px-6 py-2.5 rounded-lg bg-gradient-to-r from-rose-500 to-rose-600 hover:brightness-110 text-white font-black text-sm cursor-pointer">▶ 적용하고 바로 시작 (F4)</button>` +
+            `</div>` +
+          `</div>` +
+        `</div>`;
+
+      ov.querySelector('#rsClose').onclick = () => ov.remove();
+      ov.querySelectorAll('[data-rs-fps]').forEach((b) => {
+        b.onclick = () => {
+          const next = b.dataset.rsFps === '1';
+          if (next !== G.fpsMode) toggleView(true);
+          draw();
+        };
+      });
+      ov.querySelectorAll('[data-rs-mode]').forEach((b) => {
+        b.onclick = () => { AUDIO.playUiClick(660); RS.mode = b.dataset.rsMode; draw(); };
+      });
+      ov.querySelectorAll('[data-rs-diff]').forEach((b) => {
+        b.onclick = () => { AUDIO.playUiClick(680); RS.diff = b.dataset.rsDiff; draw(); };
+      });
+      ov.querySelectorAll('[data-rs-armor]').forEach((b) => {
+        b.onclick = () => { AUDIO.playUiClick(680); RS.armor = b.dataset.rsArmor; draw(); };
+      });
+      ov.querySelectorAll('[data-rs-srole]').forEach((b) => {
+        b.onclick = () => { AUDIO.playUiClick(680); RS.spikeRole = b.dataset.rsSrole; draw(); };
+      });
+      ov.querySelector('#rsTogStrafe').onclick = () => { AUDIO.playUiClick(640); RS.strafe = !RS.strafe; draw(); };
+      ov.querySelector('#rsTogAmmo').onclick = () => { AUDIO.playUiClick(640); RS.infAmmo = !RS.infAmmo; draw(); };
+      ov.querySelector('#rsTogSkill').onclick = () => { AUDIO.playUiClick(640); RS.infSkills = !RS.infSkills; draw(); };
+      ov.querySelector('#rsTogShoot').onclick = () => { AUDIO.playUiClick(640); RS.botShoot = !RS.botShoot; draw(); };
+      ov.querySelector('#rsClearTarget').onclick = () => {
+        TARGET_BOARD.hits = []; TARGET_BOARD.lastDmg = 0; TARGET_BOARD.lastDistM = 0;
+        AUDIO.playUiClick(760);
+        if (__TP.toast) __TP.toast('🎯 과녁판 탄착군을 초기화했습니다');
+      };
+      ov.querySelector('#rsApplyStart').onclick = () => {
+        ov.remove();
+        startOrRestart();
+      };
+    };
+
+    ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
+    draw();
+    document.body.appendChild(ov);
+  }
+
+  function openAgentPicker() {
+    if (!G.isRange || G.state !== 'playing') return;
+    const existing = $('rangeAgentOv');
+    if (existing) { existing.remove(); return; }
+    closeRangeModals();
+    UI.setBuyMenuVisible(false);
+    INPUT.exitPointerLock();
+    AUDIO.playUiClick(700);
+
+    const p = G.getPlayer();
+    const curId = (p && p.agentId) || G.selectedAgentId || 'volt';
+    const ov = document.createElement('div');
+    ov.id = 'rangeAgentOv';
+    ov.className = 'range-ov modal-scroll fixed inset-0 z-[88] bg-slate-950/82 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto';
+    ov.innerHTML =
+      `<div class="tac-panel rounded-2xl w-full max-w-3xl p-4 sm:p-5 border-fuchsia-400/55 my-auto max-h-[92dvh] overflow-y-auto">` +
+        `<div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-700/80">` +
+          `<div><div class="text-[10px] font-black tracking-[0.22em] text-fuchsia-300 uppercase">AGENT SELECT [F5]</div><h2 class="text-lg sm:text-xl font-black text-white">🧬 훈련장 요원 즉시 변경</h2></div>` +
+          `<button id="raClose" type="button" class="tac-btn px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-black cursor-pointer">닫기</button>` +
+        `</div>` +
+        `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">` +
+          Object.values(DATA_AGENTS).map((ag) => {
+            const on = ag.id === curId;
+            return `<button type="button" data-ra-pick="${ag.id}" class="tac-btn text-left p-2.5 rounded-xl border-2 cursor-pointer ${on ? 'border-cyan-400 bg-cyan-950/45' : 'border-slate-700 bg-slate-900/90 hover:border-slate-400'}">` +
+              `<div class="flex items-center gap-2 mb-1"><span class="text-xl">${ag.badge}</span><div><div class="text-xs font-black text-white">${ag.name}</div><div class="text-[10px] font-bold" style="color:${ag.color}">${ag.role}</div></div></div>` +
+              `<div class="text-[10px] text-slate-300 truncate">Q ${ag.skillQ.name} · X ${ag.skillX.name}</div>` +
+            `</button>`;
+          }).join('') +
+        `</div>` +
+      `</div>`;
+    ov.querySelector('#raClose').onclick = () => ov.remove();
+    ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
+    ov.querySelectorAll('[data-ra-pick]').forEach((b) => {
+      b.onclick = () => {
+        const aid = b.dataset.raPick;
+        const ag = DATA_AGENTS[aid];
+        const pl = G.getPlayer();
+        if (pl && ag) {
+          G.selectedAgentId = aid;
+          pl.agentId = aid;
+          pl.agentDef = ag;
+          pl.skillQCd = 0;
+          pl.ultMax = ag.skillX.cost;
+          pl.ultPoints = pl.ultMax;
+          pl.overclockTimer = 0; pl.phoenixTimer = 0; pl.sovaUltShots = 0; pl.sovaUltTimer = 0;
+          AUDIO.playSkill('overclock');
+          if (__TP.toast) __TP.toast(`🧬 요원 [${ag.badge} ${ag.name}]로 즉시 변경했습니다!`);
+        }
+        ov.remove();
+        UI.updateHUD();
+      };
+    });
+    document.body.appendChild(ov);
+  }
+
+  function toggleView(silent = false) {
+    if (!G.isRange || G.state !== 'playing') return;
+    G.fpsMode = !G.fpsMode;
+    if (G.fpsMode && (INPUT.isTouchDevice || !INPUT.isPcOnlyAllowed())) INPUT.isMobileUI = true;
+    INPUT.syncMobileVisibility();
+    INPUT.exitPointerLock();
+    resetRangeFpsStates();
+    const p = G.getPlayer();
+    if (!G.fpsMode && p && p.primary && p.primary.id === 'operatorx') {
+      p.primary = G.makeWeaponInstance('vandalv');
+      p.activeSlot = 'primary';
+    }
+    const hm = $('hudMapName');
+    if (hm) hm.textContent = (G.fpsMode ? '🎯 1인칭 ' : '🕹 2D ') + '훈련장 (THE RANGE)';
+    AUDIO.playUiClick(G.fpsMode ? 840 : 620);
+    if (!silent && __TP.toast) {
+      __TP.toast(G.fpsMode ? '🎯 1인칭(3D) 훈련장으로 전환했습니다! (화면 클릭 시 시점 잠금)' : '🕹 2D 탑뷰 훈련장으로 전환했습니다!');
+    }
+    syncRangeHud(true);
+    UI.updateHUD();
+  }
+
+  function syncRangeHud(force = false) {
+    const bar = $('rangeHudBar');
+    if (!bar) return;
+    if (!G.isRange || G.state !== 'playing') { bar.classList.add('hidden'); return; }
+    bar.classList.remove('hidden');
+
+    const mMeta = MODE_META[RS.mode] || MODE_META.practice;
+    const dMeta = DIFF_META[RS.diff] || DIFF_META.medium;
+    const chip = $('rngModeChip');
+    if (chip) {
+      chip.textContent = (G.fpsMode ? '🎯 1인칭 · ' : '🕹 2D · ') + mMeta.name + (RS.mode === 'speed' ? (' (' + dMeta.name + ')') : '');
+    }
+    const vBtn = $('rngViewBtn');
+    if (vBtn) {
+      vBtn.textContent = G.fpsMode ? '🕹 2D전환 (F2)' : '🎯 1인칭 (F2)';
+      vBtn.className = 'rng-btn ' + (G.fpsMode ? 'em' : 'cyan');
+    }
+    const sBtn = $('rngStartBtn');
+    if (sBtn) {
+      sBtn.textContent = RS.mode === 'practice' ? '🔄 리셋 (F4)' : (RS.phase === 'active' || RS.phase === 'countdown' ? '🔄 재시작 (F4)' : '▶ 시작 (F4)');
+    }
+    const scEl = $('rngStatScore'), hsEl = $('rngStatHs'), acEl = $('rngStatAcc'), rtEl = $('rngStatRt'), pbEl = $('rngStatBest');
+    if (scEl) {
+      if (RS.mode === 'speed') scEl.textContent = `점수 ${RS.score} / ${RS.targetTotal}`;
+      else if (RS.mode === 'elim50' || RS.mode === 'elim100') scEl.textContent = `처치 ${RS.score}/${RS.targetTotal} · ${RS.elapsed.toFixed(1)}초`;
+      else if (RS.mode === 'spike') scEl.textContent = `봇 ${RS.score}/3 · ${RS.spikeRole === 'plant' ? '설치' : '해체'}`;
+      else scEl.textContent = `처치 ${RS.killsTotal}`;
+    }
+    const hsPct = RS.killsTotal ? Math.round((RS.headshots / RS.killsTotal) * 100) : 0;
+    const accPct = RS.shotsFired ? Math.min(100, Math.round((RS.shotsHit / RS.shotsFired) * 100)) : 0;
+    const avgRt = RS.reactCount ? Math.round(RS.reactSumMs / RS.reactCount) : 0;
+    if (hsEl) hsEl.textContent = `헤드 ${hsPct}%`;
+    if (acEl) acEl.textContent = `명중 ${accPct}%`;
+    if (rtEl) rtEl.textContent = avgRt ? `반응 ${avgRt}ms` : '반응 -';
+    if (pbEl) {
+      const pb = pbStore[pbKeyFor()];
+      pbEl.textContent = pb != null ? ('최고 ' + (RS.mode === 'speed' ? `${pb}/30` : `${Number(pb).toFixed(2)}s`)) : '최고 -';
+    }
+  }
+
+  function startRange(useFps = true) {
+    AUDIO.init();
+    AUDIO.stopSkinMusic();
+    closeRangeModals();
+    if (__TP.MP && __TP.MP.role) __TP.MP.stop();
+    if (__TP.hideSearch) __TP.hideSearch();
+    if (__TP.closeOverlays) __TP.closeOverlays();
+    if (__TP.closeBattlePass) __TP.closeBattlePass();
+    if (__TP.closeTierRoad) __TP.closeTierRoad();
+    if (__TP.closeDrawers) __TP.closeDrawers();
+    if (__TP.closeModals) __TP.closeModals(); else document.querySelectorAll('.mwrap').forEach((w) => w.remove());
+    if (TPFX) TPFX.closeIntro();
+
+    G.fpsMode = !!useFps;
+    G.fpsRanked = false;
+    G.customGame = null;
+    G.premierMatch = null;
+    if (G.fpsMode && (INPUT.isTouchDevice || !INPUT.isPcOnlyAllowed())) INPUT.isMobileUI = true;
+    INPUT.syncMobileVisibility();
+    INPUT.exitPointerLock();
+    resetRangeFpsStates();
+
+    G.introActive = false;
+    G.finisherCam = null;
+    UI.setBuyMenuVisible(false);
+    UI.setScoreboardVisible(false);
+    UI.closeChatInput();
+
+    G.isTutorial = true;
+    G.isRange = true;
+    G.tutZone = null;
+    G._tutBuyPrompt = false;
+    const tHud = $('tutorialHud'); if (tHud) tHud.classList.add('hidden');
+    const rBar = $('rangeHudBar'); if (rBar) rBar.classList.remove('rng-min');
+    const rMin = $('rngMinBtn'); if (rMin) rMin.textContent = '▴';
+
+    RANGE_MAP.walls = RANGE_MAP.walls.filter((w) => !w.temp);
+    if (!RANGE_MAP.waypoints && __TP.buildGridNav) RANGE_MAP.waypoints = __TP.buildGridNav(RANGE_MAP.walls, 90, RANGE_MAP.width, RANGE_MAP.height);
+    G.map = RANGE_MAP;
+    const hm = $('hudMapName'); if (hm) hm.textContent = (G.fpsMode ? '🎯 1인칭 ' : '🕹 2D ') + '훈련장 (THE RANGE)';
+    const hms = $('hudMapSize'); if (hms) hms.textContent = `(${RANGE_MAP.width}×${RANGE_MAP.height})`;
+
+    G.state = 'playing';
+    G.roundNum = 1; G.allyScore = 0; G.enemyScore = 0; G.playerSide = 'attack'; G.isOvertime = false;
+    G.phase = 'combat'; G.phaseTimer = 999;
+    G.tracers = []; G.particles = []; G.ripples = []; G.smokes = []; G.sonarWaves = []; G.floatingTexts = [];
+    G.finisherWaves = []; G.traps = []; G.hazards = []; G.gravFields = []; G.sovaBeams = []; G.pings = [];
+    G.slowMoTimer = 0; G.timeScale = 1;
+    G.camera.targetZoom = G.getBaseZoom(); G.camera.zoom = G.getBaseZoom();
+
+    const useAgId = (G.selectedAgentId && DATA_AGENTS[G.selectedAgentId]) ? G.selectedAgentId : 'volt';
+    const p = G.createAgent({ id: 'p1', name: '훈련생 (나)', isPlayer: true, team: 'ally', side: 'attack', agentId: useAgId, x: 900, y: 1190 });
+    p.credits = 9000;
+    p.primary = G.makeWeaponInstance('vandalv');
+    p.activeSlot = 'primary';
+    p.shield = 50; p.maxShield = 50;
+    p.skillQCd = 0; p.ultPoints = p.ultMax;
+    G.agents = [p];
+    TARGET_BOARD.hits = []; TARGET_BOARD.lastDmg = 0; TARGET_BOARD.lastDistM = 0;
+
+    UI.hideStartScreen();
+    UI.hideMatchEnd();
+    UI.clearChat();
+    UI.addChatMessage('시스템', '🎯 발로란트 훈련장(THE RANGE) 입장! [F2] 1인칭↔2D 전환 · [F3] 봇/모드 설정 · [F4] 시작 · [B] 무기 상점 · [F5] 요원 변경', 'system');
+    startOrRestart();
+    UI.updateHUD();
+  }
+
+  function exitRange() {
+    AUDIO.stopSkinMusic();
+    closeRangeModals();
+    G.isRange = false;
+    G.isTutorial = false;
+    G.fpsMode = false;
+    G.fpsRanked = false;
+    INPUT.exitPointerLock();
+    G.tutZone = null;
+    G.tracers = []; G.particles = []; G.ripples = []; G.smokes = []; G.sonarWaves = []; G.traps = []; G.hazards = []; G.gravFields = [];
+    RANGE_MAP.walls = RANGE_MAP.walls.filter((w) => !w.temp);
+    G.finisherCam = null; G.slowMoTimer = 0; G.timeScale = 1;
+    G.state = 'menu';
+    UI.setBuyMenuVisible(false);
+    UI.setScoreboardVisible(false);
+    UI.closeChatInput();
+    const fo = $('flashOverlay'); if (fo) fo.style.opacity = '0';
+    const rb = $('rangeHudBar'); if (rb) rb.classList.add('hidden');
+    const th = $('tutorialHud'); if (th) th.classList.add('hidden');
+    $('hudLayer').classList.add('hidden');
+    $('startScreen').classList.remove('hidden');
+    AUDIO.playUiClick(520);
+  }
+
+  /* ---------- Wire Range HUD Bar Buttons ---------- */
+  const bindBtn = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
+  bindBtn('rngViewBtn', () => toggleView());
+  bindBtn('rngStartBtn', () => startOrRestart());
+  bindBtn('rngOptBtn', () => toggleSettings());
+  bindBtn('rngBuyBtn', () => { if (G.isRange) UI.toggleBuyMenu(); });
+  bindBtn('rngAgentBtn', () => openAgentPicker());
+  bindBtn('rngArmoryBtn', () => {
+    if (!G.isRange) return;
+    closeRangeModals();
+    UI.setBuyMenuVisible(false);
+    INPUT.exitPointerLock();
+    if (__TP.openArmory) __TP.openArmory(null, 'detail');
+  });
+  bindBtn('rngMinBtn', () => {
+    const bar = $('rangeHudBar'); if (!bar) return;
+    const min = bar.classList.toggle('rng-min');
+    const b = $('rngMinBtn'); if (b) b.textContent = min ? '▾' : '▴';
+    AUDIO.playUiClick(580);
+  });
+  bindBtn('rngExitBtn', () => exitRange());
+
+  /* ---------- Hook Fire, Damage, Bot AI & Simulation Loop for Range ---------- */
+  const _origFireRng = G.fireWeapon;
+  G.fireWeapon = function (shooter, isBurstAlt) {
+    const w = shooter ? G.getWeapon(shooter) : null;
+    const prevMag = w ? w.mag : 0;
+    const ok = _origFireRng.apply(G, arguments);
+    if (ok && G.isRange && shooter && shooter.isPlayer && w && w.def && !w.def.isMelee) {
+      RS.shotsFired++;
+      if (RS.infAmmo) {
+        w.mag = Math.max(1, prevMag);
+        w.reserve = w.def.reserve;
+      }
+      // Check shootable Right-Lane Bullseye Target Board (X: 1515..1655, Y: 420)
+      const dx = Math.cos(shooter.angle), dy = Math.sin(shooter.angle);
+      if (Math.abs(dy) > 0.05) {
+        const t = (TARGET_BOARD.y - shooter.y) / dy;
+        if (t > 20 && t < w.def.range) {
+          const hx = shooter.x + dx * t;
+          if (Math.abs(hx - TARGET_BOARD.x) <= TARGET_BOARD.w * 0.5) {
+            const relX = (hx - TARGET_BOARD.x) / (TARGET_BOARD.w * 0.5);
+            let relY = 0;
+            if (G.fpsMode) {
+              const eyeH = 56 + (G.fpsZ || 0) - (G.fpsCrouch || 0) * 19;
+              const hitZ = eyeH + Math.tan(G.fpsPitch || 0) * t;
+              relY = GEOM.clamp((54 - hitZ) / 40, -1, 1);
+            } else {
+              relY = (Math.random() - 0.5) * 0.35;
+            }
+            const distFromBull = Math.hypot(relX, relY);
+            const bullCrit = distFromBull < 0.24;
+            const dmg = Math.round(w.def.dmg * (bullCrit ? w.def.critMult : 1.0));
+            const meters = Math.max(1, Math.round(t / 32));
+            TARGET_BOARD.lastDmg = dmg;
+            TARGET_BOARD.lastDistM = meters;
+            TARGET_BOARD.lastCrit = bullCrit;
+            TARGET_BOARD.hits.push({ rx: relX, ry: relY, crit: bullCrit, ts: performance.now() });
+            if (TARGET_BOARD.hits.length > 30) TARGET_BOARD.hits.shift();
+            RS.shotsHit++;
+            AUDIO.playHit(bullCrit);
+            if (G.fpsMode) G.fpsHitMarker = { timer: bullCrit ? 0.24 : 0.16, crit: bullCrit };
+            G.floatingTexts.push({ x: hx, y: TARGET_BOARD.y - 10, text: `${dmg}${bullCrit ? '!' : ''} (${meters}m)`, color: bullCrit ? '#fde047' : '#67e8f9', life: 0.9, maxLife: 0.9, big: bullCrit });
+            G.spawnParticles(hx, TARGET_BOARD.y, bullCrit ? '#fde047' : '#38bdf8', bullCrit ? 12 : 6, 150);
+          }
+        }
+      }
+      syncRangeHud();
+    }
+    return ok;
+  };
+
+  const _origDmgRng = G.applyDamage;
+  G.applyDamage = function (attacker, victim, dmg, isCrit, hitX, hitY, weaponName) {
+    const wasAlive = !!(victim && victim.alive);
+    const res = _origDmgRng.apply(G, arguments);
+    if (!G.isRange) return res;
+
+    if (attacker && attacker.isPlayer && victim && victim.isRangeBot) {
+      RS.shotsHit++;
+      if (wasAlive && !victim.alive) {
+        RS.killsTotal++;
+        if (isCrit) RS.headshots++;
+        if (victim.rangeSpawnMs && (RS.mode === 'speed' || RS.mode === 'elim50' || RS.mode === 'elim100')) {
+          const rt = Math.max(50, Math.min(4000, performance.now() - victim.rangeSpawnMs));
+          RS.reactSumMs += rt; RS.reactCount++;
+        }
+        if (RS.mode === 'practice') {
+          RS.score++;
+          setTimeout(() => {
+            if (G.isRange && G.state === 'playing' && RS.mode === 'practice') {
+              G.agents = G.agents.filter((a) => a.isPlayer || a.alive);
+              spawnOneRangeBot({ canShoot: RS.botShoot });
+            }
+          }, 260);
+        } else if (RS.mode === 'speed' && RS.phase === 'active') {
+          RS.score++;
+          G.agents = G.agents.filter((a) => a.isPlayer || a.alive);
+          if (RS.spawned >= RS.targetTotal) {
+            finishRangeRun(`⚡ ${RS.score} / ${RS.targetTotal}`, `속도 테스트 (${DIFF_META[RS.diff].name})`);
+          } else {
+            RS.nextSpawnDelay = 0.24;
+          }
+        } else if ((RS.mode === 'elim50' || RS.mode === 'elim100') && RS.phase === 'active') {
+          RS.score++;
+          G.agents = G.agents.filter((a) => a.isPlayer || a.alive);
+          if (RS.score >= RS.targetTotal) {
+            finishRangeRun(`🏃 ${RS.elapsed.toFixed(2)}초`, `${RS.targetTotal}봇 처치 완료`);
+          } else {
+            spawnOneRangeBot({ canShoot: false });
+          }
+        } else if (RS.mode === 'spike') {
+          RS.score++;
+        }
+        syncRangeHud(true);
+      }
+    }
+    return res;
+  };
+
+  const _origAiRng = G.updateAIBot;
+  G.updateAIBot = function (bot, dt) {
+    if (G.isRange && bot.isRangeBot) {
+      const p = G.getPlayer();
+      if (p) bot.angle = Math.atan2(p.y - bot.y, p.x - bot.x);
+      const dMeta = DIFF_META[RS.diff] || DIFF_META.medium;
+      if (RS.strafe || bot.rangeForSpike) {
+        bot.rangeStrafeT -= dt;
+        if (bot.rangeStrafeT <= 0) {
+          bot.rangeStrafeDir = -bot.rangeStrafeDir;
+          bot.rangeStrafeT = 0.45 + Math.random() * 0.75;
+        }
+        const spd = dMeta.strafeSpd;
+        const nextX = bot.x + bot.rangeStrafeDir * spd * dt;
+        const minX = bot.rangeForSpike ? 95 : 510;
+        const maxX = bot.rangeForSpike ? 390 : 1290;
+        if (nextX < minX || nextX > maxX || Math.abs(nextX - (bot.rangeOriginX || bot.x)) > 175) {
+          bot.rangeStrafeDir = -bot.rangeStrafeDir;
+        }
+        bot.vx = bot.rangeStrafeDir * spd;
+        bot.vy = 0;
+      } else {
+        bot.vx = 0; bot.vy = 0;
+      }
+      if (bot.rangeCanShoot && p && p.alive && GEOM.hasLineOfSight(bot.x, bot.y, p.x, p.y, G.map.walls, G.smokes)) {
+        bot._rngFireT = (bot._rngFireT || 1.1) - dt;
+        if (bot._rngFireT <= 0) {
+          bot._rngFireT = RS.diff === 'hard' ? 0.48 : (RS.diff === 'medium' ? 0.78 : 1.15);
+          G.fireWeapon(bot, false);
+        }
+      }
+      return;
+    }
+    return _origAiRng.apply(G, arguments);
+  };
+
+  const _origUpdRng = G.update;
+  G.update = function (realDt) {
+    const r = _origUpdRng.apply(G, arguments);
+    if (!G.isRange || G.state !== 'playing') return r;
+    const dt = Math.min(realDt, 0.05);
+    G.phaseTimer = 999;
+
+    const p = G.getPlayer();
+    if (p) {
+      if (p.credits < 7000) p.credits = 9000;
+      if (p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + dt * 28);
+      if (p.hp <= 15) { p.hp = p.maxHp; p.shield = 50; }
+      if (RS.infSkills) {
+        if (p.skillQCd > 0.25) p.skillQCd = 0;
+        if (p.ultPoints < p.ultMax) p.ultPoints = p.ultMax;
+      }
+    }
+
+    if (RS.phase === 'countdown') {
+      const prevSec = Math.ceil(RS.countdown);
+      RS.countdown -= dt;
+      const curSec = Math.ceil(RS.countdown);
+      if (curSec !== prevSec && curSec > 0) AUDIO.playSpikeBeep(760 + (3 - curSec) * 140, 0.1, 0.18);
+      if (RS.countdown <= 0) {
+        RS.phase = 'active';
+        RS.countdown = 0;
+        AUDIO.playBarrierDrop();
+        UI.showRoundBanner('사격 시작!', 'START!', 0.9);
+        if (RS.mode === 'speed') {
+          RS.spawned = 1;
+          RS.speedBotTimer = DIFF_META[RS.diff].ttl;
+          spawnOneRangeBot({ canShoot: false });
+        } else if (RS.mode === 'elim50' || RS.mode === 'elim100') {
+          RS.spawned = 1;
+          spawnOneRangeBot({ canShoot: false });
+        }
+        syncRangeHud(true);
+      }
+    } else if (RS.phase === 'active') {
+      if (RS.mode === 'speed') {
+        const aliveBot = G.agents.find((a) => a.isRangeBot && a.alive);
+        if (aliveBot) {
+          RS.speedBotTimer -= dt;
+          if (RS.speedBotTimer <= 0) {
+            aliveBot.alive = false;
+            G.spawnParticles(aliveBot.x, aliveBot.y, '#94a3b8', 8, 120);
+            G.agents = G.agents.filter((a) => a.isPlayer || a.alive);
+            RS.missed++;
+            if (RS.spawned >= RS.targetTotal) {
+              finishRangeRun(`⚡ ${RS.score} / ${RS.targetTotal}`, `속도 테스트 (${DIFF_META[RS.diff].name})`);
+            } else {
+              RS.nextSpawnDelay = 0.22;
+            }
+          }
+        } else if (RS.spawned < RS.targetTotal) {
+          RS.nextSpawnDelay -= dt;
+          if (RS.nextSpawnDelay <= 0) {
+            RS.spawned++;
+            RS.speedBotTimer = DIFF_META[RS.diff].ttl;
+            spawnOneRangeBot({ canShoot: false });
+            AUDIO.playUiClick(580);
+          }
+        }
+      } else if (RS.mode === 'elim50' || RS.mode === 'elim100') {
+        RS.elapsed += dt;
+      } else if (RS.mode === 'spike') {
+        if (RS.spikeRole === 'plant' && G.spike.state === 'planted') {
+          finishRangeRun('💣 스파이크 설치 성공!', '실전 연습 완료 · F4로 다시 연습');
+        } else if (RS.spikeRole === 'defuse' && G.spike.state === 'defused') {
+          finishRangeRun('🛡 스파이크 해체 성공!', '실전 연습 완료 · F4로 다시 연습');
+        }
+      }
+    }
+
+    RS.hudTickAccum += dt;
+    if (RS.hudTickAccum >= 0.12) {
+      RS.hudTickAccum = 0;
+      syncRangeHud();
+    }
+    return r;
+  };
+
+  /* ---------- In-World Valorant Range Rendering (2D Floor + 3D Hologram Scoreboard & Target) ---------- */
+  function getScoreboardSummary() {
+    const m = MODE_META[RS.mode] || MODE_META.practice;
+    const d = DIFF_META[RS.diff] || DIFF_META.medium;
+    let main = '';
+    if (RS.phase === 'countdown') main = `READY  ${Math.max(1, Math.ceil(RS.countdown))}`;
+    else if (RS.mode === 'speed') main = `${RS.score} / ${RS.targetTotal}`;
+    else if (RS.mode === 'elim50' || RS.mode === 'elim100') main = `${RS.score}/${RS.targetTotal}  ${RS.elapsed.toFixed(1)}s`;
+    else if (RS.mode === 'spike') main = RS.spikeRole === 'plant' ? 'PLANT S' : 'DEFUSE S';
+    else main = `KILLS  ${RS.killsTotal}`;
+    const hs = RS.killsTotal ? Math.round((RS.headshots / RS.killsTotal) * 100) : 0;
+    const pb = pbStore[pbKeyFor()];
+    const pbStr = pb != null ? (RS.mode === 'speed' ? `${pb}/30` : `${Number(pb).toFixed(2)}s`) : '-';
+    return { title: `${m.en} · ${d.en}`, main, sub: `HS ${hs}%   |   BEST ${pbStr}` };
+  }
+
+  function draw2DFloor(ctx, m) {
+    // 1) Shooting Booth Deck (South)
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+    ctx.fillRect(480, 1095, 840, 240);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(480, 1095, 840, 240);
+    ctx.font = '900 18px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(103, 232, 249, 0.42)';
+    ctx.fillText('SHOOTING BOOTH  ·  [B] WEAPONS   [F3] OPTIONS   [F4] START', 900, 1306);
+
+    // 2) Distance Lines (10m / 20m / 30m from booth y=1190, 32px = 1m)
+    [10, 20, 30].forEach((distM) => {
+      const ly = 1190 - distM * 32;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([14, 12]);
+      ctx.beginPath(); ctx.moveTo(480, ly); ctx.lineTo(1360, ly); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = '900 14px Inter, sans-serif';
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.45)';
+      ctx.textAlign = 'left';
+      ctx.fillText(`${distM}m`, 490, ly - 6);
+      ctx.textAlign = 'right';
+      ctx.fillText(`${distM}m`, 1350, ly - 6);
+      ctx.restore();
+    });
+
+    // 3) Overhead Digital Valorant Range Scoreboard (North Wall)
+    const sb = getScoreboardSummary();
+    ctx.save();
+    ctx.fillStyle = 'rgba(7, 12, 24, 0.92)';
+    ctx.strokeStyle = RS.phase === 'countdown' ? '#fbbf24' : '#38bdf8';
+    ctx.lineWidth = 3;
+    ctx.fillRect(670, 74, 460, 108);
+    ctx.strokeRect(670, 74, 460, 108);
+    ctx.textAlign = 'center';
+    ctx.font = '900 14px Inter, sans-serif';
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText(sb.title, 900, 98);
+    ctx.font = '900 34px Inter, sans-serif';
+    ctx.fillStyle = RS.phase === 'countdown' ? '#fde047' : '#ffffff';
+    ctx.fillText(sb.main, 900, 138);
+    ctx.font = '800 13px Inter, sans-serif';
+    ctx.fillStyle = '#67e8f9';
+    ctx.fillText(sb.sub, 900, 166);
+    ctx.restore();
+
+    // 4) Left Spike Practice Site (S)
+    m.sites.forEach((s) => {
+      const isPl = G.spike.state === 'planted' && G.spike.siteId === s.id;
+      ctx.fillStyle = isPl ? 'rgba(239, 68, 68, 0.2)' : 'rgba(251, 191, 36, 0.10)';
+      ctx.fillRect(s.x, s.y, s.w, s.h);
+      ctx.strokeStyle = isPl ? '#ef4444' : '#fbbf24';
+      ctx.lineWidth = 3.5;
+      ctx.strokeRect(s.x, s.y, s.w, s.h);
+      ctx.textAlign = 'center';
+      ctx.font = '900 58px Inter, sans-serif';
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+      ctx.fillText('S', s.x + s.w / 2, s.y + s.h / 2 + 20);
+      ctx.font = '900 13px Noto Sans KR, sans-serif';
+      ctx.fillStyle = '#fde68a';
+      ctx.fillText('스파이크 연습 구역', s.x + s.w / 2, s.y + 22);
+    });
+
+    // 5) Right Bullseye Target Board (Shootable!)
+    const tb = TARGET_BOARD;
+    ctx.save();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+    ctx.fillRect(tb.x - tb.w * 0.5, tb.y - 16, tb.w, 32);
+    ctx.strokeRect(tb.x - tb.w * 0.5, tb.y - 16, tb.w, 32);
+    ctx.fillStyle = '#f43f5e';
+    ctx.fillRect(tb.x - 16, tb.y - 14, 32, 28);
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(tb.x - 6, tb.y - 14, 12, 28);
+    tb.hits.forEach((ht) => {
+      ctx.fillStyle = ht.crit ? '#fde047' : '#38bdf8';
+      ctx.beginPath(); ctx.arc(tb.x + ht.rx * (tb.w * 0.46), tb.y + ht.ry * 10, 3.2, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.textAlign = 'center';
+    ctx.font = '900 13px Noto Sans KR, sans-serif';
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillText('🎯 탄착군 과녁판', tb.x, tb.y - 26);
+    if (tb.lastDmg > 0) {
+      ctx.font = '900 12px Inter, sans-serif';
+      ctx.fillStyle = tb.lastCrit ? '#fde047' : '#67e8f9';
+      ctx.fillText(`LAST: ${tb.lastDmg} DMG (${tb.lastDistM}m)`, tb.x, tb.y + 36);
+    }
+    ctx.restore();
+  }
+
+  function draw3DOverlay(ctx, w, h, viewer, projectPt, projDist, zBuf, step, nCols, now) {
+    // 1) Floating Valorant Holographic Scoreboard above the North Firing Bay
+    const prSb = projectPt(900, 120, 138);
+    if (prSb && prSb.perp > 40) {
+      const sb = getScoreboardSummary();
+      const bw = GEOM.clamp((310 * projDist) / prSb.perp, 140, 360);
+      const bh = bw * 0.34;
+      const bx = prSb.sx - bw * 0.5, by = prSb.sy - bh * 0.5;
+      ctx.save();
+      ctx.fillStyle = 'rgba(6, 11, 22, 0.86)';
+      ctx.strokeStyle = RS.phase === 'countdown' ? '#fbbf24' : '#38bdf8';
+      ctx.lineWidth = 2.4;
+      ctx.shadowColor = RS.phase === 'countdown' ? '#fbbf24' : '#38bdf8';
+      ctx.shadowBlur = 14;
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeRect(bx, by, bw, bh);
+      ctx.shadowBlur = 0;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = `900 ${Math.max(9, Math.round(bh * 0.16))}px Inter, sans-serif`;
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(sb.title, prSb.sx, by + bh * 0.21);
+      ctx.font = `900 ${Math.max(14, Math.round(bh * 0.36))}px Inter, sans-serif`;
+      ctx.fillStyle = RS.phase === 'countdown' ? '#fde047' : '#ffffff';
+      ctx.fillText(sb.main, prSb.sx, by + bh * 0.56);
+      ctx.font = `800 ${Math.max(8, Math.round(bh * 0.14))}px Inter, sans-serif`;
+      ctx.fillStyle = '#67e8f9';
+      ctx.fillText(sb.sub, prSb.sx, by + bh * 0.84);
+      ctx.restore();
+    }
+
+    // 2) 3D Shootable Bullseye Target Board (Right Lane: X=1585, Y=420, Z=54)
+    const tb = TARGET_BOARD;
+    const prTb = projectPt(tb.x, tb.y, 54);
+    if (prTb && prTb.perp > 30) {
+      const ci = Math.floor(prTb.sx / step);
+      if (ci >= 0 && ci < nCols && prTb.perp < zBuf[ci] + 22) {
+        const sz = GEOM.clamp((78 * projDist) / prTb.perp, 24, 210);
+        const tx = prTb.sx, ty = prTb.sy;
+        ctx.save();
+        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.2;
+        ctx.fillRect(tx - sz * 0.55, ty - sz * 0.55, sz * 1.1, sz * 1.1);
+        ctx.strokeRect(tx - sz * 0.55, ty - sz * 0.55, sz * 1.1, sz * 1.1);
+        [0.44, 0.30, 0.17, 0.08].forEach((r, idx) => {
+          ctx.fillStyle = idx % 2 === 0 ? '#e2e8f0' : (idx === 3 ? '#fde047' : '#f43f5e');
+          ctx.beginPath(); ctx.arc(tx, ty, sz * r, 0, Math.PI * 2); ctx.fill();
+        });
+        tb.hits.forEach((ht) => {
+          ctx.fillStyle = ht.crit ? '#fde047' : '#22d3ee';
+          ctx.strokeStyle = '#020617'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(tx + ht.rx * sz * 0.48, ty + ht.ry * sz * 0.48, Math.max(2.2, sz * 0.032), 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+        });
+        if (tb.lastDmg > 0) {
+          ctx.font = `900 ${Math.max(10, Math.round(sz * 0.15))}px Inter, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = tb.lastCrit ? '#fde047' : '#67e8f9';
+          ctx.fillText(`${tb.lastDmg} DMG · ${tb.lastDistM}m`, tx, ty - sz * 0.66);
+        }
+        ctx.restore();
+      }
+    }
+
+    // 3) Subtle Distance Range Markers (10m / 20m / 30m) along right lane
+    [10, 20, 30].forEach((dm) => {
+      const prD = projectPt(1335, 1190 - dm * 32, 16);
+      if (!prD || prD.perp < 30) return;
+      const ci = Math.floor(prD.sx / step);
+      if (ci >= 0 && ci < nCols && prD.perp < zBuf[ci] + 18) {
+        ctx.save();
+        ctx.font = '900 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(103, 232, 249, 0.72)';
+        ctx.fillText(`${dm}m`, prD.sx, prD.sy);
+        ctx.restore();
+      }
+    });
+  }
+
+  function getTopBar() {
+    if (RS.phase === 'countdown') return { label: '⚡ 준비', val: String(Math.max(1, Math.ceil(RS.countdown))), cls: 'text-amber-300' };
+    if (RS.mode === 'speed') return { label: '⚡ 30봇', val: `${RS.score}/${RS.targetTotal}`, cls: 'text-cyan-300' };
+    if (RS.mode === 'elim50' || RS.mode === 'elim100') return { label: '🏃 타임어택', val: `${RS.elapsed.toFixed(1)}`, cls: 'text-emerald-300' };
+    if (RS.mode === 'spike') return { label: '💣 스파이크', val: `${RS.score}/3`, cls: 'text-rose-300' };
+    return { label: '🎯 훈련장', val: String(RS.killsTotal), cls: 'text-cyan-300' };
+  }
+
+  __TP.RANGE = {
+    start: startRange,
+    exit: exitRange,
+    toggleView,
+    toggleSettings,
+    startOrRestart,
+    openAgentPicker,
+    draw2DFloor,
+    draw3DOverlay,
+    getTopBar
+  };
+  __TP.startRange = startRange;
 })();
 
 /* ===================== TPFX v2: 배너 · 칭호 · 인트로 통합 모듈 ===================== */
