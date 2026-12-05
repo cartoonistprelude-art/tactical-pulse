@@ -3597,10 +3597,14 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const coarse = !!(window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches));
       this.isTouchDevice = (('ontouchstart' in window || navigator.maxTouchPoints > 0) && coarse);
       window.addEventListener('touchstart', () => {
-        if (!this.isTouchDevice) {
-          this.isTouchDevice = true;
-          if (__TP && __TP.onMobileUiToggle) __TP.onMobileUiToggle(this.isMobileUI);
-        }
+        // 일부 Android 브라우저/데스크톱 모드에서는 최초 기기 판별이 false로 남는다.
+        // 첫 실제 터치가 들어오면 모바일 입력 모드를 켜고 조작 UI를 즉시 표시한다.
+        const wasMobileUI = this.isMobileUI;
+        this.isTouchDevice = true;
+        const compactTouchViewport = Math.min(window.innerWidth || 0, window.innerHeight || 0) <= 1100;
+        if (compactTouchViewport) this.isMobileUI = true;
+        if (this.isMobileUI !== wasMobileUI) this.syncMobileVisibility();
+        else if (__TP && __TP.onMobileUiToggle) __TP.onMobileUiToggle(this.isMobileUI);
       }, { passive: true, once: true });
       this.isMobileUI = this.isTouchDevice && Math.min(window.innerWidth, window.innerHeight) <= 950;
       this.syncMobileVisibility();
@@ -19440,6 +19444,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           '<button type="button" class="atab" data-atab="replays">🎬 신고·리플레이·채팅</button>' +
           (adm ? '<button type="button" class="atab" data-atab="limited">🛒 상점 번들</button>' : '') +
           (adm ? '<button type="button" class="atab" data-atab="nightmarket">🌙 야시장</button>' : '') +
+          (adm ? '<button type="button" class="atab" data-atab="patchnotes">📜 패치노트 작성</button>' : '') +
           '<button type="button" class="atab" data-atab="inquiries">📩 문의함' + (openInqCount ? ' (' + openInqCount + ')' : '') + '</button>' +
           (adm ? '<button type="button" class="atab" data-atab="logs">🛡 보안 로그</button>' : '') +
         '</div>' +
@@ -19483,6 +19488,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         renderAdminReplays(body);
       } else if (adminTab === 'nightmarket') {
         renderAdminNightMarket(body);
+      } else if (adminTab === 'patchnotes') {
+        renderAdminPatchNotes(body);
       } else if (adminTab === 'limited') {
         renderAdminLimited(body);
       } else if (adminTab === 'inquiries') {
@@ -19491,6 +19498,46 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         renderAdminLogs(body);
       }
     }
+    async function renderAdminPatchNotes(body) {
+      if (!isAdminNow()) { body.innerHTML = '<div class="text-rose-300 text-sm">최고 관리자 전용 기능입니다.</div>'; return; }
+      body.innerHTML = '<div class="box mb-3"><div class="font-black text-cyan-300 mb-2">📜 새 패치노트 작성</div>' +
+        '<label class="block text-[11px] text-slate-300 mb-1">버전 / 제목</label><input id="pnVer" class="inp" placeholder="예: v0.9.60 · 일반전 오류 수정">' +
+        '<div class="grid grid-cols-2 gap-2"><div><label class="block text-[11px] text-slate-300 mb-1">날짜</label><input id="pnDate" class="inp" value="' + new Date().toISOString().slice(0, 10).replace(/-/g, '.') + '"></div><div><label class="block text-[11px] text-slate-300 mb-1">분류</label><select id="pnTag" class="inp"><option>UPDATE</option><option>FIX</option><option>BALANCE</option><option>LATEST</option></select></div></div>' +
+        '<label class="block text-[11px] text-slate-300 mb-1">변경 내용 (한 줄에 한 항목씩)</label><textarea id="pnItems" class="inp" rows="6" placeholder="일반전 매칭 오류 수정\n모바일 조작 개선"></textarea>' +
+        '<div class="flex flex-wrap gap-2"><button id="pnPublish" type="button" class="abtn bg-cyan-600">📢 패치노트 게시</button><button id="pnRefresh" type="button" class="abtn bg-slate-700">목록 새로고침</button></div></div><div class="font-black text-sm mb-2">게시된 패치노트</div><div id="pnExisting" class="space-y-2 text-xs">불러오는 중…</div>';
+      const refresh = async () => {
+        const out = body.querySelector('#pnExisting');
+        try {
+          const snap = await withTimeout(db.collection('patchNotes').orderBy('createdAt', 'desc').limit(50).get(), 9000);
+          if (!out.isConnected) return;
+          out.innerHTML = snap.empty ? '<div class="text-slate-400">게시된 패치노트가 없습니다.</div>' : snap.docs.map((d) => {
+            const n = d.data();
+            return '<div class="box flex items-start justify-between gap-2"><div><b>' + esc(n.ver || n.title || '업데이트') + '</b><div class="text-slate-400">' + esc(n.date || '') + ' · ' + esc(n.tag || 'UPDATE') + '</div></div><button type="button" data-pn-del="' + esc(d.id) + '" class="abtn bg-rose-700">삭제</button></div>';
+          }).join('');
+          out.querySelectorAll('[data-pn-del]').forEach((btn) => btn.onclick = async () => {
+            if (!isAdminNow() || !confirm('이 패치노트를 삭제할까요?')) return;
+            try { await withTimeout(db.collection('patchNotes').doc(btn.dataset.pnDel).delete(), 8000); toast('패치노트를 삭제했습니다'); refresh(); }
+            catch (e) { toast('삭제 실패: ' + (e.code || e.message)); }
+          });
+        } catch (e) { if (out.isConnected) out.innerHTML = '<span class="text-rose-300">목록을 불러오지 못했습니다: ' + esc(e.code || e.message) + '</span>'; }
+      };
+      body.querySelector('#pnRefresh').onclick = refresh;
+      body.querySelector('#pnPublish').onclick = async () => {
+        if (!isAdminNow()) { toast('최고 관리자만 게시할 수 있습니다'); return; }
+        const ver = body.querySelector('#pnVer').value.trim();
+        const date = body.querySelector('#pnDate').value.trim();
+        const tag = body.querySelector('#pnTag').value;
+        const items = body.querySelector('#pnItems').value.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 30);
+        if (!ver || !items.length) { toast('버전/제목과 변경 내용을 입력해 주세요'); return; }
+        try {
+          await withTimeout(db.collection('patchNotes').add({ ver: ver.slice(0, 100), date: date.slice(0, 30), tag, col: tag === 'FIX' ? '#34d399' : tag === 'BALANCE' ? '#fbbf24' : tag === 'LATEST' ? '#f472b6' : '#38bdf8', items, createdAt: Date.now(), authorUid: me.uid }), 10000);
+          body.querySelector('#pnVer').value = ''; body.querySelector('#pnItems').value = '';
+          toast('📢 패치노트를 게시했습니다'); refresh();
+        } catch (e) { toast('게시 실패: ' + (e.code || e.message)); }
+      };
+      refresh();
+    }
+
     let nmDraft = null;
     let nmDur = { num: 24, unit: 'h' };
     const nmRollPct = () => 1 + Math.floor(Math.random() * 49);
@@ -23013,33 +23060,30 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     const navAchBtn = $('navAchieveBtn');
     if (navAchBtn) navAchBtn.addEventListener('click', () => { __TP.AUDIO.init(); __TP.AUDIO.playUiClick(720); achievementsModal(); });
 
-    /* ---------- 패치노트 모달 ---------- */
-    function patchNotesModal() {
-      /* ✍ 패치노트 작성 방법: 아래 PATCH_NOTE_LOG 배열에 항목을 추가하세요.
-       *   { ver: '버전 · 제목', date: '2026.12', tag: 'UPDATE', col: '#38bdf8',
-       *     items: ['<b>항목 제목:</b> 설명', '...'] }
-       *   tag: LATEST / UPDATE / FIX / BALANCE · col: 카드 강조색 */
-      const PATCH_NOTE_LOG = [];
-      const notes = PATCH_NOTE_LOG;
+    /* ---------- 패치노트 ---------- */
+    async function patchNotesModal() {
       const m = modal(head('📜 패치노트 · OPEN BETA') +
         '<div class="box mb-2.5 text-xs" style="border-color:rgba(52,211,153,.55);background:rgba(6,78,59,.28)">' +
           '<div class="font-black text-emerald-300 mb-0.5">🧪 현재 OPEN BETA 테스트 버전입니다 (정식 출시 준비 중)</div>' +
-          '<div class="text-slate-200 text-[11px]">테스트 중 발견되는 버그나 밸런스 의견은 <b>[문의]</b> 메뉴로 사진과 함께 보내주시면 빠르게 패치해 드립니다!</div>' +
-        '</div>' +
-        '<div class="space-y-2.5 max-h-[66vh] overflow-y-auto pr-1 text-xs">' +
-          (notes.length ? notes.map((n) =>
-            '<div class="box" style="border-color:' + n.col + '55">' +
-              '<div class="flex items-center justify-between gap-2 mb-1.5">' +
-                '<div class="font-black text-sm" style="color:' + n.col + '">' + n.ver + '</div>' +
-                '<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">' + n.tag + ' · ' + n.date + '</span>' +
-              '</div>' +
-              '<ul class="space-y-1.5 text-slate-200 leading-relaxed" style="padding-left:0;list-style:none">' +
-                n.items.map((it) => '<li>• ' + it + '</li>').join('') +
-              '</ul>' +
-            '</div>'
-          ).join('') : '<div class="box text-center text-slate-400 py-8 text-xs">아직 등록된 패치노트가 없습니다.</div>') +
-        '</div>', true);
+          '<div class="text-slate-200 text-[11px]">새 업데이트와 수정 사항을 확인할 수 있습니다.</div>' +
+        '</div><div id="patchNotesList" class="space-y-2.5 max-h-[66vh] overflow-y-auto pr-1 text-xs"><div class="box text-center text-slate-400 py-8">패치노트 불러오는 중…</div></div>', true);
       m.querySelector('.mdl').style.maxWidth = '720px';
+      const list = m.querySelector('#patchNotesList');
+      try {
+        let notes = [];
+        if (ENABLED && db) {
+          const snap = await withTimeout(db.collection('patchNotes').orderBy('createdAt', 'desc').limit(50).get(), 9000);
+          notes = snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+        }
+        if (!list.isConnected) return;
+        list.innerHTML = notes.length ? notes.map((n) => {
+          const col = /^#[0-9a-fA-F]{6}$/.test(n.col || '') ? n.col : '#38bdf8';
+          const items = Array.isArray(n.items) ? n.items : String(n.content || '').split('\n').filter(Boolean);
+          return '<div class="box" style="border-color:' + col + '55"><div class="flex items-center justify-between gap-2 mb-1.5"><div class="font-black text-sm" style="color:' + col + '">' + esc(n.ver || n.title || '업데이트') + '</div><span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">' + esc(n.tag || 'UPDATE') + ' · ' + esc(n.date || '') + '</span></div><ul class="space-y-1.5 text-slate-200 leading-relaxed" style="padding-left:0;list-style:none">' + items.map((it) => '<li>• ' + esc(it) + '</li>').join('') + '</ul></div>';
+        }).join('') : '<div class="box text-center text-slate-400 py-8 text-xs">아직 등록된 패치노트가 없습니다.</div>';
+      } catch (e) {
+        if (list.isConnected) list.innerHTML = '<div class="box text-center text-rose-300 py-6">패치노트를 불러오지 못했습니다: ' + esc(e.code || e.message || '오류') + '</div>';
+      }
     }
     const navPatchBtn = $('navPatchNotesBtn');
     if (navPatchBtn) navPatchBtn.addEventListener('click', () => { __TP.AUDIO.init(); __TP.AUDIO.playUiClick(640); patchNotesModal(); });
@@ -23478,7 +23522,16 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           if (d.mpToken && d.mpToken !== room.mpTok && d.host !== me.uid) startConnectingFallback();
         }
         drawRoom();
-      }, () => {}));
+      }, (err) => {
+        console.error('Room snapshot error:', err);
+        if (!room || room.ref !== ref) return;
+        if (srch) {
+          toast('매칭 서버 연결 실패 (' + (err && (err.code || err.message) || 'unknown') + ') · AI 일반전으로 전환합니다');
+          cancelSearch(true);
+        } else {
+          toast('방 연결 실패: ' + (err && (err.code || err.message) || 'unknown'));
+        }
+      }));
       room.stop.push(ref.collection('chat').orderBy('ts').limitToLast(30).onSnapshot((s) => s.docChanges().forEach((ch) => {
         if (ch.type !== 'added' || !room || !me) return; const m = ch.doc.data();
         const myP = GM.getPlayer();
@@ -23760,6 +23813,24 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         curRoom.lastStart = t; curRoom.startingHost = false; if (rm) { rm.close(); rm = null; }
       } catch (e) {
         curRoom.startingHost = false;
+        console.error('Match start error:', e);
+        // WebRTC/Firestore 신호 교환이 실패해도 매칭 화면에서 멈추지 않고
+        // 현재 기기에서 AI가 포함된 일반전으로 진입하도록 복구합니다.
+        if (room === curRoom && me && !isBannedSession) {
+          try { MPn && MPn.stop(); } catch (_) {}
+          GM._partyTierOverride = (isPublic || isCustom) ? null : partyTier;
+          applyHostModeFlags();
+          try {
+            await curRoom.ref.update({ status: 'playing', open: false, mode: roomMode, fpsMode: wantFps, startedAt: t });
+          } catch (updateErr) {
+            console.warn('Match fallback room update failed:', updateErr);
+          }
+          curRoom.lastStart = t;
+          if (rm) { rm.close(); rm = null; }
+          if ($('startScreen') && !$('startScreen').classList.contains('hidden')) __TP.realStart();
+          toast('멀티플레이 연결에 실패해 AI 일반전으로 전환했습니다');
+          return;
+        }
         toast('시작 실패: ' + (e.code || e.message));
       }
     }
