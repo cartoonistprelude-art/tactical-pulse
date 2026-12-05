@@ -17307,6 +17307,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     /* ★★★ 관리자(OWNER) 아이디는 'admin'으로 영구 고정되어 타인이 절대 획득할 수 없습니다. ★★★ */
     const ADMIN_ID = 'admin';
     const ADMIN_EMAIL = 'admin@game.local';
+    const ADMIN_UID = 'dyqBfMt5pSbbi88lMKtoUJ7PM7E3';
     const BETA_IDS = Object.freeze([]);
     const FIREBASE_CONFIG = Object.freeze({
       apiKey: 'AIzaSyCRcR4w8V8nWs2zrXWh8yfabDv1zl-RVpg',
@@ -17366,7 +17367,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const next = Object.assign({}, limitedSales, { featuredBundle: bundleObj });
       if (!ENABLED) { applyLimitedSales(next); return; }
       if (!me || !db) throw new Error('Firebase 연결이 필요합니다');
-      await withTimeout(db.collection('users').doc(me.uid).set({ limitedSale: next, isAdmin: true, name: ADMIN_ID, nameLower: ADMIN_ID }, { merge: true }), 9000);
+      await withTimeout(db.collection('users').doc(me.uid).set({ limitedSale: next }, { merge: true }), 9000);
       applyLimitedSales(next);
     }
     __TP.saveFeaturedBundle = saveFeaturedBundle;
@@ -17384,7 +17385,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const next = Object.assign({}, limitedSales, { nightMarket: nmObj || null });
       if (!ENABLED) { applyLimitedSales(next); return; }
       if (!me || !db) throw new Error('Firebase 연결이 필요합니다');
-      await withTimeout(db.collection('users').doc(me.uid).set({ limitedSale: next, isAdmin: true, name: ADMIN_ID, nameLower: ADMIN_ID }, { merge: true }), 9000);
+      await withTimeout(db.collection('users').doc(me.uid).set({ limitedSale: next }, { merge: true }), 9000);
       applyLimitedSales(next);
     }
     __TP.saveNightMarket = saveNightMarket;
@@ -17399,11 +17400,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     function watchLimitedSale() {
       if (!ENABLED) { try { applyLimitedSales(JSON.parse(lsGet(LLIM) || '{}')); } catch (e) {} return; }
       if (!db || limUnsub) return;
-      limUnsub = db.collection('users').where('nameLower', '==', ADMIN_ID).limit(1).onSnapshot((snap) => {
-        if (!snap.empty) {
-          const d = snap.docs[0].data() || {};
-          applyLimitedSales(d.limitedSale || {});
-        }
+      limUnsub = db.collection('users').doc(ADMIN_UID).onSnapshot((snap) => {
+        const d = snap.exists ? (snap.data() || {}) : {};
+        applyLimitedSales(d.limitedSale || {});
       }, () => {});
     }
     async function saveLimitedSale(skinId, startAt, endAt) {
@@ -17411,7 +17410,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const next = Object.assign({}, limitedSales, { [skinId]: { startAt, endAt } });
       if (!ENABLED) { applyLimitedSales(next); return; }
       if (!me || !db) throw new Error('Firebase 연결이 필요합니다');
-      await withTimeout(db.collection('users').doc(me.uid).set({ limitedSale: next, isAdmin: true, name: ADMIN_ID, nameLower: ADMIN_ID }, { merge: true }), 8000);
+      await withTimeout(db.collection('users').doc(me.uid).set({ limitedSale: next }, { merge: true }), 8000);
       applyLimitedSales(next);
     }
     const lu = () => { try { return JSON.parse(lsGet(LK) || '{}'); } catch (e) { return {}; } };
@@ -17501,10 +17500,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       parts.push(String(secs).padStart(2, '0') + '초');
       return parts.join(' ');
     };
-    const isAdminDoc = (d, uid) => !!(
-      (d && (d.isAdmin === true || String(d.nameLower || d.name || '').toLowerCase() === ADMIN_ID || String(d.authEmail || '').toLowerCase() === ADMIN_EMAIL)) ||
-      (uid && String(uid).toLowerCase() === ADMIN_ID)
-    );
+    const isAdminDoc = (d, uid) => !!(uid && String(uid) === ADMIN_UID);
     const getBanState = (d, uid) => {
       if (!d || !d.banned || isAdminDoc(d, uid)) return { active: false, expired: false };
       const until = Number(d.banUntil || 0);
@@ -17611,7 +17607,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     const isAdminNow = () => {
       if (isBannedSession) return false;
       if (ENABLED) {
-        return !!(me && typeof me.email === 'string' && me.email.toLowerCase() === ADMIN_EMAIL);
+        return !!(me && me.uid === ADMIN_UID);
       }
       return !!(lme && String(lme).toLowerCase() === ADMIN_ID);
     };
@@ -18193,7 +18189,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const emailLower = (u.email || '').toLowerCase();
         const chosenName = pendingSignupName || (emailLower || 'player@game.local').split('@')[0];
         pendingSignupName = '';
-        const isExactAdmin = emailLower === ADMIN_EMAIL;
+        const isExactAdmin = u.uid === ADMIN_UID;
         let name = chosenName;
         myDoc = isExactAdmin ? { name, nameLower: name, isAdmin: true, banned: false } : null;
         const ref = db.collection('users').doc(u.uid);
@@ -18213,15 +18209,15 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
               premierTeamId: d.premierTeamId || '', premierWins: d.premierWins || 0, premierPlayoffs: d.premierPlayoffs || 0, premierTitles: d.premierTitles || 0,
               banned: false, banUntil: 0, banReason: '',
               agreedTerms: true, agreedAt: Date.now(),
-              isAdmin: isExactAdmin, isGM: false, lastSeen: Date.now(), srvTs: FV().serverTimestamp()
+              isAdmin: false, isGM: false, lastSeen: Date.now(), srvTs: FV().serverTimestamp()
             }), 10000);
             if (seq !== authSeq) return;
             s = await withTimeout(ref.get(), 10000);
             if (seq !== authSeq) return;
           }
           const data = s.data() || {};
-          if (isExactAdmin && (data.isAdmin !== true || data.banned || data.softBan || data.warnCount > 0 || data.pwResetPending)) {
-            const cleanAdm = { isAdmin: true, name: ADMIN_ID, nameLower: ADMIN_ID, banned: false, banUntil: 0, banReason: '', softBan: false, softBanUntil: 0, softBanTypes: [], softBanReason: '', warnCount: 0, warnings: [], pwResetPending: false };
+          if (isExactAdmin && (data.banned || data.softBan || data.warnCount > 0 || data.pwResetPending)) {
+            const cleanAdm = { banned: false, banUntil: 0, banReason: '', softBan: false, softBanUntil: 0, softBanTypes: [], softBanReason: '', warnCount: 0, warnings: [], pwResetPending: false };
             try { await ref.set(cleanAdm, { merge: true }); Object.assign(data, cleanAdm); } catch (_) {}
             if (seq !== authSeq) return;
           }
@@ -18336,7 +18332,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
     /* ---------- 비인가 프로그램 / 변조 실시간 감지 & 자동 영구밴 ---------- */
     const isAdminEmailNow = () => !!(
-      (me && typeof me.email === 'string' && me.email.toLowerCase() === ADMIN_EMAIL) ||
+      (me && me.uid === ADMIN_UID) ||
       (!ENABLED && lme && String(lme).toLowerCase() === ADMIN_ID)
     );
     async function triggerAutoPermBan(detail) {
