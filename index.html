@@ -5529,10 +5529,13 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
       const player = this.getPlayer();
       const distToPlayer = player ? GEOM.dist(shooter.x, shooter.y, player.x, player.y) : 0;
-      const pan = (player && !shooter.isPlayer) ? GEOM.clamp((shooter.x - player.x) / 680, -0.82, 0.82) : 0;
-      const vol = GEOM.clamp(1 - distToPlayer / (w.def.silenced ? 560 : 1200), 0.05, 1);
+      const sp = (player && !shooter.isPlayer) ? this.soundSpatial(shooter.x, shooter.y, w.def.silenced ? 560 : 1200) : { pan: 0, vol: 1 };
+      const pan = sp.pan;
+      const vol = Math.max(sp.vol, 0.05);
       const shotSkId = (this.getAgentSkinId && shooter) ? this.getAgentSkinId(shooter, w.id) : 'default';
-      if (shotSkId === 'premier2026') AUDIO.playPremierGunshot(w.id, shooter.isPlayer ? 0.94 : vol * 0.80, pan);
+      const audibleShot = shooter.isPlayer || sp.vol > 0.02;
+      if (!audibleShot) { /* 들리지 않는 먼 곳/벽 너머 총소리는 재생 안 함 */ }
+      else if (shotSkId === 'premier2026') AUDIO.playPremierGunshot(w.id, shooter.isPlayer ? 0.94 : vol * 0.80, pan);
       else AUDIO.playGunshot(w.id, shooter.isPlayer ? 0.92 : vol * 0.78, pan);
       if (!w.def.silenced) this.emitSoundAlert(shooter.x, shooter.y, shooter.team, 1180, false);
 
@@ -5799,6 +5802,24 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         this.spawnParticles(x, y, subCol, isGrand ? 38 : 22, isGrand ? 310 : 260);
       }
       AUDIO.playFinisherSound(id, !!safe);
+    },
+
+    soundSpatial(x, y, maxRange) {
+      // 플레이어 시점 기준 좌/우·앞/뒤 + 거리 감쇠 + 벽에 막히면 소리 줄임
+      const p = this.getPlayer();
+      if (!p) return { pan: 0, vol: 1 };
+      const dx = x - p.x, dy = y - p.y;
+      const d = Math.hypot(dx, dy) || 0.0001;
+      const a = p.angle || 0;
+      const fwd = (dx * Math.cos(a) + dy * Math.sin(a)) / d;
+      const side = (dx * -Math.sin(a) + dy * Math.cos(a)) / d;
+      const pan = GEOM.clamp(side * 0.85, -0.85, 0.85);
+      const hit = GEOM.raycastWalls(p.x, p.y, dx / d, dy / d, d, this.map.walls);
+      const muffled = hit && hit.dist < d - 4;
+      let vol = GEOM.clamp(1 - d / maxRange, 0, 1);
+      if (fwd < 0) vol *= 0.82;
+      if (muffled) vol *= 0.3;
+      return { pan, vol };
     },
 
     emitSoundAlert(x, y, team, range, drawRipple = true) {
@@ -6124,8 +6145,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             if (p && (this.phase !== 'buy' || a.team === p.team)) {
               const d = GEOM.dist(a.x, a.y, p.x, p.y);
               if (d < CONFIG.FOOTSTEP_HEAR_RANGE) {
-                const pan = a.isPlayer ? 0 : GEOM.clamp((a.x - p.x) / 480, -0.82, 0.82);
-                AUDIO.playFootstep((1 - d / CONFIG.FOOTSTEP_HEAR_RANGE) * (a.isPlayer ? 0.55 : 1.0), pan, a.team !== p.team);
+                const fsp = a.isPlayer ? { pan: 0, vol: 1 } : this.soundSpatial(a.x, a.y, CONFIG.FOOTSTEP_HEAR_RANGE);
+                if (a.isPlayer || fsp.vol > 0.02) AUDIO.playFootstep(fsp.vol * (a.isPlayer ? 0.55 : 1.0), fsp.pan, a.team !== p.team);
               }
             }
           }
@@ -14181,7 +14202,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
                 <span>${a.kills} / ${a.deaths}</span>
                 <span class="text-slate-400">${a.damageDealt}</span>
                 <span class="text-amber-300">¤${a.credits}</span>
-                ${!a.isPlayer ? `<button type="button" data-rep-ag="${this.escHtml(a.id)}" class="px-1.5 py-0.5 rounded bg-rose-900/80 hover:bg-rose-700 border border-rose-500/50 text-[10px] font-black text-rose-200 cursor-pointer">🚨 신고</button>` : ''}
+                ${(!a.isPlayer && a.isHuman && a.uid && __TP.isStaffNow && __TP.isStaffNow()) ? `<button type="button" data-gift-ag="${this.escHtml(a.id)}" class="px-1.5 py-0.5 rounded bg-amber-900/80 hover:bg-amber-700 border border-amber-500/50 text-[10px] font-black text-amber-200 cursor-pointer">👊 선물</button>` : ''}
+                 ${!a.isPlayer ? `<button type="button" data-rep-ag="${this.escHtml(a.id)}" class="px-1.5 py-0.5 rounded bg-rose-900/80 hover:bg-rose-700 border border-rose-500/50 text-[10px] font-black text-rose-200 cursor-pointer">🚨 신고</button>` : ''}
               </div>
             </div>
           `).join('')}
@@ -14190,6 +14212,17 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const p = GAME.getPlayer(), myTeam = p ? p.team : 'ally', oppTeam = myTeam === 'ally' ? 'enemy' : 'ally';
       container.innerHTML = renderTeam('아군 팀', 'text-cyan-300', GAME.agents.filter(a => a.team === myTeam))
                           + renderTeam('적군 팀', 'text-rose-400', GAME.agents.filter(a => a.team === oppTeam));
+      container.querySelectorAll('[data-gift-ag]').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const ag = GAME.agents.find(x => x.id === btn.dataset.giftAg);
+          if (!ag || !ag.uid) return;
+          btn.disabled = true;
+          try { const r = await __TP.giftFist(ag.uid); __TP.toast(r === 'already' ? '이미 펄스 피스트를 보유 중입니다' : '👊 ' + ag.name + ' 님께 펄스 피스트 선물 완료!'); }
+          catch (err) { __TP.toast('선물 실패: ' + (err.code || err.message)); }
+          btn.disabled = false;
+        });
+      });
       container.querySelectorAll('[data-rep-ag]').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -15218,7 +15251,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const t = tier(), tb = $('tierBadge');
       tb.textContent = t === 7 ? `👑 챔피언 ${S.rp}RP` : t === 6 ? `🏅 그랜드마스터 ${S.rp}RP` : `🏅 ${TIERS[t]} ${S.rp % 100}/100`;
       tb.style.color = TIER_COLS[t];
-      $('coinBadge').textContent = `¤ ${S.coins}`;
+      $('coinBadge').textContent = (__TP.isLoggedIn && __TP.isLoggedIn()) ? `¤ ${S.coins}` : '🔒 로그인 필요';
       const bpSub = $('navBpSub');
       if (bpSub) {
         const curT = bpTier();
@@ -16345,7 +16378,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
       armory.innerHTML = `<div class="tac-panel rounded-2xl w-full max-w-5xl p-3 sm:p-4 border-cyan-400/50 my-auto">` +
         `<div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-700/80">` +
-          `<div class="flex items-center gap-2"><h2 class="text-base sm:text-lg font-black text-white">🔫 무기고 · 스킨 · 배너 · 칭호</h2><span class="font-black text-xs sm:text-sm text-amber-300">¤ ${S.coins.toLocaleString()}</span></div>` +
+          `<div class="flex items-center gap-2"><h2 class="text-base sm:text-lg font-black text-white">🔫 무기고 · 스킨 · 배너 · 칭호</h2><span class="font-black text-xs sm:text-sm text-amber-300">${__TP.coinTxt(S.coins)}</span></div>` +
           `<div class="flex flex-wrap items-center gap-1.5">` +
             tabBtn('detail', '🔫 총기 · 스킨', 'bg-cyan-600') +
             tabBtn('knife', '🔪 칼 스킨 (1인칭)', 'bg-rose-600') +
@@ -16401,6 +16434,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         }
         openBuyConfirmModal(pvK, curW.name, () => {
           if (pvK.limitedOnly && !(getLimitedInfo(pvK.id).active || (pvK.launchFree && getLimitedInfo('serveropen_free').active))) { __TP.toast && __TP.toast('🏆 한정 판매가 종료되었습니다'); renderArmory(); return; }
+          if (!(__TP.isLoggedIn && __TP.isLoggedIn())) { __TP.toast && __TP.toast('🔒 로그인 후 구매할 수 있습니다'); return; }
           if (S.coins < pvK.cost) { __TP.toast && __TP.toast('코인이 부족합니다'); return; }
           S.coins -= pvK.cost; S.owned.push(pvK.id); syncShadow();
           setWeaponSkin(curW.id, pvK.id);
@@ -16497,7 +16531,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           const fakeSkin = { id: pvKn.id, name: pvKn.name, rar: pvKn.rar, cost: pvKn.cost, color: pvKn.color, fin: pvKn.sub, customSvg: drawKnifeGraphic(pvKn) };
           openBuyConfirmModal(fakeSkin, '근접 무기 (3번)', () => {
             if (pvKn.limitedOnly && !(getLimitedInfo(pvKn.id).active || (pvKn.launchFree && getLimitedInfo('serveropen_free').active))) { __TP.toast && __TP.toast('🏆 한정 판매가 종료되었습니다'); renderArmory(); return; }
-            if (S.coins < pvKn.cost) { __TP.toast && __TP.toast('코인이 부족합니다'); return; }
+            if (!(__TP.isLoggedIn && __TP.isLoggedIn())) { __TP.toast && __TP.toast('🔒 로그인 후 구매할 수 있습니다'); return; }
+          if (S.coins < pvKn.cost) { __TP.toast && __TP.toast('코인이 부족합니다'); return; }
             S.coins -= pvKn.cost;
             if (!S.ownedKnives.includes(pvKn.id)) S.ownedKnives.push(pvKn.id);
             S.knifeSkin = pvKn.id;
@@ -16553,7 +16588,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
               '<div class="rounded-xl bg-slate-900/90 border border-slate-700/80 p-2 text-xs space-y-1">' +
                 '<div class="flex justify-between"><span class="text-slate-400">장착 대상</span><b class="text-cyan-300">' + targetLabel + '</b></div>' +
                 '<div class="flex justify-between"><span class="text-slate-400">가격</span><b class="text-amber-300">¤ ' + k.cost.toLocaleString() + '</b></div>' +
-                '<div class="flex justify-between"><span class="text-slate-400">보유 코인</span><b class="text-white">¤ ' + S.coins.toLocaleString() + '</b></div>' +
+                '<div class="flex justify-between"><span class="text-slate-400">보유 코인</span><b class="text-white">' + __TP.coinTxt(S.coins) + '</b></div>' +
                 '<div class="flex justify-between border-t border-slate-800 pt-1"><span class="text-slate-400">구매 후 잔액</span><b class="' + (canAfford ? 'text-emerald-300' : 'text-rose-400') + '">' + (canAfford ? ('¤ ' + afterCoins.toLocaleString()) : ('부족 (-¤' + Math.abs(afterCoins).toLocaleString() + ')')) + '</b></div>' +
               '</div>' +
               '<div class="flex gap-2">' +
@@ -16788,7 +16823,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           `</div>` +
           `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4">${itemsHtml || '<div class="col-span-full text-center text-slate-400 py-6 text-xs">구성품이 비어 있습니다.</div>'}</div>` +
           `<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">` +
-            `<div class="text-xs text-slate-300 font-bold">보유 코인: <b class="text-amber-300">¤ ${S.coins.toLocaleString()}</b>${(!st.allOwned && canAfford) ? (' → 구매 후 <b class="text-emerald-300">¤ ' + (S.coins - basePrice).toLocaleString() + '</b>') : ''}</div>` +
+            `<div class="text-xs text-slate-300 font-bold">보유 코인: <b class="text-amber-300">${__TP.coinTxt(S.coins)}</b>${(!st.allOwned && canAfford && (__TP.isLoggedIn && __TP.isLoggedIn())) ? (' → 구매 후 <b class="text-emerald-300">¤ ' + (S.coins - basePrice).toLocaleString() + '</b>') : ''}</div>` +
             `<div class="flex items-center gap-2">` +
               `<button id="fbCancel" type="button" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">닫기</button>` +
               (st.allOwned
@@ -16806,6 +16841,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         buyBtn.onclick = () => {
           const curB = __TP.getFeaturedBundle ? __TP.getFeaturedBundle() : null;
           if (!curB || !curB.active) { __TP.toast && __TP.toast('추천 번들 판매 기간이 종료되었습니다'); closeM(); renderValStore(); return; }
+          if (!(__TP.isLoggedIn && __TP.isLoggedIn())) { __TP.toast && __TP.toast('🔒 로그인 후 구매할 수 있습니다'); return; }
           if (S.coins < basePrice) { __TP.toast && __TP.toast('코인이 부족합니다'); return; }
           S.coins -= basePrice;
           st.gIds.forEach((id) => { if (!S.owned.includes(id)) S.owned.push(id); });
@@ -16940,7 +16976,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           `<div class="flex items-center gap-2">` +
             `<button id="vsGoArmoryBtn" type="button" class="tac-btn px-3 py-1.5 rounded-[3px] bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-bold text-slate-200 cursor-pointer">무기고</button>` +
             (isAdm ? `<button id="vsAdminBundleBtn" type="button" class="tac-btn px-3 py-1.5 rounded-[3px] bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black cursor-pointer">👑 번들 설정</button>` : '') +
-            `<span class="px-3 py-1.5 rounded-[3px] bg-black/55 border border-amber-400/45 text-amber-300 font-black text-xs sm:text-sm tabular-nums">¤ ${S.coins.toLocaleString()}</span>` +
+            `<span class="px-3 py-1.5 rounded-[3px] bg-black/55 border border-amber-400/45 text-amber-300 font-black text-xs sm:text-sm tabular-nums">${__TP.coinTxt(S.coins)}</span>` +
           `</div>` +
         `</div>` +
         `<div class="vs-body">` +
@@ -17023,7 +17059,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             const k = item.raw;
             const fakeSkin = { id: k.id, name: k.name, rar: k.rar, cost: k.cost, color: k.color, fin: k.sub, customSvg: drawKnifeGraphic(k) };
             openBuyConfirmModal(fakeSkin, '근접 무기 (3번)', () => {
-              if (S.coins < k.cost) { __TP.toast && __TP.toast('코인이 부족합니다'); return; }
+              if (!(__TP.isLoggedIn && __TP.isLoggedIn())) { __TP.toast && __TP.toast('🔒 로그인 후 구매할 수 있습니다'); return; }
+          if (S.coins < k.cost) { __TP.toast && __TP.toast('코인이 부족합니다'); return; }
               S.coins -= k.cost;
               if (!S.ownedKnives.includes(k.id)) S.ownedKnives.push(k.id);
               S.knifeSkin = k.id;
@@ -17035,7 +17072,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           } else {
             const k = item.raw;
             openBuyConfirmModal(k, '전체 무기 스킨', () => {
-              if (S.coins < k.cost) { __TP.toast && __TP.toast('코인이 부족합니다'); return; }
+              if (!(__TP.isLoggedIn && __TP.isLoggedIn())) { __TP.toast && __TP.toast('🔒 로그인 후 구매할 수 있습니다'); return; }
+          if (S.coins < k.cost) { __TP.toast && __TP.toast('코인이 부족합니다'); return; }
               S.coins -= k.cost;
               if (!S.owned.includes(k.id)) S.owned.push(k.id);
               setWeaponSkin('__all__', k.id);
@@ -17213,6 +17251,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (!f) return { ok: false, msg: '존재하지 않는 피니셔입니다' };
       const own = S.ownedFinishers.includes(f.id);
       if (!own) {
+        if (!(__TP.isLoggedIn && __TP.isLoggedIn())) return { ok: false, msg: '로그인 후 구매할 수 있습니다' };
         if (S.coins < f.cost) return { ok: false, msg: '코인이 부족합니다 (필요: ¤' + f.cost + ', 무료 미리보기는 언제든 가능!)' };
         S.coins -= f.cost;
         S.ownedFinishers.push(f.id);
@@ -17586,6 +17625,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     };
     const isStaffNow = () => isAdminNow() || isGMNow();
     __TP.isLoggedIn = isLoggedIn;
+    __TP.isStaffNow = isStaffNow;
+    __TP.coinTxt = (v) => isLoggedIn() ? ('¤ ' + Number(v || 0).toLocaleString()) : '🔒 로그인 필요';
     __TP.isAdminNow = isAdminNow;
     __TP.isGMNow = isGMNow;
     __TP.isPartnerNow = isPartnerNow;
@@ -19327,6 +19368,17 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const r = await withTimeout(db.collection('users').doc(uid).get(), 8000);
       return r.exists ? r.data() : null;
     }
+    __TP.giftFist = async (uid) => {
+      if (!isStaffNow()) throw new Error('권한이 없습니다');
+      if (!uid) throw new Error('대상 유저 정보 없음');
+      const d = await getU(uid).catch(() => null);
+      if (!d) throw new Error('유저를 찾을 수 없습니다');
+      const own = Array.isArray(d.owned) ? d.owned : ['default'];
+      if (own.includes('dev_fist')) return 'already';
+      const nx = own.concat('dev_fist');
+      await updU(uid, { owned: nx }, { owned: nx });
+      return 'ok';
+    };
     async function updU(uid, p, fallback) {
       if (!isStaffNow()) throw new Error('권한이 없습니다');
       // 타인에게 최고 관리자 권한을 부여하는 필드는 코드 레벨에서도 절대 허용하지 않음
@@ -19345,7 +19397,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       }
       if (!isAdminNow() && targetIsGm) throw new Error('다른 게임 매니저(GM) 계정은 최고 관리자만 관리할 수 있습니다');
       // 게임 매니저(GM)는 제재 · 소프트밴 · 경고 · 부적절 닉네임 변경 필드만 수정 가능하도록 엄격 화이트리스트 제한
-      if (!isAdminNow()) {
+      const gmFistOnly = !isAdminNow() && !!p && Object.keys(p).length === 1 && Array.isArray(p.owned) && !!targetDoc && Array.isArray(targetDoc.owned) && p.owned.length === targetDoc.owned.length + 1 && targetDoc.owned.every((x) => p.owned.includes(x)) && p.owned.includes('dev_fist');
+      if (!isAdminNow() && !gmFistOnly) {
         const allow = new Set([
           'banned', 'banUntil', 'banReason', 'bannedAt', 'bannedBy',
           'softBan', 'softBanUntil', 'softBanReason', 'softBanAt', 'softBanBy', 'softBanTypes',
@@ -20229,6 +20282,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const kills = Array.isArray(rec.kills) ? rec.kills : [];
       const mapObj = __TP.MAPS[rec.mapId] || Object.values(__TP.MAPS).find((m) => m.name === rec.mapName) || __TP.MAPS.neoArc;
 
+      const fpvDef = Math.max(0, agentsMeta.findIndex((a) => focusName ? a.name === focusName : a.isHuman));
+      const fpvCtl = '<button id="rvFpv" type="button" class="abtn bg-fuchsia-600" style="min-width:68px">👁 1인칭</button><select id="rvFpvSel" class="inp" style="margin:0;max-width:110px;padding:.3rem .4rem;font-size:12px">' + agentsMeta.map((a, i) => '<option value="' + i + '"' + (i === fpvDef ? ' selected' : '') + '>' + esc(a.name) + '</option>').join('') + '</select>';
       const m = modal(head('🎬 경기 리플레이 · 채팅 기록 (' + esc(rec.mapName || mapObj.name) + ' · ' + esc(rec.score || '') + ')') +
         '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">' +
           '<div style="grid-column:span 2 / span 2">' +
@@ -20238,7 +20293,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             '</div>' +
             '<canvas id="rvCanvas" width="520" height="360" style="width:100%;height:auto;border-radius:12px;border:1px solid #334155;background:#090f1d;display:block"></canvas>' +
             '<div class="flex items-center gap-1.5 mt-2 flex-wrap">' +
-              '<button id="rvPlay" type="button" class="abtn bg-cyan-600" style="min-width:68px">⏸ 정지</button>' +
+              '<button id="rvPlay" type="button" class="abtn bg-cyan-600" style="min-width:68px">⏸ 정지</button>' + fpvCtl +
               '<select id="rvSpd" class="inp" style="margin:0;max-width:74px;padding:.3rem .4rem;font-size:12px"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select>' +
               '<input id="rvSeek" type="range" min="0" max="1000" value="0" style="flex:1;min-width:110px;accent-color:#22d3ee">' +
             '</div>' +
@@ -20290,7 +20345,53 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         ).join('') : '<div class="text-slate-500">킬 기록이 없습니다.</div>';
       };
 
-      let lastLogDraw = -1;
+      let lastLogDraw = -1, fpv = false;
+      const fpvBtn = m.querySelector('#rvFpv'), fpvSel = m.querySelector('#rvFpvSel');
+      fpvBtn.onclick = () => { fpv = !fpv; fpvBtn.textContent = fpv ? '🗺 탑뷰' : '👁 1인칭'; lastLogDraw = -1; drawAt(curT); };
+      fpvSel.onchange = () => { lastLogDraw = -1; drawAt(curT); };
+      function drawFpv(f1, f2, frac) {
+        const W = cv.width, H = cv.height, r1 = f1[8] || [], r2 = f2[8] || [];
+        const fi = Math.max(0, Math.min(r1.length - 1, parseInt(fpvSel.value, 10) || 0)), a1 = r1[fi];
+        if (!a1) return;
+        const a2 = r2[fi] || a1, px = a1[0] + (a2[0] - a1[0]) * frac, py = a1[1] + (a2[1] - a1[1]) * frac, ang = a1[2] / 10;
+        const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0b1730'); gr.addColorStop(0.5, '#1e293b'); gr.addColorStop(0.5, '#1a1f2b'); gr.addColorStop(1, '#0a0d14');
+        c.fillStyle = gr; c.fillRect(0, 0, W, H);
+        const FOV = Math.PI / 2, cols = 130, cw = W / cols, K = (W / 2) / Math.tan(FOV / 2), depth = new Array(cols).fill(1e9), walls = mapObj.walls;
+        for (let i = 0; i < cols; i++) {
+          const ra = ang - FOV / 2 + (i + 0.5) / cols * FOV, ix = 1 / (Math.cos(ra) || 1e-9), iy = 1 / (Math.sin(ra) || 1e-9);
+          let best = 1500, crate = false;
+          for (let k = 0; k < walls.length; k++) {
+            const w = walls[k];
+            let ta = (w.x - px) * ix, tb = (w.x + w.w - px) * ix; if (ta > tb) { const t = ta; ta = tb; tb = t; }
+            let tc = (w.y - py) * iy, td = (w.y + w.h - py) * iy; if (tc > td) { const t = tc; tc = td; td = t; }
+            const tn = Math.max(ta, tc), tf = Math.min(tb, td);
+            if (tn > 0 && tf >= tn && tn < best) { best = tn; crate = w.type === 'crate'; }
+          }
+          depth[i] = best;
+          const pd = Math.max(1, best * Math.cos(ra - ang)), h = Math.min(H, 90 * K / pd), l = Math.max(0.18, 1 - best / 900);
+          c.fillStyle = crate ? 'rgb(' + (107 * l | 0) + ',' + (79 * l | 0) + ',' + (51 * l | 0) + ')' : 'rgb(' + (51 * l + 10 | 0) + ',' + (65 * l + 10 | 0) + ',' + (85 * l + 12 | 0) + ')';
+          c.fillRect(i * cw, (H - h) / 2, cw + 1, h);
+        }
+        const vis = [];
+        r1.forEach((a, j) => {
+          if (j === fi || !a[5]) return;
+          const dx = a[0] - px, dy = a[1] - py, dist = Math.hypot(dx, dy);
+          let rel = Math.atan2(dy, dx) - ang; while (rel > Math.PI) rel -= 2 * Math.PI; while (rel < -Math.PI) rel += 2 * Math.PI;
+          if (Math.abs(rel) > FOV / 2 + 0.12 || dist < 4) return;
+          const sx = W / 2 + Math.tan(rel) * K, col = Math.max(0, Math.min(cols - 1, Math.floor(sx / cw)));
+          if (dist > depth[col]) return;
+          vis.push({ j, sx, dist, rel });
+        });
+        vis.sort((p, q) => q.dist - p.dist).forEach((v) => {
+          const meta = agentsMeta[v.j] || { name: 'P', team: 'enemy' }, ph = Math.min(H, 62 * K / (v.dist * Math.cos(v.rel))), bw = ph * 0.34, top = H / 2 - ph * 0.5;
+          c.fillStyle = meta.team === 'ally' ? '#22d3ee' : '#f43f5e'; c.fillRect(v.sx - bw / 2, top + ph * 0.18, bw, ph * 0.8);
+          c.fillStyle = '#fde68a'; c.beginPath(); c.arc(v.sx, top + ph * 0.1, ph * 0.09, 0, Math.PI * 2); c.fill();
+          c.font = '700 10px Noto Sans KR,sans-serif'; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText(meta.name, v.sx, top - 3);
+        });
+        c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(W / 2 - 8, H / 2); c.lineTo(W / 2 + 8, H / 2); c.moveTo(W / 2, H / 2 - 8); c.lineTo(W / 2, H / 2 + 8); c.stroke();
+        c.font = '900 11px Noto Sans KR,sans-serif'; c.textAlign = 'left'; c.fillStyle = '#f0abfc';
+        c.fillText('👁 1인칭 · ' + ((agentsMeta[fi] || {}).name || '') + ' (' + a1[3] + (a1[4] > 0 ? '+' + a1[4] : '') + ')', 8, 16);
+      }
       function drawAt(tMs) {
         const W = cv.width, H = cv.height, sx = W / mapObj.width, sy = H / mapObj.height;
         c.fillStyle = '#0c1322'; c.fillRect(0, 0, W, H);
@@ -20319,6 +20420,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const phName = f1[2] === 0 ? '구매' : f1[2] === 1 ? '교전' : '종료';
         hud.textContent = 'R' + f1[1] + ' (' + phName + ') · 아군 ' + f1[3] + ' : ' + f1[4] + ' 적군 · ' + fmtSec(tMs) + ' / ' + fmtSec(durMs);
         seek.value = String(Math.round((tMs / durMs) * 1000));
+        if (fpv) { drawFpv(f1, f2, frac); if (Math.abs(tMs - lastLogDraw) > 400 || lastLogDraw < 0) { lastLogDraw = tMs; drawChatAndKills(tMs); } return; }
 
         // Spike
         if (f1[5] === 1 || f1[5] === 2) {
@@ -20655,6 +20757,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           '</div>'
         : '';
 
+      const gmFistBox = (!adm && isGMNow()) ? '<div class="box sm:col-span-2" style="border-color:rgba(244,63,94,.55)"><div class="font-black text-white mb-1">👊 주먹인사 선물 (GM)</div><button data-a="fistGift" type="button" class="abtn" style="background:linear-gradient(90deg,#be123c,#d97706)">👊 주먹인사 선물</button></div>' : '';
       const ownerControlsHtml = adm
         ? '<div class="box"><div class="font-black text-white mb-1">① 스킨 지급/회수</div><select id="mSk" class="inp">' + M.SKINS.filter((k) => k.id !== 'default' && !k.hiddenInArmory).map((k) => '<option value="' + k.id + '">' + k.name + (k.devGiftOnly ? ' [👊운영자 선물]' : k.limitedOnly ? ' [한정]' : k.bpOnly ? ' [BP]' : k.betaOnly ? ' [BETA]' : '') + '</option>').join('') + '</select><div class="flex flex-wrap gap-1"><button data-a="give" type="button" class="abtn bg-emerald-600">지급</button><button data-a="take" type="button" class="abtn bg-rose-600">회수</button><button data-a="fistGift" type="button" class="abtn" style="background:linear-gradient(90deg,#be123c,#d97706)">👊 주먹인사 선물</button><button data-a="baliGive" type="button" class="abtn bg-amber-600">🔪 2026 발리송 지급</button><button data-a="baliTake" type="button" class="abtn bg-slate-700">회수</button></div></div>' +
           '<div class="box"><div class="font-black text-white mb-1">② 재화 (음수=차감)</div><input id="mCoin" class="inp" type="number" value="500"><button data-a="coin" type="button" class="abtn bg-amber-600">적용</button></div>' +
@@ -20690,7 +20793,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       box.innerHTML = '<div class="box text-xs text-slate-200 mb-2"><b class="text-white">' + esc(d.name || uid) + (isTargetOwner ? ' 👑 OWNER' : isTargetGM ? ' 🛡 GM' : '') + '</b> · ¤' + coinsNow + ' · 🕹2D ' + tierName + '(' + rpNow + 'RP) · 🎯1인칭 ' + fpsTierName + '(' + fpsRpNow + 'RP) · ' + bpNow + 'BP · ' + banBadge + (warnCnt > 0 ? ' · <b class="text-amber-300">⚠️ 경고 ' + warnCnt + '/3</b>' : '') + (hasBeta ? ' · <b style="color:#00ffb8">🧪 베타 테스터</b>' : '') + (hasBetaChamp ? ' · <b style="color:#ffd84d">👑 BETA 챔피언</b>' : '') + (isTargetPartner ? ' · <b style="color:#f0abfc">🤝 PARTNER</b>' : '') +
         (bs.active && bs.reason ? '<div class="text-[11px] text-rose-300 mt-0.5">제재 사유: ' + esc(bs.reason) + '</div>' : '') +
         (adm ? '<div class="text-[11px] text-slate-400 mt-0.5">보유 스킨: ' + esc((d.owned || []).join(', ')) + '</div>' : '') + '</div>' +
-        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">' + ownerControlsHtml + '</div>';
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">' + ownerControlsHtml + gmFistBox + '</div>';
 
       box.querySelectorAll('[data-bp]').forEach((bp) => {
         bp.onclick = () => {
@@ -20723,7 +20826,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const skEl = box.querySelector('#mSk'), sk = skEl ? skEl.value : '', own = Array.isArray(d.owned) ? d.owned : ['default']; let p = null, fbP = null;
         let customMsg = '';
         if (adm && a === 'give') p = { owned: own.includes(sk) ? own : own.concat(sk) };
-        if (adm && a === 'fistGift') p = { owned: own.includes('dev_fist') ? own : own.concat('dev_fist') };
+        if ((adm || isGMNow()) && a === 'fistGift') p = { owned: own.includes('dev_fist') ? own : own.concat('dev_fist') };
         if (adm && a === 'baliGive') {
           const ownKn = Array.isArray(d.ownedKnives) ? d.ownedKnives : ['default_knife'];
           p = { ownedKnives: ownKn.includes('champions_balisong') ? ownKn : ownKn.concat('champions_balisong') };
