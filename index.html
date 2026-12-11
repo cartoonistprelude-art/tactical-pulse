@@ -15919,12 +15919,13 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     ];
     ACHIEVEMENTS.forEach(a => Object.freeze(a)); Object.freeze(ACHIEVEMENTS);
     const DEFAULT_ACH_STATS = () => ({ plants: 0, defuses: 0, pings: 0, winStreak: 0, maxStreak: 0, mvpCount: 0 });
-    let S = { coins: 0, rp: 0, fpsRp: 0, fpsWins: 0, fpsMatches: 0, bpXp: 0, bpClaimed: [], tierClaimed: [], achClaimed: [], achStats: DEFAULT_ACH_STATS(), bpPremium: false, bpChClaimed: [], tutDone: false, owned: ['default'], skin: 'default', weaponSkins: {}, ownedKnives: ['default_knife'], knifeSkin: 'default_knife', ownedFinishers: ['auto'], finisher: 'auto', mode: 'normal', wins: 0, matches: 0, premierTeamId: '', premierWins: 0, premierPlayoffs: 0, premierTitles: 0 };
+    let S = { coins: 0, rp: 0, fpsRp: 0, mmr: null, fpsMmr: null, fpsWins: 0, fpsMatches: 0, bpXp: 0, bpClaimed: [], tierClaimed: [], achClaimed: [], achStats: DEFAULT_ACH_STATS(), bpPremium: false, bpChClaimed: [], tutDone: false, owned: ['default'], skin: 'default', weaponSkins: {}, ownedKnives: ['default_knife'], knifeSkin: 'default_knife', ownedFinishers: ['auto'], finisher: 'auto', mode: 'normal', wins: 0, matches: 0, premierTeamId: '', premierWins: 0, premierPlayoffs: 0, premierTitles: 0 };
     const sanitizeMeta = (target) => {
       target.coins = Number.isFinite(+target.coins) ? Math.max(0, Math.floor(+target.coins)) : 0;
       target.rp = Number.isFinite(+target.rp) ? Math.max(0, Math.floor(+target.rp)) : 0;
       target.fpsRp = Number.isFinite(+target.fpsRp) ? Math.max(0, Math.floor(+target.fpsRp)) : 0;
       target.fpsWins = Number.isFinite(+target.fpsWins) ? Math.max(0, Math.floor(+target.fpsWins)) : 0;
+      ['mmr', 'fpsMmr'].forEach((k) => { target[k] = (target[k] !== null && target[k] !== undefined && target[k] !== '' && Number.isFinite(+target[k])) ? Math.max(0, Math.min(3000, Math.round(+target[k]))) : null; });
       target.fpsMatches = Number.isFinite(+target.fpsMatches) ? Math.max(target.fpsWins, Math.floor(+target.fpsMatches)) : target.fpsWins;
       target.bpXp = Number.isFinite(+target.bpXp) ? Math.max(0, Math.min(BP_MAX_TIER * BP_STEP, Math.floor(+target.bpXp))) : 0;
       target.bpClaimed = Array.isArray(target.bpClaimed) ? Array.from(new Set(target.bpClaimed.map(x => parseInt(x, 10)).filter(n => n >= 1 && n <= BP_MAX_TIER))) : [];
@@ -16047,6 +16048,16 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (flb && Array.isArray(flb.champs) && acct && flb.champs.includes(acct.uid) && (S.fpsRp || 0) >= 600) return 7;
       return Math.min(6, Math.floor((S.fpsRp || 0) / 100));
     };
+    /* ===== MMR (숨은 실력 점수 · 엘로 방식) — 2D / 1인칭 별도 ===== */
+    const MMR_BASE = 700, MMR_STEP = 150;                    // 브론즈 700 → 챔피언 1750 (티어당 150)
+    const tierToMmr = (k) => MMR_BASE + Math.max(0, Math.min(7, +k || 0)) * MMR_STEP;
+    const rpToMmr = (rp) => MMR_BASE + Math.min(Math.max(0, +rp || 0), 700) / 100 * MMR_STEP;
+    const getMmr = (fps) => {
+      const v = fps ? S.fpsMmr : S.mmr;
+      return (v !== null && v !== undefined && Number.isFinite(+v)) ? +v : Math.round(rpToMmr(fps ? S.fpsRp : S.rp));   // 기존 유저는 현재 RP에서 시작
+    };
+    const mmrToTier = (m) => Math.max(0, Math.min(7, Math.round((m - MMR_BASE) / MMR_STEP)));
+    const mmrAiTier = (fps) => { const t = fps ? fpsTier() : tier(); return t >= 7 ? 7 : Math.min(6, mmrToTier(getMmr(fps))); };
     const calcWinRate = (wins, matches) => {
       const m = Math.max(0, Math.floor(+matches || 0));
       const w = Math.max(0, Math.min(m, Math.floor(+wins || 0)));
@@ -16171,6 +16182,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           : nextTr
           ? `${TIERS[t]} → ${nextTr.name} (${nextTr.top3 ? '600RP+ TOP3' : (S.rp + '/' + nextTr.rp + ' RP')})`
           : `👑 챔피언 (${S.rp} RP · 최고 등급)`;
+        if (tUnclaimed <= 0) tierSub.textContent += ` · MMR ${getMmr(false)}`;
         tierSub.style.color = tUnclaimed > 0 ? '#fde047' : '';
       }
       const achSub = $('navAchSub');
@@ -16195,21 +16207,26 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const ft = fpsTier();
         const fWr = calcWinRate(S.fpsWins, S.fpsMatches);
         const ftStr = ft === 7 ? `👑 챔피언 ${S.fpsRp}RP` : ft === 6 ? `🏅 그랜드마스터 ${S.fpsRp}RP` : `🏅 ${TIERS[ft]} ${(S.fpsRp || 0) % 100}/100 RP`;
-        fpsRkSub.textContent = `${ftStr} · ${fWr.wins}승 ${fWr.losses}패 (2D와 별도 랭크)`;
+        fpsRkSub.textContent = `${ftStr} · MMR ${getMmr(true)} · ${fWr.wins}승 ${fWr.losses}패 (2D와 별도 랭크)`;
         fpsRkSub.style.color = TIER_COLS[ft] || '#f472b6';
       }
       const qAiBtn = $('quickAiNormalBtn');
       if (qAiBtn) qAiBtn.classList.toggle('hidden', S.mode === 'ranked');
     }
-    function applyAiDifficulty(modeOverride, tierOverride) {
+    function applyAiDifficulty(modeOverride, tierOverride, fpsNormal) {
       const mode = modeOverride || S.mode || 'normal';
       const ranked = mode === 'ranked' || mode === 'premier' || mode === 'fps_ranked';
-      const baseT = (tierOverride != null && Number.isFinite(+tierOverride))
+      let baseT = (tierOverride != null && Number.isFinite(+tierOverride))
         ? Math.max(0, Math.min(7, Math.round(+tierOverride)))
         : tier();
-      const effEnemy = ranked ? baseT : Math.min(baseT, 2);
+      // 1인칭 일반전: 2D 일반전(최대 골드)보다 한 단계 어렵게 — 내 실력(1인칭/2D 중 높은 티어)+1, 플래티넘~마스터 범위
+      if (fpsNormal) {
+        const myBest = (tierOverride != null && Number.isFinite(+tierOverride)) ? baseT : Math.max(fpsTier(), tier());
+        baseT = Math.max(3, Math.min(5, myBest + 1));
+      }
+      const effEnemy = (ranked || fpsNormal) ? baseT : Math.min(baseT, 2);
       // 경쟁전에서는 적 AI가 현재 티어 실력을 발휘하고, 아군 AI는 1단계만 낮춰 1v3 일방적 열세 없이 본인 활약으로 승급하도록 밸런싱
-      const effAlly = ranked
+      const effAlly = (ranked || fpsNormal)
         ? (effEnemy >= 3 ? effEnemy - 1 : effEnemy)
         : effEnemy;
       const eCfg = makeAiProfile(effEnemy);
@@ -16276,12 +16293,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         applyAiDifficulty('premier', pmCtx.aiTier != null ? pmCtx.aiTier : Math.max(1, tier()));
       } else if (GAME.fpsMode) {
         if (GAME.fpsRanked) {
-          applyAiDifficulty('fps_ranked', ptOv != null ? ptOv : fpsTier());
+          applyAiDifficulty('fps_ranked', ptOv != null ? ptOv : mmrAiTier(true));   // 경쟁전 봇 강도 = 내 MMR 기준
         } else {
-          applyAiDifficulty('normal', ptOv);
+          applyAiDifficulty('normal', ptOv, true);
         }
       } else {
-        applyAiDifficulty(S.mode, ptOv);
+        applyAiDifficulty(S.mode, (ptOv == null && S.mode === 'ranked') ? mmrAiTier(false) : ptOv);
       }
       GAME._rewarded = false;
       const res = _sm.apply(GAME, arguments);
@@ -16371,6 +16388,15 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           deltaRp = Math.min(-6, -18 + perfSave);
           detail = perfSave > 0 ? ' (활약 감점 완화)' : '';
         }
+        // MMR 보정: 숨은 실력(MMR)이 현재 랭크보다 높으면 승리 RP↑·패배 RP 감소, 낮으면 반대 (발로란트식)
+        const fpsCtx = !!(GAME.fpsMode && GAME.fpsRanked);
+        const gap = Math.max(-2, Math.min(2, (getMmr(fpsCtx) - rpToMmr(fpsCtx ? S.fpsRp : S.rp)) / MMR_STEP));
+        if (Math.abs(gap) >= 0.2 && deltaRp !== 0) {
+          const mult = deltaRp > 0 ? Math.max(0.75, Math.min(1.35, 1 + 0.18 * gap)) : Math.max(0.75, Math.min(1.3, 1 - 0.15 * gap));
+          const scaled = Math.round(deltaRp * mult);
+          deltaRp = deltaRp > 0 ? Math.max(1, scaled) : Math.min(-1, scaled);
+          detail += ` · MMR 보정 ×${mult.toFixed(2)}`;
+        }
         return { deltaRp, detail };
       };
 
@@ -16394,6 +16420,23 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const after = tier();
         rpTxt = ` · RP ${deltaRp >= 0 ? '+' : ''}${deltaRp}${detail}` +
           (after > before ? ` · 🎉 티어 상승! ${TIERS[after]}` : after < before ? ` · 티어 하락 ${TIERS[after]}` : '');
+      }
+      // ===== MMR 갱신 (그랑프리 제외 · 경쟁전은 전체 반영, 일반전은 40%) =====
+      if (!GAME.premierMatch) {
+        const fpsCtx = !!GAME.fpsMode;
+        const rankedCtx = isFpsRankedEnd || GAME.matchMode === 'ranked';
+        const myM = getMmr(fpsCtx);
+        const oppT = (GAME.aiEnemyCfg && GAME.aiEnemyCfg.tier != null) ? GAME.aiEnemyCfg.tier : (GAME.aiTier || 0);
+        const exp = 1 / (1 + Math.pow(10, (tierToMmr(oppT) - myM) / 400));
+        const played = fpsCtx ? (S.fpsMatches || 0) : (S.matches || 0);
+        const K = (played < 10 ? 44 : 26) * (rankedCtx ? 1 : 0.4);
+        const kl = p ? p.kills : 0, dm = p ? p.damageDealt : 0;
+        const perf = Math.max(0, Math.min(8, kl * 1.1 + (isMvp ? 4 : 0) + dm / 500 - 4));
+        let dM = Math.round(K * ((victory ? 1 : 0) - exp) + perf * (rankedCtx ? 0.6 : 0.25));
+        dM = victory ? Math.max(1, dM) : Math.min(-1, dM);
+        const newM = Math.max(0, Math.min(3000, myM + dM));
+        if (fpsCtx) S.fpsMmr = newM; else S.mmr = newM;
+        rpTxt += ` · 📈 ${fpsCtx ? '1인칭 ' : ''}MMR ${newM} (${dM >= 0 ? '+' : ''}${dM})${played < 10 ? ' · 배치 ' + (played + 1) + '/10' : ''}`;
       }
       S.coins += coins;
       if (isFpsRankedEnd) {
@@ -18235,7 +18278,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (id === 'premier_winner') return (S.premierTitles || 0) >= 1;
       return false;
     };
-    __TP.META = { get: () => S, fpsTier, calcWinRate, applyAiDifficulty, grantPremierReward, hasPremierBanner, hasPremierTitle, TIERS, TIER_COLS, TIER_REWARDS, isTierUnlocked, canClaimTierReward, claimTierReward, ACHIEVEMENTS, getAchProgress, canClaimAch, claimAchievement, addAchStat, hasAchBanner, hasAchTitle, SKINS, KNIFE_SKINS, knifeSkinById, currentKnifeSkin, FINISHERS, buyOrEquipFinisher, BP_REWARDS, BP_CHALLENGES, BP_STEP, BP_MAX_TIER, BP_PREMIUM_COST, BP_SKIP_COST, bpTier, canClaimBpTier, hasBpBanner, hasBpTitle, claimBpTier, upgradeBpPremium, skipBpTiers, getChallengeProgress, claimChallenge, claimTutorialReward, applyLeaverPenalty, drawWeaponSvg: drawWeaponGraphic, drawKnifeSvg: drawKnifeGraphic, STORE_THEMES, openStore: openValStore, skinById, skinBarBg, refresh, tier, skinForWeapon, setWeaponSkin, openArmory,
+    __TP.META = { get: () => S, fpsTier, getMmr, mmrToTier, tierToMmr, rpToMmr, calcWinRate, applyAiDifficulty, grantPremierReward, hasPremierBanner, hasPremierTitle, TIERS, TIER_COLS, TIER_REWARDS, isTierUnlocked, canClaimTierReward, claimTierReward, ACHIEVEMENTS, getAchProgress, canClaimAch, claimAchievement, addAchStat, hasAchBanner, hasAchTitle, SKINS, KNIFE_SKINS, knifeSkinById, currentKnifeSkin, FINISHERS, buyOrEquipFinisher, BP_REWARDS, BP_CHALLENGES, BP_STEP, BP_MAX_TIER, BP_PREMIUM_COST, BP_SKIP_COST, bpTier, canClaimBpTier, hasBpBanner, hasBpTitle, claimBpTier, upgradeBpPremium, skipBpTiers, getChallengeProgress, claimChallenge, claimTutorialReward, applyLeaverPenalty, drawWeaponSvg: drawWeaponGraphic, drawKnifeSvg: drawKnifeGraphic, STORE_THEMES, openStore: openValStore, skinById, skinBarBg, refresh, tier, skinForWeapon, setWeaponSkin, openArmory,
       checkIntegrity: () => {
         if (typeof S.coins !== 'number' || typeof S.rp !== 'number' || typeof S.fpsRp !== 'number' || !Number.isFinite(S.coins) || !Number.isFinite(S.rp) || !Number.isFinite(S.fpsRp)) return '재화 수치 변조';
         if (S.coins - _shCoins > 2600 || S.rp - _shRp > 200 || (S.fpsRp || 0) - _shFpsRp > 200 || (S.bpXp || 0) - _shBp > 800) return '재화/티어 메모리 변조';
@@ -18243,7 +18286,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       },
       apply: (o) => {
         if (o && typeof o === 'object') {
-          Object.keys(o).forEach((k) => { if (o[k] !== undefined && o[k] !== null) S[k] = o[k]; });
+          Object.keys(o).forEach((k) => { if (o[k] !== undefined && o[k] !== null && k !== 'mmr' && k !== 'fpsMmr') S[k] = o[k]; });
+          // MMR은 계정 전환 시 이전 계정 값이 남지 않도록, 키가 전달되면 값이 없을 때 null(=RP 기반 초기값)로 초기화
+          ['mmr', 'fpsMmr'].forEach((k) => { if (Object.prototype.hasOwnProperty.call(o, k)) S[k] = (o[k] === undefined) ? null : o[k]; });
         }
         sanitizeMeta(S);
         /* 👑 OWNER: 모든 총기 스킨 · 근접 스킨 · 피니셔를 자동 보유 (구매/한정/베타/배틀패스/선물 전용 포함) */
@@ -19070,7 +19115,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       acTriggered = false; acSpeedStrikes = 0;
       const x = lu()[id]; myDoc = x; hideBanScreen();
       const lxFx = (x.fx && typeof x.fx === 'object') ? x.fx : {};
-      M.apply({ coins: x.coins, rp: x.rp, fpsRp: x.fpsRp || 0, fpsWins: x.fpsWins || 0, fpsMatches: x.fpsMatches || 0, bpXp: x.bpXp || 0, bpClaimed: x.bpClaimed || [], tierClaimed: x.tierClaimed || [], achClaimed: x.achClaimed || [], achStats: x.achStats || {}, bpPremium: !!x.bpPremium, bpChClaimed: x.bpChClaimed || [], tutDone: !!x.tutDone, owned: x.owned, skin: x.skin, weaponSkins: (x.weaponSkins && typeof x.weaponSkins === 'object') ? x.weaponSkins : (lxFx.weaponSkins || {}), ownedKnives: Array.isArray(x.ownedKnives) ? x.ownedKnives : ['default_knife'], knifeSkin: typeof x.knifeSkin === 'string' ? x.knifeSkin : 'default_knife', ownedFinishers: Array.isArray(x.ownedFinishers) ? x.ownedFinishers : (Array.isArray(lxFx.ownedFinishers) ? lxFx.ownedFinishers : ['auto']), finisher: typeof x.finisher === 'string' ? x.finisher : (typeof lxFx.finisher === 'string' ? lxFx.finisher : 'auto'), wins: x.wins, matches: x.matches, premierTeamId: x.premierTeamId || '', premierWins: x.premierWins || 0, premierPlayoffs: x.premierPlayoffs || 0, premierTitles: x.premierTitles || 0 });
+      M.apply({ coins: x.coins, rp: x.rp, fpsRp: x.fpsRp || 0, mmr: x.mmr, fpsMmr: x.fpsMmr, fpsWins: x.fpsWins || 0, fpsMatches: x.fpsMatches || 0, bpXp: x.bpXp || 0, bpClaimed: x.bpClaimed || [], tierClaimed: x.tierClaimed || [], achClaimed: x.achClaimed || [], achStats: x.achStats || {}, bpPremium: !!x.bpPremium, bpChClaimed: x.bpChClaimed || [], tutDone: !!x.tutDone, owned: x.owned, skin: x.skin, weaponSkins: (x.weaponSkins && typeof x.weaponSkins === 'object') ? x.weaponSkins : (lxFx.weaponSkins || {}), ownedKnives: Array.isArray(x.ownedKnives) ? x.ownedKnives : ['default_knife'], knifeSkin: typeof x.knifeSkin === 'string' ? x.knifeSkin : 'default_knife', ownedFinishers: Array.isArray(x.ownedFinishers) ? x.ownedFinishers : (Array.isArray(lxFx.ownedFinishers) ? lxFx.ownedFinishers : ['auto']), finisher: typeof x.finisher === 'string' ? x.finisher : (typeof lxFx.finisher === 'string' ? lxFx.finisher : 'auto'), wins: x.wins, matches: x.matches, premierTeamId: x.premierTeamId || '', premierWins: x.premierWins || 0, premierPlayoffs: x.premierPlayoffs || 0, premierTitles: x.premierTitles || 0 });
       if (__TP.syncMyPremier) __TP.syncMyPremier();
       ensureBetaOwned(x, id);
       if (__TP.onAccountChange) __TP.onAccountChange(x.fx || null);
@@ -19285,7 +19330,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           }
           if (!s.metadata.hasPendingWrites && !isBannedSession) {
             const dFx = (d.fx && typeof d.fx === 'object') ? d.fx : {};
-            M.apply({ coins: d.coins, rp: d.rp, fpsRp: d.fpsRp || 0, fpsWins: d.fpsWins || 0, fpsMatches: d.fpsMatches || 0, bpXp: d.bpXp || 0, bpClaimed: d.bpClaimed || [], tierClaimed: d.tierClaimed || [], achClaimed: d.achClaimed || [], achStats: d.achStats || {}, bpPremium: !!d.bpPremium, bpChClaimed: d.bpChClaimed || [], tutDone: !!d.tutDone, owned: d.owned, skin: d.skin, weaponSkins: (d.weaponSkins && typeof d.weaponSkins === 'object') ? d.weaponSkins : (dFx.weaponSkins || {}), ownedKnives: Array.isArray(d.ownedKnives) ? d.ownedKnives : ['default_knife'], knifeSkin: typeof d.knifeSkin === 'string' ? d.knifeSkin : 'default_knife', ownedFinishers: Array.isArray(d.ownedFinishers) ? d.ownedFinishers : (Array.isArray(dFx.ownedFinishers) ? dFx.ownedFinishers : ['auto']), finisher: typeof d.finisher === 'string' ? d.finisher : (typeof dFx.finisher === 'string' ? dFx.finisher : 'auto'), wins: d.wins, matches: d.matches, premierTeamId: d.premierTeamId || '', premierWins: d.premierWins || 0, premierPlayoffs: d.premierPlayoffs || 0, premierTitles: d.premierTitles || 0 });
+            M.apply({ coins: d.coins, rp: d.rp, fpsRp: d.fpsRp || 0, mmr: d.mmr, fpsMmr: d.fpsMmr, fpsWins: d.fpsWins || 0, fpsMatches: d.fpsMatches || 0, bpXp: d.bpXp || 0, bpClaimed: d.bpClaimed || [], tierClaimed: d.tierClaimed || [], achClaimed: d.achClaimed || [], achStats: d.achStats || {}, bpPremium: !!d.bpPremium, bpChClaimed: d.bpChClaimed || [], tutDone: !!d.tutDone, owned: d.owned, skin: d.skin, weaponSkins: (d.weaponSkins && typeof d.weaponSkins === 'object') ? d.weaponSkins : (dFx.weaponSkins || {}), ownedKnives: Array.isArray(d.ownedKnives) ? d.ownedKnives : ['default_knife'], knifeSkin: typeof d.knifeSkin === 'string' ? d.knifeSkin : 'default_knife', ownedFinishers: Array.isArray(d.ownedFinishers) ? d.ownedFinishers : (Array.isArray(dFx.ownedFinishers) ? dFx.ownedFinishers : ['auto']), finisher: typeof d.finisher === 'string' ? d.finisher : (typeof dFx.finisher === 'string' ? dFx.finisher : 'auto'), wins: d.wins, matches: d.matches, premierTeamId: d.premierTeamId || '', premierWins: d.premierWins || 0, premierPlayoffs: d.premierPlayoffs || 0, premierTitles: d.premierTitles || 0 });
             if (__TP.syncMyPremier) __TP.syncMyPremier();
             ensureBetaOwned(d, name);
             if (__TP.onAccountChange) __TP.onAccountChange(d.fx || null);
@@ -19614,6 +19659,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         premierTeamId: S.premierTeamId || '', premierWins: S.premierWins || 0,
         premierPlayoffs: S.premierPlayoffs || 0, premierTitles: S.premierTitles || 0
       };
+      if (typeof S.mmr === 'number') payload.mmr = S.mmr;
+      if (typeof S.fpsMmr === 'number') payload.fpsMmr = S.fpsMmr;
       if (lme) { const u = lu(); if (u[lme]) { Object.assign(u[lme], payload); lsave(u); } return; }
       if (!me || !db) return; clearTimeout(syncT);
       const targetUid = me.uid;
@@ -20440,7 +20487,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         Object.assign(u[uid], p); lsave(u);
         if (uid === lme) {
           const x = u[uid]; myDoc = x;
-          M.apply({ coins: x.coins, rp: x.rp, fpsRp: x.fpsRp || 0, fpsWins: x.fpsWins || 0, fpsMatches: x.fpsMatches || 0, bpXp: x.bpXp || 0, bpClaimed: x.bpClaimed || [], tierClaimed: x.tierClaimed || [], achClaimed: x.achClaimed || [], achStats: x.achStats || {}, bpPremium: !!x.bpPremium, bpChClaimed: x.bpChClaimed || [], tutDone: !!x.tutDone, owned: x.owned, skin: x.skin, weaponSkins: x.weaponSkins || {}, ownedKnives: Array.isArray(x.ownedKnives) ? x.ownedKnives : ['default_knife'], knifeSkin: typeof x.knifeSkin === 'string' ? x.knifeSkin : 'default_knife', ownedFinishers: x.ownedFinishers || ['auto'], finisher: x.finisher || 'auto' });
+          M.apply({ coins: x.coins, rp: x.rp, fpsRp: x.fpsRp || 0, mmr: x.mmr, fpsMmr: x.fpsMmr, fpsWins: x.fpsWins || 0, fpsMatches: x.fpsMatches || 0, bpXp: x.bpXp || 0, bpClaimed: x.bpClaimed || [], tierClaimed: x.tierClaimed || [], achClaimed: x.achClaimed || [], achStats: x.achStats || {}, bpPremium: !!x.bpPremium, bpChClaimed: x.bpChClaimed || [], tutDone: !!x.tutDone, owned: x.owned, skin: x.skin, weaponSkins: x.weaponSkins || {}, ownedKnives: Array.isArray(x.ownedKnives) ? x.ownedKnives : ['default_knife'], knifeSkin: typeof x.knifeSkin === 'string' ? x.knifeSkin : 'default_knife', ownedFinishers: x.ownedFinishers || ['auto'], finisher: x.finisher || 'auto' });
           if (__TP.onAccountChange) __TP.onAccountChange(x.fx || null);
           renderBar();
         }
@@ -22034,12 +22081,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         }
         if (adm && a === 'tier') {
           const tv = parseInt(box.querySelector('#mTier').value, 10);
-          p = tv >= 7 ? { rp: tv * 100, everChampion: true, betaChampion: true } : { rp: tv * 100 };
+          p = tv >= 7 ? { rp: tv * 100, mmr: M.tierToMmr(7), everChampion: true, betaChampion: true } : { rp: tv * 100, mmr: M.tierToMmr(tv) };
           customMsg = '🕹 2D 경쟁전 티어를 [' + (M.TIERS[tv] || '') + ' (' + (tv * 100) + 'RP)]로 조정했습니다!';
         }
         if (adm && a === 'fpsTier') {
           const ftv = parseInt(box.querySelector('#mFpsTier').value, 10);
-          p = { fpsRp: ftv * 100 };
+          p = { fpsRp: ftv * 100, fpsMmr: M.tierToMmr(ftv) };
           customMsg = '🎯 1인칭 경쟁전 티어를 [' + (M.TIERS[ftv] || '') + ' (' + (ftv * 100) + 'RP)]로 조정했습니다!';
         }
         if (adm && a === 'betaGive') {
@@ -24208,7 +24255,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const recMode = wantFps
         ? (wantFpsRanked ? 'fps_ranked' : 'normal')
         : ((sbRec.active && sbRec.ranked && snap.mode === 'ranked') ? 'normal' : (snap.mode || 'normal'));
-      if (M.applyAiDifficulty) M.applyAiDifficulty(recMode, wantFpsRanked && M.fpsTier ? M.fpsTier() : null);
+      if (M.applyAiDifficulty) M.applyAiDifficulty(recMode, wantFpsRanked && M.fpsTier ? M.fpsTier() : null, !!(wantFps && !wantFpsRanked));
       else GM.matchMode = recMode;
       GM.selectedAgentId = snap.selectedAgentId || 'volt';
       GM.roundNum = Math.max(1, snap.roundNum || 1);
@@ -24636,6 +24683,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         isCustom,
         customCfg: defCustom,
         tier: myT, fpsTier: myFT, rp: myRp,
+        mmrV: (M.getMmr ? M.getMmr(isCustom ? !!defCustom.fpsMode : (isPublicMatch ? srchFps() : false)) : 0),
         status: 'waiting', open: !!isPublicMatch, isParty: !isPublicMatch && !isCustom,
         locked: !!cleanPw,
         pwHash: cleanPw ? hash('room_' + cleanPw) : '',
@@ -24952,6 +25000,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         if (myMode === 'ranked') {
           const tdA = Math.abs(roomTierOf(da) - myT), tdB = Math.abs(roomTierOf(db2) - myT);
           if (tdA !== tdB) return tdA - tdB;
+          // 같은 티어 안에서는 MMR이 더 가까운 방 우선
+          const myMmrV = M.getMmr ? M.getMmr(srchFps()) : 0;
+          const mdA = Math.abs((Number.isFinite(+da.mmrV) && da.mmrV ? +da.mmrV : M.tierToMmr(roomTierOf(da))) - myMmrV);
+          const mdB = Math.abs((Number.isFinite(+db2.mmrV) && db2.mmrV ? +db2.mmrV : M.tierToMmr(roomTierOf(db2))) - myMmrV);
+          if (mdA !== mdB) return mdA - mdB;
         }
         return ((db2.members || []).length - (da.members || []).length) || ((da.createdAt || 0) - (db2.createdAt || 0));
       });
@@ -25665,7 +25718,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const bs = getBanState(x);
         if (bs.expired) { x.banned = false; x.banUntil = 0; x.banReason = ''; lsave(u); }
         if (bs.active && id !== ADMIN_ID) { lme = id; myDoc = x; banScreen(bs); }
-        else { lme = id; myDoc = x; const xFx = (x.fx && typeof x.fx === 'object') ? x.fx : {}; M.apply({ coins: x.coins, rp: x.rp, fpsRp: x.fpsRp || 0, fpsWins: x.fpsWins || 0, fpsMatches: x.fpsMatches || 0, bpXp: x.bpXp || 0, bpClaimed: x.bpClaimed || [], tierClaimed: x.tierClaimed || [], achClaimed: x.achClaimed || [], achStats: x.achStats || {}, bpPremium: !!x.bpPremium, bpChClaimed: x.bpChClaimed || [], tutDone: !!x.tutDone, owned: x.owned, skin: x.skin, weaponSkins: (x.weaponSkins && typeof x.weaponSkins === 'object') ? x.weaponSkins : (xFx.weaponSkins || {}), ownedKnives: Array.isArray(x.ownedKnives) ? x.ownedKnives : ['default_knife'], knifeSkin: typeof x.knifeSkin === 'string' ? x.knifeSkin : 'default_knife', ownedFinishers: Array.isArray(x.ownedFinishers) ? x.ownedFinishers : (Array.isArray(xFx.ownedFinishers) ? xFx.ownedFinishers : ['auto']), finisher: typeof x.finisher === 'string' ? x.finisher : (typeof xFx.finisher === 'string' ? xFx.finisher : 'auto'), wins: x.wins, matches: x.matches, premierTeamId: x.premierTeamId || '', premierWins: x.premierWins || 0, premierPlayoffs: x.premierPlayoffs || 0, premierTitles: x.premierTitles || 0 }); if (isStaffNow()) watchAdminInquiries(); setTimeout(() => checkReconnectOnLogin(), 400); }
+        else { lme = id; myDoc = x; const xFx = (x.fx && typeof x.fx === 'object') ? x.fx : {}; M.apply({ coins: x.coins, rp: x.rp, fpsRp: x.fpsRp || 0, mmr: x.mmr, fpsMmr: x.fpsMmr, fpsWins: x.fpsWins || 0, fpsMatches: x.fpsMatches || 0, bpXp: x.bpXp || 0, bpClaimed: x.bpClaimed || [], tierClaimed: x.tierClaimed || [], achClaimed: x.achClaimed || [], achStats: x.achStats || {}, bpPremium: !!x.bpPremium, bpChClaimed: x.bpChClaimed || [], tutDone: !!x.tutDone, owned: x.owned, skin: x.skin, weaponSkins: (x.weaponSkins && typeof x.weaponSkins === 'object') ? x.weaponSkins : (xFx.weaponSkins || {}), ownedKnives: Array.isArray(x.ownedKnives) ? x.ownedKnives : ['default_knife'], knifeSkin: typeof x.knifeSkin === 'string' ? x.knifeSkin : 'default_knife', ownedFinishers: Array.isArray(x.ownedFinishers) ? x.ownedFinishers : (Array.isArray(xFx.ownedFinishers) ? xFx.ownedFinishers : ['auto']), finisher: typeof x.finisher === 'string' ? x.finisher : (typeof xFx.finisher === 'string' ? xFx.finisher : 'auto'), wins: x.wins, matches: x.matches, premierTeamId: x.premierTeamId || '', premierWins: x.premierWins || 0, premierPlayoffs: x.premierPlayoffs || 0, premierTitles: x.premierTitles || 0 }); if (isStaffNow()) watchAdminInquiries(); setTimeout(() => checkReconnectOnLogin(), 400); }
       }
     }
     renderBar();
