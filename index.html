@@ -1899,6 +1899,59 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     waypoints: null
   };
 
+  /* ---- 1인칭 대형 맵 추가 3종 (3600×2400 · 헤일로 아크와 동일한 스폰/사이트/홀드 규격 → AI·경로탐색·설치/해체 그대로 동작) ---- */
+  const PERIM_L = [[0, 0, 3600, 50], [0, 2350, 3600, 50], [0, 0, 50, 2400], [3550, 0, 50, 2400]];
+  const mirrorXL = r => [3600 - r[0] - r[2], r[1], r[2], r[3], r[4]];
+  const mkFpsMap = (id, name, desc, half, center, plantA, midLabel, midLabelY) => ({
+    id, name, desc, theme: 'valorant', fpsPreferred: true, extraFps: true,
+    width: 3600, height: 2400, attackerBarrierY: 1680, defenderBarrierY: 1180,
+    spawns: MAPS.ascentArc.spawns,
+    sites: [
+      { id: 'A', name: 'A 사이트', x: 160, y: 460, w: 660, h: 580, plantPos: plantA },
+      { id: 'B', name: 'B 사이트', x: 2780, y: 460, w: 660, h: 580, plantPos: mirrorP36(plantA) }
+    ],
+    holds: MAPS.ascentArc.holds,
+    midLabel, midLabelY,
+    walls: PERIM_L.concat(center, half, half.map(mirrorXL)).map(r => ({ x: r[0], y: r[1], w: r[2], h: r[3], type: r[4] || 'wall', height: r[4] === 'crate' ? 19 : 30 })),
+    waypoints: null
+  });
+  function mirrorP36(p) { return { x: 3600 - p.x, y: p.y }; }
+
+  /* 엠버 독스: 컨테이너 부두 · 긴 외벽 + 이중 출입구 + 중앙 대형 컨테이너 */
+  MAPS.emberDocks = mkFpsMap('emberDocks', '엠버 독스', '1인칭 전용 대형 맵 (3600×2400) · 컨테이너 부두 & 이중 출입구',
+    [[900, 260, 70, 480], [900, 960, 70, 300], [900, 1480, 70, 560],
+     [1150, 560, 260, 90, 'crate'], [1150, 1000, 260, 90, 'crate'], [1150, 1380, 260, 90, 'crate'], [1150, 1700, 260, 90, 'crate'],
+     [330, 640, 160, 110, 'crate'], [600, 800, 110, 110, 'crate'], [200, 330, 200, 60, 'crate'],
+     [50, 1360, 420, 75], [600, 1360, 300, 75],
+     [300, 1700, 200, 80, 'crate'], [560, 1900, 150, 150, 'crate'],
+     [1460, 440, 140, 60]],
+    [[1700, 1000, 200, 200, 'crate'], [1700, 1580, 200, 70, 'crate'], [1700, 640, 200, 70, 'crate']],
+    { x: 430, y: 860 }, 'EMBER DOCKS', 1095);
+
+  /* 글레이셔 패스: 좁은 협곡 · 계단식 차단벽과 문(통로) 구조 */
+  MAPS.glacierPass = mkFpsMap('glacierPass', '글레이셔 패스', '1인칭 전용 대형 맵 (3600×2400) · 좁은 협곡 통로 & 차단벽',
+    [[700, 300, 70, 400], [700, 900, 70, 260], [700, 1360, 70, 340],
+     [1000, 520, 330, 70], [1000, 1560, 330, 70],
+     [1300, 800, 70, 260], [1300, 1260, 70, 260],
+     [250, 620, 150, 110, 'crate'], [520, 760, 100, 100, 'crate'], [180, 330, 180, 60, 'crate'],
+     [50, 1400, 300, 70], [480, 1400, 220, 70],
+     [350, 1800, 260, 80, 'crate'], [900, 1900, 160, 120, 'crate'],
+     [1460, 440, 140, 60]],
+    [[1620, 1030, 360, 70], [1740, 1500, 120, 120, 'crate'], [1740, 620, 120, 120, 'crate']],
+    { x: 400, y: 880 }, 'GLACIER PASS', 1095);
+
+  /* 솔라 포지: 개방형 제련소 광장 · 중앙 기둥 + 4방향 엄폐 + 이중 문 */
+  MAPS.solarForge = mkFpsMap('solarForge', '솔라 포지', '1인칭 전용 대형 맵 (3600×2400) · 개방형 광장 & 중앙 기둥 교전',
+    [[850, 300, 70, 360], [850, 860, 70, 460], [850, 1520, 70, 480],
+     [1180, 700, 240, 70], [1180, 1460, 240, 70],
+     [1500, 860, 110, 110, 'crate'], [1500, 1330, 110, 110, 'crate'],
+     [320, 600, 130, 130, 'crate'], [210, 360, 160, 60, 'crate'], [640, 900, 100, 100, 'crate'],
+     [50, 1300, 360, 70], [540, 1300, 310, 70],
+     [420, 1750, 180, 100, 'crate'], [1100, 1900, 200, 110, 'crate'],
+     [1460, 440, 140, 60]],
+    [[1700, 1040, 200, 200]],
+    { x: 450, y: 840 }, 'SOLAR FORGE', 1095);
+
   /* ============================================================================
    * 3. PROCEDURAL WEB AUDIO ENGINE
    * ========================================================================== */
@@ -14414,7 +14467,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           } else if (T.GAME.premierMatch && T.GAME.premierMatch.mapId && T.MAPS[T.GAME.premierMatch.mapId]) {
             T.GAME.map = T.MAPS[T.GAME.premierMatch.mapId];
           } else if (T.GAME.fpsMode && T.MAPS.ascentArc) {
-            T.GAME.map = T.MAPS.ascentArc;
+            // 1인칭: 대형 맵 4종 중 랜덤 (직전 맵은 연속 제외)
+            const fpsList = Object.values(T.MAPS).filter((m) => m.fpsPreferred);
+            const pool = fpsList.filter((m) => m.id !== T.GAME._lastFpsMapId);
+            const pick = (pool.length ? pool : fpsList)[Math.floor(Math.random() * (pool.length || fpsList.length))] || T.MAPS.ascentArc;
+            T.GAME._lastFpsMapId = pick.id;
+            T.GAME.map = pick;
           } else {
             const list = Object.values(T.MAPS).filter((m) => !m.fpsPreferred);
             T.GAME.map = list[Math.floor(Math.random() * list.length)] || T.MAPS.neoArc;
@@ -23041,7 +23099,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (sb.active && sb.ranked) { toast('🏆 경쟁전 제한(소프트밴) 적용 중에는 그랑프리에 참가할 수 없습니다'); return; }
       closePremierDraft();
 
-      const mapIds = Object.keys(__TP.MAPS);
+      const mapIds = Object.keys(__TP.MAPS).filter((id) => !__TP.MAPS[id].extraFps);   // 그랑프리 맵 풀은 기존 7종 유지
       const agentIds = Object.keys(__TP.DATA_AGENTS);
       const rival = opts.rival || PM_RIVALS[Math.floor(Math.random() * PM_RIVALS.length)];
       const matchTitle = opts.label || '그랑프리 공식전';
@@ -26409,7 +26467,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       id: 'fps_normal', tab: '1인칭 일반전', tag: '3D BETA', accent: '#22d3ee', btnCls: 'cyan', startTxt: '▶ 1인칭 일반전 시작',
       title: '1인칭 일반전 (3D BETA)',
       desc: '360° 파노라마 하늘·펄사이트 킹덤 상자·점프/앉기·3D 탄피 배출·전 스킨/피니셔가 적용된 리얼 1인칭 전술 슈터!',
-      rules: ['🏛 대형 [헤일로 아크 3600×2400] 지원', '🎯 [레일호크-X] 1인칭·2D 공용 & [발칸-V] · 우클릭/V 스코프', '🦘 Space 점프 · Ctrl/C 앉기(명중률↑) · Y 화려한 스킨 스핀', '⏱ 최대 30초 자동 매칭 · 6명 모이면 즉시 시작 (PC·모바일)']
+      rules: ['🏛 대형 맵 4종 랜덤 [헤일로 아크·엠버 독스·글레이셔 패스·솔라 포지]', '🎯 [레일호크-X] 1인칭·2D 공용 & [발칸-V] · 우클릭/V 스코프', '🦘 Space 점프 · Ctrl/C 앉기(명중률↑) · Y 화려한 스킨 스핀', '⏱ 최대 30초 자동 매칭 · 6명 모이면 즉시 시작 (PC·모바일)']
     },
     {
       id: 'fps_ranked', tab: '1인칭 경쟁전', tag: '3D RANK', accent: '#f472b6', btnCls: '', startTxt: '▶ 1인칭 경쟁전 시작',
