@@ -20108,7 +20108,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
          : '<button class="menubtn" data-g="iq">📩 운영자 문의하기</button>') +
         (!adm ? '<button class="menubtn" data-g="pen"' + ((mySb.active || myWarns > 0) ? ' style="border-color:#f59e0b"' : '') + '>⚠️ 내 경고 · 제재 현황' + penTag + '</button>' : '') +
         (!adm && me ? '<button class="menubtn" data-g="rec">📧 복구 이메일 ' + (isRealEmail(me.email) ? '<span class="text-xs text-emerald-300 font-bold">(등록됨)</span>' : '<span class="text-xs text-amber-300 font-bold">(미등록 · 비번찾기)</span>') + '</button>' : '') +
-        (!adm ? '<button class="menubtn" data-g="nick">✏️ 닉네임 변경</button>' : '') +
+        '<button class="menubtn" data-g="nick">✏️ 닉네임 변경</button>' +
         '<button class="menubtn" data-g="pw">🔑 비밀번호 변경</button>' +
         '<button class="menubtn" data-g="af"></button>' +
         '<button class="menubtn" data-g="out" style="background:#3b1220;border-color:#7f1d1d">🚪 로그아웃</button>');
@@ -20284,6 +20284,14 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
     /* ---------- 관리자 패널 (OWNER 전용: 유저 관리 · 기간/영구 제재 · 문의함 · 보안 로그) ---------- */
     let am = null, adminTab = 'users', inqFilter = 'all', refreshAdminUserList = null;
+    let iqQuery = '', iqScrollKeep = 0; const iqDrafts = {};
+    const IQ_TEMPLATES = [
+      { label: '✅ 확인했어요', text: '문의 주셔서 감사합니다. 내용 확인했고 처리 중이에요. 조금만 기다려 주세요 🙏' },
+      { label: '🛠 처리 완료', text: '요청하신 내용 처리 완료했습니다. 다시 확인해 보시고 문제가 계속되면 언제든 문의 남겨 주세요.' },
+      { label: '🐞 버그 접수', text: '버그 제보 감사합니다! 확인해서 수정 목록에 올렸고, 다음 패치에서 반영할게요.' },
+      { label: '❓ 정보 요청', text: '확인을 위해 추가 정보가 필요해요. 사용 기기·브라우저와 문제가 생긴 상황을 자세히 적어서 다시 문의해 주세요.' },
+      { label: '⚖️ 제재 검토', text: '제재 내용을 다시 검토했습니다. 결과: ' }
+    ];
     async function searchUsers(q) {
       if (!isStaffNow()) return [];
       const kw = String(q || '').trim().toLowerCase();
@@ -20914,8 +20922,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           '<button type="button" data-iqf="ai" class="abtn ' + (inqFilter === 'ai' ? 'bg-violet-600' : 'bg-slate-700') + '">🤖 AI 응대 기록</button>' +
           '<button type="button" data-iqf="answered" class="abtn ' + (inqFilter === 'answered' ? 'bg-emerald-600' : 'bg-slate-700') + '">✅ 답변 완료</button>' +
         '</div>' +
-        '<button id="iqRef" type="button" class="abtn bg-slate-700">🔄 새로고침</button>' +
-      '</div><div id="iqAdminList" class="max-h-[55vh] overflow-y-auto space-y-2 text-xs"><div class="text-slate-400">불러오는 중…</div></div>';
+        '<div class="flex items-center gap-1"><input id="iqSearch" class="inp" style="margin:0;width:170px;font-size:12px" placeholder="🔍 닉네임·제목·내용 검색" value="' + esc(iqQuery) + '"><button id="iqRef" type="button" class="abtn bg-slate-700">🔄</button></div>' +
+      '</div><div id="iqAdminList" class="max-h-[70vh] overflow-y-auto space-y-2 text-xs"><div class="text-slate-400">불러오는 중…</div></div>';
       body.querySelectorAll('[data-iqf]').forEach((b) => { b.onclick = () => { inqFilter = b.dataset.iqf; renderAdminInquiries(body); }; });
       body.querySelector('#iqRef').onclick = () => renderAdminInquiries(body);
       const listEl = body.querySelector('#iqAdminList');
@@ -20975,7 +20983,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           const cardBorder = (x.status === 'open' && isDirect) ? 'border-color:rgba(251,146,60,.75);background:rgba(48,22,8,.35)'
             : (x.status === 'open' && x.escalated) ? 'border-color:rgba(251,191,36,.6)'
             : (x.aiReply && !isAns) ? 'border-color:rgba(167,139,250,.45)' : '';
-          return '<div class="box" data-iqcard="' + esc(x.id) + '" style="' + cardBorder + '">' +
+          return '<div class="box" data-iqcard="' + esc(x.id) + '" data-iqtxt="' + esc(((x.name || '') + ' ' + (x.title || '') + ' ' + (x.body || '') + ' ' + (x.category || '')).toLowerCase()) + '" style="' + cardBorder + '">' +
             '<div class="flex items-center justify-between gap-2 flex-wrap mb-1.5">' +
               '<div><span class="px-1.5 py-0.5 rounded ' + (isDirect ? 'bg-amber-500/25 text-amber-200' : 'bg-slate-800 text-cyan-300') + ' font-black mr-1">' + (isDirect ? '👑 ' : '') + esc(x.category || '문의') + '</span>' +
               '<b class="text-white">' + esc(x.name || '알 수 없음') + '</b>' + (x.banned ? ' <span class="text-rose-400 font-black">[정지 중]</span>' : '') +
@@ -20998,9 +21006,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             '</div>' : '') +
             (x.escalateNote ? '<div class="mb-1.5 p-1.5 rounded bg-amber-950/50 border border-amber-400/45 text-[11px] text-amber-200"><b>🙋 유저 추가 요청:</b> ' + esc(x.escalateNote) + '</div>' : '') +
             (x.reply ? '<div class="mb-1.5 p-2 rounded-lg bg-emerald-950/35 border border-emerald-500/40 text-[11px]"><div class="font-black text-emerald-300 mb-0.5">' + esc(x.repliedBy || '👑 OWNER') + ' 답변 · ' + esc(fmtDate(x.repliedAt)) + '</div><div class="text-slate-100 whitespace-pre-wrap break-words">' + esc(x.reply) + '</div></div>' : '') +
-            '<div class="flex gap-1">' +
-              '<input class="inp" style="margin:0;font-size:13px" data-rep-in="' + esc(x.id) + '" maxlength="400" value="' + esc(x.reply || '') + '" placeholder="' + (x.aiReply ? '추가 운영자 답변 입력 (등록 시 운영자 답변으로 반영)…' : '운영자 답변 입력…') + '">' +
-              '<button type="button" data-rep-btn="' + esc(x.id) + '" class="abtn bg-emerald-600">' + (x.reply ? '답변 수정' : '답변 등록') + '</button>' +
+            '<div class="flex flex-wrap gap-1 mb-1">' + IQ_TEMPLATES.map((t, ti) => '<button type="button" data-tpl="' + ti + '" data-tpl-for="' + esc(x.id) + '" class="abtn bg-slate-700" style="padding:.15rem .5rem;min-height:24px;font-size:10px">' + esc(t.label) + '</button>').join('') + '</div>' +
+            '<div class="flex gap-1 items-end">' +
+              '<textarea class="inp" rows="3" style="margin:0;font-size:13px;min-height:68px;resize:vertical" data-rep-in="' + esc(x.id) + '" maxlength="1000" placeholder="' + (x.aiReply ? '추가 운영자 답변 입력…' : '운영자 답변 입력…') + ' (Ctrl+Enter로 바로 등록)">' + esc(iqDrafts[x.id] !== undefined ? iqDrafts[x.id] : (x.reply || '')) + '</textarea>' +
+              '<button type="button" data-rep-btn="' + esc(x.id) + '" class="abtn bg-emerald-600" style="min-height:68px">' + (x.reply ? '답변<br>수정' : '답변<br>등록') + '</button>' +
             '</div>' +
           '</div>';
         }).join('');
@@ -21012,19 +21021,49 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             adminTab = 'users'; renderAdminTab(uid);
           };
         });
+        const itemById = {}; items.forEach((z) => { itemById[z.id] = z; });
+        listEl.querySelectorAll('[data-rep-in]').forEach((ta) => {
+          ta.addEventListener('input', () => { iqDrafts[ta.dataset.repIn] = ta.value; });
+          ta.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey) && !ev.isComposing) {
+              ev.preventDefault();
+              const btn = listEl.querySelector('[data-rep-btn="' + ta.dataset.repIn + '"]'); if (btn) btn.click();
+            }
+          });
+        });
+        listEl.querySelectorAll('[data-tpl]').forEach((tb) => {
+          tb.onclick = () => {
+            const id = tb.dataset.tplFor, ta = listEl.querySelector('[data-rep-in="' + id + '"]');
+            if (!ta) return;
+            const t = IQ_TEMPLATES[+tb.dataset.tpl]; if (!t) return;
+            const nm = (itemById[id] && itemById[id].name) ? itemById[id].name + '님, ' : '';
+            ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n' : '') + nm + t.text;
+            iqDrafts[id] = ta.value; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+          };
+        });
+        const searchEl = body.querySelector('#iqSearch');
+        const applySearch = () => {
+          const q = iqQuery.trim().toLowerCase();
+          listEl.querySelectorAll('[data-iqcard]').forEach((c) => { c.style.display = (!q || (c.dataset.iqtxt || '').includes(q)) ? '' : 'none'; });
+        };
+        if (searchEl) searchEl.oninput = () => { iqQuery = searchEl.value; applySearch(); };
+        applySearch();
+        if (iqScrollKeep) { listEl.scrollTop = iqScrollKeep; iqScrollKeep = 0; }
         listEl.querySelectorAll('[data-rep-btn]').forEach((b) => {
           b.onclick = async () => {
             const id = b.dataset.repBtn;
             const inp = listEl.querySelector('[data-rep-in="' + id + '"]');
             const rep = inp ? inp.value.trim() : '';
             if (!rep) { toast('답변 내용을 입력해 주세요'); return; }
+            b.disabled = true;
             try {
               const repBy = isAdminNow() ? '👑 OWNER' : ('🛡 GM ' + getMyName());
               if (ENABLED && db) await db.collection('inquiries').doc(id).update({ reply: rep, repliedBy: repBy, status: 'answered', repliedAt: Date.now() });
               else { const arr = linqLoad(); const it = arr.find((z) => z.id === id); if (it) { it.reply = rep; it.repliedBy = repBy; it.status = 'answered'; it.repliedAt = Date.now(); linqSave(arr); } }
-              toast('답변이 등록되었습니다');
+              toast('✅ 답변이 등록되었습니다');
+              delete iqDrafts[id]; iqScrollKeep = listEl.scrollTop;
               renderAdminInquiries(body);
-            } catch (e) { toast('답변 실패: ' + (e.code || e.message)); }
+            } catch (e) { b.disabled = false; toast('답변 실패: ' + (e.code || e.message)); }
           };
         });
         listEl.querySelectorAll('[data-del-iq]').forEach((b) => {
