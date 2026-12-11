@@ -1963,6 +1963,16 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       return target;
     },
 
+    /* 거리/방향 감쇠가 적용된 출력 노드 (vol<1 이면 게인 노드를 한 겹 더 둔다) */
+    dest2(vol = 1, pan = 0) {
+      const base = this.dest(pan);
+      if (!(vol < 0.999)) return base;
+      const g = this.ctx.createGain();
+      g.gain.value = Math.max(0, vol);
+      g.connect(base);
+      return g;
+    },
+
     playGunshot(weaponId, volume = 0.6, pan = 0) {
       if (!this.enabled || !this.ctx || volume <= 0.02) return;
       try {
@@ -2299,10 +2309,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       } catch (e) {}
     },
 
-    playSkill(type) {
+    playSkill(type, vol = 1, pan = 0) {
       if (!this.enabled || !this.ctx) return;
       try {
-        const now = this.ctx.currentTime, out = this.dest(0);
+        const now = this.ctx.currentTime, out = this.dest2(vol, pan);
         if (type === 'smoke') {
           const noise = this.ctx.createBufferSource(); noise.buffer = this.noiseBuffer;
           const filter = this.ctx.createBiquadFilter(), gain = this.ctx.createGain();
@@ -2383,10 +2393,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       } catch (e) {}
     },
 
-    playSovaBeam(stage = 'fire') {
+    playSovaBeam(stage = 'fire', vol = 1, pan = 0) {
       if (!this.enabled || !this.ctx) return;
       try {
-        const now = this.ctx.currentTime, out = this.dest(0);
+        const now = this.ctx.currentTime, out = this.dest2(vol, pan);
         if (stage === 'charge') {
           const o = this.ctx.createOscillator(), g = this.ctx.createGain();
           o.type = 'sawtooth';
@@ -2418,10 +2428,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       } catch (e) {}
     },
 
-    playSovaArrow(kind = 'release', v = 0) {
+    playSovaArrow(kind = 'release', v = 0, vol = 1, pan = 0) {
       if (!this.enabled || !this.ctx) return;
       try {
-        const now = this.ctx.currentTime, out = this.dest(0);
+        const now = this.ctx.currentTime, out = this.dest2(vol, pan);
         const tone = (type, f1, f2, dur, amp, off = 0) => {
           const o = this.ctx.createOscillator(), g = this.ctx.createGain(), t0 = now + off;
           o.type = type; o.frequency.setValueAtTime(f1, t0);
@@ -2525,10 +2535,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       } catch (e) {}
     },
 
-    playKnifeSwing(isHeavy = false, ks = 'default_knife') {
+    playKnifeSwing(isHeavy = false, ks = 'default_knife', vol = 1, pan = 0) {
       if (!this.enabled || !this.ctx) return;
       try {
-        const now = this.ctx.currentTime, out = this.dest(0);
+        const now = this.ctx.currentTime, out = this.dest2(vol, pan);
         const n = this.ctx.createBufferSource(); n.buffer = this.crispNoiseBuffer || this.noiseBuffer;
         const bp = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
         const isLong = (ks === 'oni_katana' || ks === 'crown_sword' || ks === 'rgx_blade');
@@ -2556,10 +2566,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       } catch (e) {}
     },
 
-    playKnifeHit(isBackstab = false, isWall = false) {
+    playKnifeHit(isBackstab = false, isWall = false, vol = 1, pan = 0) {
       if (!this.enabled || !this.ctx) return;
       try {
-        const now = this.ctx.currentTime, out = this.dest(0);
+        const now = this.ctx.currentTime, out = this.dest2(vol, pan);
         if (isWall) {
           const o = this.ctx.createOscillator(), g = this.ctx.createGain();
           o.type = 'triangle';
@@ -5287,7 +5297,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         agent.dashTimer = 0.22;
         agent.dashVx = Math.cos(dirAng) * 960;
         agent.dashVy = Math.sin(dirAng) * 960;
-        AUDIO.playSkill('dash');
+        this.skillSfx(agent, 'dash');
         this.spawnParticles(agent.x, agent.y, '#38bdf8', 14, 180);
       } else if (agent.agentId === 'mist') {
         const d = GEOM.dist(agent.x, agent.y, targetX, targetY);
@@ -5296,11 +5306,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const sx = GEOM.clamp(agent.x + Math.cos(ang) * clampedD, 90, this.map.width - 90);
         const sy = GEOM.clamp(agent.y + Math.sin(ang) * clampedD, 90, this.map.height - 90);
         this.smokes.push({ x: sx, y: sy, radius: def.radius, timer: def.duration, maxTimer: def.duration, team: agent.team, slowsEnemies: false });
-        AUDIO.playSkill('smoke');
+        this.skillSfx(agent, 'smoke');
         this.spawnParticles(sx, sy, '#a855f7', 16, 120);
       } else if (agent.agentId === 'echo') {
         this.sonarWaves.push({ x: agent.x, y: agent.y, radius: 10, maxRadius: def.radius, speed: 860, team: agent.team, revealDur: def.revealDur, isUlt: false, hitIds: new Set() });
-        AUDIO.playSkill('sonar');
+        this.skillSfx(agent, 'sonar');
       } else this.castNewSkill(agent, targetX, targetY, 'Q');
     },
 
@@ -5473,14 +5483,14 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       }
     },
     sovaOnBounce(s, surf, nx, ny) {
-      AUDIO.playSovaArrow('bounce');
+      this.sovaSfx(s, 'bounce');
       this.spawnParticles(s.x, s.y, '#7dd3fc', 5, 110);
     },
     sovaOnStick(s, hitE, preview) {
       s.vx = 0; s.vy = 0; s.vz = 0; s.stuck = true; s.stuckT = 0;
       if (preview) return;
       const cfg = this.sovaCfg(), def = DATA_AGENTS.hunter.skillQ;
-      AUDIO.playSovaArrow('stick');
+      this.sovaSfx(s, 'stick');
       this.spawnParticles(s.x, s.y, '#38bdf8', 10, 150);
       const isGuest = !!(__TP.MP && __TP.MP.role === 'guest');
       if (isGuest) return;
@@ -5501,7 +5511,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     sovaPulse(s) {
       const def = DATA_AGENTS.hunter.skillQ;
       this.sonarWaves.push({ x: s.x, y: s.y, radius: 10, maxRadius: def.radius, speed: 980, team: s.team, revealDur: def.revealDur, isUlt: false, hitIds: new Set(), needLos: true, fromArrow: true });
-      AUDIO.playSovaArrow('pulse');
+      this.sovaSfx(s, 'pulse');
       this.spawnParticles(s.x, s.y, '#38bdf8', 14, 190);
     },
     updateSovaArrows(dt, isGuest) {
@@ -5563,7 +5573,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       this.sovaArrows.push(s);
       if (this.sovaArrows.length > 24) this.sovaArrows.shift();
       a.fpsRecoil = Math.min(1, (a.fpsRecoil || 0) + 0.5);
-      AUDIO.playSovaArrow('release', ch);
+      this.sovaSfx(a, 'release', ch);
       this.spawnParticles(s.x, s.y, '#bae6fd', 8, 130);
       return true;
     },
@@ -5687,7 +5697,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       a.x -= Math.cos(ang) * 10;
       a.y -= Math.sin(ang) * 10;
       GEOM.resolveCircleWalls(a, this.map.walls);
-      AUDIO.playSovaBeam('charge');
+      { const bsp = this.sfxFrom(a, 1400); if (bsp.audible) AUDIO.playSovaBeam('charge', bsp.vol, bsp.pan); }
       this.spawnParticles(x1, y1, '#38bdf8', 16, 180);
       if (__TP.MP && __TP.MP.onSovaBeam) __TP.MP.onSovaBeam(x1, y1, x2, y2, a.team);
       return true;
@@ -5710,7 +5720,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
       if (agent.agentId === 'volt') {
         agent.overclockTimer = def.duration;
-        AUDIO.playSkill('overclock');
+        this.skillSfx(agent, 'overclock');
         this.spawnParticles(agent.x, agent.y, '#38bdf8', 26, 240);
       } else if (agent.agentId === 'mist') {
         const d = GEOM.dist(agent.x, agent.y, targetX, targetY);
@@ -5719,11 +5729,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const sx = GEOM.clamp(agent.x + Math.cos(ang) * clampedD, 110, this.map.width - 110);
         const sy = GEOM.clamp(agent.y + Math.sin(ang) * clampedD, 110, this.map.height - 110);
         this.smokes.push({ x: sx, y: sy, radius: def.radius, timer: def.duration, maxTimer: def.duration, team: agent.team, slowsEnemies: true });
-        AUDIO.playSkill('smoke');
+        this.skillSfx(agent, 'smoke');
         this.spawnParticles(sx, sy, '#c084fc', 28, 170);
       } else if (agent.agentId === 'echo') {
         this.sonarWaves.push({ x: agent.x, y: agent.y, radius: 10, maxRadius: def.radius, speed: 920, team: agent.team, revealDur: def.revealDur, flashDur: def.flashDur, isUlt: true, hitIds: new Set() });
-        AUDIO.playSkill('flash');
+        this.skillSfx(agent, 'flash');
       } else this.castNewSkill(agent, targetX, targetY, 'X');
     },
 
@@ -5744,10 +5754,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           a.x += dx * k; a.y += dy * k;
           GEOM.resolveCircleWalls(a, M.walls);
           this.spawnParticles(a.x, a.y, col, 16, 200);
-          AUDIO.playSkill('dash');
+          this.skillSfx(a, 'dash');
         } else {
           a.overclockTimer = d.duration; a.skillQCd = 0;
-          this.spawnParticles(a.x, a.y, col, 26, 240); AUDIO.playSkill('overclock');
+          this.spawnParticles(a.x, a.y, col, 26, 240); this.skillSfx(a, 'overclock');
         }
       } else if (id === 'nova') {
         const p = aim(slot === 'Q' ? 520 : 420);
@@ -5758,7 +5768,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             if (slot === 'X') e.slowedTimer = Math.max(e.slowedTimer, 2.5);
           }
         });
-        this.spawnParticles(p.x, p.y, col, slot === 'Q' ? 24 : 40, 260); AUDIO.playSkill('flash');
+        this.spawnParticles(p.x, p.y, col, slot === 'Q' ? 24 : 40, 260); this.skillSfx(a, 'flash');
       } else if (id === 'aegis') {
         const p = aim(slot === 'Q' ? 200 : 170), L = d.len, T = 26;
         const vert = Math.abs(Math.cos(ang)) > Math.abs(Math.sin(ang));
@@ -5767,7 +5777,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           : { x: p.x - L / 2, y: p.y - T / 2, w: L, h: T, type: 'wall', height: 24, temp: true, expire: d.duration });
         this.agents.forEach((e) => { if (e.alive) GEOM.resolveCircleWalls(e, M.walls); });
         if (slot === 'X') { a.shield = Math.max(a.shield, 50); a.maxShield = Math.max(a.maxShield, 50); }
-        this.spawnParticles(p.x, p.y, col, 20, 180); AUDIO.playSkill('overclock');
+        this.spawnParticles(p.x, p.y, col, 20, 180); this.skillSfx(a, 'overclock');
       } else if (id === 'medic') {
         this.agents.forEach(e => {
           if (!e.alive || e.team !== a.team || GEOM.dist(a.x, a.y, e.x, e.y) > d.radius) return;
@@ -5775,7 +5785,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           if (slot === 'X') { e.shield = Math.max(e.shield, 25); e.maxShield = Math.max(e.maxShield, 25); }
           this.spawnParticles(e.x, e.y, col, 12, 140);
         });
-        AUDIO.playSkill('sonar');
+        this.skillSfx(a, 'sonar');
       } else if (id === 'snare') {
         const n = slot === 'Q' ? 1 : 4;
         for (let i = 0; i < n; i++) {
@@ -5783,16 +5793,16 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           const x = GEOM.clamp(a.x + Math.cos(a.angle) * k, 58, M.width - 58), y = GEOM.clamp(a.y + Math.sin(a.angle) * k, 58, M.height - 58);
           if (k === 0 || GEOM.hasLineOfSight(a.x, a.y, x, y, M.walls)) this.traps.push({ x, y, team: a.team, owner: a.id, life: 40 });
         }
-        AUDIO.playSkill('dash');
+        this.skillSfx(a, 'dash');
       } else if (id === 'scope') {
         this.sonarWaves.push({ x: a.x, y: a.y, radius: 10, maxRadius: d.radius, speed: slot === 'Q' ? 900 : 2600, team: a.team, revealDur: d.revealDur, isUlt: false, hitIds: new Set() });
-        AUDIO.playSkill('sonar');
+        this.skillSfx(a, 'sonar');
       } else if (id === 'blaze') {
         const p = aim(540);
         if (slot === 'Q') {
           this.hazards.push({ x: p.x, y: p.y, radius: d.radius, timer: d.duration, maxTimer: d.duration, tickAccum: 0, team: a.team, owner: a.id });
           this.spawnParticles(p.x, p.y, '#fb7185', 22, 180);
-          AUDIO.playSkill('smoke');
+          this.skillSfx(a, 'smoke');
         } else {
           this.finisherWaves.push({ x: p.x, y: p.y, r: 10, maxR: d.radius, color: '#f97316', life: 0.9, maxLife: 0.9, safe: true, seed: Math.random() * 10 });
           this.spawnParticles(p.x, p.y, '#f97316', 44, 310);
@@ -5815,11 +5825,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           const p = aim(520);
           this.gravFields.push({ x: p.x, y: p.y, radius: d.radius, timer: d.duration, maxTimer: d.duration, team: a.team, owner: a.id });
           this.spawnParticles(p.x, p.y, '#818cf8', 22, 170);
-          AUDIO.playSkill('sonar');
+          this.skillSfx(a, 'sonar');
         } else {
           this.sonarWaves.push({ x: a.x, y: a.y, radius: 10, maxRadius: d.radius, speed: 1200, team: a.team, revealDur: 3.0, isUlt: false, hitIds: new Set() });
           this.spawnParticles(a.x, a.y, '#818cf8', 36, 280);
-          AUDIO.playSkill('flash');
+          this.skillSfx(a, 'flash');
           if (!(__TP.MP && __TP.MP.role === 'guest')) {
             this.agents.forEach((e) => {
               if (!e.alive || e.team === a.team) return;
@@ -5840,12 +5850,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           a.dashVx = Math.cos(dirAng) * 1020;
           a.dashVy = Math.sin(dirAng) * 1020;
           a.dashLanding = { radius: 135, dmg: 22 };
-          AUDIO.playSkill('dash');
+          this.skillSfx(a, 'dash');
           this.spawnParticles(a.x, a.y, '#facc15', 18, 200);
         } else {
           a.phoenixTimer = d.duration;
           a.hp = Math.min(a.maxHp, a.hp + 35);
-          AUDIO.playSkill('overclock');
+          this.skillSfx(a, 'overclock');
           this.spawnParticles(a.x, a.y, '#facc15', 30, 250);
         }
       } else if (id === 'hunter') {
@@ -5859,7 +5869,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           this.tracers.push({ x1: a.x + dx * 18, y1: a.y + dy * 18, x2: px, y2: py, color: '#38bdf8', life: 0.24, maxLife: 0.24, width: 3.4 });
           this.sonarWaves.push({ x: px, y: py, radius: 10, maxRadius: d.radius, speed: 920, team: a.team, revealDur: d.revealDur, isUlt: false, hitIds: new Set() });
           this.spawnParticles(px, py, '#38bdf8', 22, 200);
-          AUDIO.playSkill('sonar');
+          this.skillSfx(a, 'sonar');
           if (__TP.MP && __TP.MP.onTracer) __TP.MP.onTracer(a.x + dx * 18, a.y + dy * 18, px, py, '#38bdf8', 3.4);
           if (!(__TP.MP && __TP.MP.role === 'guest')) {
             this.agents.forEach((e) => {
@@ -5891,7 +5901,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           victim.revealedTimer = Math.max(victim.revealedTimer, 4);
           this.traps.splice(i, 1);
           this.spawnParticles(t.x, t.y, '#fb923c', 18, 200);
-          AUDIO.playSkill('sonar');
+          this.skillSfx(t, 'sonar');
           this.applyDamage(owner, victim, 26, false, victim.x, victim.y, '신호 덫');
         } else if (t.life <= 0) this.traps.splice(i, 1);
       }
@@ -5914,7 +5924,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           time: 0, duration: isHeavy ? (isLongBlade ? 0.50 : 0.44) : (isLongBlade ? 0.34 : 0.29), backstab: false
         };
       }
-      AUDIO.playKnifeSwing(isHeavy, kSkId);
+      { const ksp = this.sfxFrom(shooter, 700); if (ksp.audible) AUDIO.playKnifeSwing(isHeavy, kSkId, ksp.vol, ksp.pan); }
       // 구매 페이즈 중에는 칼 휘두르기 연습 모션만 재생 (피해/교전 완전 차단!)
       if (this.phase === 'buy') return true;
 
@@ -5937,14 +5947,14 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const isBackstab = !!(isHeavy && Math.abs(GEOM.angleDiff(shooter.angle, best.angle)) < 1.18);
         const dmg = isBackstab ? KNIFE_DEF.backstabDmg : (isHeavy ? KNIFE_DEF.altDmg : KNIFE_DEF.dmg);
         if (shooter.isPlayer && this.fpsMode && isBackstab) this.fpsKnifeAnim.backstab = true;
-        AUDIO.playKnifeHit(isBackstab, false);
+        { const ksp2 = this.sfxFrom(shooter, 700); if (ksp2.audible) AUDIO.playKnifeHit(isBackstab, false, ksp2.vol, ksp2.pan); }
         this.applyDamage(shooter, best, dmg, isBackstab, best.x, best.y, isBackstab ? '택티컬 나이프 (백스탭)' : '택티컬 나이프');
       } else {
         const dx = Math.cos(shooter.angle), dy = Math.sin(shooter.angle);
         const wh = GEOM.raycastWalls(shooter.x, shooter.y, dx, dy, 80, this.map.walls);
         if (wh.hit) {
           this.spawnParticles(wh.x, wh.y, '#cbd5e1', 7, 130);
-          AUDIO.playKnifeHit(false, true);
+          { const ksp3 = this.sfxFrom(shooter, 700); if (ksp3.audible) AUDIO.playKnifeHit(false, true, ksp3.vol, ksp3.pan); }
         }
       }
       return true;
@@ -6298,6 +6308,21 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       return { pan, vol };
     },
 
+    /* 플레이어가 아닌 에이전트/오브젝트가 내는 효과음은 거리·방향·벽 감쇠를 적용한다 (멀리서 AI가 스킬/칼을 써도 귀에 꽂히지 않도록) */
+    sfxFrom(src, maxRange = 1000) {
+      if (!src || src.isPlayer) return { vol: 1, pan: 0, audible: true };
+      const sp = this.soundSpatial(src.x, src.y, maxRange);
+      return { vol: sp.vol, pan: sp.pan, audible: sp.vol > 0.03 };
+    },
+    skillSfx(src, kind) {
+      const s = this.sfxFrom(src, 950);
+      if (s.audible) AUDIO.playSkill(kind, s.vol, s.pan);
+    },
+    sovaSfx(src, kind, v) {
+      const s = this.sfxFrom(src, 1000);
+      if (s.audible) AUDIO.playSovaArrow(kind, v || 0, s.vol, s.pan);
+    },
+
     emitSoundAlert(x, y, team, range, drawRipple = true) {
       if (drawRipple) this.ripples.push({ x, y, r: 8, maxR: 68, team, life: 0.72, maxLife: 0.72 });
       if (this.phase === 'buy') return;
@@ -6612,7 +6637,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         }
 
         const moveSpd = Math.hypot(a.vx, a.vy);
-        if (moveSpd > 155 && !a.walking && a.dashTimer <= 0) {
+        // 1인칭에서 점프(공중) 중에는 발소리/소리 알림이 나지 않도록 (착지 때만 소리)
+        const inFpsAir = !!(a.isPlayer && this.fpsMode && (this.fpsZ || 0) > 1.2);
+        if (moveSpd > 155 && !a.walking && a.dashTimer <= 0 && !inFpsAir) {
           a.stepAccum += dt;
           if (a.stepAccum >= CONFIG.FOOTSTEP_INTERVAL) {
             a.stepAccum = 0;
@@ -7415,7 +7442,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           sb.charge -= dt;
           if (sb.charge <= 0) {
             sb.fired = true;
-            AUDIO.playSovaBeam('fire');
+            { const bsp2 = this.sfxFrom({ x: sb.x1, y: sb.y1 }, 1500); if (bsp2.audible) AUDIO.playSovaBeam('fire', bsp2.vol, bsp2.pan); }
             this.camera.shake = Math.max(this.camera.shake, 11);
             if (!isGuestEf && this.phase === 'combat') {
               const owner = this.agents.find((o) => o.id === sb.ownerId) || this.agents.find((o) => o.team === sb.team);
@@ -17538,6 +17565,52 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       return { dateKey, items, allPoolOwned, totalPool: pool.length };
     };
 
+    /* ===== 🌙 야시장 (발로란트 방식): 유저(UID)마다 서로 다른 4개 + 개인 할인율(10~49%) =====
+       - 후보 풀/기간/시드는 관리자 설정(__TP.getNightMarket), 실제 구성은 UID+시드로 결정적으로 뽑아 localStorage에 고정 저장한다.
+       - 이미 보유한 스킨은 우선 제외하고 뽑으며, 구매해도(보유 상태가 되어도) 저장된 구성은 유지되어 'Owned'로 표시된다. */
+    const NM_COUNT = 4, NM_MIN_PCT = 10, NM_MAX_PCT = 49;
+    const getMyNightMarket = () => {
+      const empty = { active: false, id: '', startAt: 0, endAt: 0, remainMs: 0, items: [] };
+      const raw = __TP.getNightMarket ? __TP.getNightMarket() : null;
+      if (!raw || !raw.active || !Array.isArray(raw.pool) || !raw.pool.length) return empty;
+      const poolMap = new Map(getDailyStorePool().map((x) => [x.kind + ':' + x.id, x]));
+      const candidates = raw.pool.map((k) => poolMap.get(k)).filter(Boolean);
+      if (!candidates.length) return empty;
+      const uKey = getStoreUserKey();
+      const nmId = String(raw.startAt) + '_' + String(raw.seed);
+      const lsKey = 'tp5_nm_' + uKey;
+      const clampPct = (v) => Math.max(NM_MIN_PCT, Math.min(NM_MAX_PCT, Math.round(+v) || NM_MIN_PCT));
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(lsKey) || 'null'); } catch (e) { saved = null; }
+      let items = null;
+      if (saved && saved.id === nmId && Array.isArray(saved.items)) {
+        const okKeys = new Set(candidates.map((x) => x.kind + ':' + x.id));
+        items = saved.items
+          .filter((x) => x && okKeys.has(x.kind + ':' + x.id))
+          .map((x) => ({ kind: x.kind, id: x.id, pct: clampPct(x.pct) }))
+          .slice(0, NM_COUNT);
+        if (!items.length) items = null;
+      }
+      if (!items) {
+        const rng = seededRand(seedHash32(uKey + '|nightmarket_v1|' + nmId));
+        const shuffle = (list) => {
+          const arr = list.slice();
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(rng() * (i + 1));
+            const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+          }
+          return arr;
+        };
+        const unowned = shuffle(candidates.filter((it) => !isStoreItemOwned(it)));
+        const owned = shuffle(candidates.filter((it) => isStoreItemOwned(it)));
+        const chosen = unowned.concat(owned).slice(0, NM_COUNT);
+        items = chosen.map((it) => ({ kind: it.kind, id: it.id, pct: NM_MIN_PCT + Math.floor(rng() * (NM_MAX_PCT - NM_MIN_PCT + 1)) }));
+        try { localStorage.setItem(lsKey, JSON.stringify({ id: nmId, items })); } catch (e) {}
+      }
+      return { active: true, id: nmId, startAt: raw.startAt, endAt: raw.endAt, remainMs: raw.remainMs, items };
+    };
+    __TP.getMyNightMarket = getMyNightMarket;
+
     const isItemInTodayStore = (kind, id) => {
       const { items } = getDailyOffersData();
       if (items.some((x) => x.kind === kind && x.id === id)) return true;
@@ -17546,7 +17619,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         if (kind === 'gun' && Array.isArray(fb.guns) && fb.guns.includes(id)) return true;
         if (kind === 'knife' && Array.isArray(fb.knives) && fb.knives.includes(id)) return true;
       }
-      const nmk = __TP.getNightMarket ? __TP.getNightMarket() : null;
+      const nmk = getMyNightMarket();
       if (nmk && nmk.active && nmk.items.some((x) => x.kind === kind && x.id === id)) return true;
       return false;
     };
@@ -17754,7 +17827,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         dailyBodyHtml = cardsHtml;
       }
 
-      const nmInfo = __TP.getNightMarket ? __TP.getNightMarket() : { active: false, items: [], remainMs: 0 };
+      const nmInfo = getMyNightMarket();
       const nmItems = nmInfo.active ? nmInfo.items.map((x) => {
         const p = getDailyStorePool().find((q) => q.kind === x.kind && q.id === x.id);
         if (!p) return null;
@@ -17827,6 +17900,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             const k = it.raw;
             const fakeSkin = { id: k.id, name: k.name, rar: k.rar, cost: price, color: k.color, fin: k.sub, customSvg: drawKnifeGraphic(k) };
             openBuyConfirmModal(fakeSkin, '야시장 근접 무기 (-' + it.pct + '%)', () => {
+              if (!(__TP.isLoggedIn && __TP.isLoggedIn())) { __TP.toast && __TP.toast('🔒 로그인 후 구매할 수 있습니다'); return; }
               if (S.coins < price) { __TP.toast && __TP.toast('코인이 부족합니다'); return; }
               S.coins -= price;
               if (!S.ownedKnives.includes(k.id)) S.ownedKnives.push(k.id);
@@ -17839,6 +17913,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           } else {
             const k = it.raw;
             openBuyConfirmModal(Object.assign({}, k, { cost: price }), '야시장 전체 무기 스킨 (-' + it.pct + '%)', () => {
+              if (!(__TP.isLoggedIn && __TP.isLoggedIn())) { __TP.toast && __TP.toast('🔒 로그인 후 구매할 수 있습니다'); return; }
               if (S.coins < price) { __TP.toast && __TP.toast('코인이 부족합니다'); return; }
               S.coins -= price;
               if (!S.owned.includes(k.id)) S.owned.push(k.id);
@@ -18107,10 +18182,21 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           Object.keys(o).forEach((k) => { if (o[k] !== undefined && o[k] !== null) S[k] = o[k]; });
         }
         sanitizeMeta(S);
+        /* 👑 OWNER: 모든 총기 스킨 · 근접 스킨 · 피니셔를 자동 보유 (구매/한정/베타/배틀패스/선물 전용 포함) */
+        let ownerGranted = false;
+        try {
+          if (__TP.isAdminNow && __TP.isAdminNow()) {
+            const ownSet = new Set(S.owned), knSet = new Set(S.ownedKnives);
+            SKINS.forEach((k) => { if (k && k.id && k.id !== 'default' && !ownSet.has(k.id)) { ownSet.add(k.id); ownerGranted = true; } });
+            KNIFE_SKINS.forEach((k) => { if (k && k.id && k.id !== 'default_knife' && !knSet.has(k.id)) { knSet.add(k.id); ownerGranted = true; } });
+            if (ownerGranted) { S.owned = Array.from(ownSet); S.ownedKnives = Array.from(knSet); }
+          }
+        } catch (e) {}
         Object.keys(S.weaponSkins).forEach(wid => { const sid = S.weaponSkins[wid]; if (sid !== 'default' && !S.owned.includes(sid)) S.weaponSkins[wid] = 'default'; });
         syncShadow();
         try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
         refresh();
+        if (ownerGranted) { try { save(); } catch (e) {} }
       } };
   })();
 
@@ -18184,12 +18270,20 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     }
     __TP.saveFeaturedBundle = saveFeaturedBundle;
     __TP.openAdminStoreBundle = () => adminModal('limited');
+    /* 야시장(발로란트 방식): 관리자는 '후보 풀 + 기간 + 시드'만 저장하고, 실제 4개 구성/할인율은 유저(UID)마다 상점 모듈(getMyNightMarket)에서 따로 뽑는다. */
+    const NM_PER_USER = 4;
     const getNightMarket = () => {
+      const empty = { active: false, startAt: 0, endAt: 0, remainMs: 0, seed: 0, pool: [], count: NM_PER_USER, items: [] };
       const nm = limitedSales && limitedSales.nightMarket;
-      if (!nm || !nm.endAt || !Array.isArray(nm.items) || !nm.items.length) return { active: false, startAt: 0, endAt: 0, remainMs: 0, items: [] };
+      if (!nm || !nm.endAt) return empty;
+      let pool = Array.isArray(nm.pool) ? nm.pool.filter((k) => typeof k === 'string' && k.indexOf(':') > 0) : [];
+      if (!pool.length && Array.isArray(nm.items)) pool = nm.items.filter((x) => x && x.kind && x.id).map((x) => x.kind + ':' + x.id);
+      pool = Array.from(new Set(pool));
+      if (!pool.length) return empty;
       const now = Date.now();
       const active = now >= (nm.startAt || 0) && now < nm.endAt;
-      return { active, startAt: nm.startAt || 0, endAt: nm.endAt, remainMs: active ? (nm.endAt - now) : 0, items: active ? nm.items : [] };
+      const seed = Number.isFinite(+nm.seed) ? Math.floor(+nm.seed) : Math.floor(+nm.startAt || 0);
+      return { active, startAt: nm.startAt || 0, endAt: nm.endAt, remainMs: active ? (nm.endAt - now) : 0, seed, pool, count: NM_PER_USER, items: [] };
     };
     __TP.getNightMarket = getNightMarket;
     async function saveNightMarket(nmObj) {
@@ -19951,7 +20045,6 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     }
     function nickModal() {
       if (!isLoggedIn()) { authModal(); return; }
-      if (isAdminNow()) { toast('최고 관리자(admin) 닉네임은 변경할 수 없습니다'); return; }
       const cur = getMyName();
       const m = modal(head('✏️ 닉네임 변경') +
         '<div class="box text-xs text-slate-200 mb-2.5" style="border-color:rgba(56,189,248,.45)">' +
@@ -19968,7 +20061,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const v = (inp.value || '').trim(), lower = v.toLowerCase();
         if (!/^[0-9A-Za-z_가-힣]{2,16}$/.test(v)) { err.textContent = '닉네임은 한글·영문·숫자·_ 2~16자만 가능해요'; return; }
         if (v === cur) { err.textContent = '현재 닉네임과 다른 닉네임을 입력하세요'; return; }
-        if (/admin|운영자|관리자|^gm[_\s]/i.test(v)) { err.textContent = '사용할 수 없는 닉네임이에요'; return; }
+        if (!isAdminNow() && /admin|운영자|관리자|^gm[_\s]/i.test(v)) { err.textContent = '사용할 수 없는 닉네임이에요'; return; }
         busy = true; goBtn.disabled = true; err.textContent = '처리 중…';
         try {
           if (me && db) {
@@ -20241,7 +20334,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (fallback && 'isAdmin' in fallback) delete fallback.isAdmin;
       // 저장 계층 이중 보호: 최고 관리자(admin) 대상 제재/닉네임/소프트밴/경고 변경 차단 + GM의 타 GM 수정 차단
       const targetDoc = await getU(uid).catch(() => null);
-      const targetIsOwner = !!(targetDoc && (targetDoc.isAdmin === true || String(targetDoc.nameLower || targetDoc.name || '').toLowerCase() === ADMIN_ID)) || (!ENABLED && String(uid).toLowerCase() === ADMIN_ID);
+      const targetIsOwner = String(uid) === ADMIN_UID || !!(targetDoc && (targetDoc.isAdmin === true || String(targetDoc.nameLower || targetDoc.name || '').toLowerCase() === ADMIN_ID)) || (!ENABLED && String(uid).toLowerCase() === ADMIN_ID);
       const targetIsGm = !!(targetDoc && targetDoc.isGM === true);
       if (targetIsOwner) {
         ['banned', 'banUntil', 'banReason', 'bannedAt', 'bannedBy', 'softBan', 'softBanUntil', 'softBanReason', 'softBanAt', 'softBanBy', 'softBanTypes', 'warnCount', 'warnings', 'warnLastAt', 'name', 'nameLower', 'pw', 'pwResetPending'].forEach((k) => {
@@ -20395,17 +20488,16 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
     let nmDraft = null;
     let nmDur = { num: 24, unit: 'h' };
-    const nmRollPct = () => 1 + Math.floor(Math.random() * 49);
     function renderAdminNightMarket(body) {
       const cur = getNightMarket();
       const pool = (__TP.getDailyStorePool ? __TP.getDailyStorePool() : []);
-      if (!nmDraft) nmDraft = new Set(cur.active ? cur.items.map((x) => x.kind + ':' + x.id) : []);
+      if (!nmDraft) nmDraft = new Set(cur.active ? cur.pool : []);
       const presets = [['1:h', '1시간'], ['6:h', '6시간'], ['24:h', '24시간'], ['3:d', '3일'], ['7:d', '7일'], ['30:d', '30일']];
       const statusHtml = cur.active
         ? '<b class="text-fuchsia-300">🟢 야시장 진행 중</b> · 남은 시간: <b data-adm-lim-cd="nightmarket" class="text-white">' + esc(fmtRemain(cur.remainMs)) + '</b>' +
-          '<div class="text-[11px] text-slate-400 mt-0.5">시작: ' + esc(fmtDate(cur.startAt)) + ' · 종료 예정: ' + esc(fmtDate(cur.endAt)) + ' · ' + cur.items.length + '종 판매 중</div>' +
-          '<div class="text-[11px] text-fuchsia-200 mt-0.5">' + cur.items.map((x) => esc(x.id) + ' -' + x.pct + '%').join(' · ') + '</div>'
-        : '<b class="text-rose-400">🔴 야시장 닫힘</b><div class="text-[11px] text-slate-400 mt-0.5">스킨을 고르고 기간을 정해 열면 상점에 즉시 표시됩니다. 할인율은 열 때 각 스킨마다 1~49% 중 랜덤으로 정해집니다.</div>';
+          '<div class="text-[11px] text-slate-400 mt-0.5">시작: ' + esc(fmtDate(cur.startAt)) + ' · 종료 예정: ' + esc(fmtDate(cur.endAt)) + ' · 후보 풀 ' + cur.pool.length + '종 → 유저마다 ' + cur.count + '개씩 서로 다르게 노출</div>' +
+          '<div class="text-[11px] text-fuchsia-200 mt-0.5">' + cur.pool.map((k) => esc(k.slice(k.indexOf(':') + 1))).join(' · ') + '</div>'
+        : '<b class="text-rose-400">🔴 야시장 닫힘</b><div class="text-[11px] text-slate-400 mt-0.5">후보 스킨 풀과 기간을 정해 열면, 유저마다 풀에서 서로 다른 ' + NM_PER_USER + '개와 개인 할인율(' + 10 + '~' + 49 + '%)이 상점에 표시됩니다. (발로란트 야시장 방식)</div>';
       const gridHtml = pool.map((p) => {
         const key = p.kind + ':' + p.id, on = nmDraft.has(key);
         return '<button type="button" data-nm-pick="' + key + '" class="px-2 py-1 rounded text-[11px] font-bold border cursor-pointer" style="border-color:' + (on ? '#e879f9' : '#334155') + ';background:' + (on ? 'rgba(232,121,249,.2)' : '#0f172a') + ';color:' + (on ? '#f5d0fe' : '#cbd5e1') + '">' +
@@ -20413,9 +20505,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       }).join('');
       body.innerHTML =
         '<div class="box mb-2.5 text-xs" style="border-color:rgba(232,121,249,.6);background:linear-gradient(135deg,rgba(24,8,36,.97),rgba(60,12,70,.55))">' +
-          '<div class="font-black text-fuchsia-300 text-sm mb-1.5">🌙 야.시장 (NIGHT MARKET) · 원하는 기간만큼 오픈 · 할인 랜덤 최대 49%</div>' +
+          '<div class="font-black text-fuchsia-300 text-sm mb-1.5">🌙 야시장 (NIGHT MARKET) · 유저마다 서로 다른 ' + NM_PER_USER + '개 · 개인 랜덤 할인 10~49%</div>' +
           '<div class="p-2 rounded-lg bg-slate-950/75 border border-slate-700/70 mb-2.5">' + statusHtml + '</div>' +
-          '<div class="flex items-center justify-between mb-1"><span class="font-black text-fuchsia-200">판매할 스킨 선택 (<span id="nmCnt">' + nmDraft.size + '</span>개)</span><button id="nmClear" type="button" class="text-[10px] text-slate-400 hover:text-white cursor-pointer">전체 해제</button></div>' +
+          '<div class="flex items-center justify-between mb-1"><span class="font-black text-fuchsia-200">후보 스킨 풀 (<span id="nmCnt">' + nmDraft.size + '</span>개 · 최소 ' + NM_PER_USER + '개, 많을수록 유저별 구성이 다양)</span><span><button id="nmAll" type="button" class="text-[10px] text-fuchsia-300 hover:text-white cursor-pointer mr-2">전체 선택</button><button id="nmClear" type="button" class="text-[10px] text-slate-400 hover:text-white cursor-pointer">전체 해제</button></span></div>' +
           '<div class="flex flex-wrap gap-1 max-h-40 overflow-y-auto pr-1 mb-2.5">' + gridHtml + '</div>' +
           '<div class="font-black text-emerald-300 mb-1">⏰ 판매 기간</div>' +
           '<div class="flex flex-wrap gap-1 mb-1.5">' + presets.map(([val, lbl]) => '<button type="button" data-nm-lp="' + val + '" class="abtn bg-slate-700" style="padding:.22rem .5rem;min-height:26px;font-size:11px">' + lbl + '</button>').join('') + '</div>' +
@@ -20424,8 +20516,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             '<select id="nmUnit" class="inp" style="margin:0;max-width:96px"><option value="m"' + (nmDur.unit === 'm' ? ' selected' : '') + '>분</option><option value="h"' + (nmDur.unit === 'h' ? ' selected' : '') + '>시간</option><option value="d"' + (nmDur.unit === 'd' ? ' selected' : '') + '>일</option></select>' +
           '</div>' +
           '<div class="flex flex-wrap items-center gap-2">' +
-            '<button id="nmOpen" type="button" class="abtn bg-fuchsia-600" style="padding:.5rem 1rem">🌙 야시장 열기 (할인 랜덤 적용)</button>' +
-            (cur.active ? '<button id="nmReroll" type="button" class="abtn bg-slate-700" style="padding:.5rem .9rem">🎲 할인 다시 뽑기</button>' : '') +
+            '<button id="nmOpen" type="button" class="abtn bg-fuchsia-600" style="padding:.5rem 1rem">🌙 야시장 열기 (유저별 ' + NM_PER_USER + '개 랜덤)</button>' +
+            (cur.active ? '<button id="nmReroll" type="button" class="abtn bg-slate-700" style="padding:.5rem .9rem">🎲 전원 새로 뽑기</button>' : '') +
             '<button id="nmStop" type="button" class="abtn bg-rose-600" style="padding:.5rem .9rem">⛔ 즉시 닫기</button>' +
           '</div>' +
         '</div>';
@@ -20436,14 +20528,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         nmDur = { num, unit };
         return num * (unit === 'd' ? 86400000 : unit === 'h' ? 3600000 : 60000);
       };
-      const buildNm = (startAt, endAt, keys, rerollOnly) => ({
+      // 시드가 바뀌면 모든 유저의 야시장 구성(4개 + 할인율)이 새로 뽑힌다. 풀·기간은 그대로.
+      const buildNm = (startAt, endAt, keys) => ({
         startAt, endAt,
-        items: keys.map((key) => {
-          const i = key.indexOf(':');
-          const kind = key.slice(0, i), id = key.slice(i + 1);
-          const prev = rerollOnly ? null : null;
-          return { kind, id, pct: nmRollPct() };
-        })
+        seed: Math.floor(Math.random() * 2147483647) + 1,
+        count: NM_PER_USER,
+        pool: Array.from(new Set(keys))
       });
 
       body.querySelectorAll('[data-nm-pick]').forEach((b) => {
@@ -20464,22 +20554,23 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       });
       const clr = body.querySelector('#nmClear');
       if (clr) clr.onclick = () => { nmDraft.clear(); renderAdminNightMarket(body); };
+      const allBtn = body.querySelector('#nmAll');
+      if (allBtn) allBtn.onclick = () => { pool.forEach((p) => nmDraft.add(p.kind + ':' + p.id)); renderAdminNightMarket(body); };
       const openBtn = body.querySelector('#nmOpen');
       if (openBtn) openBtn.onclick = async () => {
-        if (nmDraft.size === 0) { toast('판매할 스킨을 먼저 선택해 주세요'); return; }
+        if (nmDraft.size < NM_PER_USER) { toast('후보 스킨을 최소 ' + NM_PER_USER + '개 이상 선택해 주세요 (유저마다 ' + NM_PER_USER + '개씩 뽑습니다)'); return; }
         const now = Date.now();
         try {
-          await saveNightMarket(buildNm(now, now + durMs(), Array.from(nmDraft), false));
-          toast('🌙 야시장이 열렸습니다! (' + nmDraft.size + '종 · 할인 랜덤 적용)');
+          await saveNightMarket(buildNm(now, now + durMs(), Array.from(nmDraft)));
+          toast('🌙 야시장이 열렸습니다! (후보 ' + nmDraft.size + '종 → 유저별 ' + NM_PER_USER + '개)');
           renderAdminTab();
         } catch (e) { toast('야시장 설정 실패: ' + (e.code || e.message)); }
       };
       const rerollBtn = body.querySelector('#nmReroll');
       if (rerollBtn) rerollBtn.onclick = async () => {
         try {
-          const keys = cur.items.map((x) => x.kind + ':' + x.id);
-          await saveNightMarket(buildNm(cur.startAt, cur.endAt, keys, true));
-          toast('🎲 야시장 할인율을 다시 뽑았습니다');
+          await saveNightMarket(buildNm(cur.startAt, cur.endAt, cur.pool));
+          toast('🎲 모든 유저의 야시장 구성을 새로 뽑았습니다');
           renderAdminTab();
         } catch (e) { toast('설정 실패: ' + (e.code || e.message)); }
       };
@@ -21541,7 +21632,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       const isTargetGM = d.isGM === true;
       const isTargetPartner = d.isPartner === true;
       const bs = getBanState(d);
-      const isTargetOwner = d.isAdmin === true || String(d.nameLower || d.name || '').toLowerCase() === ADMIN_ID || (!ENABLED && String(uid).toLowerCase() === ADMIN_ID);
+      const isTargetOwner = String(uid) === ADMIN_UID || d.isAdmin === true || String(d.nameLower || d.name || '').toLowerCase() === ADMIN_ID || (!ENABLED && String(uid).toLowerCase() === ADMIN_ID);
       const cannotBan = isTargetOwner || (!adm && isTargetGM);
       const sbs = getSoftBanState(d);
       const warnCnt = Number(d.warnCount || 0);
@@ -24494,7 +24585,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (requireOpen && (d.open === false || d.locked || d.pwHash)) return false;
       if (!Array.isArray(d.members)) d.members = [];
       const alreadyIn = d.members.some((m) => m.uid === me.uid) || d.host === me.uid;
-      if (!alreadyIn && (d.locked || d.pwHash)) {
+      if (!alreadyIn && (d.locked || d.pwHash) && !isAdminNow()) {   // 👑 OWNER는 비밀번호 방도 입장 가능
         const expected = String(d.pwHash || '');
         let okPw = !!(invitePwHash && invitePwHash === expected);
         let tryPw = String(password || '').trim();
@@ -25394,8 +25485,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     afBtn.onclick = () => afSet(!AF);
     if (mAfBtn) {
       let lastAfTouch = 0;
-      mAfBtn.addEventListener('touchstart', (e) => { e.preventDefault(); lastAfTouch = performance.now(); AUDIO.init(); afSet(!AF); }, { passive: false });
-      mAfBtn.addEventListener('click', (e) => { if (e.pointerType === 'touch' || performance.now() - lastAfTouch < 450) return; AUDIO.init(); afSet(!AF); });
+      mAfBtn.addEventListener('touchstart', (e) => { e.preventDefault(); lastAfTouch = performance.now(); try { __TP.AUDIO.init(); } catch (_) {} afSet(!AF); }, { passive: false });
+      mAfBtn.addEventListener('click', (e) => { if (e.pointerType === 'touch' || performance.now() - lastAfTouch < 450) return; try { __TP.AUDIO.init(); } catch (_) {} afSet(!AF); });
     }
     afDraw(); host.appendChild(afBtn);
 
@@ -26067,12 +26158,16 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (e[0] === 'tr') G.tracers.push({ x1: e[1], y1: e[2], x2: e[3], y2: e[4], color: e[5], life: 0.085, maxLife: 0.085, width: e[6] });
       else if (e[0] === 'gs') {
         if (e[1] === 'knife') {
-          if (e[4] !== MP.myId) AUDIO.playKnifeSwing(false);
+          if (e[4] !== MP.myId) { const ksp = G.sfxFrom({ x: e[2], y: e[3] }, 700); if (ksp.audible) AUDIO.playKnifeSwing(false, 'default_knife', ksp.vol, ksp.pan); }
           return;
         }
-        const me = G.getPlayer(), d = me ? GEOM.dist(e[2], e[3], me.x, me.y) : 0, vol = GEOM.clamp(1 - d / (e[5] ? 560 : 1200), 0.05, 1);
-        const pan = (me && e[4] !== MP.myId) ? GEOM.clamp((e[2] - me.x) / 680, -0.82, 0.82) : 0;
-        AUDIO.playGunshot(e[1], e[4] === MP.myId ? 0.92 : vol * 0.78, pan);
+        /* 호스트와 동일한 방식(시선 기준 좌우/앞뒤 + 거리 + 벽 감쇠)으로 계산 — 예전엔 월드 X좌표로만 팬을 계산해서 1인칭에서 좌우가 뒤집혀 들렸음 */
+        const me = G.getPlayer();
+        if (e[4] === MP.myId || !me) AUDIO.playGunshot(e[1], 0.92, 0);
+        else {
+          const gsp = G.soundSpatial(e[2], e[3], e[5] ? 560 : 1200);
+          if (gsp.vol > 0.02) AUDIO.playGunshot(e[1], Math.max(gsp.vol, 0.05) * 0.78, gsp.pan);
+        }
         if (e[4] === MP.myId && __TP.playSkinSfx) __TP.playSkinSfx(e[1]);
       } else if (e[0] === 'kf') {
         const at = agentById(e[1]), vi = agentById(e[2]); if (!at || !vi) return;
@@ -26108,7 +26203,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const ang = Math.atan2(e[4] - e[2], e[3] - e[1]);
         const len = Math.hypot(e[3] - e[1], e[4] - e[2]) || 2400;
         G.sovaBeams.push({ x1: e[1], y1: e[2], x2: e[3], y2: e[4], ang, len, width: 32, team: e[5] ? 'enemy' : 'ally', ownerId: '', charge: 0.32, maxCharge: 0.32, life: 0.52, maxLife: 0.52, fired: false });
-        AUDIO.playSovaBeam('charge');
+        { const bsp = G.sfxFrom({ x: e[1], y: e[2] }, 1400); if (bsp.audible) AUDIO.playSovaBeam('charge', bsp.vol, bsp.pan); }
         G.spawnParticles(e[1], e[2], '#38bdf8', 16, 180);
       } else if (e[0] === 'rb') {
         if (!G.introActive) {
@@ -28334,6 +28429,7 @@ try { R.list = JSON.parse(localStorage.getItem('tpfx.rank') || '[]'); } catch (e
 TP.canEquip = (skin, id) => {
   const s = SK[skin];
   if (!s) return true;
+  if (__TP.isAdminNow && __TP.isAdminNow()) return true;   // 👑 OWNER: 모든 배너 사용 가능
   if (s.owner) return !!(__TP.isAdminNow && __TP.isAdminNow());
   if (s.gm) return !!(__TP.isStaffNow && __TP.isStaffNow());
   if (s.beta) return !!(P && P.data.isBeta);
@@ -28640,6 +28736,7 @@ try {
 TP.hasTitle = id => {
   const t = own(TITLES, id);
   if (!t) return false;
+  if (__TP.isAdminNow && __TP.isAdminNow()) return true;   // 👑 OWNER: 모든 칭호 사용 가능
   if (t.owner) return !!(__TP.isAdminNow && __TP.isAdminNow());
   if (t.gm) return !!(__TP.isStaffNow && __TP.isStaffNow());
   if (t.partner) return !!((__TP.isPartnerNow && __TP.isPartnerNow()) || (__TP.isAdminNow && __TP.isAdminNow()) || P.data.isPartner);
