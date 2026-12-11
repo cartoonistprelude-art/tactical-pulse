@@ -7043,6 +7043,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (this.spike.activeInteractorId === bot.id) { bot.vx = 0; bot.vy = 0; return; }
 
       const aiCfg = this.getBotAiCfg(bot);
+      // 1인칭 티어별 AI 지각 (시야각 · 근접 감지 반경 · 소리 반응 범위 · 회전 속도)
+      const fpsK = Math.max(0, Math.min(7, Math.floor(+aiCfg.tier || 0)));
+      const fpsFov = 1.24 + fpsK * fpsK * 0.0215;      // rad (한쪽): k0 1.24 → k4 1.58 → k7 2.29
+      const fpsCloseR = 125 + fpsK * 30;               // 이 거리 안은 시야각 무관하게 인지
+      const fpsHeardTol = 160 + fpsK * 30;
       // Strictly skip all enemy combat detection/firing during Buy Phase
       let bestEnemy = null, bestDist = Infinity;
       if (this.phase === 'combat') {
@@ -7052,11 +7057,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           const d = GEOM.dist(bot.x, bot.y, other.x, other.y);
           const aiDetect = aiCfg.detect || 880;
           if (d < aiDetect && GEOM.hasLineOfSight(bot.x, bot.y, other.x, other.y, this.map.walls, this.smokes)) {
-            // 1인칭 BETA: AI도 전방 140° 시야각을 적용 (초근접·이미 교전중·소음 감지 시에만 뒤돌아봄 -> 뒤치기·백스탭 플레이 가능!)
-            if (this.fpsMode && d > 125 && brain.targetEnemyId !== other.id) {
+            // 1인칭: AI 시야각은 티어에 비례 (저티어 약 140° → 챔피언 약 260° · 고티어는 주변 소리·인기척도 더 멀리서 알아챔)
+            // 1티어 이하는 기존 값 유지 → 저티어에서는 여전히 뒤치기·백스탭 가능, 천상계는 옆/뒤 플레이에도 반응
+            if (this.fpsMode && d > fpsCloseR && brain.targetEnemyId !== other.id) {
               const angTo = Math.atan2(other.y - bot.y, other.x - bot.x);
-              const heardNear = !!(brain.heardPos && GEOM.dist(brain.heardPos.x, brain.heardPos.y, other.x, other.y) < 160);
-              if (!heardNear && Math.abs(GEOM.angleDiff(bot.angle, angTo)) > 1.24) continue;
+              const heardNear = !!(brain.heardPos && GEOM.dist(brain.heardPos.x, brain.heardPos.y, other.x, other.y) < fpsHeardTol);
+              if (!heardNear && Math.abs(GEOM.angleDiff(bot.angle, angTo)) > fpsFov) continue;
             }
             if (d < bestDist) { bestDist = d; bestEnemy = other; }
           }
@@ -7290,10 +7296,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       bot.walking = false;
       bot.vx = Math.cos(moveAng) * spd; bot.vy = Math.sin(moveAng) * spd;
       let lookAng = moveAng;
-      if (this.fpsMode && brain.heardPos && GEOM.dist(bot.x, bot.y, brain.heardPos.x, brain.heardPos.y) < 520) {
+      if (this.fpsMode && brain.heardPos && GEOM.dist(bot.x, bot.y, brain.heardPos.x, brain.heardPos.y) < 520 + fpsK * 55) {
         lookAng = Math.atan2(brain.heardPos.y - bot.y, brain.heardPos.x - bot.x);
       }
-      const turnRate = this.fpsMode ? 4.8 : 7.0;
+      const turnRate = this.fpsMode ? Math.min(8, 4.8 + fpsK * 0.45) : 7.0;
       bot.angle += GEOM.clamp(GEOM.angleDiff(bot.angle, lookAng), -turnRate * dt, turnRate * dt);
     },
 
