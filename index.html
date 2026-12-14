@@ -16436,7 +16436,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         dM = victory ? Math.max(1, dM) : Math.min(-1, dM);
         const newM = Math.max(0, Math.min(3000, myM + dM));
         if (fpsCtx) S.fpsMmr = newM; else S.mmr = newM;
-        rpTxt += ` · 📈 ${fpsCtx ? '1인칭 ' : ''}MMR ${newM} (${dM >= 0 ? '+' : ''}${dM})${played < 10 ? ' · 배치 ' + (played + 1) + '/10' : ''}`;
+        // 배치 표시: 1인칭은 경쟁전 판수(fpsMatches)만 올라가므로 1인칭 일반전에서는 표시하지 않음 (항상 1/10으로 고정돼 보이는 문제 방지)
+        const showPlace = played < 10 && (!fpsCtx || isFpsRankedEnd);
+        rpTxt += ` · 📈 ${fpsCtx ? '1인칭 ' : ''}MMR ${newM} (${dM >= 0 ? '+' : ''}${dM})${showPlace ? ' · 배치 ' + (played + 1) + '/10' : ''}`;
       }
       S.coins += coins;
       if (isFpsRankedEnd) {
@@ -18330,6 +18332,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     const ENABLED = !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
     let fb = null, auth = null, db = null, me = null, myDoc = null, bound = false, unsubs = [], hbT = null, syncT = null, fm = null, srvOffset = 0, srvSynced = false;
     const serverNow = () => Date.now() + srvOffset;
+    /* ☁️ 클라우드 ↔ 로컬 동기화 안전장치 상태
+       cloudReady : 로그인 후 클라우드 문서를 로컬에 한 번 반영했는지 (false인 동안은 클라우드로 저장하지 않음 → 기본값/오래된 값이 클라우드를 덮어쓰는 사고 방지)
+       saveDirty  : 저장 대기(디바운스) 중인 로컬 변경이 있는지 (true인 동안은 클라우드 스냅샷으로 로컬을 되돌리지 않음) */
+    let cloudReady = false, saveDirty = false, pendingSaveFn = null, lastBakTs = 0, regressToastTs = 0, saveErrToastTs = 0;
     let reqs = { out: [], inn: [] }, autoShown = false, isBannedSession = false, banOverlayEl = null, banTimerId = null;
     let openInqCount = 0, inqUnsub = null, acTriggered = false, acSpeedStrikes = 0, fxSyncT = null;
     const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -19084,10 +19090,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       clearInterval(hbT); hbT = null;
       clearTimeout(syncT); syncT = null;
       clearTimeout(fxSyncT); fxSyncT = null;
+      cloudReady = false; saveDirty = false; pendingSaveFn = null;
       reqs = { out: [], inn: [] };
     }
 
-    const RESET = { coins: 0, rp: 0, fpsRp: 0, fpsWins: 0, fpsMatches: 0, bpXp: 0, bpClaimed: [], tierClaimed: [], achClaimed: [], achStats: { plants: 0, defuses: 0, pings: 0, winStreak: 0, maxStreak: 0, mvpCount: 0 }, bpPremium: false, bpChClaimed: [], tutDone: false, owned: ['default'], skin: 'default', weaponSkins: {}, ownedKnives: ['default_knife'], knifeSkin: 'default_knife', ownedFinishers: ['auto'], finisher: 'auto', mode: 'normal', wins: 0, matches: 0, premierTeamId: '', premierWins: 0, premierPlayoffs: 0, premierTitles: 0 };
+    const RESET = { mmr: null, fpsMmr: null, coins: 0, rp: 0, fpsRp: 0, fpsWins: 0, fpsMatches: 0, bpXp: 0, bpClaimed: [], tierClaimed: [], achClaimed: [], achStats: { plants: 0, defuses: 0, pings: 0, winStreak: 0, maxStreak: 0, mvpCount: 0 }, bpPremium: false, bpChClaimed: [], tutDone: false, owned: ['default'], skin: 'default', weaponSkins: {}, ownedKnives: ['default_knife'], knifeSkin: 'default_knife', ownedFinishers: ['auto'], finisher: 'auto', mode: 'normal', wins: 0, matches: 0, premierTeamId: '', premierWins: 0, premierPlayoffs: 0, premierTitles: 0 };
     function localLogin(id, pw, isSignup = false, recPin = '') {
       const u = lu(), r = u[id];
       if (isSignup) {
@@ -19182,6 +19189,19 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (isStaffNow()) watchAdminInquiries();
       setTimeout(() => checkReconnectOnLogin(), 450);
     }
+    /* 클라우드 계정 문서 → 로컬 상태 반영 (로그인 직후 + 실시간 스냅샷 공용)
+       ※ 이 함수가 실행되어 cloudReady가 true가 되어야만 로컬 상태가 클라우드에 저장됩니다. */
+    function applyCloudDoc(d, nm, skipFx) {
+      if (!d || typeof d !== 'object') return;
+      cloudReady = true;
+      const dFx = (d.fx && typeof d.fx === 'object') ? d.fx : {};
+      M.apply({ coins: d.coins, rp: d.rp, fpsRp: d.fpsRp || 0, mmr: d.mmr, fpsMmr: d.fpsMmr, fpsWins: d.fpsWins || 0, fpsMatches: d.fpsMatches || 0, bpXp: d.bpXp || 0, bpClaimed: d.bpClaimed || [], tierClaimed: d.tierClaimed || [], achClaimed: d.achClaimed || [], achStats: d.achStats || {}, bpPremium: !!d.bpPremium, bpChClaimed: d.bpChClaimed || [], tutDone: !!d.tutDone, owned: d.owned, skin: d.skin, weaponSkins: (d.weaponSkins && typeof d.weaponSkins === 'object') ? d.weaponSkins : (dFx.weaponSkins || {}), ownedKnives: Array.isArray(d.ownedKnives) ? d.ownedKnives : ['default_knife'], knifeSkin: typeof d.knifeSkin === 'string' ? d.knifeSkin : 'default_knife', ownedFinishers: Array.isArray(d.ownedFinishers) ? d.ownedFinishers : (Array.isArray(dFx.ownedFinishers) ? dFx.ownedFinishers : ['auto']), finisher: typeof d.finisher === 'string' ? d.finisher : (typeof dFx.finisher === 'string' ? dFx.finisher : 'auto'), wins: d.wins, matches: d.matches, premierTeamId: d.premierTeamId || '', premierWins: d.premierWins || 0, premierPlayoffs: d.premierPlayoffs || 0, premierTitles: d.premierTitles || 0 });
+      if (__TP.syncMyPremier) __TP.syncMyPremier();
+      if (!skipFx) {
+        ensureBetaOwned(d, nm);
+        if (__TP.onAccountChange) __TP.onAccountChange(d.fx || null);
+      }
+    }
     function bind() {
       if (bound || !auth) return; bound = true;
       auth.onAuthStateChanged(async (u) => {
@@ -19211,6 +19231,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         if (isRealEmail(emailLower)) { try { await withTimeout(ref.collection('private').doc('account').set({ authEmail: emailLower }, { merge: true }), 6000); } catch (e) {} }
         try { await withTimeout(ref.update({ authEmail: FV().delete() }), 4000); } catch (e) {}
         renderBar();
+        let cloudDocOk = false;
         try {
           let s = await withTimeout(ref.get(), 10000);
           if (seq !== authSeq) return;
@@ -19237,6 +19258,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             if (seq !== authSeq) return;
           }
           myDoc = data;
+          cloudDocOk = true;
           if (data.name) name = String(data.name);
           if (isRealEmail(emailLower)) saveEmailMap(name, emailLower);
           const bs = getBanState(data);
@@ -19253,6 +19275,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           toast('클라우드 로드 지연: ' + (e.code || e.message));
         }
         if (seq !== authSeq) return;
+        /* ☁️ 로그인 직후: 클라우드의 랭크·재화·스킨을 반드시 먼저 로컬에 반영 (Firestore 스냅샷 이벤트 타이밍에 의존하지 않음)
+           — 이전에는 이 반영이 이벤트 순서에 따라 건너뛰어질 수 있었고, 그 상태에서 저장이 일어나면 기본값이 클라우드를 덮어쓸 수 있었음 */
+        if (cloudDocOk && !isBannedSession) { applyCloudDoc(myDoc, name, true); backupLocal(u.uid, buildSavePayload(M.get())); }
+        // 클라우드 데이터를 끝내 불러오지 못하면(네트워크·권한 문제) 조용히 저장이 막힌 채로 플레이하지 않도록 안내
+        setTimeout(() => { if (me && me.uid === u.uid && !cloudReady && !isBannedSession) toast('⚠️ 클라우드 데이터를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요 (그 전에는 진행 상황이 클라우드에 저장되지 않아요)'); }, 12000);
 
         let lastNickForceTs = Number((myDoc && myDoc.nickForcedAt) || 0);
         let lastPwResetTok = 0;
@@ -19328,12 +19355,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
               toast(needRelogin ? '🔑 관리자가 비밀번호 초기화를 요청했습니다. 다시 로그인하면 즉시 000000으로 적용됩니다.' : '🔑 비밀번호 초기화 적용에 실패했습니다. 관리자에게 문의해 주세요.');
             });
           }
-          if (!s.metadata.hasPendingWrites && !isBannedSession) {
-            const dFx = (d.fx && typeof d.fx === 'object') ? d.fx : {};
-            M.apply({ coins: d.coins, rp: d.rp, fpsRp: d.fpsRp || 0, mmr: d.mmr, fpsMmr: d.fpsMmr, fpsWins: d.fpsWins || 0, fpsMatches: d.fpsMatches || 0, bpXp: d.bpXp || 0, bpClaimed: d.bpClaimed || [], tierClaimed: d.tierClaimed || [], achClaimed: d.achClaimed || [], achStats: d.achStats || {}, bpPremium: !!d.bpPremium, bpChClaimed: d.bpChClaimed || [], tutDone: !!d.tutDone, owned: d.owned, skin: d.skin, weaponSkins: (d.weaponSkins && typeof d.weaponSkins === 'object') ? d.weaponSkins : (dFx.weaponSkins || {}), ownedKnives: Array.isArray(d.ownedKnives) ? d.ownedKnives : ['default_knife'], knifeSkin: typeof d.knifeSkin === 'string' ? d.knifeSkin : 'default_knife', ownedFinishers: Array.isArray(d.ownedFinishers) ? d.ownedFinishers : (Array.isArray(dFx.ownedFinishers) ? dFx.ownedFinishers : ['auto']), finisher: typeof d.finisher === 'string' ? d.finisher : (typeof dFx.finisher === 'string' ? dFx.finisher : 'auto'), wins: d.wins, matches: d.matches, premierTeamId: d.premierTeamId || '', premierWins: d.premierWins || 0, premierPlayoffs: d.premierPlayoffs || 0, premierTitles: d.premierTitles || 0 });
-            if (__TP.syncMyPremier) __TP.syncMyPremier();
-            ensureBetaOwned(d, name);
-            if (__TP.onAccountChange) __TP.onAccountChange(d.fx || null);
+          /* 서버 확정본(내 쓰기 대기 없음)만 로컬에 반영하되, ① 아직 저장 안 된 로컬 변경이 있으면(saveDirty) 되돌리지 않고
+             ② 로그인 직후 반영이 실패했다면(cloudReady=false) 서버에서 온 첫 스냅샷으로 한 번 반영 */
+          if (!isBannedSession && ((!s.metadata.hasPendingWrites && !saveDirty) || (!cloudReady && !s.metadata.fromCache))) {
+            applyCloudDoc(d, name);
           }
           if (isStaffNow()) watchAdminInquiries();
           else if (inqUnsub) { try { inqUnsub(); } catch (_) {} inqUnsub = null; openInqCount = 0; }
@@ -19648,8 +19673,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         stEnd.textContent = `📊 내 누적 전적: 승률 ${wrNow.pct}% (${wrNow.wins}승 ${wrNow.losses}패 · 총 ${wrNow.matches}판)` + (myRankExact > 0 ? ` · 현재 순위 #${myRankExact}위` : '');
       }
     };
-    __TP.onSave = (S) => {
-      if (isBannedSession) return;
+    /* ☁️ 클라우드 저장용 페이로드 (로컬 상태 S → users/{uid} 필드) */
+    function buildSavePayload(S) {
       const payload = {
         coins: S.coins, rp: S.rp, fpsRp: S.fpsRp || 0, fpsWins: S.fpsWins || 0, fpsMatches: S.fpsMatches || 0, bpXp: S.bpXp || 0, bpClaimed: S.bpClaimed || [], tierClaimed: S.tierClaimed || [],
         achClaimed: S.achClaimed || [], achStats: S.achStats || {}, bpPremium: !!S.bpPremium,
@@ -19661,11 +19686,55 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       };
       if (typeof S.mmr === 'number') payload.mmr = S.mmr;
       if (typeof S.fpsMmr === 'number') payload.fpsMmr = S.fpsMmr;
+      return payload;
+    }
+    /* 💾 기기 내 자동 백업 (계정별 1개 · 전적/랭크가 '이전 백업보다 줄어든' 상태로는 덮어쓰지 않음 → 초기화 사고 시 복구용) */
+    const bakKey = (uid) => 'tp5_bak_' + uid;
+    const bakScore = (p) => (+p.matches || 0) + (+p.fpsMatches || 0) + Math.floor((+p.rp || 0) / 25) + Math.floor((+p.fpsRp || 0) / 25) + Math.floor((+p.bpXp || 0) / 50) + (Array.isArray(p.owned) ? p.owned.length : 0);
+    function backupLocal(uid, payload, force) {
+      try {
+        if (!force && Date.now() - lastBakTs < 15000) return;
+        const prev = JSON.parse(lsGet(bakKey(uid)) || 'null');
+        if (prev && prev.p && bakScore(payload) < bakScore(prev.p)) return;
+        lastBakTs = Date.now();
+        lsSet(bakKey(uid), JSON.stringify({ v: 1, ts: Date.now(), name: getMyName(), p: JSON.parse(JSON.stringify(payload)) }));
+      } catch (e) {}
+    }
+    __TP.onSave = (S, opts) => {
+      if (isBannedSession) return;
+      const payload = buildSavePayload(S);
       if (lme) { const u = lu(); if (u[lme]) { Object.assign(u[lme], payload); lsave(u); } return; }
-      if (!me || !db) return; clearTimeout(syncT);
-      const targetUid = me.uid;
-      syncT = setTimeout(() => { if (me && me.uid === targetUid && !isBannedSession) db.collection('users').doc(targetUid).update(payload).catch((e) => console.warn(e)); }, 800);
+      if (!me || !db) return;
+      /* ☁️ 안전장치 ①: 클라우드 값을 아직 로컬에 반영하지 못한 상태(=기본값/오래된 값일 수 있음)에서는 클라우드로 저장하지 않음 */
+      if (!cloudReady) return;
+      clearTimeout(syncT);
+      const targetUid = me.uid, force = !!(opts && opts.force);
+      saveDirty = true;
+      const run = () => {
+        syncT = null; pendingSaveFn = null; saveDirty = false;
+        if (!(me && me.uid === targetUid && !isBannedSession && cloudReady)) return;
+        /* ☁️ 안전장치 ②: 클라우드에 이미 있는 전적(판수·승수)보다 적은 로컬 상태 = 오래된/초기화된 데이터 → 절대 덮어쓰지 않고 클라우드 값을 다시 불러옴 */
+        const cd = myDoc || {};
+        const regress = force ? [] : ['matches', 'fpsMatches', 'wins', 'fpsWins'].filter((k) => typeof cd[k] === 'number' && (+payload[k] || 0) < cd[k]);
+        if (regress.length) {
+          console.warn('[sync] 로컬 전적(' + regress.join(',') + ')이 클라우드보다 적어 저장을 건너뛰고 클라우드 데이터를 다시 불러옵니다');
+          applyCloudDoc(cd, getMyName());
+          if (Date.now() - regressToastTs > 15000) { regressToastTs = Date.now(); toast('⚠️ 저장된 클라우드 기록이 더 최신이라 그 데이터를 다시 불러왔어요'); }
+          return;
+        }
+        backupLocal(targetUid, payload, force);
+        db.collection('users').doc(targetUid).update(payload).catch((e) => {
+          console.warn(e);
+          if (Date.now() - saveErrToastTs > 20000) { saveErrToastTs = Date.now(); toast('⚠️ 클라우드 저장에 실패했어요 (' + ((e && e.code) || '오류') + ') — 진행 상황이 저장되지 않을 수 있어요'); }
+        });
+      };
+      pendingSaveFn = run;
+      syncT = setTimeout(run, 800);
     };
+    /* 탭을 닫거나 숨기기 직전에 저장 대기 중인 변경을 즉시 전송 */
+    const flushSave = () => { if (pendingSaveFn) { clearTimeout(syncT); const f = pendingSaveFn; try { f(); } catch (e) {} } };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
+    window.addEventListener('pagehide', flushSave);
 
     /* ---------- 이미지 압축 & 전체화면 보기 (문의 사진 첨부용 · Storage 없이 Firestore 바로 저장) ---------- */
     const isSafeImg = (s) => typeof s === 'string' && /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
@@ -19726,147 +19795,1476 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     const liqStLoad = () => { try { return JSON.parse(localStorage.getItem(LIQ_ST) || '{"res":{},"esc":{}}'); } catch (e) { return { res: {}, esc: {} }; } };
     const liqStSave = (o) => { try { localStorage.setItem(LIQ_ST, JSON.stringify(o)); } catch (e) {} };
 
-    function generateInquiryAiReply(category, title, body, imgCount) {
-      const txt = (category + ' ' + title + ' ' + body).toLowerCase();
-      const st = M.get();
-      const curTierIdx = Math.min(6, Math.floor((st.rp || 0) / 100));
-      const tierNm = (TPFX && TPFX.rank && TPFX.profile && TPFX.rank.isChamp(TPFX.profile.data.id)) ? '챔피언' : (M.TIERS[curTierIdx] || '브론즈');
-      const curBpT = M.bpTier ? M.bpTier() : 0;
-      const hasRec = !!(me && isRealEmail(me.email));
-      const bs = getBanState(myDoc);
+    /* ================================================================================================
+       🤖 문의 AI 엔진 v2  (규칙 기반 · 서버/외부 API 키 없이 브라우저 안에서 동작)
+       · 한글 띄어쓰기/오타/줄임말/영문 혼용 대응 → 주제(의도) 점수화 → 확신도 판단
+       · 내 계정 상태(재화·티어·MMR·제재·닉네임 쿨타임·야시장 등)와 게임 데이터(스킨·배틀패스 수치)를 읽어 맞춤 답변
+       · 확신이 낮거나 운영진 처리가 필요한 건 억지로 답하지 않고 솔직히 이관을 안내 (+ 이관 시 적어 줄 정보 안내)
+       · INQ_AI.reply(category,title,body,imgCount) → {text, kind, conf, topic, topicName, level…} · [👍 해결됐어요]/[🙋 GM/관리자에게 넘기기] 문구는 기존과 동일
+       · ★ 운영자 설정: 현금 결제 상품이나 스토어 앱을 실제로 열면 아래 LIVE 값을 true 로 바꾸세요 (답변 문구가 바뀝니다)
+       ================================================================================================ */
+    const INQ_AI = (() => {
+      const LIVE = { cashShop: false, appStore: false };
+      const MENU = '로비 우측 상단 [내 닉네임 ▾]';
+      const nf = (v) => Math.floor(+v || 0).toLocaleString('ko-KR');
 
-      const topics = [
-        {
-          id: 'pw',
-          kws: ['비번', '비밀번호', '패스워드', 'password', '이메일', '복구', '로그인', '찾기', '변경'],
-          catBoost: category === '계정/스킨 문의' ? 1 : 0,
-          ans: () =>
-            '🔑 [계정 · 비밀번호 · 복구 이메일 안내]\n' +
-            '• 현재 복구 이메일 상태: ' + (hasRec ? ('등록됨 (' + me.email + ')') : '미등록 (아이디 전용 계정)') + '\n' +
-            '• 비밀번호 변경: 로비 우측 상단 [내 닉네임 ▾] → [🔑 비밀번호 변경]에서 즉시 변경할 수 있습니다.\n' +
-            '• 복구 이메일 등록: [내 닉네임 ▾] → [📧 복구 이메일]에 실제 이메일을 등록하면 [비밀번호 찾기]로 재설정 메일을 받을 수 있습니다.\n' +
-            '• 로그인이 안 되거나 아이디 분실 등 직접 계정 조치가 필요하면 아래 [🙋 GM/관리자에게 넘기기]를 눌러주세요.'
-        },
-        {
-          id: 'ban',
-          kws: ['정지', '밴', 'ban', '차단', '이의', '억울', '풀어', '해제', '제재'],
-          catBoost: category === '제재 이의제기' ? 4 : 0,
-          ans: () =>
-            '⚖ [계정 제재 · 이의제기 안내]\n' +
-            (bs.active
-              ? ('• 현재 계정 제재 상태: ' + (bs.permanent ? '영구 정지' : ('기간 정지 (' + fmtRemain(bs.remainMs) + ' 남음)')) + (bs.reason ? ('\n• 기록된 사유: ' + bs.reason) : '') + '\n')
-              : '• 현재 계정은 정상(미제재) 상태로 확인됩니다.\n') +
-            '• 제재 해제는 AI가 임의로 처리할 수 없으며, GM 또는 최고 관리자(OWNER)가 경기 리플레이와 채팅 로그를 직접 검토한 뒤 결정합니다.\n' +
-            '• 정식 이의제기 심사를 원하시면 아래 [🙋 GM/관리자에게 넘기기] 버튼을 눌러 운영진에게 바로 전달해 주세요.'
-        },
-        {
-          id: 'cheat',
-          kws: ['핵', '치트', '에임봇', '오토', '비인가', '매크로', '변조', '욕설', '비매너', '트롤', '신고', '패드립', '고의'],
-          catBoost: category === '비인가 프로그램 신고' ? 4 : 0,
-          ans: () =>
-            '🚨 [비인가 프로그램 · 비매너 신고 안내]\n' +
-            '• 가장 빠른 처리 방법: 경기 중 우측 상단 [🚨 신고] 또는 [Tab 현황판 → 유저 옆 🚨 신고] 버튼을 누르면 해당 경기의 리플레이와 전체 채팅 기록이 운영진에게 자동 첨부됩니다.\n' +
-            (imgCount > 0 ? ('• 첨부해 주신 증거 사진(' + imgCount + '장)이 정상 확인되었습니다.\n') : '• 의심 유저의 정확한 닉네임과 발생 시간/상황을 함께 남겨주시면 신속히 조사됩니다.\n') +
-            '• 실제 제재(기간/영구 정지)는 GM·OWNER 검토가 필요하므로, 아래 [🙋 GM/관리자에게 넘기기]를 눌러 즉시 신고를 접수해 주세요.'
-        },
-        {
-          id: 'skin',
-          kws: ['스킨', '환불', '상점', '무기고', '피니셔', '한정', '서버오픈', '2026', '주먹', '피스트', '테마곡', '음악', '비트', '구매'],
-          catBoost: category === '계정/스킨 문의' ? 2 : 0,
-          ans: () =>
-            '🎨 [스킨 · 무기고 · 피니셔 안내]\n' +
-            '• 현재 보유 현황: 코인 ¤' + (st.coins || 0).toLocaleString() + ' / 보유 스킨 ' + (st.owned || []).length + '종\n' +
-            '• 총기별 장착 & 피니셔 무료 미리보기: [무기고]에서 12종 총기마다 원하는 스킨을 따로 장착하고 구매 전 피니셔를 무료로 볼 수 있습니다.\n' +
-            '• 피니셔 7종(블랙홀 특이점 등)은 정식 무기 스킨(총 35종)으로 통합되었으며, 음악 지원 스킨은 인게임 [Y] 키로 테마곡을 켜고 끌 수 있습니다.\n' +
-            '• 서버오픈 2026은 운영자 오픈 기간 한정 판매, 펄스 피스트는 운영자 선물 전용입니다.\n' +
-            '• 오구매 환불이나 누락 복구처럼 관리자 수동 조치가 필요하면 아래 [🙋 GM/관리자에게 넘기기]를 눌러주세요.'
-        },
-        {
-          id: 'bp',
-          kws: ['배틀패스', '배패', 'bp', '프리미엄', '티어 스킵', '스킵', '도전 과제', '보상', '수령'],
-          catBoost: 0,
-          ans: () =>
-            '🎖 [배틀패스 안내]\n' +
-            '• 현재 배틀패스 진행도: T' + curBpT + ' / 30 (' + (st.bpXp || 0) + ' BP · ' + (st.bpPremium ? '프리미엄 활성화됨' : '무료 트랙') + ')\n' +
-            '• 경험치 획득: 승리 +100 BP / 패배 +60 BP / 킬당 +10 BP / MVP +25 BP / 도전 과제 최대 +2,200 BP\n' +
-            '• 프리미엄 업그레이드(¤1,500)와 티어 스킵(1티어당 ¤900)은 모두 현질 없이 인게임 코인으로 이용할 수 있습니다.\n' +
-            '• 보상 수령 오류나 누락이 있다면 아래 [🙋 GM/관리자에게 넘기기]로 운영진 확인을 요청해 주세요.'
-        },
-        {
-          id: 'role',
-          kws: ['파트너', 'partner', 'gm', '매니저', '관리자', '베타', '칭호', '배너', '카드', '프로필'],
-          catBoost: 0,
-          ans: () =>
-            '🤝 [파트너 · GM · 베타 · 칭호/배너 안내]\n' +
-            '• 칭호/배너 변경: 로비 [무기고] → [🛡 배너] / [🏷 칭호] 탭에서 해금된 항목을 클릭해 바로 장착할 수 있습니다.\n' +
-            '• 공식 파트너(🤝 PARTNER), 게임 매니저(🛡 GM), 베타 테스터 세트는 최고 관리자(OWNER)가 직접 승인 후 지급하는 특별 권한/보상입니다.\n' +
-            '• 파트너·GM 지원 또는 지급 요청이라면 아래 [🙋 GM/관리자에게 넘기기]를 눌러 활동 채널/내용을 함께 전달해 주세요.'
-        },
-        {
-          id: 'data',
-          kws: ['업데이트', '초기화', '사라', '없어졌', '날아', '데이터', '저장', '코인', '재화', 'rp', '랭크', '경쟁전', '챔피언', '티어'],
-          catBoost: 0,
-          ans: () =>
-            '💾 [계정 데이터 · 재화 · 경쟁전 티어 안내]\n' +
-            '• 현재 계정 상태: ¤' + (st.coins || 0).toLocaleString() + ' 코인 · ' + tierNm + ' (' + (st.rp || 0) + 'RP) · ' + (st.wins || 0) + '승/' + (st.matches || 0) + '판\n' +
-            '• 클라우드(Firebase) 로그인 계정은 모든 코인·스킨·티어·배틀패스가 서버 DB에 안전하게 보관되므로 게임이 업데이트되어도 사라지지 않습니다.\n' +
-            '• 경쟁전 승리 시 +25RP / 패배 시 -15RP이며, 600RP 이상 랭킹 TOP 3에게 챔피언 등급이 부여됩니다.\n' +
-            '• 실제 재화/스킨 누락이 발생했다면 아래 [🙋 GM/관리자에게 넘기기]를 눌러 복구를 요청해 주세요.'
-        },
-        {
-          id: 'mp',
-          kws: ['멀티', '매칭', '친구', '파티', '방', '초대', '재접속', '튕', '끊김', '연결', '탈주', '페널티', '핑', '동기화'],
-          catBoost: 0,
-          ans: () =>
-            '🌐 [멀티플레이 · 매칭 · 탈주 페널티 안내]\n' +
-            '• 매칭은 최대 30초간 유저를 탐색하며 6명이 모이면 즉시 시작, 부족한 인원은 AI로 자동 채워집니다.\n' +
-            '• 경기 중 새로고침·네트워크 끊김이 발생해도 5분 내에 같은 계정으로 재접속하면 기존 방으로 자동 복귀되며 탈주 페널티(-¤150, -120 BP)가 면제됩니다.\n' +
-            '• 지속적인 멀티 연결 오류가 발생하면 사용 기기·브라우저와 함께 아래 [🙋 GM/관리자에게 넘기기]로 전달해 주세요.'
-        },
-        {
-          id: 'mobile',
-          kws: ['모바일', '폰', '터치', '조이스틱', '스틱', '가로', '화면', '잘림', '안보', '겹침', 'ui', '렉', '프레임', '소리', '사운드'],
-          catBoost: 0,
-          ans: () =>
-            '📱 [모바일 조작 · 화면 · 사운드 안내]\n' +
-            '• 모바일 우측 스틱: 짧은 탭 = 오토에임 1발 / 드래그 후 떼기 = 정밀 조준사격 / 연사 무기 끝까지 밀어 유지 = 자동 연사\n' +
-            '• 화면이 세로로 잠겨 있으면 기기 자동 회전을 켠 뒤 가로로 돌려주세요. 인게임 우측 상단 [📱 터치 UI] 버튼으로 PC/모바일 UI를 수동 전환할 수 있습니다.\n' +
-            '• 특정 기기에서 UI 잘림이나 렉이 계속된다면 스크린샷과 함께 아래 [🙋 GM/관리자에게 넘기기]로 제보해 주세요.'
-        },
-        {
-          id: 'gameplay',
-          kws: ['펄스 차저', '설치', '해체', '버리기', 'ai', '봇', '세이브', '존버', '튜토리얼', '훈련장', '규칙', '총', '무기', '밸런스'],
-          catBoost: 0,
-          ans: () =>
-            '⚔ [게임 규칙 · 펄스 차저 · AI 안내]\n' +
-            '• 펄스 차저 설치/해체: 사이트 안에서 [4] 또는 [E] 키(모바일은 중앙 버튼)를 꾹 누르세요. 해체는 50% 체크포인트가 저장되며, [G] 키로 아군에게 펄스 차저를 내려놓을 수 있습니다.\n' +
-            '• 튜토리얼 6단계를 첫 클리어하면 ¤300 코인 + 100 BP 보상이 자동 지급됩니다.\n' +
-            '• 무기 밸런스나 게임플레이 개선 제안이시라면 아래 [🙋 GM/관리자에게 넘기기]를 눌러 운영진에게 직접 전달해 주세요!'
-        }
+      /* ---------- 1) 정규화: 줄임말·오타 → 표준어, 문장 경계(|) 표시, 띄어쓰기 제거본(s) 생성 ---------- */
+      const SLANG = [
+        [/닉\s*변(?:경)?/g, '닉네임 변경'],
+        [/닉\s*넴|닉\s*네엠|닉\s*네임|별명|별칭|닉(?=\s|$|\|)/g, '닉네임'],
+        [/비\s*번(?![가-힣])/g, '비밀번호'],
+        [/패스\s*워드|패쓰\s*워드|pass\s*word|\bpwd?\b/g, '비밀번호'],
+        [/아\s*디(?![가-힣])|아뒤|아이\s*디|\bid\b/g, '아이디'],
+        [/계졍|게정|계쩡|겨정/g, '계정'],
+        [/닉\s*네\s*[이잉염엠]|닉\s*내\s*임|닉\s*네\s*암/g, '닉네임'],
+        [/배틀\s*페스|배틀\s*패쓰|베틀\s*패스/g, '배틀패스'],
+        [/로\s*긴|로\s*그\s*인|log\s*in|login|sign\s*in/g, '로그인'],
+        [/회원\s*가입|sign\s*up|signup/g, '회원가입'],
+        [/결재/g, '결제'],
+        [/환\s*뷸|환\s*볼|환\s*붏/g, '환불'],
+        [/랭\s*겜|랭크\s*전|랭크\s*게임|경쟁\s*모드|경쟁\s*겜|경쟁\s*전|랭\s*크\s*전/g, '경쟁전'],
+        [/일\s*겜|일반\s*모드|일반\s*게임|일반\s*전|노말\s*전|노말\s*모드/g, '일반전'],
+        [/1\s*인\s*칭|일\s*인\s*칭|3d\s*모드|3d\s*전/g, '1인칭'],
+        [/배\s*패(?![가-힣])|배틀\s*패스|battle\s*pass|battlepass/g, '배틀패스'],
+        [/야\s*시장|night\s*market|나이트\s*마켓/g, '야시장'],
+        [/핵\s*쟁이|핵\s*유저|핵\s*쓰/g, '핵'],
+        [/랙(?![가-힣])/g, '렉'],
+        [/핸\s*드\s*폰|휴대\s*폰|스마트\s*폰/g, '폰'],
+        [/시즌\s*패스|프리미엄\s*패스|season\s*pass/g, '배틀패스'],
+        [/소프트\s*밴/g, '소프트밴'],
+        /* 영어로 쓴 문의도 핵심 단어는 한국어 주제어로 바꿔서 같은 규칙으로 처리 */
+        [/\bnick\s*name\b|\bnick\b|\buser\s*name\b|\bdisplay\s*name\b/g, '닉네임'],
+        [/\bchange\b|\brename\b|\bmodify\b/g, '변경'],
+        [/\bforgot(?:ten)?\b|\bforget\b/g, '잊어'],
+        [/\brefund(?:s|ed)?\b/g, '환불'],
+        [/\bpayments?\b|\bpurchase[sd]?\b|\bcredit\s*card\b/g, '결제'],
+        [/\bcan'?t\b|\bcannot\b|\bunable\b|\bnot\s+working\b|\bdoesn'?t\s+work\b|\bwon'?t\b/g, '안돼'],
+        [/\bwrong\b|\bincorrect\b|\binvalid\b/g, '틀림'],
+        [/\bunban(?:ned)?\b/g, '정지 해제'],
+        [/\bban(?:ned)?\b|\bsuspend(?:ed)?\b/g, '정지'],
+        [/\bhackers?\b|\bcheaters?\b|\bcheating\b|\bcheat\b/g, '핵'],
+        [/\bserver\b/g, '서버'],
+        [/\bsound\b|\baudio\b/g, '소리'],
+        [/\bskins?\b/g, '스킨'],
+        [/\bfriends?\b/g, '친구'],
+        [/\bshop\b|\bstore\b/g, '상점'],
+        [/\bcoins?\b|\bcurrency\b/g, '코인'],
+        [/\branked\b|\brank\b/g, '랭크'],
+        [/\bdelete\s+(?:my\s+)?account\b|\bclose\s+(?:my\s+)?account\b/g, '계정 삭제'],
+        [/\bbug\b|\bglitch\b/g, '버그']
       ];
+      /* 4음절 이상 핵심 단어는 1글자 오타(비밀번오 → 비밀번호)까지 보정 */
+      const FUZZY = ['비밀번호', '이의제기', '배틀패스', '플래티넘', '다이아몬드', '그랜드마스터', '그랑프리', '튜토리얼', '소프트밴',
+        '패치노트', '서버오픈', '펄스차저', '복구이메일', '회원탈퇴', '계정삭제', '닉네임변경', '매치메이킹', '인앱브라우저', '자동발사',
+        '회원가입', '업데이트', '리더보드', '플레이스토어', '앱스토어', '서버점검', '무한로딩', '전체화면', '로그아웃', '비인가프로그램', '프리미엄', '컨트롤러', '크로스헤어', '스크린샷', '재설정', '인증메일'];
+      const lev1 = (a, b) => {
+        if (a === b) return true;
+        const la = a.length, lb = b.length;
+        if (Math.abs(la - lb) > 1) return false;
+        let i = 0, j = 0, d = 0;
+        while (i < la && j < lb) {
+          if (a[i] === b[j]) { i++; j++; continue; }
+          if (++d > 1) return false;
+          if (la === lb) { i++; j++; } else if (la > lb) i++; else j++;
+        }
+        return d + (la - i) + (lb - j) <= 1;
+      };
+      const fuzzy = (s) => {
+        let out = s;
+        for (const w of FUZZY) {
+          if (out.includes(w)) continue;
+          const L = w.length;
+          let done = false;
+          for (let len = L; len >= L - 1 && !done; len--) {
+            for (let i = 0; i + len <= out.length; i++) {
+              const seg = out.substr(i, len);
+              if (seg[0] !== w[0] && seg[len - 1] !== w[L - 1]) continue;
+              if (lev1(seg, w)) { out = out.slice(0, i) + w + out.slice(i + len); done = true; break; }
+            }
+          }
+          if (!done && out.length >= L + 1) {
+            for (let i = 0; i + L + 1 <= out.length; i++) {
+              const seg = out.substr(i, L + 1);
+              if (seg[0] !== w[0] && seg[L] !== w[L - 1]) continue;
+              if (lev1(seg, w)) { out = out.slice(0, i) + w + out.slice(i + L + 1); break; }
+            }
+          }
+        }
+        return out;
+      };
+      // 유니코드 속성 정규식은 아주 오래된 브라우저에서 '스크립트 전체 파싱 오류'가 나므로 런타임에 만들고, 실패하면 한글·영문·숫자 범위로 대체
+      let RE_JUNK = null, RE_JUNK_NAME = null;
+      try { RE_JUNK = new RegExp('[^\\p{L}\\p{N}\\s|]', 'gu'); RE_JUNK_NAME = new RegExp('[^\\p{L}\\p{N}\\s]', 'gu'); }
+      catch (e) {
+        RE_JUNK = /[^a-z0-9\u00c0-\u024f\u1100-\u11ff\u3130-\u318f\uac00-\ud7af\u3040-\u30ff\u4e00-\u9fff\s|]/gi;
+        RE_JUNK_NAME = /[^a-z0-9\u00c0-\u024f\u1100-\u11ff\u3130-\u318f\uac00-\ud7af\u3040-\u30ff\u4e00-\u9fff\s]/gi;
+      }
+      const prep = (raw) => {
+        let t = String(raw == null ? '' : raw);
+        try { t = t.normalize('NFKC'); } catch (e) {}
+        t = t.toLowerCase().replace(/https?:\/\/\S+/g, ' ');
+        t = t.replace(/[.!?;\n\r]+/g, ' | ');
+        for (let k = 0; k < SLANG.length; k++) t = t.replace(SLANG[k][0], SLANG[k][1]);
+        t = t.replace(/auth\/([a-z-]+)/g, (m, code) => 'authcode' + code.replace(/-/g, ''));   // firebase 오류코드 (auth/wrong-password → authcodewrongpassword)
+        t = t.replace(/([가-힣a-z0-9])\1{2,}/g, '$1$1');
+        t = t.replace(RE_JUNK, ' ').replace(/\s+/g, ' ').trim();
+        const s = fuzzy(t.replace(/\s+/g, ''));
+        return { t, s };
+      };
 
-      let best = null, bestScore = 0;
-      topics.forEach((tp) => {
-        let sc = tp.catBoost || 0;
-        tp.kws.forEach((kw) => { if (txt.includes(kw)) sc += (kw.length >= 3 ? 3 : 2); });
-        if (sc > bestScore) { bestScore = sc; best = tp; }
+      /* ---------- 2) 말투·상황 신호 ---------- */
+      const RE_ANGRY = /(시발|씨발|ㅅㅂ|ㅆㅂ|병신|ㅂㅅ|지랄|ㅈㄹ|존나|ㅈㄴ|졸라|개같|개판|빡쳐|빡치|열받|짜증|화나|화가나|어이없|최악|쓰레기|망겜|엿같|꺼져|환장|소비자원|고소|법적|먹튀)/;
+      const RE_URGENT = /(급해|급합|급하|급한|시급|빨리|빨랑|제발|당장|오늘안에|내일까지|오늘까지)/;
+      const RE_HOWTO = /(어떻게|어케|어떡|어캐|방법|하는법|하는거|어디서|어디에|어디로|어딘가|하려면|할려면|가능한가|가능해|가능하|할수있|알려|궁금|뭔가요|뭐예요|뭐에요|뭐야|무엇|차이)/;
+      const RE_PROBLEM = /(안돼|안되|안됨|안됩|안댐|안댑|못해|못하|못했|못함|못씀|불가|오류|에러|error|실패|문제|이상|버그|먹통|작동안|안먹|안나와|안나옴|안나오|안보|안뜸|안떠|않아|않네|않습|않는|없어|없네|없다|없음|없습|사라|날아|튕|끊|멈춤|멈춰|렉|버벅|느려|느림)/;
+      const getFlags = (rawJoined, P) => {
+        const hangul = (rawJoined.match(/[가-힣]/g) || []).length;
+        const latin = (rawJoined.match(/[a-z]/gi) || []).length;
+        return {
+          angry: RE_ANGRY.test(P.t) || RE_ANGRY.test(P.s),
+          urgent: RE_URGENT.test(P.s),
+          howto: RE_HOWTO.test(P.s),
+          problem: RE_PROBLEM.test(P.s),
+          english: latin >= 12 && hangul < latin * 0.25,
+          tiny: P.s.replace(/\|/g, '').length < 6
+        };
+      };
+
+      /* ---------- 3) 스킨/칼 이름 인식 (게임 데이터에서 직접 읽음) ---------- */
+      const NAME_STOP = new Set(['펄스', '기본', '도장', '스킨', '나이프', '블레이드', '웨이브', '시간정지', '2026']);
+      let namedIdx = null, namedSrc = null;
+      const buildNamed = (game) => {
+        const list = [];
+        const add = (kind, it) => {
+          const nm = String(it.name || '').replace(RE_JUNK_NAME, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+          const toks = nm.split(' ').filter((x) => x.length >= 2 && !NAME_STOP.has(x));
+          list.push({ kind, it, full: nm.replace(/\s+/g, ''), toks });
+        };
+        (game.SKINS || []).forEach((it) => { if (it.id !== 'default') add('gun', it); });
+        (game.KNIFE_SKINS || []).forEach((it) => { if (it.id !== 'default_knife') add('knife', it); });
+        const cnt = {};
+        list.forEach((x) => new Set(x.toks).forEach((k) => { cnt[k] = (cnt[k] || 0) + 1; }));
+        list.forEach((x) => { x.uniq = x.toks.filter((k) => cnt[k] === 1); });
+        return list;
+      };
+      const findNamed = (s, game) => {
+        if (!game || !game.SKINS) return [];
+        if (!namedIdx || namedSrc !== game.SKINS) { namedIdx = buildNamed(game); namedSrc = game.SKINS; }
+        const full = [], part = [];
+        for (const x of namedIdx) {
+          if (x.full.length >= 3 && s.includes(x.full)) full.push(x);
+          else if (x.uniq.some((k) => s.includes(k))) part.push(x);
+        }
+        return (full.length ? full.map((x) => Object.assign({ exact: true }, x)) : part.map((x) => Object.assign({ exact: false }, x))).slice(0, 3);
+      };
+
+      /* ---------- 4) 주제 지식베이스 등록 도우미 ---------- */
+      const KB = [];
+      const fixRe = (re) => new RegExp(re.source.replace(/\.\{/g, '[^|]{').replace(/\.\*/g, '[^|]*'), re.flags.replace('g', ''));
+      /* level: self(AI 답변으로 충분) · maybe(먼저 시도 후 안 되면 이관) · human(운영진 처리 필요 → 바로 이관) */
+      const T = (id, name, icon, spec) => {
+        const tp = Object.assign({ id, name, icon, p: [], n: [], cat: {}, level: 'self', ask: [], rel: [] }, spec);
+        tp.p = tp.p.map((x) => [fixRe(x[0]), x[1]]);
+        tp.n = tp.n.map((x) => [fixRe(x[0]), x[1]]);
+        KB.push(tp);
+      };
+      const L = (...xs) => xs.flat().filter((x) => x !== false && x != null && x !== '');
+      const yn = (b) => (b ? '예' : '아니오');
+
+
+      /* ---------- 5) 주제 지식베이스 ---------- */
+      /* 스킨/칼 한 줄 설명 (이름이 언급된 경우) */
+      const skinLine = (x, c) => {
+        const it = x.it;
+        const own = x.kind === 'knife' ? (c.ownedKnifeIds || []).includes(it.id) : (c.ownedSkinIds || []).includes(it.id);
+        let how;
+        if (it.devGiftOnly) how = '운영자 선물 전용이라 구매할 수 없어요';
+        else if (it.betaOnly) how = 'BETA 기간 한정 지급 스킨이에요';
+        else if (it.bpOnly) how = '배틀패스 티어 ' + (it.bpTier || '?') + ' 달성 보상이에요';
+        else if (it.limitedOnly) {
+          const lim = c.limited ? c.limited(it.id) : { active: false, remain: '' };
+          how = '이벤트 한정 스킨이에요 — 운영자가 판매 기간을 열 때만 살 수 있어요 (지금은 ' + (lim.active ? '판매 중 · 남은 ' + lim.remain : '판매 기간이 아니에요') + ')';
+        } else how = '¤' + nf(it.cost) + ' · 내 [상점]의 오늘 상점/야시장/추천 번들에 뜬 날 구매할 수 있어요';
+        return '📌 ' + it.name + ' (' + (it.rar || '') + ') — ' + how + ' · 보유: ' + yn(own);
+      };
+
+      /* ===== 계정 ===== */
+      T('nick', '닉네임 변경', '✏️', {
+        p: [
+          [/닉네임/, 4],
+          [/닉네임.{0,12}(변경|바꾸|바꿀|바꿔|바꿈|바꿨|수정|바뀌|바뀐|교체|고치|고쳐|쿨|제한|중복|이미|사용중|금지|10분|24시간)/, 6],
+          [/(변경|바꾸|바꿀|바꿔|수정|고치|고쳐).{0,10}닉네임/, 6],
+          [/(이름|닉).{0,6}(바꾸|바꿀|바꿔|바꿈|변경|수정|고치|고쳐)/, 5],
+          [/(운영|관리|gm).{0,8}닉네임/, 3],
+          [/아이디.{0,6}(바꾸|바꿀|바꿔|변경|수정|고치)/, 6]
+        ],
+        n: [[/비밀번호/, 2]],
+        cat: { '계정/스킨 문의': 1 },
+        rel: ['data_loss'],
+        ans: (c) => L(
+          '📌 현재 닉네임: ' + c.name,
+          '변경: ' + MENU + ' → [✏️ 닉네임 변경]에서 바꿀 수 있어요. 한글·영문·숫자·_ 2~16자이고, 이미 쓰는 사람이 있는 닉네임은 안 돼요.',
+          '제한: 10분에 1번만 변경 가능 · 운영진이 닉네임을 바꿔 준 뒤에는 24시간 동안 직접 변경 불가 · "admin·운영자·관리자·GM_"이 들어간 닉네임은 사용 불가',
+          '닉네임을 바꿔도 로그인 아이디·코인·스킨·랭크·전적은 그대로 유지돼요. 단, 로그인 아이디 자체는 바꿀 수 없어요.',
+          c.nick && c.nick.state === 'cool' ? '📌 지금은 쿨타임 중이에요 — 약 ' + c.nick.min + '분 뒤에 다시 변경할 수 있어요.'
+            : c.nick && c.nick.state === 'forced' ? '📌 운영진이 닉네임을 바꾼 뒤 24시간 제한 중이에요 — 약 ' + c.nick.hours + '시간 뒤에 직접 변경할 수 있어요.'
+            : c.nick && c.nick.state === 'ok' ? '📌 지금은 바로 변경할 수 있는 상태예요.' : ''
+        )
       });
 
-      const footer = '\n\n— 위 AI 1차 답변으로 해결되었다면 [👍 해결됐어요]를, 운영진의 직접 확인·처리가 필요하다면 [🙋 GM/관리자에게 넘기기]를 눌러주세요.';
-      if (best && bestScore >= 2) return best.ans() + footer;
+      T('pw', '비밀번호 변경 · 분실', '🔑', {
+        p: [
+          [/비밀번호/, 4],
+          [/비밀번호.{0,10}(잊|까먹|모르|몰라|기억|분실|틀|안맞|못맞|찾|재설정|리셋|변경|바꾸|바꿀|바꿔|수정|바뀌)/, 6],
+          [/(잊|까먹|모르|몰라|기억|분실|찾|재설정|변경|바꾸|바꿀|바꿔).{0,8}비밀번호/, 6],
+          [/(재설정|리셋|reset).{0,6}(메일|이메일|링크)/, 6],
+          [/authcode(wrongpassword|invalidcredential|invalidlogincredentials)/, 7],
+          [/000000/, 5]
+        ],
+        n: [[/닉네임/, 2]],
+        cat: { '계정/스킨 문의': 1 },
+        level: (c, q) => (q.has(/(잊|까먹|모르|몰라|기억|분실)/) && !c.hasRec ? 'human' : 'self'),
+        ask: ['로그인 아이디', '복구 이메일 등록 여부', '마지막으로 로그인이 된 시점'],
+        rel: ['email', 'login'],
+        ans: (c, q) => {
+          const forgot = q.has(/(잊|까먹|모르|몰라|기억|분실|찾기|찾고|찾을|안맞|틀렸|틀리|틀림)/);
+          const change = q.has(/(변경|바꾸|바꿀|바꿔|수정|바뀌)/);
+          const mail = q.has(/(재설정|리셋|reset).{0,6}(메일|이메일|링크)|(메일|이메일).{0,8}(안와|안옴|안왔|못받|안오|안도착|도착안)/);
+          return L(
+            '📌 복구 이메일: ' + (c.hasRec ? '등록됨 (' + c.email + ')' : '미등록 (아이디 전용 계정)'),
+            (change || !forgot) && '변경: ' + MENU + ' → [🔑 비밀번호 변경]에서 현재 비밀번호와 새 비밀번호(6자 이상)를 입력하세요.',
+            q.has(/000000/) && '운영진이 임시 비밀번호(000000)로 초기화한 경우: 로그인 후 바로 [🔑 비밀번호 변경]에서 새 비밀번호로 바꿔 주세요.',
+            forgot && (c.hasRec
+              ? '분실: 로그아웃한 뒤 로그인 창 하단 [비밀번호 찾기]에 복구 이메일을 입력하면 재설정 메일이 가요. 메일이 안 오면 스팸함·주소 오타를 확인하세요.'
+              : '분실: 복구 이메일이 없는 계정은 스스로 재설정할 수 없어요. 지금 로그인되어 있다면 로그아웃하지 말고(다시 못 들어올 수 있어요) 이 문의를 운영진에게 넘겨 주세요 — 본인 확인 후 임시 비밀번호로 초기화해 드릴 수 있어요.'),
+            mail && !forgot && '재설정 메일이 안 오면 스팸함 → 입력한 이메일 철자 → 1~2분 뒤 재시도 순으로 확인하세요. 재설정 메일은 등록해 둔 복구 이메일로만 가요.',
+            !c.hasRec && '앞으로를 위해 [📧 복구 이메일]을 꼭 등록해 두세요. 등록해 두면 비밀번호를 잊어도 직접 재설정할 수 있어요.'
+          );
+        }
+      });
 
-      if (category === '버그 제보') {
-        return '🐛 [버그 제보 1차 접수 안내]\n' +
-          '• 소중한 버그 제보 감사합니다! 먼저 브라우저 새로고침(Ctrl+F5) 또는 재로그인 후에도 동일하게 발생하는지 확인해 보세요.\n' +
-          (imgCount > 0 ? ('• 첨부해 주신 스크린샷(' + imgCount + '장)이 함께 기록되었습니다.\n') : '• 발생 화면 스크린샷을 첨부해 주시면 수정에 큰 도움이 됩니다.\n') +
-          '• 실제 코드 수정이나 개발자 확인이 필요한 버그라면 아래 [🙋 GM/관리자에게 넘기기]를 눌러 운영진에게 바로 전달해 주세요.' + footer;
-      }
-      return '🤖 [Tactical Pulse AI 1차 안내]\n' +
-        '• "' + title + '" 문의가 정상적으로 확인되었습니다.\n' +
-        '• 현재 계정 상태: ¤' + (st.coins || 0).toLocaleString() + ' 코인 · ' + tierNm + ' (' + (st.rp || 0) + 'RP) · 배틀패스 T' + curBpT + '\n' +
-        '• 일반적인 조작·규칙·스킨·배틀패스 정보는 로비의 [튜토리얼], [조작 안내], [패치노트]에서도 바로 확인하실 수 있습니다.\n' +
-        '• GM 또는 최고 관리자(OWNER)의 직접 답변이 필요한 문의라면 아래 [🙋 GM/관리자에게 넘기기] 버튼을 눌러 즉시 이관해 주세요.' + footer;
-    }
+      T('email', '복구 이메일 등록', '📧', {
+        p: [
+          [/복구.{0,3}(이메일|메일)/, 8],
+          [/(이메일|메일).{0,8}(등록|연동|변경|바꾸|추가|인증|설정)/, 6],
+          [/인증.{0,4}(메일|이메일|링크)/, 5],
+          [/(이메일|메일).{0,8}(안와|안옴|안왔|못받|안오|스팸)/, 4]
+        ],
+        n: [[/비밀번호.{0,6}(잊|분실|모르|찾)/, 2]],
+        cat: { '계정/스킨 문의': 1 },
+        rel: ['pw'],
+        ans: (c) => L(
+          '📌 현재 상태: ' + (c.hasRec ? '등록됨 (' + c.email + ')' : '미등록 (아이디 전용 계정)'),
+          '등록/변경: ' + MENU + ' → [📧 복구 이메일]에서 실제 이메일 주소와 본인 확인용 현재 비밀번호를 입력하세요.',
+          '이메일 인증 링크가 발송되는 경우 메일의 링크를 눌러야 최종 변경돼요. 메일이 안 보이면 스팸함을 확인하세요.',
+          '등록해 두면 비밀번호를 잊어도 로그인 창 [비밀번호 찾기]로 직접 재설정할 수 있고, 로그인 칸에 이메일을 넣어 로그인할 수도 있어요.'
+        )
+      });
+
+      T('login', '로그인 · 회원가입 문제', '🔐', {
+        p: [
+          [/로그인.{0,12}(안돼|안되|안됨|안됩|안댐|못|실패|오류|에러|불가|막|튕|풀리|풀려|풀림|무한|꺼)/, 8],
+          [/(안|못).{0,3}로그인/, 6],
+          [/로그인/, 3],
+          [/회원가입.{0,10}(안돼|안되|안됨|못|실패|오류|에러|불가|막)/, 8],
+          [/회원가입.{0,10}(방법|어떻게|하는|하려|가능|규칙|조건)/, 5],
+          [/(아이디|계정).{0,10}(없다|없어|없대|없다고|존재하지|못찾|안나|안떠|이미(있|사용))/, 6],
+          [/authcode[a-z]+/, 6],
+          [/(toomany|너무많은|많은시도|잠시후다시)/, 5],
+          [/로그인.{0,14}(반응|안눌|안먹|안넘어|안넘|넘어가지|무반응)/, 7],
+          [/(로그아웃).{0,8}(돼|되|됨|됩|풀|자꾸|계속|되어|돼있)|(자꾸|계속|갑자기).{0,6}로그아웃/, 8]
+        ],
+        n: [[/비밀번호.{0,8}(변경|바꾸|바꿀|바꿔)/, 3], [/닉네임/, 2]],
+        cat: { '계정/스킨 문의': 1 },
+        level: 'maybe',
+        ask: ['사용 기기·브라우저', '화면에 뜬 오류 문구(스크린샷)', '로그인 아이디'],
+        rel: ['pw', 'disconnect'],
+        ans: () => L(
+          '아이디는 영문·숫자·_ 3~16자(대소문자 구분 없음), 비밀번호는 6자 이상이에요. 한/영 키·Caps Lock·앞뒤 공백을 먼저 확인해 보세요. 복구 이메일을 등록한 계정은 이메일로도 로그인할 수 있어요.',
+          '비밀번호가 기억나지 않으면 로그인 창 하단 [비밀번호 찾기]를 이용하세요 (복구 이메일을 등록한 계정만 가능).',
+          '"너무 많은 시도" 같은 문구가 뜨면 잠시 기다렸다가 다시 시도하세요. 로그인이 자꾸 풀린다면 시크릿 모드나 쿠키·사이트 데이터 차단 설정을 확인하세요.',
+          '카카오톡·인스타그램 등 인앱 브라우저, VPN, 회사·학교 네트워크에서는 로그인이 막히는 경우가 있어요 → Chrome/Safari 같은 기본 브라우저로 열고 와이파이↔데이터를 바꿔 다시 시도해 보세요.',
+          '회원가입이 안 되면: 이미 쓰는 아이디인지, 필수 동의 체크 2개를 눌렀는지, 비밀번호 확인이 같은지 확인하세요.'
+        )
+      });
+
+      T('acct_delete', '계정 삭제 · 진행 초기화 요청', '🗑', {
+        p: [
+          [/(계정|아이디|회원).{0,6}(삭제|탈퇴|지워|지우|없애|폐기|해지)/, 9],
+          [/탈퇴/, 7],
+          [/개인정보.{0,8}(삭제|파기|지워)/, 7],
+          [/(초기화|리셋).{0,6}(하고싶|해줘|해주세요|해주실|해주시|해줄|해주나|원해|부탁|가능|할수|방법)/, 5],
+          [/(처음부터|새로)(시작|다시).{0,6}(하고싶|싶어|할래|방법)/, 5],
+          [/(계정|아이디|데이터|진행).{0,6}(완전|전부|전체).{0,4}(리셋|초기화|삭제)/, 8],
+          [/(다시|새로).{0,3}(하고싶|시작하고싶|시작할래|해보고싶)/, 4]
+        ],
+        n: [[/(비밀번호|설정|감도)/, 3]],
+        level: 'human',
+        ask: ['로그인 아이디', '삭제 또는 초기화를 원하는 이유'],
+        ans: (c) => L(
+          '계정 삭제(탈퇴)나 진행 초기화는 게임 안에서 직접 하는 기능이 없어서 운영진이 처리해야 해요.',
+          '삭제·초기화하면 코인·스킨·랭크·전적·배틀패스가 모두 사라지고 되돌릴 수 없어요. 신중히 결정해 주세요.',
+          '그냥 처음부터 다시 해 보고 싶은 것뿐이라면 새 아이디로 가입하는 방법도 있어요 (지금 계정은 그대로 남아요).',
+          '📌 현재 계정: ' + c.name + ' · ¤' + nf(c.coins) + ' · ' + c.tierNm + ' ' + nf(c.rp) + 'RP · 스킨 ' + c.skins + '종'
+        )
+      });
+
+      T('multi_device', '다른 기기 · 데이터 동기화', '🔄', {
+        p: [
+          [/동기화/, 6],
+          [/(다른|새|두|여러)(기기|폰|컴퓨터|pc|노트북|태블릿|브라우저)/, 5],
+          [/(기기|폰|컴퓨터|pc|노트북|태블릿|브라우저).{0,16}(바꾸|바꿨|옮기|이전|새로|다르|똑같|연동|불러|공유)/, 7],
+          [/(코인|랭크|스킨|전적|데이터|진행|티어|rp).{0,8}(다르|달라|다름|안맞)/, 5],
+          [/(폰|모바일).{0,8}(pc|컴퓨터).{0,10}(같|다르|공유|연동|따로)/, 7],
+          [/(데이터|진행|저장|계정).{0,8}(옮|이전|연동|불러|이동)/, 6]
+        ],
+        n: [[/(초기화|사라|날아)/, 2]],
+        level: 'maybe',
+        ask: ['어느 기기에서 어느 기기로', '달라 보이는 항목(코인·랭크 등)과 숫자'],
+        rel: ['data_loss'],
+        ans: (c) => L(
+          '같은 아이디로 로그인하면 어느 기기에서든 코인·스킨·랭크·전적·배틀패스가 서버(클라우드)에서 그대로 불러와져요. 별도 이전 작업은 필요 없어요.',
+          '다르게 보이면: ① 두 기기에서 같은 아이디로 로그인했는지 ② 새로고침(Ctrl+F5) 후 재로그인 ③ 열려 있는 예전 탭/기기를 닫고 한 곳에서만 플레이하세요 (동시에 여러 기기로 플레이하면 마지막 저장이 덮어쓸 수 있어요).',
+          '화면 설정(감도·조준점 등)은 기기별로 따로 저장될 수 있어요.',
+          c.cloud ? '📌 지금 이 기기는 클라우드 계정으로 연결돼 있어요' + (c.synced ? ' (서버 값 동기화 완료).' : ' (서버 값을 아직 불러오는 중일 수 있어요).') : '📌 이 기기는 클라우드가 아닌 로컬 계정 상태예요 — 로컬 계정 데이터는 이 브라우저에만 저장돼요.'
+        )
+      });
+
+      /* ===== 데이터 · 재화 · 결제 ===== */
+      T('data_loss', '데이터 초기화 · 재화/랭크 사라짐', '💾', {
+        p: [
+          [/(초기화|리셋|롤백|되돌아|원상태|처음으로)/, 4],
+          [/(랭크|티어|rp|코인|재화|돈|스킨|전적|승률|배틀패스|진행|데이터|저장|레벨|칭호|배너).{0,12}(초기화|리셋|사라|없어|날아|증발|0이|0으로|0원|돌아가|돌아갔|롤백|줄었|줄어|안남|지워|삭제|처음)/, 9],
+          [/(초기화|리셋|사라|없어졌|날아|증발|롤백|지워졌|삭제됐|삭제되).{0,12}(랭크|티어|rp|코인|재화|돈|스킨|전적|승률|배틀패스|데이터|진행|저장)/, 9],
+          [/(닉네임|이름).{0,10}(바꾸|바꿨|변경).{0,14}(초기화|사라|없어|날아|0|리셋)/, 8],
+          [/(접속하니|들어오니|켜니|로그인하니|갑자기|어느순간|아침에|자고일어).{0,14}(초기화|사라|없어|날아|0|리셋|줄)/, 6],
+          [/(코인|돈|재화).{0,6}(0|영)(원|코인)?(이|으로|됐|돼|됨|입니다|이에요)/, 6],
+          [/(복구|복원|되돌려).{0,6}(해줘|해주세요|부탁|요청|가능|할수)/, 4]
+        ],
+        n: [[/비밀번호.{0,4}(초기화|리셋)/, 6], [/(설정|조작|감도|키).{0,6}(초기화|리셋)/, 5], [/(초기화|리셋).{0,6}(하고싶|해줘|해주세요|해주실|해주시|해줄|해주나|원해|가능|할수|방법)/, 4]],
+        cat: { '계정/스킨 문의': 1 },
+        level: 'maybe',
+        ask: ['사라지기 전 값(코인·RP·티어·전적·스킨 이름)', '언제부터 그랬는지', '그 전에 한 행동(닉네임 변경·기기 변경·업데이트 등)'],
+        rel: ['skin_missing', 'multi_device'],
+        ans: (c) => L(
+          '📌 지금 이 계정 값: ¤' + nf(c.coins) + ' · 2D ' + c.tierNm + ' ' + nf(c.rp) + 'RP · 1인칭 ' + c.fpsTierNm + ' ' + nf(c.fpsRp) + 'RP · 전적 ' + nf(c.matches + c.fpsMatches) + '판 · 스킨 ' + c.skins + '종 · 클라우드 ' + (c.cloud ? (c.synced ? '연결·동기화됨' : '연결 중') : '미연결(로컬 계정)'),
+          '① 새로고침(Ctrl+F5) 후 같은 아이디로 다시 로그인해 보세요. 최신 버전은 로그인할 때 서버에 저장된 값을 먼저 불러와요.',
+          '② 예전에 열어 둔 게임 탭이나 다른 기기가 있으면 모두 닫고 한 곳에서만 접속하세요 (낡은 화면이 이전 값을 다시 저장할 수 있어요).',
+          c.bak
+            ? '③ 이 기기에는 ' + c.bak.when + '에 자동 저장된 백업이 있어요 (¤' + nf(c.bak.coins) + ' · 2D ' + nf(c.bak.rp) + 'RP · 1인칭 ' + nf(c.bak.fpsRp) + 'RP · 전적 ' + nf(c.bak.matches) + '판 · 스킨 ' + c.bak.skins + '종). 문의에 자동으로 첨부되어 운영진이 복구 값을 확인할 수 있어요.'
+            : '③ 이 기기에는 자동 백업이 아직 없어요. 사라지기 전 코인·RP·티어·스킨을 적어 주세요 (스크린샷이 있으면 사진으로 첨부).',
+          '위 방법으로도 값이 돌아오지 않으면 운영진이 값을 직접 조정해야 해요. 서버에 이미 덮어써진 값은 기록이 남지 않으니 "이전 값"을 최대한 정확히 알려 주세요.'
+        )
+      });
+
+      T('coins', '코인(¤) 얻는 방법', '💰', {
+        p: [
+          [/(코인|재화|돈).{0,10}(얻|벌|모으|받|획득|수급|구하|버는|많이|부족|모자|적어|어떻게|방법|얼마|몇|올리|늘리)/, 7],
+          [/(코인|재화).{0,6}(주세요|줘|지급|보상|달라(?!요|졌|지|서)|받고싶|받을수|뿌|이벤트)/, 6],
+          [/(코인|재화)/, 3],
+          [/(돈|코인).{0,4}(없|부족)/, 5]
+        ],
+        n: [[/(결제|충전|현질|환불)/, 4], [/(초기화|사라|날아|줄었|줄어|0원|0코인)/, 4]],
+        cat: { '계정/스킨 문의': 1 },
+        rel: ['bp', 'ach_title'],
+        ans: (c) => L(
+          '📌 현재 보유: ¤' + nf(c.coins),
+          '매치 보상: 승리 ¤200 / 패배 ¤90 + 킬당 ¤15 + MVP ¤100 (2D·1인칭·일반전·경쟁전 공통, 사설 방·튜토리얼은 제외).',
+          '추가 수입: 튜토리얼 첫 완료 ¤300 · 업적 보상 ¤' + nf(c.ach.minCoins) + '~' + nf(c.ach.maxCoins) + ' · 티어 승급 보상 ¤' + nf(c.tr.minCoins) + '~' + nf(c.tr.maxCoins) + ' · 배틀패스 코인 보상 (업적·티어 보상은 해당 화면에서 [받기]를 눌러야 지급돼요).',
+          '코인을 지급해 달라는 요청은 AI가 처리할 수 없고, 이벤트·보상은 운영진 공지로만 지급돼요.' + (LIVE.cashShop ? '' : ' 현금 결제로 코인을 사는 기능은 현재 없어요.')
+        )
+      });
+
+      T('payment', '결제 · 환불', '💳', {
+        p: [
+          [/(결제|현질|과금|유료|캐시|카드|페이|토스|계좌|입금|송금|영수증|구독|환급)/, 5],
+          [/(코인|재화|돈|캐시).{0,4}충전|충전.{0,4}(코인|재화|돈|결제|캐시)/, 7],
+          [/(결제|현질|과금).{0,10}(어디|어떻게|방법|가능|할수|하고싶|되나|돼요|되요|안돼|안되|실패|오류|했는데|됐는데)/, 8],
+          [/환불/, 5],
+          [/(환불).{0,10}(해주|해줘|요청|신청|가능|되나|받|하고싶|원해|부탁)/, 8],
+          [/(돈|결제|현금).{0,8}(날렸|나갔|빠져|빠졌|이중|중복|두번|2번)/, 7],
+          [/(코인|재화).{0,6}(사|살|구매|팔|판매).{0,6}(수|싶|있나|가능|어디)/, 6],
+          [/(돈|현금|실제돈|리얼머니).{0,6}(내고|주고|으로|써서).{0,8}(사|살|구매|충전)/, 8],
+          [/(후원|기부|도네|도네이션|donate|donation|응원금)/, 7],
+          [/(구매|결제).{0,3}(취소|철회)/, 7],
+          [/(오구매|잘못(샀|구매|눌러|눌렀|산|사))/, 8]
+        ],
+        n: [[/(스킨|칼|배너|칭호).{0,10}(사라|없어|누락|안들어)/, 3]],
+        cat: { '계정/스킨 문의': 1 },
+        level: 'human',
+        ask: ['환불/확인이 필요한 스킨·아이템 이름', '구매한 시각', '구매 전후 코인 변화'],
+        rel: ['coins', 'skin_missing'],
+        ans: (c, q) => L(
+          LIVE.cashShop
+            ? '결제 관련 문의는 결제 수단·결제 시각·영수증(사진 첨부)을 함께 알려 주셔야 확인할 수 있어요.'
+            : '현재 Tactical Pulse에는 현금 결제·충전 상품이 없어요. 코인(¤)은 매치·업적·배틀패스·티어 보상으로만 얻어요.',
+          !LIVE.cashShop && '누군가 코인·스킨을 현금으로 팔겠다고 하거나 외부 링크로 결제를 요구한다면 공식 운영이 아니에요. 응하지 마시고 알려 주세요.',
+          q.has(/(후원|기부|도네)/) && '후원·기부를 받는 기능은 현재 없어요. 응원해 주셔서 감사해요! 게임에 대한 의견은 [건의사항 (관리자 직통)] 카테고리로 보내 주세요.',
+          q.has(/(환불|오구매|잘못)/) && '코인으로 산 스킨의 오구매·환불은 운영진이 구매 내역을 확인하고 판단해요 (AI가 처리할 수 없어요). 스킨 이름·구매 시각·구매 전후 코인을 적어 주세요.',
+          '📌 현재 보유: ¤' + nf(c.coins) + ' · 무기 스킨 ' + c.skins + '종 · 칼 ' + c.knives + '종'
+        )
+      });
+
+      T('skin_missing', '구매 · 보상 누락', '🧾', {
+        p: [
+          [/(스킨|칼|나이프|피니셔|배너|칭호|보상|아이템|코인).{0,10}(사라|없어|없다|안보|안들어|안떠|안뜨|안와|안왔|누락|못받|안받|지급안|지급이안|날아|증발)/, 9],
+          [/(샀|구매했|구입했|결제했|샀는데|샀더니).{0,12}(없|안|사라|누락|안들어|안보|못)/, 9],
+          [/(보상|티어|업적|배틀패스|도전과제).{0,8}(안받아|못받|수령.{0,3}(안|못)|받기.{0,4}(안|못)|버튼.{0,4}(안|없))/, 8]
+        ],
+        n: [[/(환불|취소)/, 6]],
+        cat: { '계정/스킨 문의': 2 },
+        level: 'maybe',
+        ask: ['빠진 스킨·보상 이름', '구매/달성한 시각', '코인이 빠졌는지 여부'],
+        rel: ['data_loss', 'bp'],
+        ans: (c) => L(
+          '📌 지금 보유: 무기 스킨 ' + c.skins + '종 · 칼 ' + c.knives + '종 · ¤' + nf(c.coins) + ' — 이 숫자가 실제와 다른지 먼저 확인해 보세요.',
+          '새로고침(Ctrl+F5) 후 다시 로그인 → [무기고]에서 해당 총기/칼 탭을 열어 보세요. 스킨은 총기별로 장착하는 방식이라 총기를 바꿔 가며 확인해야 해요.',
+          '배틀패스·티어·업적 보상은 해당 화면(로비 [배틀패스]/[티어]/[업적])에서 [받기]를 눌러야 지급돼요. 달성 표시가 있는데 못 받았다면 버튼 상태를 스크린샷으로 남겨 주세요.',
+          '그래도 없으면 운영진이 기록을 확인해야 해요. 스킨 이름·구매/달성 시각·코인이 빠졌는지를 적어 넘겨 주세요 (오구매 환불은 운영진이 판단해요).'
+        )
+      });
+
+      /* ===== 상점 · 스킨 · 배틀패스 ===== */
+      T('shop', '상점 · 일일 스킨 구매', '🛒', {
+        p: [
+          [/(상점|스토어)/, 5],
+          [/(상점).{0,10}(갱신|리셋|초기화|바뀌|새로|로테이션|언제|몇시|자정|매일|4개|네개|뭐|어디|못|안)/, 7],
+          [/(오늘의|일일|데일리).{0,4}(상점|스킨|4종|4개)/, 7],
+          [/(로테이션|품절|매진)/, 5],
+          [/(추천번들|번들)/, 6],
+          [/(스킨|칼|나이프).{0,10}(못사|안사|구매(가|불|안|못)|살수없|안팔|어디서|어떻게사|사는법|구매방법|구매하는|사려면|사고싶)/, 7],
+          [/상점로테이션대기/, 8]
+        ],
+        n: [[/야시장/, 3]],
+        cat: { '계정/스킨 문의': 1 },
+        level: 'maybe',
+        ask: ['사려는 스킨 이름', '내 [상점]에 보이는 4종', '화면에 뜬 문구'],
+        rel: ['night_market', 'skin'],
+        ans: (c) => L(
+          '일반 스킨(한정·배틀패스·선물 전용 제외)은 로비 [상점]의 "오늘의 상점"에 나온 날에만 살 수 있어요. 무기고에서 "🔒 상점 로테이션 대기"로 보이면 오늘 내 상점에 없다는 뜻이에요.',
+          '오늘의 상점은 계정마다 다른 4종(내가 아직 없는 스킨 중에서)이고, 기기 날짜 기준으로 매일 0시에 바뀌어요. 추천 번들이 열려 있으면 번들에 포함된 스킨도 살 수 있어요.',
+          c.nm && c.nm.active ? '📌 지금 🌙 야시장이 열려 있어요 (남은 시간 ' + c.nm.remain + ') — [상점] 아래쪽에 내 전용 4종이 할인가로 표시돼요.' : '📌 야시장은 지금 열려 있지 않아요 (운영자가 기간을 열 때만 등장해요).',
+          '📌 내 코인: ¤' + nf(c.coins) + ' · 보유 스킨 ' + c.skins + '종 / 칼 ' + c.knives + '종',
+          '기기 시계가 틀리면 상점 구성이 이상하게 보일 수 있어요. 시계를 자동으로 맞춘 뒤 새로고침해 보세요.'
+        )
+      });
+
+      T('night_market', '야시장', '🌙', {
+        p: [
+          [/야시장/, 9],
+          [/(할인).{0,6}(스킨|상점|몇|얼마|언제)/, 4]
+        ],
+        cat: { '계정/스킨 문의': 1 },
+        rel: ['shop'],
+        ans: (c) => L(
+          c.nm && c.nm.active
+            ? '📌 지금 야시장이 열려 있어요! 남은 시간 ' + c.nm.remain + ' — 로비 [상점] 화면 아래쪽 "🌙 NIGHT MARKET" 구역에서 내 전용 4종을 확인하세요.'
+            : '📌 지금은 야시장이 열려 있지 않아요. 운영자가 기간을 열 때만 등장하니 공지·패치노트를 확인해 주세요.',
+          '야시장은 계정마다 서로 다른 4종이 뽑히고 할인율(10~49%)도 사람마다 달라요 — 친구와 목록이 달라도 정상이에요.',
+          '한 번 정해진 내 4종은 기간 동안 유지돼요 (구매하면 "Owned"로 표시되고, 새로 다시 뽑는 기능은 없어요). 이미 가진 스킨은 우선 제외하고 뽑아요.',
+          '야시장 스킨은 코인으로만 살 수 있고, 기간이 끝나면 목록이 사라져요.'
+        )
+      });
+
+      T('skin', '스킨 · 무기고 · 칼', '🎨', {
+        p: [
+          [/(스킨|도장|피니셔|무기고|킬배너)/, 4],
+          [/(칼|나이프|카람빗|발리송|카타나|쿠나이)/, 3],
+          [/(스킨|피니셔|칼|나이프).{0,10}(장착|착용|적용|바꾸|바뀌|안바|변경|선택|해제|미리보기|보기|확인|종류|몇|개수|등급|희귀|가격|얼마|얻|획득|구하|해금|조건|어떻게|방법)/, 6],
+          [/(장착|착용|적용).{0,8}(스킨|피니셔|칼|나이프)/, 6],
+          [/(테마곡|음악|노래|bgm|스핀|인스펙트|y키)/, 3],
+          [/(한정|서버오픈|그랑프리2026|펄스피스트|프로토타입|베타스킨)/, 5]
+        ],
+        n: [[/(사라|없어|누락|안들어|날아)/, 3]],
+        cat: { '계정/스킨 문의': 2 },
+        rel: ['shop', 'night_market'],
+        ans: (c, q) => {
+          const items = (q.named || []).map((x) => skinLine(x, c));
+          return L(
+            items,
+            !items.length && '📌 보유 현황: 무기 스킨 ' + c.skins + '종 · 칼 ' + c.knives + '종 · ¤' + nf(c.coins),
+            '장착: 로비 [무기고]에서 총기를 고르고 스킨을 눌러 장착해요. 총기마다 다른 스킨을 따로 장착할 수 있고, 칼은 칼 탭에서 따로 고르며, 구매 전에도 피니셔(킬 연출)를 무료로 미리 볼 수 있어요.',
+            '피니셔는 전설·신화 스킨에 포함된 전용 연출이에요. 음악이 있는 스킨은 게임 중 [Y] 키로 테마곡·스핀 연출을 켜고 끌 수 있어요.',
+            !items.length && '획득 방법: 일반 스킨은 [상점]의 오늘 상점/야시장에 뜬 날 구매 · 배틀패스 티어 10/20/30 보상 · 한정 스킨(서버오픈 2026·그랑프리 2026)은 운영자가 판매 기간을 열 때만 · 펄스 피스트는 운영자 선물 전용 · 프로토타입 β는 BETA 기간 한정이에요.'
+          );
+        }
+      });
+
+      T('bp', '배틀패스 · 도전 과제', '🎖', {
+        p: [
+          [/배틀패스/, 6],
+          [/(프리미엄).{0,8}(업글|업그레이드|구매|사|해금|가격|얼마|혜택|뭐)/, 6],
+          [/(티어스킵|티어.{0,3}(스킵|건너)|(스킵|건너뛰).{0,4}티어|(배틀패스|bp).{0,8}(스킵|건너))/, 6],
+          [/(배틀패스|bp).{0,10}(보상|수령|받|안받|누락|경험치|xp|올리|올라|얼마|티어|기간|시즌|언제|끝|종료)/, 6],
+          [/(도전과제|챌린지)/, 4],
+          [/\bbp\b/, 3]
+        ],
+        n: [[/(사라|없어|누락|안들어)/, 2]],
+        cat: { '계정/스킨 문의': 1 },
+        rel: ['ach_title', 'coins'],
+        ans: (c) => L(
+          '📌 내 배틀패스: T' + c.bp.tier + ' / ' + c.bp.max + ' · ' + nf(c.bp.xp) + ' BP · ' + (c.bp.premium ? '프리미엄 활성화' : '무료 트랙'),
+          'BP 획득: 승리 +100 / 패배 +60 / 킬당 +10 / MVP +25 (사설 방 제외) · 도전 과제 ' + c.bp.chN + '종 합계 +' + nf(c.bp.chSum) + ' BP · 업적 보상에도 BP가 포함돼요. ' + c.bp.step + 'BP마다 1티어 올라요.',
+          '프리미엄 업그레이드 ¤' + nf(c.bp.prem) + ' · 티어 스킵 1티어당 ¤' + nf(c.bp.skip) + ' — ' + (LIVE.cashShop ? '코인으로 이용할 수 있어요.' : '모두 현금 결제 없이 인게임 코인으로만 이용해요.'),
+          '보상 수령: 로비 [배틀패스]에서 해금된 티어의 보상을 직접 눌러 받아야 해요 (자동 지급 아님). 무료/프리미엄 트랙 보상이 따로 있고, 티어 10/20/30에는 전용 스킨이 있어요.',
+          '탈주하면 BP가 120 차감되니 주의하세요 (경기 중 끊겨도 5분 안에 재접속하면 면제).'
+        )
+      });
+
+      T('ach_title', '업적 · 칭호 · 배너 · 티어 보상', '🏅', {
+        p: [
+          [/(칭호|타이틀|배너|프로필카드)/, 5],
+          [/(칭호|배너).{0,10}(장착|변경|바꾸|해금|획득|얻|어떻게|조건|안보|안뜨|안돼|안되|종류)/, 8],
+          [/업적/, 5],
+          [/(티어보상|승급보상|로드맵)/, 6],
+          [/(티어|승급|랭크|경쟁전).{0,6}보상|보상.{0,6}(티어|승급)/, 7],
+          [/(챔피언|베타|파트너).{0,4}(배너|칭호)/, 6]
+        ],
+        cat: { '계정/스킨 문의': 1 },
+        rel: ['bp', 'rank'],
+        ans: (c) => L(
+          '칭호/배너 장착: 로비 [무기고] → [🛡 배너] / [🏷 칭호] 탭에서 해금된 항목을 눌러 장착해요.',
+          '얻는 방법: ① 업적 ' + c.ach.n + '종 (달성 후 [업적]에서 받기 · 코인 ¤' + nf(c.ach.minCoins) + '~' + nf(c.ach.maxCoins) + ' + BP, 일부는 칭호 포함) ② 티어 승급 보상 (로비 [티어]에서 받기 · 코인 + 티어 배너) ③ 배틀패스 보상 ④ 그랑프리 우승 보상 ⑤ 파트너·GM·베타 테스터는 운영진 지급 전용',
+          '"받기" 버튼을 눌러야 지급되는 구조예요. 달성했는데 지급되지 않으면 해당 화면 스크린샷과 함께 알려 주세요.',
+          '📌 내 티어: 2D ' + c.tierNm + ' (' + nf(c.rp) + 'RP) · 1인칭 ' + c.fpsTierNm + ' (' + nf(c.fpsRp) + 'RP)'
+        )
+      });
+
+      /* ===== 랭크 ===== */
+      T('rank', '경쟁전 · RP · 티어', '🏆', {
+        p: [
+          [/(경쟁전|랭크|티어|rp|승급|강등|승점)/, 3],
+          [/(rp|티어|랭크|승점|점수).{0,10}(얼마|몇|올라|오르|올리|올려|내려|떨어|깎|감소|증가|획득|얻|계산|기준|어떻게|방법|안올|많이|적게|왜|제자리)/, 7],
+          [/(승급|강등|티어(상승|하락|올|내))/, 6],
+          [/(경쟁전).{0,10}(방법|규칙|룰|어떻게|처음|시작|조건|시즌|랭크)/, 6],
+          [/(이기|승리|졌|패배|지면|이기면|이겼).{0,10}(rp|점수|티어|랭크)/, 5],
+          [/(챔피언).{0,8}(조건|어떻게|되는|되려면|기준|방법|top3|탑3|몇명|명)/, 7],
+          [/rp.{0,6}\d/, 3]
+        ],
+        n: [[/mmr|숨은/, 3], [/(순위표|리더보드)/, 2], [/배틀패스|\bbp\b/, 5], [/보상/, 4]],
+        cat: { '계정/스킨 문의': 1 },
+        rel: ['mmr', 'fps_mode'],
+        ans: (c) => L(
+          '📌 내 랭크: 2D ' + c.tierNm + ' ' + nf(c.rp) + 'RP' + (c.nextTier2d ? ' (다음 티어까지 ' + c.nextTier2d + 'RP)' : '') + ' · 1인칭 ' + c.fpsTierNm + ' ' + nf(c.fpsRp) + 'RP' + (c.nextTierFps ? ' (다음 티어까지 ' + c.nextTierFps + 'RP)' : ''),
+          '티어는 100RP마다 올라요: 브론즈 0 → 실버 100 → 골드 200 → 플래티넘 300 → 다이아 400 → 마스터 500 → 그랜드마스터 600. 챔피언은 600RP 이상 중 순위표 상위 3명에게만 부여돼요.',
+          'RP는 승패에 활약(킬·피해량·MVP·점수차·연승)을 더해 계산돼요 (MMR 보정 전 대략치). 승리: 브론즈~골드 +40~92 · 플래티넘/다이아 +28~72 · 마스터 +16~34 · 그마 이상 +13~28 / 패배: 브론즈~골드 −4~−10 · 플래티넘/다이아 −6~−18 · 마스터 −13~−20 · 그마 이상 −15~−23. 낮은 티어일수록 빨리 올라가요.',
+          '숨은 실력(MMR)이 현재 랭크보다 높으면 이길 때 RP가 더 많이, 질 때 덜 깎여요 (반대면 반대).',
+          '2D 경쟁전과 1인칭 경쟁전은 RP·티어가 따로예요. 일반전·사설 방·그랑프리는 RP가 오르내리지 않아요.',
+          '티어 승급 보상(코인 + 티어 배너)은 로비 [티어]에서 [받기]를 눌러야 지급돼요.'
+        )
+      });
+
+      T('mmr', 'MMR(숨은 점수) · 배치', '📈', {
+        p: [
+          [/(mmr|엠엠알|숨은(점수|실력|티어|랭크)|히든(점수|랭크|티어))/, 9],
+          [/(배치|배치고사|placement)/, 7],
+          [/(봇|ai).{0,8}(난이도|강도).{0,8}(mmr|티어|랭크|기준)/, 5]
+        ],
+        cat: { '계정/스킨 문의': 1 },
+        rel: ['rank', 'bots'],
+        ans: (c) => L(
+          '📌 내 MMR: 2D ' + nf(c.mmr) + ' · 1인칭 ' + nf(c.fpsMmr) + ' / 배치 진행: 2D ' + Math.min(10, c.matches) + '/10판 · 1인칭 ' + Math.min(10, c.fpsMatches) + '/10판',
+          'MMR은 화면에 직접 보이지 않는 숨은 실력 점수예요. 경기 결과 화면의 "📈 MMR 숫자 (+/−)"에서 변화를 볼 수 있어요.',
+          '승패 + 상대 AI 티어(기대 승률) + 내 활약(킬·피해량·MVP)으로 바뀌어요. 경쟁전은 100% 반영, 일반전은 40% 반영, 그랑프리는 반영되지 않아요.',
+          '처음 10판은 "배치" 구간이라 변동 폭이 커서 실력에 빨리 맞춰져요.',
+          'MMR이 RP(현재 티어)보다 높으면 승리 RP 보너스가 커지고, 낮으면 줄어요. 경쟁전 AI 봇의 강도도 내 MMR에 맞춰 자동 조절돼요.'
+        )
+      });
+
+      T('leaderboard', '순위표 · 전적', '📊', {
+        p: [
+          [/(순위표|리더보드|랭킹)/, 6],
+          [/(전적|승률|전적표|전적검색)/, 5],
+          [/(내|제)(순위|랭킹|전적|승률).{0,8}(안보|안나|안떠|안뜨|어디|어떻게|확인|없|반영|갱신|업데이트)/, 8],
+          [/(순위|랭킹).{0,8}(반영|갱신|업데이트|안바뀌|안오르|그대로)/, 7],
+          [/(순위|랭킹|전적|승률).{0,8}(확인|어디|보는|볼수|보고싶|궁금|알고싶|조회|검색|찾)/, 7],
+          [/순위/, 4]
+        ],
+        n: [[/(rp|티어).{0,8}(계산|올라|오르|얼마)/, 3]],
+        rel: ['rank'],
+        ans: (c) => L(
+          '📌 내 전적: 2D ' + nf(c.wins) + '승/' + nf(c.matches) + '판 (승률 ' + c.winPct + '%) · 1인칭 ' + nf(c.fpsWins) + '승/' + nf(c.fpsMatches) + '판',
+          '순위표/내 전적: ' + MENU + ' → [🏆 실시간 순위표 · 내 전적] 또는 로비의 [순위표]에서 확인해요.',
+          '순위표는 클라우드(로그인) 계정 기준이에요. 방금 끝난 경기가 바로 안 보이면 새로고침 후 다시 열어 보세요 (저장 후 반영까지 잠깐 걸릴 수 있어요).',
+          '내 순위가 "#-"로 보이면 아직 집계되지 않았거나 서버 연결이 필요한 상태예요 — 로그인 상태와 인터넷 연결을 확인하세요.'
+        )
+      });
+
+      /* ===== 제재 · 신고 ===== */
+      T('ban_appeal', '제재 · 이의제기', '⚖', {
+        p: [
+          [/(정지|밴|ban|차단|제재|영정)/, 4],
+          [/(정지|밴|차단|제재|영구).{0,10}(풀|해제|해결|이의|억울|부당|사유|이유|왜|언제|기간|얼마|남|해주|풀어|취소|철회|검토|재심|당했|먹었|됐|되었)/, 8],
+          [/(이의제기|이의신청|항소|재심|재검토)/, 8],
+          [/억울/, 6],
+          [/(왜|무슨이유|이유가).{0,8}(정지|밴|차단|제재)/, 7],
+          [/(계정|아이디).{0,8}(정지|밴|차단|막혔|막혀|사용불가|이용불가)/, 7],
+          [/(자동(감지|정지|제재|차단)|비인가프로그램.{0,6}감지|anti.?cheat|오탐|오진|잘못(감지|걸|정지))/, 7],
+          [/(이용|접근|사용).{0,2}(제한|정지|불가|금지|차단)/, 4],
+          [/(로그인|접속).{0,8}(이용제한|제한|정지|밴|차단|막)/, 9]
+        ],
+        n: [[/(핵|비인가|매크로|욕설).{0,6}(신고|쓰는|쓰고|의심)/, 4], [/소프트밴/, 12]],
+        cat: { '제재 이의제기': 6 },
+        level: 'human',
+        ask: ['제재를 받은 시각', '그때 어떤 모드·상황이었는지', '부당하다고 생각하는 이유', '사용한 브라우저·확장 프로그램(매크로·자동클릭·VPN 등)'],
+        rel: ['warn_softban', 'report'],
+        ans: (c) => {
+          const b = c.ban || {};
+          const auto = b.active && /자동|anti.?cheat/i.test((b.by || '') + ' ' + (b.reason || ''));
+          return L(
+            b.active
+              ? '📌 현재 상태: ' + (b.permanent ? '영구 정지' : '기간 정지 (' + b.remain + ' 남음)') + (b.reason ? ' · 사유: ' + b.reason : '')
+              : '📌 현재 이 계정은 제재 없이 정상 상태로 확인돼요' + (c.warns ? ' (경고 ' + c.warns + '/3회)' : '') + '. 다른 계정으로 접속한 건 아닌지 확인해 주세요.',
+            '제재는 AI가 풀거나 줄일 수 없어요. GM/OWNER가 리플레이·채팅 기록을 직접 검토해서 결정해요.',
+            auto && '이번 제재는 자동 감지 시스템이 건 것으로 보여요. 브라우저 확장 프로그램(자동 클릭·매크로·스크립트/화면 변조·일부 프라이버시 도구), 자동화·개발자 도구 환경에서 오탐이 날 수 있어요 — 쓰던 환경을 이의제기에 꼭 적어 주세요.',
+            '이의제기에는 ① 제재 시각 ② 어떤 모드·상황이었는지 ③ 억울한 이유 ④ 사용 환경(브라우저·확장 프로그램)을 적어 주세요. 구체적일수록 검토가 빨라져요.',
+            '경고는 3회 누적되면 자동 제재가 적용돼요. ' + MENU + ' → [⚠️ 내 경고 · 제재 현황]에서 경고·소프트밴 내역을 볼 수 있어요.'
+          );
+        }
+      });
+
+      T('warn_softban', '경고 · 소프트밴(이용 제한)', '🔇', {
+        p: [
+          [/경고/, 4],
+          [/경고.{0,8}(받|받았|누적|몇|횟수|사유|이유|해제|지우|삭제|없애|취소|3회|세번|뜨)/, 7],
+          [/(소프트밴|채팅금지|경쟁전금지|봇전격리|ai격리)/, 8],
+          [/(채팅|말).{0,8}(안돼|안되|안쳐|안써|못쳐|못쓰|못보내|막혀|막힘|금지|차단|안나가)/, 6],
+          [/(경쟁전).{0,8}(못|안돼|안되|막혀|입장불가|금지|제한)/, 5],
+          [/(채팅|경쟁전|매칭|랭크).{0,6}(만|은|는).{0,8}(안돼|안되|못|막|제한|금지)/, 9],
+          [/(제한).{0,6}(걸|걸렸|받|풀|해제|기간)/, 4]
+        ],
+        n: [[/(정지|밴).{0,6}(풀|해제)/, 2]],
+        cat: { '제재 이의제기': 3 },
+        level: 'maybe',
+        ask: ['제한/경고를 받은 시각', '억울하다면 그 이유'],
+        rel: ['ban_appeal', 'report'],
+        ans: (c) => {
+          const sb = c.sb || {};
+          return L(
+            '📌 내 현황: 경고 ' + nf(c.warns) + '/3회 · 소프트밴 ' + (sb.active ? (sb.label + ' (' + sb.remain + ' 남음' + (sb.reason ? ' · 사유: ' + sb.reason : '') + ')') : '없음'),
+            '경고가 3회 누적되면 자동 제재가 적용돼요. 소프트밴은 계정 전체를 막는 정지보다 가벼운 단계로, 💬 채팅 금지 · 🏆 경쟁전 금지 · 🤖 AI 봇전 격리(유저와 매칭 불가) 중 일부만 제한해요.',
+            MENU + ' → [⚠️ 내 경고 · 제재 현황]에서 경고 사유와 소프트밴 남은 시간을 확인할 수 있어요.',
+            !sb.active && !c.warns && '제한이 없는데도 채팅이 안 되면: 경기 중 [Enter]로 채팅창을 열고 [Tab]으로 팀/파티/전체를 바꿔요. 새로고침 후에도 안 되면 알려 주세요.',
+            '사유가 억울하거나 해제를 원하면 [제재 이의제기] 카테고리로 접수하거나 아래 [넘기기]를 눌러 주세요 (해제 여부는 운영진이 결정해요).'
+          );
+        }
+      });
+
+      T('report', '신고 방법 (핵 · 비매너)', '🚨', {
+        p: [
+          [/신고.{0,8}(방법|어떻게|어디|하는|하려|할려|버튼|가능)/, 7],
+          [/(핵|치트|에임봇|오토에임|월핵|매크로|비인가|프로그램).{0,12}(쓰|써|사용|의심|같아|같은|있|발견|신고)/, 7],
+          [/(욕설|비매너|트롤|패드립|도배|고의패배|팀킬|던짐|어뷰징|악질|혐오|성희롱|모욕)/, 6],
+          [/(유저|상대|팀원|아군|적).{0,10}신고/, 6],
+          [/신고/, 3]
+        ],
+        n: [[/(정지|밴).{0,8}(풀|이의|억울)/, 3]],
+        cat: { '비인가 프로그램 신고': 7 },
+        level: 'human',
+        ask: ['의심 유저의 정확한 닉네임', '발생 시각·모드', '어떤 행동이었는지(스크린샷/영상 첨부)'],
+        rel: ['ban_appeal'],
+        ans: (c) => L(
+          '가장 빠른 방법: 경기 중 우측 상단 ⚙ 버튼(또는 ESC) → [🚨 신고], 또는 [Tab 현황판 → 유저 옆 🚨 신고] 버튼을 누르면 해당 경기의 리플레이와 전체 채팅 기록이 운영진에게 자동 첨부돼요.',
+          c.img > 0 ? '첨부해 주신 증거 사진(' + c.img + '장)이 함께 접수돼요.' : '경기가 이미 끝났다면 이 문의에 의심 유저의 정확한 닉네임·시간·모드와 증거(스크린샷)를 남겨 주세요.',
+          '신고된 내용은 GM/OWNER가 리플레이와 채팅 기록을 검토해 제재 여부를 결정해요 (AI가 제재를 결정하지 않아요).',
+          '몇 라운드에 어떤 행동이었는지처럼 상황을 구체적으로 적어 주실수록 검토가 정확해져요.'
+        )
+      });
+
+      /* ===== 기술 문제 ===== */
+      T('bug', '버그 · 오류 제보', '🐛', {
+        p: [
+          [/(버그|오류|에러|bug|glitch|고장|이상현상|이상해|이상하|이상함|문제가(생|있|발생)|작동안|꼬였|꼬임)/, 4],
+          [/(현상|재현|증상)/, 3],
+          [/(안돼|안되|안됨|안됩)/, 3],
+          [/(글리치|glitch|낑겼|낑김|끼였|끼임|끼어서|껴서)/, 7],
+          [/(땅|벽|바닥|맵).{0,6}(꺼|빠|뚫|통과|끼|낑|들어가|사이)/, 7]
+        ],
+        cat: { '버그 제보': 5 },
+        generic: true,
+        level: 'maybe',
+        ask: ['기기·브라우저(예: 갤럭시 S23 / Chrome)', '어떤 모드·맵에서 발생했는지', '재현 방법(순서)', '스크린샷/영상'],
+        rel: ['lag', 'display'],
+        ans: (c) => L(
+          '버그 제보 감사해요! 먼저 새로고침(Ctrl+F5) 또는 재로그인 후에도 똑같이 생기는지 확인해 보세요. 다른 브라우저(Chrome/Edge/Safari)에서도 같은지 비교하면 원인을 좁히는 데 큰 도움이 돼요.',
+          '수정을 위해 꼭 필요한 정보: ① 기기·브라우저 ② 어떤 모드·맵·요원·무기였는지 ③ 어떻게 하면 재현되는지(순서) ④ 원래 어떻게 동작해야 하는지.',
+          c.img > 0 ? '첨부해 주신 스크린샷(' + c.img + '장)이 함께 기록돼요.' : '문제 화면의 스크린샷(최대 2장)을 첨부하면 수정 속도가 훨씬 빨라져요.',
+          '📌 이 문의에는 사용 기기·브라우저·화면 크기·현재 계정 값이 자동으로 함께 전달돼요' + (c.dev && c.dev.label ? ' (' + c.dev.label + ')' : '') + '.'
+        )
+      });
+
+      T('lag', '렉 · 프레임 저하 · 멈춤', '⚡', {
+        p: [
+          [/(렉|lag)/, 6],
+          [/(버벅|끊기|끊겨|끊김|딜레이|지연|느려|느림|느리|프레임|저사양|발열|뜨거워|뜨겁|뚝뚝)/, 6],
+          [/(fps|프레임).{0,8}(낮|떨어|드랍|저하|버벅|끊|안나|부족|올리|높이)/, 7],
+          [/(핑|ping).{0,6}(높|튀|튐|이상|올라|문제)/, 6],
+          [/(게임|화면|조작).{0,6}(느려|느림|느리|무거|무겁|렉)/, 6],
+          [/(멈춤|멈춰|멈추|프리징|프리즈|얼어|먹통|튕겨|튕김|꺼짐|꺼져|강제종료|크래시|crash)/, 5]
+        ],
+        n: [[/(서버|접속|로그인).{0,6}(끊|실패)/, 3]],
+        cat: { '버그 제보': 1 },
+        level: 'maybe',
+        ask: ['기기 모델·브라우저', '어떤 모드·맵에서 몇 분쯤 뒤에 생기는지', '멈추는지/느려지는지/꺼지는지'],
+        rel: ['disconnect', 'display'],
+        ans: (c) => L(
+          '효과 큰 순서: ① 다른 탭·앱 닫기 ② 새로고침(Ctrl+F5) ③ Chrome/Edge/Safari 최신 버전으로 업데이트 ④ 브라우저 설정에서 "하드웨어 가속" 켜기 ⑤ 절전/저전력 모드 끄기 (모바일은 기기가 뜨거워지면 성능이 제한돼요).',
+          '1인칭(3D) 모드는 그래픽 부하가 커서 저사양 기기에서는 프레임이 떨어질 수 있어요. 2D 모드는 훨씬 가벼워요. 브라우저 창/해상도를 줄이면 개선되는 경우가 많아요.',
+          '광고 차단·VPN·화면 녹화 같은 확장 프로그램이 성능을 떨어뜨릴 수 있으니 끄고 테스트해 보세요.',
+          '멀티플레이 지연(핑)은 와이파이↔데이터 전환·VPN 해제로 좋아지는 경우가 많아요.',
+          c.dev && c.dev.mobile ? '📌 모바일로 접속 중이에요 — 인앱 브라우저(카톡 등) 대신 Chrome/Safari로 열고, 백그라운드 앱을 정리해 보세요.' : ''
+        )
+      });
+
+      T('sound', '소리 문제', '🔊', {
+        p: [
+          [/(소리|사운드|음향|음성|효과음|브금|bgm|음악|볼륨|음량|스피커|이어폰|헤드폰)/, 3],
+          [/(소리|사운드|음향|효과음|브금|bgm|음악).{0,10}(안나|안들|안난|안남|안나와|안나오|안들려|안들림|없|끊|깨|지직|튀|작|커|크|이상|울림|먹먹|밀|늦|딜레이|겹|중복|반복|삑|잡음|노이즈|웅웅)/, 8],
+          [/(안들려|안들림|안들리|무음)/, 7],
+          [/(브금|bgm|음악|소리|효과음|사운드).{0,6}(끄|켜|끌|꺼|줄이|줄여|높이|높여|낮추|낮춰|조절|설정|음소거)/, 7],
+          [/(총소리|발소리|피격음|킬음|발자국).{0,10}(이상|안|작|커|크|겹)/, 6]
+        ],
+        cat: { '버그 제보': 1 },
+        level: 'maybe',
+        ask: ['기기·브라우저', '어떤 소리(발소리·총소리·피격음 등)가 언제 어색한지', '이어폰/스피커 여부'],
+        rel: ['lag'],
+        ans: (c) => L(
+          '브라우저는 사용자가 화면을 누르기 전에는 소리를 막아요 → 게임 화면을 한 번 클릭/터치한 뒤 다시 확인해 보세요.',
+          '효과음을 끄거나 켜고 싶다면: 경기 중 우측 상단 ⚙(또는 ESC) → [🔊 SFX] 버튼 (누르면 🔇 음소거). 음량 슬라이더는 아직 없어요.',
+          '탭 음소거(주소창 스피커 아이콘)·기기 볼륨·블루투스 연결 기기를 확인하세요.' + (c.dev && c.dev.ios ? ' 아이폰은 옆면 무음 스위치가 켜져 있으면 웹 소리가 안 날 수 있어요.' : ' 아이폰은 무음 스위치도 확인하세요.'),
+          '모바일 인앱 브라우저(카톡·인스타 등)는 소리가 막히는 경우가 많아요 → Chrome/Safari로 열어 보세요.',
+          '소리가 겹치거나 끊기는 건 보통 렉(프레임 저하)과 함께 나타나요 → 다른 탭을 닫고 새로고침해 보세요.',
+          '1인칭에서만 이상하다면 어떤 소리가 언제 어색한지(예: 발소리가 방향과 다르게 들림) 구체적으로 적어 주시면 수정에 큰 도움이 돼요.'
+        )
+      });
+
+      T('display', '화면 · 로딩 · UI 문제', '🖥', {
+        p: [
+          [/(화면|ui|유아이|버튼|글자|텍스트|메뉴|창|팝업|모달).{0,10}(잘려|잘림|안보|안나|안뜨|안떠|겹|겹쳐|깨져|깨짐|깜빡|번쩍|어두|흐릿|작아|커서|작게|크게|밀려|안맞|안움직|안눌|안먹)/, 8],
+          [/(검은화면|까만화면|하얀화면|흰화면|빈화면|블랙스크린|로딩.{0,6}(무한|계속|안끝|안돼|안됨|멈춤|멈춰|오래|길|걸려))/, 8],
+          [/(무한로딩|로딩만)/, 6],
+          [/(가로|세로).{0,6}(로|모드|화면|회전|고정|잠금)/, 6],
+          [/(화면|ui|유아이|레이아웃).{0,8}(이상|깨|안맞|겹)/, 6],
+          [/(전체화면|풀스크린|fullscreen)/, 5],
+          [/(해상도|화면크기|확대|축소)/, 4],
+          [/(버튼|클릭|터치).{0,6}(안돼|안되|안눌|안먹|반응없)/, 6]
+        ],
+        cat: { '버그 제보': 1 },
+        level: 'maybe',
+        ask: ['기기·브라우저', '문제가 생기는 화면 스크린샷', '가로/세로·전체화면 여부'],
+        rel: ['lag', 'browser'],
+        ans: () => L(
+          '먼저 새로고침(Ctrl+F5, 모바일은 탭을 닫고 다시 열기)을 해 보세요. 그래도 같으면 브라우저 캐시를 지우고 다시 접속해 보세요.',
+          '로딩이 끝나지 않으면: 네트워크 확인(와이파이↔데이터), VPN·광고 차단·보안 확장 프로그램 끄기, 시크릿 창에서 열어 비교해 보세요.',
+          '모바일에서 UI가 잘리면: 자동 회전을 켜고 가로로 돌린 뒤 경기 중 우측 상단 ⚙(또는 ESC) → [📱 터치 UI]로 PC/모바일 UI를 바꿔 보세요. 브라우저 확대·글자 크기가 크면 UI가 밀릴 수 있어요.',
+          '계속되면 문제 화면 스크린샷(사진 첨부)과 기기·브라우저 이름을 같이 적어 넘겨 주세요.'
+        )
+      });
+
+      T('disconnect', '접속 · 연결 끊김 · 재접속', '📡', {
+        p: [
+          [/(연결|접속|서버|네트워크|인터넷|통신).{0,10}(끊|끊겨|끊김|끊어|안돼|안되|안됨|안됩|실패|오류|에러|불가|안잡|못|불안정|오락가락|튕)/, 8],
+          [/(서버).{0,8}(터|다운|점검|죽|열려|닫|안열|연결)/, 7],
+          [/(서버점검|점검(중|언제|시간|끝))/, 7],
+          [/(재접속|재연결|다시접속|복귀|이어서|이어하기)/, 5],
+          [/(방|매칭|매치|게임).{0,6}(에서|중).{0,6}(튕|끊|나가|쫓겨|강퇴|사라)/, 6],
+          [/(경기|게임|매치|라운드|플레이|판).{0,4}(하다가|하다|중|도중|중간).{0,8}(튕|끊|꺼|나가|쫓겨|강퇴)/, 7],
+          [/(튕겼|튕겨|튕김|튕기).{0,10}(다시|재접속|들어|방|사라|복귀)/, 7],
+          [/(방|경기|매치).{0,6}(사라|없어졌|없어짐)/, 5],
+          [/(network|timeout|offline)/, 4],
+          [/(firebase|파이어베이스)/, 4]
+        ],
+        n: [[/(렉|버벅)/, 2], [/로그인/, 3], [/(이용제한|정지|밴|제재|차단당)/, 4]],
+        cat: { '버그 제보': 1 },
+        level: 'maybe',
+        ask: ['끊긴 시각', '기기·브라우저', '화면에 뜬 문구'],
+        rel: ['lag', 'login'],
+        ans: (c) => L(
+          '접속·로그인 오류는 대부분 네트워크 문제예요 → 와이파이↔데이터 전환, VPN·회사/학교망 해제, 새로고침(Ctrl+F5)을 먼저 해 보세요. 인앱 브라우저(카톡 등)는 기본 브라우저로 열어 보세요.',
+          '경기 중에 끊겼다면 5분 안에 같은 계정으로 다시 접속하세요. 같은 방으로 복귀하고, 탈주 페널티(−¤150, −120 BP)도 면제돼요.',
+          '로그인 직후 "클라우드 데이터를 불러오지 못했어요" 경고가 보이면 인터넷 연결을 확인하고 새로고침하세요 (그 전에는 진행 상황이 서버에 저장되지 않아요).',
+          '모두에게 안 되는 서버 문제라면 공지·패치노트를 확인해 주세요. 계속되면 끊긴 시간·기기·화면에 뜬 문구를 알려 주세요.',
+          c.cloud ? '' : '📌 지금은 클라우드가 아닌 로컬 상태로 보여요 — 인터넷 연결 후 로그인해야 서버에 저장돼요.'
+        )
+      });
+
+      T('browser', '지원 환경 · 앱 · 설치', '🌐', {
+        p: [
+          [/(브라우저|크롬|사파리|엣지|파이어폭스|웨일|삼성인터넷|인앱|카톡|카카오톡|인스타)/, 4],
+          [/(앱|어플).{0,8}(있|없|출시|설치|다운|언제|만들|내|스토어|버전)/, 8],
+          [/(다운로드|플레이스토어|앱스토어|구글플레이)/, 6],
+          [/(앱|어플|게임|프로그램|pwa|홈화면).{0,6}(설치|다운)|(설치|다운로드).{0,6}(앱|어플|게임|방법|파일|하는)/, 6],
+          [/(apk|ipa|exe|설치파일|msi)/, 7],
+          [/(ios|아이폰|안드로이드|갤럭시|아이패드|태블릿).{0,10}(되나|돼요|되요|가능|지원|안돼|안되|플레이)/, 7],
+          [/(지원|권장|최소).{0,4}(기기|환경|브라우저|사양)/, 7],
+          [/(pc|컴퓨터).{0,6}(버전|방)/, 3]
+        ],
+        n: [[/(렉|버벅|소리)/, 2], [/(폭탄|차저|스파이크|디퓨즈)/, 6]],
+        cat: { '버그 제보': 1 },
+        rel: ['lag', 'login'],
+        ans: (c) => L(
+          'Tactical Pulse는 웹 게임이라 별도 설치 없이 브라우저에서 바로 실행돼요. PC·모바일 모두 Chrome·Edge·Safari 최신 버전을 권장해요.',
+          LIVE.appStore ? '스토어 앱도 제공 중이에요. 웹 버전과 같은 계정으로 로그인하면 데이터가 이어져요.' : '현재 플레이스토어/앱스토어 앱은 제공되지 않아요. 출시 소식은 공지·패치노트로 안내돼요.',
+          '카카오톡·인스타그램 같은 인앱 브라우저는 로그인·소리·전체화면이 불안정할 수 있어요 → 링크를 기본 브라우저로 열어 주세요.',
+          '모바일은 가로 모드를 권장해요 (2D·1인칭 모두 터치 조작 지원). 아이폰은 사파리, 안드로이드는 크롬이 가장 안정적이에요.',
+          c.dev && c.dev.inApp ? '📌 지금 인앱 브라우저로 접속 중인 것 같아요 — 기본 브라우저로 다시 열어 보세요.' : ''
+        )
+      });
+
+      /* ===== 게임 방법 ===== */
+      T('controls', '조작법 · 키 설정', '🕹', {
+        p: [
+          [/(조작|키가|키는|키뭐|단축키|키보드|마우스|조이스틱|스틱|터치|wasd)/, 4],
+          [/(조작).{0,8}(방법|법|어떻게|안돼|안되|불편|이상|설명|모르)/, 8],
+          [/(모바일|폰|아이폰|갤럭시|태블릿).{0,10}(조작|이동|사격|발사|스틱|터치|자동)/, 7],
+          [/(점프|앉기|장전|핑|자동발사|오토에임|에임보조).{0,8}(어떻게|안돼|안되|어디|키|방법|하는법)/, 7],
+          [/(마우스|커서|포인터).{0,8}(안움직|안돼|안되|안보|사라|잠|풀려|고정|튀|튐|이상)/, 7],
+          [/(시점).{0,8}(안돌|안움직|안돼|안되|이상|회전)/, 6]
+        ],
+        n: [[/(감도|fov|시야각|조준점)/, 3]],
+        cat: { '버그 제보': 1 },
+        level: 'maybe',
+        rel: ['settings', 'fps_mode'],
+        ans: (c, q) => {
+          const pc = 'PC: WASD 이동 · Shift 걷기 · 마우스 조준/클릭 사격(우클릭 점사) · R 장전 · B 무기 구매 · Q/X 스킬 · 4/E 펄스 차저 설치·해체 · G 펄스 차저 버리기 · Z(또는 Alt+클릭/휠클릭) 핑 · Tab 전적 · Enter 채팅(채팅 중 Tab으로 팀/파티/전체 전환)';
+          const mo = '모바일: 2D는 왼쪽 스틱 이동 · 오른쪽 스틱 짧은 탭=오토에임 · 드래그 후 떼기/유지=사격 / 1인칭은 왼쪽 스틱 이동 · 화면 드래그=시점 회전 · 우측 발사 버튼 · ⚡강공 · 🎯자동발사';
+          return L(
+            c.dev && c.dev.mobile ? [mo, pc] : [pc, mo],
+            '1인칭 추가 키: Space 점프 · Ctrl/C 앉기 · 우클릭/V 스코프 · Y 스킨 스핀. 1인칭에서 마우스가 안 움직이면 게임 화면을 한 번 클릭하세요 (마우스가 게임에 고정돼요, ESC로 풀려요).',
+            '모바일 자동발사는 ' + MENU + ' → [🎯 조준 자동발사]에서 켜고 끌 수 있어요 (모바일 전용). 로비의 [조작 안내] 버튼에서도 확인할 수 있어요.'
+          );
+        }
+      });
+
+      T('settings', '감도 · 시야각 · 조준점 설정', '⚙️', {
+        p: [
+          [/(감도|조준점|크로스헤어|dpi|fov|시야각)/, 5],
+          [/(감도|조준점|크로스헤어|시야각|fov|설정).{0,10}(어디|어떻게|바꾸|변경|조절|저장|초기화|안바뀌|안돼|안되|풀|사라|값)/, 7],
+          [/(설정).{0,6}(어디|메뉴|창|열)/, 4],
+          [/(키).{0,4}(설정|변경|바꾸)/, 5]
+        ],
+        rel: ['controls'],
+        ans: () => L(
+          '로비 상단 [⚙️ 설정]에서 감도, 1인칭 시야각(FOV), 프로 조준점(프로파일 코드 호환)을 실시간으로 설정할 수 있고 자동 저장돼요.',
+          '설정은 이 기기 브라우저에 저장돼서, 브라우저 데이터를 삭제하거나 시크릿 창을 쓰면 초기화될 수 있어요. 기기를 바꾸면 다시 설정해야 할 수 있어요.',
+          '감도가 너무 높거나 낮게 느껴지면 2D와 1인칭은 조작 방식이 달라 값을 따로 맞춰야 해요 — 훈련장(PULSE RANGE)에서 실시간으로 조절하며 테스트해 보세요.',
+          '키 배치를 바꾸는 기능은 아직 없어요. 불편한 키가 있으면 [건의사항] 카테고리로 알려 주세요.'
+        )
+      });
+
+      T('fps_mode', '1인칭(3D) 모드 · 맵', '🎯', {
+        p: [
+          [/1인칭/, 4],
+          [/1인칭.{0,10}(방법|조작|키|맵|지도|시점|점프|앉|스코프|조준|에임|난이도|봇|ai|쉬|어려|규칙|모드)/, 6],
+          [/(점프|앉기|스코프|조준경)/, 4],
+          [/(헤일로|엠버|글레이셔|솔라포지|맵(이름|종류|몇|선택|고르|고를|랜덤|고정))/, 6],
+          [/(레일호크|발칸)/, 4]
+        ],
+        n: [[/(렉|버벅|프레임|소리)/, 3]],
+        cat: { '계정/스킨 문의': 0 },
+        rel: ['controls', 'bots', 'rank'],
+        ans: (c) => L(
+          '1인칭은 일반전과 경쟁전(2D와 별도 RP·티어)이 있어요. 맵은 4종 중 랜덤: 헤일로 아크 · 엠버 독스 · 글레이셔 패스 · 솔라 포지 (일반 매칭에서는 고를 수 없고, 사설 방에서는 원하는 맵을 고를 수 있어요).',
+          '조작: WASD 이동 · Space 점프 · Ctrl/C 앉기(명중률↑) · 우클릭/V 스코프 · R 장전 · B 구매 · Y 스킨 스핀. 모바일은 화면 드래그로 360° 시점, 우측 발사 버튼으로 사격해요.',
+          '1인칭 AI는 경쟁전에서 내 1인칭 MMR/티어에 맞춰 강도가 자동 조절돼요. 감도·시야각(FOV)·조준점은 로비 [⚙️ 설정]에서 바꿀 수 있어요.',
+          '📌 내 1인칭: ' + c.fpsTierNm + ' ' + nf(c.fpsRp) + 'RP · MMR ' + nf(c.fpsMmr) + ' · 전적 ' + nf(c.fpsWins) + '승/' + nf(c.fpsMatches) + '판'
+        )
+      });
+
+      T('modes', '게임 모드 설명', '🗺', {
+        p: [
+          [/(모드).{0,6}(뭐|무엇|종류|차이|설명|뭔가|어떻게|몇)/, 7],
+          [/(일반전|경쟁전|그랑프리|1인칭|사설|훈련장).{0,8}(차이|뭐가|뭔가|뭐야|설명|뭐예요|뭐에요|어떤)/, 7],
+          [/(그랑프리|토너먼트|팀창설|팀만들|플레이오프|리그|주간경기)/, 6],
+          [/(사설방|사용자설정|커스텀)/, 5],
+          [/(5선승|13선승|연장전)/, 4],
+          [/선승|(몇|몇판).{0,4}(선승|라운드)/, 5],
+          [/(일반전|경쟁전|그랑프리|훈련장|사설방?).{0,6}(몇|뭐|어떻게|규칙|설명|방식|방법)/, 6],
+          [/(일반전|그랑프리|사설방|훈련장)/, 3]
+        ],
+        n: [[/(rp|티어).{0,8}(올라|오르|얼마)/, 3]],
+        rel: ['rank', 'fps_mode', 'matchmaking'],
+        ans: () => L(
+          '일반전(2D 3v3): 부담 없는 기본 폭파전, 5선승(4:4 연장), 최대 30초 매칭 후 부족한 인원은 AI가 채워요. RP는 변동 없어요.',
+          '경쟁전(2D): RP·티어가 오르내리는 랭크 모드. 600RP+ 상위 3명은 챔피언. 내 MMR에 맞춰 AI 난이도가 보정돼요.',
+          '1인칭 일반전/경쟁전(3D): 4개 맵 랜덤 · 점프/앉기/스코프 · 경쟁전은 2D와 별도의 1인칭 전용 RP·티어를 써요.',
+          '그랑프리: 팀을 만들어 주간 경기 포인트를 모으고 플레이오프에서 우승을 노리는 팀 대회 (13선승 · 맵 밴/픽 · 요원 밴, 우승 시 코인·배너·칭호). 사용자 설정: 친구와 사설 방 최대 5v5, 치트 옵션 가능, 랭크/보상/탈주 페널티 없음. 훈련장: 봇 사격 연습·타임어택.',
+          '모두 로비 [▶ 플레이]에서 선택해요.'
+        )
+      });
+
+      T('matchmaking', '매칭 · AI 채움', '🎮', {
+        p: [
+          [/(매칭|매치메이킹|대기열|상대(찾|못))/, 5],
+          [/(매칭).{0,10}(안돼|안되|안잡|안잡혀|안잡힘|안잡힌|안잡히|오래|느려|느림|걸려|걸림|계속|무한|취소|실패|못|안시작|시간)/, 8],
+          [/(ai|봇).{0,6}(로채|채워|채우|만나|밖에|뿐|랑만)/, 6],
+          [/(사람|유저|진짜사람|실유저).{0,8}(없|안만|못만|안잡|매칭)/, 6],
+          [/(30초|6명|대기스킵|바로시작)/, 5],
+          [/(바로|빨리|즉시).{0,4}(시작|들어가|플레이|게임)/, 5]
+        ],
+        n: [[/(탈주|페널티)/, 2]],
+        level: 'maybe',
+        ask: ['어떤 모드를 눌렀는지', '대기 시간', '화면에 뜬 문구'],
+        rel: ['modes', 'room_friends', 'disconnect'],
+        ans: (c) => L(
+          '일반전·경쟁전·1인칭은 최대 30초 동안 다른 유저를 찾고, 6명이 모이면 바로 시작해요. 30초가 지나면 부족한 자리는 AI 봇이 채워서 시작돼요 — 접속자가 적은 시간대에는 대부분 AI와 플레이하는 게 정상이에요.',
+          '기다리기 싫다면 매칭 화면에 나타나는 [⚡ 대기 스킵 · 바로 시작]으로 AI와 바로 시작할 수 있어요.',
+          '매칭이 시작되지 않으면: [검색 취소] 후 다시 시도 → 새로고침 → 네트워크 확인 순으로 해 보세요.',
+          c.sb && c.sb.aiOnly ? '📌 현재 소프트밴(🤖 AI 봇전 격리) 상태라 유저와는 매칭되지 않아요.' : '',
+          '친구와 함께하려면 ' + MENU + ' → [🏠 방 · 매칭]에서 방을 만들어 초대하세요.'
+        )
+      });
+
+      T('room_friends', '친구 · 방(사설/파티)', '👥', {
+        p: [
+          [/(친구|파티|방코드|초대|사설방|사설|커스텀|룸)/, 4],
+          [/(친구).{0,10}(추가|신청|수락|거절|삭제|목록|안보|안뜨|안떠|안돼|안되|못|찾|검색|초대|온라인)/, 8],
+          [/(방).{0,8}(만들|생성|입장|코드|참가|들어|초대|비번|비밀번호|안돼|안되|안보|못)/, 7],
+          [/(사설|커스텀).{0,10}(방|게임|매치|치트|인원|5v5|5대5)/, 7],
+          [/(같이|함께).{0,8}(플레이|하려|하고|게임|하는)/, 5]
+        ],
+        n: [[/(비밀번호.{0,4}(변경|분실))/, 3], [/기능.{0,6}추가/, 5]],
+        level: 'maybe',
+        ask: ['상대 닉네임', '어떤 단계에서 막히는지(검색/신청/초대/입장)'],
+        rel: ['matchmaking', 'modes'],
+        ans: () => L(
+           MENU + ' → [👥 친구]에서 닉네임으로 검색해 친구 신청을 보내고, 상대가 수락하면 친구 목록에서 초대할 수 있어요. (친구·방 기능은 클라우드 로그인 계정에서만 쓸 수 있어요.)',
+          MENU + ' → [🏠 방 · 매칭]에서 방을 만들면 방 코드로 친구를 초대할 수 있어요. [▶ 플레이 → 사용자 설정]의 사설 방은 최대 5v5·치트 옵션이 있고 랭크 변동·보상·탈주 페널티가 없어요.',
+          '친구가 검색되지 않으면 상대가 닉네임을 바꿨는지(철자·대소문자) 확인하고, 목록이 안 보이면 새로고침 후 다시 열어 보세요.'
+        )
+      });
+
+      T('leave', '탈주 · 페널티', '🚪', {
+        p: [
+          [/(탈주|이탈|도중에?나가|중간에?나가|나가면|나갔|페널티|패널티|벌점|벌금)/, 7],
+          [/(재접속|복귀).{0,8}(5분|면제|페널티)/, 6]
+        ],
+        rel: ['disconnect'],
+        ans: () => L(
+          '경기 도중 나가면 탈주 페널티로 코인 −¤150, 배틀패스 −120 BP가 차감돼요 (보유량이 부족하면 가진 만큼만 차감).',
+          '경기 중 새로고침·네트워크 끊김이 생겨도 5분 안에 같은 계정으로 다시 접속하면 기존 방으로 자동 복귀하고 페널티는 면제돼요.',
+          '사설 방은 탈주 페널티·랭크 변동이 모두 없어요. 경쟁전에서는 탈주가 반복되면 제재 대상이 될 수 있어요.',
+          '억울한 페널티(연결 문제 등)라면 끊긴 시간·기기·네트워크 상황과 함께 알려 주세요.'
+        )
+      });
+
+      T('charger', '펄스 차저 설치 · 해체', '💣', {
+        p: [
+          [/(펄스차저|차저|스파이크|폭탄|디퓨즈|플랜트|c4)/, 6],
+          [/(폭탄|차저|스파이크|디퓨즈).{0,6}(설치|해체|버리|던지|들고|심|놓)/, 8],
+          [/(설치|해체).{0,8}(방법|어떻게|안돼|안되|못|키|어디|하는)/, 7],
+          [/(사이트|사이트에서).{0,8}(설치|해체)/, 5]
+        ],
+        rel: ['controls', 'tutorial'],
+        ans: () => L(
+          '펄스 차저 설치/해체: 사이트 안에서 [4] 또는 [E] 키(모바일은 중앙 버튼)를 꾹 누르세요.',
+          '해체는 50% 체크포인트가 저장돼요. [G] 키로 아군에게 펄스 차저를 내려놓을 수 있어요.',
+          '설치·해체 중에는 움직이면 취소되니 엄폐물 뒤에서 아군의 엄호를 받으며 진행하세요.',
+          '튜토리얼/훈련장에서 설치·해체를 무제한으로 연습할 수 있어요.'
+        )
+      });
+
+      T('agents', '요원 · 스킬', '🧬', {
+        p: [
+          [/(요원|에이전트|캐릭터|스킬|궁극기|쿨타임)/, 4],
+          [/(요원|스킬|궁극기).{0,10}(어떻게|뭐|추천|강|약|밸런스|너프|버프|언락|해금|잠금|선택|고르|바꾸|사용|쓰는)/, 7],
+          [/궁극기.{0,8}(충전|게이지|포인트|쿨|언제|몇|얼마)/, 8],
+          [/(q|x)스킬/, 5]
+        ],
+        rel: ['tutorial', 'weapons'],
+        ans: () => L(
+          '요원은 로비 [요원]에서 선택하고, 요원마다 [Q] 기본 스킬(쿨타임)과 [X] 궁극기(충전 포인트 필요)가 달라요. 요원 상세 화면에서 스킬 설명을 볼 수 있어요.',
+          '튜토리얼/훈련장에서는 모든 요원의 Q/X 스킬을 무한 충전으로 체험할 수 있어요 (훈련장에서는 F5로 요원 즉시 교체).',
+          '요원·스킬 밸런스에 대한 의견은 [건의사항 (관리자 직통)] 카테고리로 보내 주시면 OWNER에게 바로 전달돼요.'
+        )
+      });
+
+      T('weapons', '무기 · 구매 · 밸런스', '🔫', {
+        p: [
+          [/(무기|총|총기|라이플|스나|샷건|권총|smg|저격|발칸|레일호크).{0,10}(추천|강|약|밸런스|너프|버프|사거리|데미지|가격|얼마|어떻게|구매|사는|사려|뭐가)/, 7],
+          [/(밸런스|너프|버프)/, 5],
+          [/(b키|구매단계|구매시간|구매창|무기상점)/, 5]
+        ],
+        rel: ['skin', 'suggestion'],
+        ans: () => L(
+          '경기 중 구매 단계에서 [B] 키로 무기 상점을 열 수 있어요 (훈련장에서는 전 총기를 무제한으로 써 볼 수 있어요).',
+          '무기별 성능은 로비 [무기고]의 총기 상세·비교표에서 확인할 수 있어요. 스킨은 외형(및 피니셔 연출)만 바뀌고 성능은 같아요.',
+          '밸런스(너무 강하다/약하다) 의견은 [건의사항 (관리자 직통)] 카테고리로 어떤 총기·모드·상황인지 적어 보내 주시면 OWNER에게 바로 전달돼요.'
+        )
+      });
+
+      T('bots', 'AI 봇 난이도', '🤖', {
+        p: [
+          [/(봇|ai|인공지능|컴퓨터).{0,12}(강|세|약|쉬|어려|똑똑|멍청|바보|핵|에임|정확|못)/, 7],
+          [/난이도/, 6],
+          [/(천상계|챔피언|마스터).{0,8}(봇|ai)/, 6],
+          [/(너무|넘|진짜|엄청).{0,3}(쉬|어려)/, 5]
+        ],
+        n: [[/(매칭|채워)/, 3]],
+        rel: ['mmr', 'suggestion'],
+        ans: (c) => L(
+          '경쟁전에서는 내 MMR(숨은 점수)에 맞춰 봇 강도가 자동 조절돼요 (2D 경쟁전/1인칭 경쟁전 각각). 이겨서 MMR이 오르면 봇도 점점 강해져요.',
+          '일반전은 모드별 기본 난이도로 진행돼요. 사람과 매칭된 경기는 AI가 아닌 실제 유저예요.',
+          '📌 내 MMR: 2D ' + nf(c.mmr) + ' · 1인칭 ' + nf(c.fpsMmr),
+          '너무 쉽거나 어렵게 느껴지면 [건의사항 (관리자 직통)]에 어느 모드·티어에서 어떤 점이 그런지 적어 주세요 — 난이도 조정에 바로 참고돼요.'
+        )
+      });
+
+      T('tutorial', '처음 시작 · 튜토리얼 · 훈련장', '🎓', {
+        p: [
+          [/(튜토리얼|훈련장|연습장|연습(모드|하|할|방법))/, 6],
+          [/(처음.{0,4}(시작|하는|해보|인데|하려|이라|이에요|입니다|이야|해요|해서)|초보|뉴비|입문|시작(방법|하는|하려|어떻게)|뭐부터)/, 5],
+          [/(게임).{0,6}(어떻게|방법|규칙|룰|설명|하는법)/, 6],
+          [/(승리조건|이기는법|목표가)/, 5],
+          [/(룰|규칙).{0,4}(뭐|알려|설명|모르)/, 5]
+        ],
+        rel: ['charger', 'controls', 'modes'],
+        ans: () => L(
+          '처음이라면 로비 [▶ 플레이] → [튜토리얼]부터 해 보세요. 이동·점프·앉기·사격·칼·펄스 차저 설치/해체까지 6단계 기초 훈련이 있고, 첫 완료 시 ¤300 + 100 BP를 받아요.',
+          '기본 규칙: 3 vs 3 전술 폭파전, 5선승(4:4면 연장전). 구매 단계에서 [B]로 무기를 사고, 공격 쪽은 사이트에 펄스 차저를 설치하고 수비 쪽은 막거나 해체해요.',
+          '[훈련장]에서는 봇 사격 연습·타임어택을 하고 모든 총기·스킨·칼을 바로 써 볼 수 있어요 (1인칭 ↔ 2D는 F2로 전환).',
+          '조작키는 로비의 [조작 안내] 버튼에서 확인할 수 있어요.'
+        )
+      });
+
+      /* ===== 운영 · 기타 ===== */
+      T('update_news', '업데이트 · 패치 · 신규 콘텐츠', '📰', {
+        p: [
+          [/(업데이트|패치|패치노트|신규|새로운|추가(예정|언제|되나|될)|언제(나와|추가|출시|오픈|열려)|공지|이벤트|시즌|정식(오픈|출시)|오픈(예정|언제)|버전)/, 5],
+          [/(언제).{0,8}(나와|추가|출시|오픈|열려|업데이트|해줘|되나요|돼요)/, 6]
+        ],
+        rel: ['suggestion'],
+        ans: (c) => L(
+          '최신 변경 내용은 로비의 [패치노트] 버튼에서 확인할 수 있어요' + (c.ver ? ' (현재 ' + c.ver + ').' : '.'),
+          '새 스킨·맵·이벤트·야시장 일정은 운영진이 공지/패치노트로 알려요. 일정은 AI가 미리 알 수 없어서 날짜를 약속드릴 수는 없어요.',
+          '원하는 기능이 있다면 [건의사항 (관리자 직통)] 카테고리로 보내 주세요. OWNER에게 바로 전달돼요.',
+          '업데이트 직후 이상하면 새로고침(Ctrl+F5)으로 최신 버전을 불러온 뒤 확인해 보세요 (예전 화면이 남아 있을 수 있어요).'
+        )
+      });
+
+      T('inquiry_status', '문의 처리 상태', '📬', {
+        p: [
+          [/(문의|답변|답장|회신).{0,10}(언제|얼마나|오래|안와|안오|안옴|안왔|아직|확인|봤|읽|기다|늦|빨리|독촉|재촉|처리|됐나|되었나|왔나|올까|오나|받았|받을)/, 8],
+          [/(운영자|관리자|gm|운영진).{0,6}(언제|답|응답|확인)/, 6]
+        ],
+        ans: () => L(
+          '문의를 보내면 AI가 즉시 1차 답변을 달아요. 운영진 확인이 필요하면 아래 [🙋 GM/관리자에게 넘기기]를 눌러야 운영진 문의함으로 올라가요 (누르기 전에는 운영진에게 도착하지 않아요).',
+          '내 문의 내역의 상태 표시로 진행을 볼 수 있어요: 🤖 AI 1차 답변 완료 → 🙋 GM/관리자 확인 대기 → ✅ 운영자 답변 완료. 답변이 달리면 이 창의 내역에 표시돼요.',
+          '운영진 답변 시간은 상황에 따라 달라서 정확한 시간을 약속드릴 수 없어요. 급한 건 넘기실 때 "급함"과 사유를 한 줄로 적어 주세요.'
+        )
+      });
+
+      T('owner_contact', '운영진과 직접 대화', '🙋', {
+        p: [
+          [/(사람|직원|운영자|관리자|gm|담당자|오너|owner|상담원).{0,8}(연결|말|대화|통화|상담|만나|불러|바꿔|직접|보고싶|얘기|이야기)/, 7],
+          [/(ai|봇).{0,6}(말고|싫|필요없|아니|못믿)/, 7],
+          [/(직접).{0,4}(답|문의|말|연락)/, 5],
+          [/(운영자|운영진|관리자|gm|사람|담당자|오너|직원).{0,6}(랑|이랑|와|과|한테|에게).{0,4}(얘기|이야기|대화|말|통화|상담|연락)/, 8],
+          [/(사람|운영자|운영진|관리자|담당자).{0,6}(얘기|이야기|대화|통화|상담).{0,4}(하고싶|할래|하게|해보고|원해|부탁)/, 8]
+        ],
+        level: 'human',
+        ask: ['용건을 한두 문장으로', '확인이 필요한 계정/상황'],
+        ans: () => L(
+          '운영진(GM/OWNER)에게 직접 전달하려면 이 답변 아래의 [🙋 GM/관리자에게 넘기기]를 눌러 주세요. 바로 운영진 문의함에 올라가요.',
+          '게임 건의·아이디어는 [건의사항 (관리자 직통)] 카테고리로 보내면 AI를 거치지 않고 OWNER에게 바로 전달돼요.'
+        )
+      });
+
+      T('suggestion', '건의 · 아이디어', '💡', {
+        p: [
+          [/(건의|제안|아이디어|개선(요청|사항|해|바람)|추가(요청|바람|해주|해줬으면|됐으면)|좋겠(어요|습니다|네요|음)|했으면)/, 5],
+          [/(넣어주|만들어주|추가해)/, 5],
+          [/기능.{0,6}(추가|넣어|만들|있었으면|해주|바라|원해)/, 8],
+          [/(건의|제안|요청)(합니다|드립니다|드려요|드립|해요|할게요|할께요|사항|하고싶|드리고싶)/, 9],
+          [/(도입|신설|개편|구현|지원|추가).{0,3}(해주세요|해주시|해주십시오|해주세여|바랍니다|부탁)/, 7],
+          [/(추가|넣어|만들|개선|변경|수정).{0,3}(해주세요|해주시|해줬으면|부탁|바랍니다|바람|해주십시오)/, 7]
+        ],
+        n: [[/(버그|오류|에러)/, 2]],
+        level: 'human',
+        ask: ['어떤 모드·상황에서', '무엇이 불편한지', '어떻게 바뀌면 좋을지'],
+        ans: () => L(
+          '좋은 의견 감사해요! 건의사항은 [건의사항 (관리자 직통)] 카테고리로 보내면 AI를 거치지 않고 OWNER에게 바로 전달돼요.',
+          '이미 이 문의로 보내셨다면 아래 [🙋 GM/관리자에게 넘기기]를 눌러도 운영진에게 전달돼요.',
+          '"어떤 모드·상황에서 → 무엇이 불편한지 → 어떻게 바뀌면 좋을지" 순서로 적어 주시면 검토가 훨씬 쉬워져요.'
+        )
+      });
+
+      T('partner_gm', '파트너 · GM 지원', '🤝', {
+        p: [
+          [/(파트너|partner|스태프|지원서|모집|베타테스터|테스터|베타세트|베타보상)/, 6],
+          [/(gm|매니저|운영진|운영자|스태프)(가|이)?.{0,3}(되고싶|되려면|되는법|되고|지원|모집|뽑|신청|권한|하고싶어서)/, 8],
+          [/(gm|지엠|매니저)(가|이)?.{0,6}(어떻게|되나요|되는|되려면|되고싶|하고싶|하는법|할수|지원)/, 8]
+        ],
+        level: 'human',
+        ask: ['활동 채널/경력', '지원 동기', '연락 가능한 방법'],
+        ans: () => L(
+          '공식 파트너(🤝 PARTNER), 게임 매니저(🛡 GM), 베타 테스터 세트는 최고 관리자(OWNER)가 직접 검토·승인 후 지급하는 특별 권한/보상이에요 (AI는 지급할 수 없어요).',
+          '지원·요청이라면 활동 채널(링크)·경력·지원 동기를 적어 아래 [🙋 GM/관리자에게 넘기기]를 눌러 주세요.'
+        )
+      });
+
+      T('business', '제휴 · 광고 · 협업 · 저작권 문의', '🏢', {
+        p: [
+          [/(제휴|광고|협찬|협업|스폰서|후원사|입점|납품|비즈니스|business|collab|인터뷰|취재|제안서|저작권|상표|라이선스|라이센스)/, 8],
+          [/(영상|방송|스트리밍|유튜브|트위치|치지직|리뷰|기사).{0,12}(올려도|올릴|써도|사용해도|허락|허가|가능한가|해도되)/, 7],
+          [/(허락|허가).{0,6}(해주세요|부탁|바랍|받고싶|받을|구합)/, 5]
+        ],
+        n: [[/(스킨|코인|환불|결제)/, 2]],
+        level: 'human',
+        ask: ['소속(채널·단체) 이름', '연락 가능한 방법(이메일·디스코드 등)', '제안·문의 내용을 한두 문장으로'],
+        rel: ['partner_gm', 'owner_contact'],
+        ans: () => L(
+          '제휴·광고·협찬·저작권, 영상·방송 사용 허락처럼 게임 운영 방침에 관한 문의는 AI가 답하거나 약속할 수 없고, 운영진(OWNER)만 결정할 수 있어요.',
+          '아래 [🙋 GM/관리자에게 넘기기]를 눌러 주시면 바로 운영진 문의함에 올라가요. 소속(채널·단체) · 연락 방법 · 용건을 함께 적어 주세요.'
+        )
+      });
+
+      T('privacy', '개인정보 · 계정 보안', '🔒', {
+        p: [
+          [/(개인정보|정보(수집|유출|보안)|비밀번호(보안|저장|안전|볼수)|해킹|탈취|도용)/, 7],
+          [/계정.{0,4}(도용|해킹|털|탈취|뺏)/, 8],
+          [/(누가|남이|타인).{0,6}(접속|로그인|썼|사용|들어)/, 8],
+          [/(채팅|리플레이).{0,8}(수집|저장|기록)/, 5]
+        ],
+        level: 'maybe',
+        ask: ['의심되는 시각', '평소와 달라진 점(코인·스킨·닉네임 변화)'],
+        rel: ['pw'],
+        ans: () => L(
+          '비밀번호는 로그인 서버(Firebase 인증)가 관리하며 운영진도 볼 수 없어요. 게임에는 로그인 아이디·닉네임·(등록했다면) 복구 이메일과 게임 기록이 저장돼요.',
+          '가입할 때 동의하신 대로 부정행위·신고 조사를 위해 인게임 채팅 기록과 경기 리플레이가 수집돼요.',
+          '계정 도용이 의심되면 지금 바로 ' + MENU + ' → [🔑 비밀번호 변경]으로 새 비밀번호로 바꾸고, 다른 사이트에서 같은 비밀번호를 쓰고 있다면 그것도 바꾸세요.',
+          '이미 값이 바뀌었거나 낯선 기록이 있다면 운영진 확인이 필요해요 — 아래 [넘기기]로 의심되는 시각과 달라진 점을 알려 주세요.'
+        )
+      });
+
+
+      /* ---------- 6) 분석: 점수화 → 확신도 ---------- */
+      const topicById = (id) => KB.find((x) => x.id === id);
+      const hitP = (re, P) => re.test(P.t) || re.test(P.s);
+      /* 한 주제의 점수 = 가장 센 패턴 + 나머지 패턴의 절반 − 반대 신호 (같은 말이 여러 패턴에 겹쳐도 과대평가되지 않게) */
+      const scoreTopic = (tp, P) => {
+        let sum = 0, max = 0;
+        for (const pr of tp.p) { if (hitP(pr[0], P)) { sum += pr[1]; if (pr[1] > max) max = pr[1]; } }
+        if (sum <= 0) return 0;
+        let neg = 0;
+        for (const nr of tp.n) if (hitP(nr[0], P)) neg += nr[1];
+        return Math.max(0, max + 0.5 * (sum - max) - neg);
+      };
+      const CAT_DEFAULT = { '버그 제보': 'bug', '비인가 프로그램 신고': 'report', '제재 이의제기': 'ban_appeal' };
+      const SKIN_CTX = /(스킨|칼|나이프|도장|피니셔|무기고|상점|구매|가격|얼마|획득|얻|장착|사는|살수|사고|해금|판매|한정)/;
+      const RE_GREET = /^\|*(안녕|하이|ㅎㅇ|헬로|hello|hi|hey|반갑|처음뵙|여보세요)/;
+      const RE_THANKS = /(감사|고마워|고맙|땡큐|thanks|thankyou|수고하|잘쓸게|잘쓰겠)/;
+      const RE_TEST = /(테스트|test|ㅌㅅㅌ|asdf|qwer|ㅁㄴㅇㄹ|abcd)/;
+      const RE_PRAISE = /(재밌|재미있|꿀잼|갓겜|최고|좋네요|좋아요|화이팅|파이팅|응원|잘만들|잘만드|멋지|대박|수고)/;
+      const isGibberish = (core) => {
+        if (!core) return true;
+        const jamo = (core.match(/[ㄱ-ㅎㅏ-ㅣ]/g) || []).length;
+        if (core.length >= 2 && jamo / core.length > 0.6) return true;
+        if (core.length >= 4 && new Set(core.split('')).size <= 2) return true;
+        if (!/[가-힣a-z]/.test(core)) return true;
+        return false;
+      };
+      const confOf = (top, second) => {
+        if (!top || top.sc < 4) return 'none';
+        const s2 = second ? second.sc : 0;
+        if (top.sc >= 10 && (top.sc - s2 >= 3 || top.sc >= 1.5 * s2)) return 'high';
+        if (top.sc >= 6) return 'mid';
+        return 'low';
+      };
+
+      /* analyze: 문의 한 건을 분석해서 { kind, conf, top, sec, rows, flags, q, named } 를 돌려준다 */
+      const analyze = (category, title, body, game) => {
+        const rt = String(title == null ? '' : title), rb = String(body == null ? '' : body);
+        const PF = prep(rt + ' | ' + rb), PT = prep(rt);
+        const flags = getFlags(rt + ' ' + rb, PF);
+        let named = findNamed(PF.s, game);
+        const skinCtx = hitP(SKIN_CTX, PF);
+        named = named.filter((x) => x.exact || skinCtx);
+        const q = { has: (re) => hitP(fixRe(re), PF), named, flags, P: PF };
+        const rows = [];
+        for (const tp of KB) {
+          let sc = scoreTopic(tp, PF);
+          if (sc > 0) {
+            sc += 0.5 * scoreTopic(tp, PT);                 // 제목에 쓴 말은 한 번 더 가중
+            const pr = tp.cat[category];
+            if (pr) sc += pr;                               // 카테고리는 '이미 점수가 있는 주제'에만 힌트로 반영
+          }
+          if (tp.id === 'skin' && named.length) sc += 6;    // 스킨/칼 이름이 직접 언급됨
+          if (sc > 0) rows.push({ tp, sc: Math.round(sc * 10) / 10 });
+        }
+        const adj = (x) => x.sc - (x.tp.generic ? 1.5 : 0);   // '버그'처럼 범용 주제는 비슷한 점수면 구체적인 주제에 양보
+        rows.sort((a, b) => adj(b) - adj(a));
+        let top = rows[0] || null;
+        let conf = confOf(top, rows[1]);
+        let kind = 'topic', viaCat = false;
+        const core = PF.s.replace(/\|/g, '');
+        if (conf === 'none') {
+          const dflt = CAT_DEFAULT[category];
+          if (RE_GREET.test(PF.s) && core.length < 70) kind = 'greet';
+          else if (RE_THANKS.test(PF.s) && core.length < 60 && !flags.problem && !flags.howto) kind = 'thanks';
+          else if (RE_PRAISE.test(PF.s) && !flags.problem && !flags.howto && core.length < 120) kind = 'praise';
+          else if (isGibberish(core)) kind = 'gibberish';
+          else if (RE_TEST.test(PF.s) && core.length < 30) kind = 'test';
+          else if (dflt) { top = { tp: topicById(dflt), sc: top ? top.sc : 0 }; conf = 'mid'; viaCat = true; }
+          else kind = 'none';
+        }
+        let sec = null;
+        if (kind === 'topic' && !viaCat && (conf === 'high' || conf === 'mid')) {
+          const s2 = rows[1];
+          if (s2 && s2.tp.id !== top.tp.id && !s2.tp.generic && s2.sc >= Math.max(6, 0.55 * top.sc)) sec = s2;
+        }
+        return { kind, conf, viaCat, top: top ? top.tp : null, topSc: top ? top.sc : 0, sec: sec ? sec.tp : null, secSc: sec ? sec.sc : 0, rows: rows.slice(0, 5), flags, q, named, P: PF };
+      };
+
+      /* ---------- 7) 답변 조립 ---------- */
+      const num = (v) => (Number.isFinite(+v) ? +v : 0);
+      const normCtx = (c0) => {
+        const c = c0 || {};
+        const d = {
+          name: 'PLAYER', coins: 0, rp: 0, fpsRp: 0, mmr: 0, fpsMmr: 0, matches: 0, wins: 0, fpsMatches: 0, fpsWins: 0, winPct: 0,
+          tierNm: '브론즈', fpsTierNm: '브론즈', nextTier2d: 0, nextTierFps: 0, skins: 0, knives: 0, ownedSkinIds: [], ownedKnifeIds: [],
+          hasRec: false, email: '', cloud: false, synced: false, warns: 0, nick: null, bak: null, img: 0, ver: '',
+          ban: { active: false }, sb: { active: false }, nm: { active: false, remain: '' }, limited: () => ({ active: false, remain: '' }),
+          bp: { tier: 0, max: 30, xp: 0, premium: false, chN: 8, chSum: 2200, step: 100, prem: 1500, skip: 900 },
+          ach: { n: 12, minCoins: 300, maxCoins: 1000 }, tr: { minCoins: 150, maxCoins: 2500 },
+          dev: { mobile: false, ios: false, inApp: false, label: '', scr: '', ua: '' }
+        };
+        const out = Object.assign({}, d, c);
+        ['ban', 'sb', 'nm', 'bp', 'ach', 'tr', 'dev'].forEach((k) => { out[k] = Object.assign({}, d[k], c[k] || {}); });
+        if (typeof out.limited !== 'function') out.limited = d.limited;
+        if (!Array.isArray(out.ownedSkinIds)) out.ownedSkinIds = [];
+        if (!Array.isArray(out.ownedKnifeIds)) out.ownedKnifeIds = [];
+        return out;
+      };
+      const LV = { self: 0, maybe: 1, human: 2 };
+      const levelOf = (tp, c, q) => {
+        try { const v = typeof tp.level === 'function' ? tp.level(c, q) : tp.level; return LV[v] != null ? v : 'self'; } catch (e) { return 'self'; }
+      };
+      const safeAns = (tp, c, q) => { try { const r = tp.ans(c, q); return Array.isArray(r) ? r : []; } catch (e) { return []; } };
+      const bullet = (x) => (x.startsWith('📌') ? x : '• ' + x);
+      const CIRC = ['①', '②', '③', '④', '⑤'];
+      const askText = (ask) => (ask && ask.length ? '\n📝 넘기실 때 적어 주시면 처리가 빨라져요: ' + ask.slice(0, 5).map((a, i) => CIRC[i] + ' ' + a).join('  ') : '');
+      const CONF_KO = { high: '높음', mid: '보통', low: '낮음', none: '낮음' };
+      const FOOT_SELF = '\n\n— 위 AI 1차 답변으로 해결되었다면 [👍 해결됐어요]를, 운영진의 직접 확인·처리가 필요하다면 [🙋 GM/관리자에게 넘기기]를 눌러주세요.';
+      const FOOT_MAYBE = '\n\n— 위 방법을 먼저 시도해 보시고, 해결되었다면 [👍 해결됐어요]를, 그래도 안 되거나 운영진 확인이 필요하다면 [🙋 GM/관리자에게 넘기기]를 눌러주세요.';
+      const FOOT_HUMAN = '\n\n— 이 건은 AI가 처리·판단할 수 없는 운영진 확인 사안이에요. 아래 [🙋 GM/관리자에게 넘기기]를 눌러 주세요 (바로 GM/OWNER 문의함에 올라가요). 궁금했던 점이 풀렸다면 [👍 해결됐어요]로 종료할 수도 있어요.';
+      const FOOT_LOW = '\n\n— 질문 의도와 다른 답변일 수 있어요. 해결되었다면 [👍 해결됐어요]를, 아니라면 내용을 조금 더 구체적으로 적어 다시 문의하시거나 [🙋 GM/관리자에게 넘기기]를 눌러주세요.';
+      const FOOT_NONE = '\n\n— 운영진의 직접 확인이 필요하다면 [🙋 GM/관리자에게 넘기기]를 눌러 주세요. 궁금증이 풀렸다면 [👍 해결됐어요]로 종료해 주세요.';
+      const TOP_FAQ = ['nick', 'pw', 'coins', 'shop', 'bp', 'rank', 'lag', 'controls'];
+
+      const compose = (res, c) => {
+        const flags = res.flags || {};
+        const lines = [];
+        const empathy = flags.angry ? '불편을 드려 정말 죄송해요 🙏 확인할 수 있는 내용부터 바로 정리해 드릴게요.' : flags.urgent ? '급한 상황이시군요. 바로 도움이 될 내용부터 안내할게요.' : '';
+        const engNote = flags.english ? '(Auto-reply is in Korean. If you need help in English, press [🙋 GM/관리자에게 넘기기] and describe your issue.)' : '';
+
+        if (res.kind === 'greet') {
+          return ['🤖 [AI 1차 안내] 안녕하세요, ' + c.name + '님! 😊', '• 궁금한 점이나 겪고 있는 문제를 한두 문장으로 적어 주시면 바로 안내해 드려요. (예: "닉네임 바꾸는 법", "코인 얻는 방법", "로그인이 안 돼요")', '• 운영진이 직접 봐야 하는 일이라면 [🙋 GM/관리자에게 넘기기]를 눌러 주세요.', engNote].filter(Boolean).join('\n');
+        }
+        if (res.kind === 'thanks') {
+          return ['🤖 [AI 1차 안내] 도움이 되었다니 기뻐요! 🎉', '• 해결되셨다면 [👍 해결됐어요]를 눌러 문의를 종료해 주세요.', '• 더 궁금한 점이 생기면 언제든 새 문의로 물어봐 주세요.'].join('\n');
+        }
+        if (res.kind === 'praise') {
+          return ['🤖 [AI 1차 안내] 응원해 주셔서 감사해요! 🎉', '• 남겨 주신 말씀은 개발에 큰 힘이 돼요.', '• 불편한 점이나 바라는 점이 있다면 [건의사항 (관리자 직통)] 카테고리로 보내 주세요 (OWNER에게 바로 전달돼요).', '• 궁금한 점이 있다면 어떤 화면에서 무엇이 궁금한지 적어 새 문의를 남겨 주세요.'].join('\n') + FOOT_NONE;
+        }
+        if (res.kind === 'test') {
+          return ['🤖 [AI 1차 안내] ✅ 테스트 문의가 정상 접수됐어요', '• AI 자동 응답이 정상 동작 중이에요.', '• 실제로 궁금하신 내용은 "어떤 화면에서 무엇을 하려는데 어떻게 된다"처럼 구체적으로 적어 주세요.'].join('\n') + FOOT_NONE;
+        }
+        if (res.kind === 'gibberish') {
+          return ['🤖 [AI 1차 안내] 내용을 알아보기 어려웠어요 😅', '• 어떤 점이 궁금하거나 불편하신지 문장으로 적어 주세요. (예: "상점에서 스킨이 안 보여요")', '• 사진이 필요한 문제라면 [📷 사진 첨부]로 스크린샷을 같이 보내 주세요.'].join('\n') + FOOT_NONE;
+        }
+        if (res.kind === 'none') {
+          const near = res.rows.filter((x) => x.sc >= 2).slice(0, 3).map((x) => x.tp);
+          const sug = (near.length ? near : TOP_FAQ.map(topicById).filter(Boolean).slice(0, 6));
+          lines.push('🤖 [AI 1차 안내] 문의 내용을 정확히 파악하지 못했어요 😥');
+          if (empathy) lines.push(empathy);
+          lines.push('• 어떤 화면에서 → 무엇을 하려고 했고 → 어떤 일이 생겼는지를 한두 문장으로 적어 주시면 더 정확히 답해 드릴 수 있어요.');
+          lines.push('• ' + (near.length ? '혹시 이런 내용인가요? ' : '자주 묻는 주제: ') + sug.map((t) => t.icon + ' ' + t.name).join(' · ') + ' — 제목에 이런 키워드를 넣어 다시 보내면 바로 안내돼요.');
+          lines.push('• 계정 값·제재·결제처럼 운영진이 확인해야 하는 일이라면 아래 [🙋 GM/관리자에게 넘기기]를 눌러 주세요. 넘기실 때 ① 로그인 아이디 ② 사용 기기·브라우저 ③ 언제부터 ④ 화면 스크린샷을 적어 주시면 빨라요.');
+          if (engNote) lines.push(engNote);
+          lines.push('🔎 AI 분석: 주제를 특정하지 못함 · 확신도 낮음');
+          return lines.join('\n') + FOOT_NONE;
+        }
+
+        /* --- 일반 주제 답변 --- */
+        const tp = res.top;
+        const q = res.q;
+        const lvTop = levelOf(tp, c, q);
+        const lvSec = res.sec ? levelOf(res.sec, c, q) : 'self';
+        let lv = LV[lvSec] > LV[lvTop] ? lvSec : lvTop;
+        if (res.conf === 'low' && lv === 'self') lv = 'maybe';
+        lines.push('🤖 [AI 1차 안내] ' + tp.icon + ' ' + tp.name);
+        if (empathy) lines.push(empathy);
+        safeAns(tp, c, q).forEach((x) => lines.push(bullet(x)));
+        if (res.sec) {
+          const a2 = safeAns(res.sec, c, q);
+          const st = a2.filter((x) => x.startsWith('📌')).slice(0, 1);
+          const related = (tp.rel || []).includes(res.sec.id);
+          const rest = a2.filter((x) => !x.startsWith('📌')).slice(0, related ? 1 : 2);
+          lines.push('');
+          lines.push('▶ 함께 문의하신 내용 — ' + res.sec.icon + ' ' + res.sec.name);
+          st.forEach((x) => lines.push(x));
+          rest.forEach((x) => lines.push(bullet(x)));
+        }
+        if (res.viaCat) lines.push('• 카테고리 기준으로 가장 가까운 안내를 드렸어요. 구체적인 상황을 적어 주시면 더 정확히 답할 수 있어요.');
+        if (res.conf !== 'high') {
+          const seen = new Set([tp.id, res.sec && res.sec.id]);
+          const rel = [];
+          res.rows.slice(1).forEach((x) => { if (x.sc >= 3 && !seen.has(x.tp.id)) { seen.add(x.tp.id); rel.push(x.tp); } });
+          (tp.rel || []).forEach((id) => { const t = topicById(id); if (t && !seen.has(id)) { seen.add(id); rel.push(t); } });
+          if (rel.length) lines.push('💡 이런 안내도 있어요: ' + rel.slice(0, 3).map((t) => t.icon + ' ' + t.name).join(' · ') + ' (제목에 키워드를 넣어 문의하면 바로 보여 드려요)');
+        }
+        if (engNote) lines.push(engNote);
+        lines.push('🔎 AI 분석: ' + tp.name + (res.sec ? ' + ' + res.sec.name : '') + ' · 확신도 ' + CONF_KO[res.conf]);
+        const asks = (LV[lvTop] >= 1 ? (tp.ask || []) : []).concat(res.sec && LV[lvSec] >= 1 ? (res.sec.ask || []) : []);
+        const askUniq = asks.filter((x, i) => asks.indexOf(x) === i);
+        let foot;
+        if (lv === 'human') foot = FOOT_HUMAN + askText(askUniq);
+        else if (lv === 'maybe') foot = (res.conf === 'low' ? FOOT_LOW : FOOT_MAYBE) + askText(askUniq);
+        else foot = res.conf === 'high' ? FOOT_SELF : FOOT_LOW;
+        return lines.join('\n') + foot;
+      };
+
+      /* ---------- 8) 내 계정 상태 읽기 (답변 맞춤화 · 운영진용 진단 정보) ---------- */
+      const gameData = () => ({ SKINS: (M && M.SKINS) || [], KNIFE_SKINS: (M && M.KNIFE_SKINS) || [] });
+      const maskEmail = (em) => {
+        const s = String(em || ''), i = s.indexOf('@');
+        if (i < 1) return s ? '***' : '';
+        return s.slice(0, Math.min(2, i)) + '***' + s.slice(i);
+      };
+      const detectDev = () => {
+        const nav = (typeof navigator !== 'undefined' && navigator) || {};
+        const ua = String(nav.userAgent || '');
+        const ios = /iPhone|iPad|iPod/i.test(ua) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
+        const android = /Android/i.test(ua);
+        const mobile = ios || android || /Mobi/i.test(ua);
+        const inApp = /KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|DaumApps|; wv\)|\bLine\//i.test(ua);
+        const br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /SamsungBrowser/i.test(ua) ? 'Samsung Internet' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
+        const os = ios ? 'iOS' : android ? 'Android' : /Windows/i.test(ua) ? 'Windows' : /Mac OS X/i.test(ua) ? 'macOS' : /Linux/i.test(ua) ? 'Linux' : '';
+        let scr = '';
+        try { scr = window.innerWidth + '×' + window.innerHeight + (window.devicePixelRatio ? ' @' + (Math.round(window.devicePixelRatio * 100) / 100) : ''); } catch (e) {}
+        return { mobile, ios, inApp, label: [os, br, inApp ? '인앱' : ''].filter(Boolean).join(' · '), scr, ua: ua.slice(0, 150) };
+      };
+      const readVer = () => {
+        try {
+          const el = document.getElementById('navPatchNotesBtn');
+          const m = /BETA\s*v[\d.]+/i.exec((el && el.title) || '') || /v\d+(?:\.\d+)+/.exec(document.title || '');
+          return m ? m[0] : '';
+        } catch (e) { return ''; }
+      };
+      const buildCtx = (imgCount) => {
+        const c = { img: imgCount || 0 };
+        let S = {};
+        try { S = (M && M.get && M.get()) || {}; } catch (e) { S = {}; }
+        try { c.name = getMyName(); } catch (e) {}
+        c.coins = num(S.coins); c.rp = num(S.rp); c.fpsRp = num(S.fpsRp);
+        try { c.mmr = Math.round(M.getMmr(false)); c.fpsMmr = Math.round(M.getMmr(true)); } catch (e) {}
+        c.matches = num(S.matches); c.wins = num(S.wins); c.fpsMatches = num(S.fpsMatches); c.fpsWins = num(S.fpsWins);
+        try { c.winPct = M.calcWinRate(c.wins, c.matches).pct; } catch (e) { c.winPct = c.matches ? Math.round(c.wins / c.matches * 100) : 0; }
+        const TN = (M && M.TIERS) || ['브론즈', '실버', '골드', '플래티넘', '다이아몬드', '마스터', '그랜드마스터', '챔피언'];
+        let t2 = Math.min(6, Math.floor(c.rp / 100)), t3 = Math.min(6, Math.floor(c.fpsRp / 100));
+        try { t2 = M.tier(); t3 = M.fpsTier(); } catch (e) {}
+        c.tierNm = TN[t2] || '브론즈'; c.fpsTierNm = TN[t3] || '브론즈';
+        c.nextTier2d = t2 < 6 ? Math.max(0, (t2 + 1) * 100 - c.rp) : 0;
+        c.nextTierFps = t3 < 6 ? Math.max(0, (t3 + 1) * 100 - c.fpsRp) : 0;
+        c.ownedSkinIds = Array.isArray(S.owned) ? S.owned.slice() : [];
+        c.ownedKnifeIds = Array.isArray(S.ownedKnives) ? S.ownedKnives.slice() : [];
+        c.skins = c.ownedSkinIds.filter((x) => x !== 'default').length;
+        c.knives = c.ownedKnifeIds.filter((x) => x !== 'default_knife').length;
+        c.hasRec = !!(me && isRealEmail(me.email));
+        c.email = c.hasRec ? maskEmail(me.email) : '';
+        c.cloud = !!(me && db);
+        c.synced = !!cloudReady;
+        try {
+          const b = getBanState(myDoc, me && me.uid);
+          c.ban = { active: !!b.active, permanent: !!b.permanent, remain: b.active ? (b.permanent ? '영구' : fmtRemain(b.remainMs)) : '', reason: b.reason || '', by: b.by || '' };
+        } catch (e) {}
+        try {
+          const sb = getMySoftBan();
+          c.sb = { active: !!sb.active, label: sb.label || '', remain: sb.remainText || '', reason: sb.reason || '', aiOnly: !!sb.aiOnly };
+        } catch (e) {}
+        c.warns = num(myDoc && myDoc.warnCount);
+        try {
+          if (myDoc && !isAdminNow()) {
+            const now = Date.now(), lastCh = num(myDoc.nickChangedAt), lastForced = num(myDoc.nickForcedAt);
+            if (lastCh && now - lastCh < 600000) c.nick = { state: 'cool', min: Math.max(1, Math.ceil((600000 - (now - lastCh)) / 60000)) };
+            else if (lastForced && now - lastForced < 86400000) c.nick = { state: 'forced', hours: Math.max(1, Math.ceil((86400000 - (now - lastForced)) / 3600000)) };
+            else c.nick = { state: 'ok' };
+          }
+        } catch (e) {}
+        try {
+          const nm = __TP.getMyNightMarket ? __TP.getMyNightMarket() : null;
+          c.nm = { active: !!(nm && nm.active), remain: nm && nm.active ? fmtRemain(nm.remainMs) : '' };
+        } catch (e) {}
+        c.limited = (id) => {
+          try { const s = __TP.getLimitedSale ? __TP.getLimitedSale(id) : null; return s && s.active ? { active: true, remain: fmtRemain(s.remainMs) } : { active: false, remain: '' }; } catch (e) { return { active: false, remain: '' }; }
+        };
+        try {
+          if (me) {
+            const bk = JSON.parse(lsGet(bakKey(me.uid)) || 'null');
+            if (bk && bk.p) {
+              const p = bk.p;
+              c.bak = { ts: bk.ts || 0, when: fmtDate(bk.ts), coins: num(p.coins), rp: num(p.rp), fpsRp: num(p.fpsRp), matches: num(p.matches) + num(p.fpsMatches), skins: Array.isArray(p.owned) ? Math.max(0, p.owned.length - 1) : 0 };
+            }
+          }
+        } catch (e) {}
+        const BPC = (M && M.BP_CHALLENGES) || [];
+        try {
+          c.bp = { tier: num(M.bpTier()), max: M.BP_MAX_TIER || 30, xp: num(S.bpXp), premium: !!S.bpPremium, chN: BPC.length || 8, chSum: BPC.reduce((a, x) => a + num(x.xp), 0) || 2200, step: M.BP_STEP || 100, prem: M.BP_PREMIUM_COST || 1500, skip: M.BP_SKIP_COST || 900 };
+        } catch (e) {}
+        const ACH = (M && M.ACHIEVEMENTS) || [], TR = (M && M.TIER_REWARDS) || [];
+        if (ACH.length) c.ach = { n: ACH.length, minCoins: Math.min(...ACH.map((a) => num(a.coins))), maxCoins: Math.max(...ACH.map((a) => num(a.coins))) };
+        if (TR.length) c.tr = { minCoins: Math.min(...TR.map((a) => num(a.coins))), maxCoins: Math.max(...TR.map((a) => num(a.coins))) };
+        c.dev = detectDev();
+        c.ver = readVer();
+        return normCtx(c);
+      };
+      /* 문의 문서에 같이 저장해서 운영진이 바로 보는 진단 정보 (기기·버전·계정 값 · 서버값 vs 이 기기 값 · 기기 백업) */
+      const buildDiag = (cx) => {
+        const c = normCtx(cx || buildCtx(0));
+        const d = { ver: c.ver, dev: c.dev.label, scr: c.dev.scr, ua: c.dev.ua, cloud: c.cloud, synced: c.synced, coins: c.coins, rp: c.rp, fpsRp: c.fpsRp, mmr: c.mmr, fpsMmr: c.fpsMmr, matches: c.matches, fpsMatches: c.fpsMatches, skins: c.skins, knives: c.knives, bp: c.bp.tier };
+        try {
+          if (me && myDoc) d.srv = { coins: num(myDoc.coins), rp: num(myDoc.rp), fpsRp: num(myDoc.fpsRp), matches: num(myDoc.matches), fpsMatches: num(myDoc.fpsMatches), skins: Array.isArray(myDoc.owned) ? Math.max(0, myDoc.owned.length - 1) : 0 };
+        } catch (e) {}
+        if (c.bak) d.bak = { at: c.bak.ts, coins: c.bak.coins, rp: c.bak.rp, fpsRp: c.bak.fpsRp, matches: c.bak.matches, skins: c.bak.skins };
+        return d;
+      };
+
+      /* ---------- 9) 공개 API ---------- */
+      const reply = (category, title, body, imgCount, ctxIn) => {
+        const c = ctxIn ? normCtx(ctxIn) : buildCtx(imgCount);
+        if (ctxIn && imgCount != null) c.img = imgCount;
+        const res = analyze(category, title, body, gameData());
+        let text;
+        try { text = compose(res, c); } catch (e) {
+          text = '🤖 [AI 1차 안내] 문의가 접수되었어요.\n• 내용을 확인하는 중 문제가 생겨 자세한 안내를 드리지 못했어요. 운영진 확인이 필요하다면 [🙋 GM/관리자에게 넘기기]를 눌러주세요.';
+        }
+        const lv = res.top && res.kind === 'topic' ? levelOf(res.top, c, res.q) : 'maybe';
+        return {
+          text, kind: res.kind, conf: res.conf, topic: res.top ? res.top.id : '', topicName: res.top ? res.top.name : '',
+          second: res.sec ? res.sec.id : '', level: lv, flags: res.flags, rows: res.rows.map((x) => [x.tp.id, x.sc])
+        };
+      };
+      /* 작성 중 실시간 추천: 확신도가 충분하고 AI가 스스로 답할 수 있는 주제만 (최대 2개) */
+      const suggest = (category, title, body, ctxIn) => {
+        if (String(title || '').concat(body || '').replace(/\s/g, '').length < 4) return [];
+        const res = analyze(category, title, body, gameData());
+        if (res.kind !== 'topic' || res.viaCat || (res.conf !== 'high' && res.conf !== 'mid')) return [];
+        const c = ctxIn ? normCtx(ctxIn) : buildCtx(0);
+        const list = [res.top].concat(res.sec ? [res.sec] : []);
+        return list.filter((tp) => levelOf(tp, c, res.q) !== 'human').map((tp) => ({ id: tp.id, name: tp.name, icon: tp.icon }));
+      };
+      const preview = (id, category, title, body, ctxIn) => {
+        const tp = topicById(id);
+        if (!tp) return '';
+        const c = ctxIn ? normCtx(ctxIn) : buildCtx(0);
+        const res = analyze(category, title, body, gameData());
+        return safeAns(tp, c, res.q).map(bullet).join('\n');
+      };
+      return { analyze, compose, reply, suggest, preview, buildCtx, buildDiag, normCtx, KB, topicById, prep, LIVE };
+    })();
+
+    __TP.INQ_AI = INQ_AI;   // 디버그/테스트용 노출 (게임 로직은 이 이름을 쓰지 않음)
 
     let lastInqTs = 0;
     function inquiryModal(defaultCat) {
@@ -19889,7 +21287,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             '<span id="iqPhotoInfo" class="text-[11px] text-slate-400">스크린샷·버그 화면 첨부 가능 (자동 압축)</span>' +
           '</div>' +
           '<div id="iqPrev" class="flex flex-wrap gap-2 mb-1.5"></div>' +
+          '<div id="iqSuggest" style="display:none" class="mb-1.5"></div>' +
           '<div id="iqErr" class="text-[11px] text-rose-400 min-h-[16px] mb-1"></div>' +
+          '<div class="text-[10px] text-slate-500 leading-snug mb-1.5">🔧 문의를 보내면 앱 버전·기기 종류·화면 크기와 내 재화·랭크 같은 게임 수치가 운영진에게 함께 전달돼서 확인이 빨라져요 (비밀번호는 전달되지 않아요).</div>' +
           '<button id="iqSend" type="button" class="abtn w-full py-2 text-sm" style="background:linear-gradient(90deg,#0284c7,#7c3aed)">🤖 문의 보내기 (AI 1차 즉시 답변)</button>' +
         '</div>' +
         '<div class="font-black text-white text-xs mb-1">내 문의 내역 · AI 1차 답변 & 운영자 답변</div>' +
@@ -20017,6 +21417,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
                       category: orig.category || '문의', title: orig.title || '', body: orig.body || '',
                       images: Array.isArray(orig.images) ? orig.images : [],
                       aiReply: orig.aiReply || '', aiAt: orig.aiAt || orig.ts || now,
+                      aiKind: orig.aiKind || '', aiTopic: orig.aiTopic || '', aiTopicName: orig.aiTopicName || '',
+                      aiConf: orig.aiConf || '', aiLevel: orig.aiLevel || '', diag: orig.diag || null,
                       status: 'open', escalated: true, escalatedAt: now, escalateNote: note,
                       parentAiId: id, reply: '', repliedAt: 0, ts: now, banned: !!orig.banned
                     };
@@ -20054,7 +21456,35 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           sendBtn.style.background = direct ? 'linear-gradient(90deg,#d97706,#e11d48)' : 'linear-gradient(90deg,#0284c7,#7c3aed)';
         }
       };
-      catSel.onchange = syncCatUi;
+      /* 작성 중 실시간 추천 — AI가 직접 답할 수 있다고 확신하는 주제만 보여주고, 눌러 보면 답변을 미리 볼 수 있음 */
+      const sugEl = m.querySelector('#iqSuggest');
+      let sugTimer = 0, sugOpen = '', sugKey = '';
+      const drawSuggest = () => {
+        if (!sugEl || !sugEl.isConnected) return;
+        const cat = catSel.value;
+        const tv = m.querySelector('#iqTitle').value, bv = m.querySelector('#iqBody').value;
+        let list = [];
+        if (!isDirectCat(cat)) { try { list = INQ_AI.suggest(cat, tv, bv) || []; } catch (e) { list = []; } }
+        if (!list.length) { sugEl.style.display = 'none'; sugEl.innerHTML = ''; sugKey = ''; sugOpen = ''; return; }
+        if (!list.some((x) => x.id === sugOpen)) sugOpen = '';
+        const key = list.map((x) => x.id).join(',') + '|' + sugOpen;
+        if (key === sugKey) return;
+        sugKey = key;
+        let prev = '';
+        if (sugOpen) { try { prev = INQ_AI.preview(sugOpen, cat, tv, bv) || ''; } catch (e) { prev = ''; } }
+        sugEl.style.display = '';
+        sugEl.innerHTML = '<div class="p-2 rounded-lg border text-[11px]" style="border-color:rgba(167,139,250,.45);background:rgba(46,16,101,.28)">' +
+          '<div class="font-black text-violet-300 mb-1">💡 AI 추천 · 먼저 확인해 보세요 <span class="font-normal text-slate-400">(눌러서 미리 보기)</span></div>' +
+          '<div class="flex flex-wrap gap-1">' + list.map((x) => '<button type="button" data-sug="' + esc(x.id) + '" class="abtn ' + (x.id === sugOpen ? 'bg-violet-600' : 'bg-slate-700') + '" style="padding:.25rem .6rem;min-height:28px;font-size:11px">' + esc(((x.icon || '') + ' ' + x.name).trim()) + '</button>').join('') + '</div>' +
+          (prev ? '<div class="mt-1.5 p-2 rounded bg-slate-950/70 border border-slate-700/70 text-slate-100 whitespace-pre-wrap break-words leading-relaxed">' + esc(prev) + '</div>' +
+            '<div class="mt-1 text-[10px] text-slate-400">이 안내로 해결됐다면 문의를 보내지 않아도 돼요. 해결이 안 되면 그대로 [문의 보내기]를 눌러 주세요.</div>' : '') +
+        '</div>';
+        sugEl.querySelectorAll('[data-sug]').forEach((btn) => { btn.onclick = () => { sugOpen = (sugOpen === btn.dataset.sug) ? '' : btn.dataset.sug; sugKey = ''; drawSuggest(); }; });
+      };
+      const scheduleSuggest = () => { clearTimeout(sugTimer); sugTimer = setTimeout(drawSuggest, 420); };
+      m.querySelector('#iqTitle').addEventListener('input', scheduleSuggest);
+      m.querySelector('#iqBody').addEventListener('input', scheduleSuggest);
+      catSel.onchange = () => { syncCatUi(); scheduleSuggest(); };
       syncCatUi();
 
       sendBtn.onclick = async () => {
@@ -20070,7 +21500,14 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         sendBtn.disabled = true; sendBtn.textContent = direct ? '👑 관리자에게 전송 중…' : '🤖 AI 답변 생성 중…';
         const uname = getMyName();
         const now = Date.now();
-        const aiReply = direct ? '' : generateInquiryAiReply(category, title, body, attachedImgs.length);
+        let ai = null;
+        if (!direct) {
+          try { ai = INQ_AI.reply(category, title, body, attachedImgs.length); }
+          catch (e) { ai = { text: '🤖 [AI 1차 안내] 문의가 접수되었어요.\n• 자동 안내를 만드는 중 문제가 생겼어요. 아래 [🙋 불만족 · GM/관리자에게 넘기기]를 눌러 주시면 운영진이 직접 확인해 드려요.', kind: 'none', conf: 'none', topic: '', topicName: '', level: 'human' }; }
+        }
+        const aiReply = ai ? ai.text : '';
+        let diag = null;                       // 운영진이 문제를 빨리 확인할 수 있게 접수 시점의 앱 버전·기기·계정 수치를 같이 보냄 (비밀번호·이메일 제외)
+        try { diag = JSON.parse(JSON.stringify(INQ_AI.buildDiag())); } catch (e) { diag = null; }   // undefined 값이 섞이면 Firestore 저장이 거부되므로 JSON 왕복으로 정리
         const docData = {
           uid: me ? me.uid : ('local_' + lme),
           name: uname,
@@ -20079,6 +21516,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           images: attachedImgs.slice(0, 2),
           directAdmin: direct,
           aiReply, aiAt: direct ? 0 : now,
+          aiKind: ai ? (ai.kind || '') : '', aiTopic: ai ? (ai.topic || '') : '', aiTopicName: ai ? (ai.topicName || '') : '',
+          aiConf: ai ? (ai.conf || '') : '', aiLevel: ai ? (ai.level || '') : '',
+          diag: diag || null,
           status: direct ? 'open' : 'ai_answered',
           escalated: false, escalatedAt: 0, escalateNote: '',
           reply: '', repliedAt: 0,
@@ -20092,7 +21532,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           }
           lastInqTs = Date.now();
           m.querySelector('#iqTitle').value = ''; m.querySelector('#iqBody').value = '';
-          attachedImgs = []; drawAttached();
+          attachedImgs = []; drawAttached(); drawSuggest();
           __TP.AUDIO.playUiClick(820);
           toast(direct ? '👑 건의사항이 최고 관리자에게 직접 접수되었습니다!' : '🤖 AI 1차 답변이 도착했습니다! 만족스럽지 않으면 GM/관리자에게 넘겨주세요.');
           loadMine();
@@ -20173,6 +21613,11 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         if (!/^[0-9A-Za-z_가-힣]{2,16}$/.test(v)) { err.textContent = '닉네임은 한글·영문·숫자·_ 2~16자만 가능해요'; return; }
         if (v === cur) { err.textContent = '현재 닉네임과 다른 닉네임을 입력하세요'; return; }
         if (!isAdminNow() && /admin|운영자|관리자|^gm[_\s]/i.test(v)) { err.textContent = '사용할 수 없는 닉네임이에요'; return; }
+        if (!isAdminNow() && myDoc) {
+          const nowMs = Date.now(), lastCh = Number(myDoc.nickChangedAt || 0), lastForced = Number(myDoc.nickForcedAt || 0);
+          if (lastCh && nowMs - lastCh < 600000) { err.textContent = '닉네임은 10분에 한 번만 바꿀 수 있어요 (' + Math.max(1, Math.ceil((600000 - (nowMs - lastCh)) / 60000)) + '분 뒤 가능)'; return; }
+          if (lastForced && nowMs - lastForced < 86400000) { err.textContent = '운영진이 닉네임을 변경한 뒤 24시간 동안은 직접 바꿀 수 없어요'; return; }
+        }
         busy = true; goBtn.disabled = true; err.textContent = '처리 중…';
         try {
           if (me && db) {
@@ -20190,7 +21635,10 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           renderBar(); if (__TP.refreshLeaderboard) __TP.refreshLeaderboard();
           m.close(); toast('✅ 닉네임이 [' + v + '](으)로 변경되었어요');
         } catch (e) {
-          err.textContent = errMsg(e);
+          const pe = parseFbErr(e);
+          err.textContent = (pe.code === 'permission-denied')
+            ? '닉네임을 바꿀 수 없어요 (서버 권한). 잠시 후 다시 시도하거나 운영자에게 문의해 주세요'
+            : errMsg(e);
         } finally {
           busy = false; if (goBtn.isConnected) goBtn.disabled = false;
         }
@@ -20220,6 +21668,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         (!adm ? '<button class="menubtn" data-g="pen"' + ((mySb.active || myWarns > 0) ? ' style="border-color:#f59e0b"' : '') + '>⚠️ 내 경고 · 제재 현황' + penTag + '</button>' : '') +
         (!adm && me ? '<button class="menubtn" data-g="rec">📧 복구 이메일 ' + (isRealEmail(me.email) ? '<span class="text-xs text-emerald-300 font-bold">(등록됨)</span>' : '<span class="text-xs text-amber-300 font-bold">(미등록 · 비번찾기)</span>') + '</button>' : '') +
         '<button class="menubtn" data-g="nick">✏️ 닉네임 변경</button>' +
+        (adm && me ? '<button class="menubtn" data-g="bak" style="border-color:rgba(250,204,21,.45)">💾 기기 백업에서 데이터 복구</button>' : '') +
         '<button class="menubtn" data-g="pw">🔑 비밀번호 변경</button>' +
         '<button class="menubtn" data-g="af"></button>' +
         '<button class="menubtn" data-g="out" style="background:#3b1220;border-color:#7f1d1d">🚪 로그아웃</button>');
@@ -20240,8 +21689,29 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           afSet(!AF); drawAf(); return;
         }
         m.close();
-        if (k === 'lb') leaderboardModal(); else if (k === 'fr') friendsModal(); else if (k === 'rm') roomModal(); else if (k === 'ad') adminModal('users'); else if (k === 'iq') inquiryModal(); else if (k === 'pen') myPenaltyStatusModal(); else if (k === 'rec') recoveryEmailModal(); else if (k === 'nick') nickModal(); else if (k === 'pw') pwModal(); else if (k === 'out') (me ? auth.signOut() : localLogout());
+        if (k === 'lb') leaderboardModal(); else if (k === 'fr') friendsModal(); else if (k === 'rm') roomModal(); else if (k === 'ad') adminModal('users'); else if (k === 'iq') inquiryModal(); else if (k === 'pen') myPenaltyStatusModal(); else if (k === 'rec') recoveryEmailModal(); else if (k === 'nick') nickModal(); else if (k === 'bak') backupRestoreModal(); else if (k === 'pw') pwModal(); else if (k === 'out') (me ? auth.signOut() : localLogout());
       });
+    }
+    /* 💾 기기 백업 복구 (OWNER 전용) — 랭크·재화가 의도치 않게 초기화됐을 때 이 기기의 자동 백업으로 되돌립니다 */
+    function backupRestoreModal() {
+      if (!me || !isAdminNow()) { toast('OWNER 전용 기능입니다'); return; }
+      let bak = null; try { bak = JSON.parse(lsGet(bakKey(me.uid)) || 'null'); } catch (e) {}
+      if (bak && !(bak.p && typeof bak.p === 'object')) bak = null;
+      const fmt = (p) => '¤' + (Math.floor(+p.coins || 0)).toLocaleString() + ' · 2D ' + (Math.floor(+p.rp || 0)) + 'RP · 1인칭 ' + (Math.floor(+p.fpsRp || 0)) + 'RP · 전적 ' + ((+p.matches || 0) + (+p.fpsMatches || 0)) + '판 · 스킨 ' + (Array.isArray(p.owned) ? p.owned.length : 0) + '개';
+      const cur = M.get();
+      const m = modal(head('💾 기기 백업에서 복구') +
+        '<div class="box text-xs text-slate-200 mb-2"><div class="font-black text-white mb-1">현재 데이터</div><div>' + esc(fmt(cur)) + '</div></div>' +
+        '<div class="box text-xs text-slate-200 mb-2" style="border-color:rgba(250,204,21,.45)"><div class="font-black text-amber-300 mb-1">이 기기의 자동 백업' + (bak ? ' · ' + esc(new Date(bak.ts).toLocaleString('ko-KR')) : '') + '</div><div>' + (bak ? esc(fmt(bak.p)) : '아직 백업이 없어요 (로그인·저장할 때 자동으로 만들어집니다)') + '</div></div>' +
+        '<div class="text-[11px] text-slate-400 mb-2">복구하면 현재 데이터가 백업 시점 값으로 바뀌고 클라우드에도 저장됩니다. 백업은 전적·랭크가 줄어든 상태로는 덮어쓰지 않아요.</div>' +
+        '<button id="bkGo" type="button" class="abtn bg-amber-600 w-full py-2.5 text-sm"' + (bak ? '' : ' disabled') + '>⏪ 이 백업으로 복구</button>');
+      const go = m.querySelector('#bkGo'); let armed = false;
+      go.onclick = () => {
+        if (!bak) return;
+        if (!armed) { armed = true; go.textContent = '정말 복구할까요? 한 번 더 누르면 복구합니다'; setTimeout(() => { armed = false; if (go.isConnected) go.textContent = '⏪ 이 백업으로 복구'; }, 5000); return; }
+        M.apply(Object.assign({}, bak.p));
+        __TP.onSave(M.get(), { force: true });
+        m.close(); toast('✅ 기기 백업에서 복구했습니다');
+      };
     }
     function recoveryEmailModal() {
       if (!me || isAdminNow()) { toast('최고 관리자(admin) 계정은 보안상 이메일을 변경할 수 없습니다'); return; }
@@ -20497,6 +21967,18 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       catch (err) {
         if (fallback) await withTimeout(db.collection('users').doc(uid).set(fallback, { merge: true }), 8000);
         else throw err;
+      }
+      /* 내 계정을 직접 수정한 경우(재화·티어·스킨 등): 로컬 상태를 클라우드 최신값으로 맞추고 대기 중인 저장을 취소
+         — 그렇지 않으면 다음 저장 때 옛 로컬 값이 방금 한 수정을 덮어써 버림 */
+      if (me && uid === me.uid) {
+        try {
+          const sn = await withTimeout(db.collection('users').doc(uid).get(), 6000);
+          if (sn.exists) {
+            clearTimeout(syncT); syncT = null; pendingSaveFn = null; saveDirty = false;
+            myDoc = sn.data() || myDoc;
+            applyCloudDoc(myDoc, getMyName());
+          }
+        } catch (e2) {}
       }
     }
     function adminModal(tab = 'users') {
@@ -21023,6 +22505,42 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       syncFbUI();
 
     }
+    /* ---------- 운영자 문의함: AI 분류 칩 + 접수 시점 진단 정보 ---------- */
+    const IQ_KIND_LABEL = { greet: '인사', thanks: '감사 인사', praise: '칭찬', gibberish: '내용 불명', test: '테스트', none: '분류 못함' };
+    function iqAiChipHtml(x) {
+      if (!x || x.directAdmin || (!x.aiTopic && !x.aiKind)) return '';
+      const label = x.aiTopic ? (x.aiTopicName || x.aiTopic) : (IQ_KIND_LABEL[x.aiKind] || '분류 못함');
+      const confTxt = x.aiConf === 'high' ? '확신 높음' : x.aiConf === 'mid' ? '확신 보통' : x.aiConf === 'low' ? '확신 낮음' : '';
+      const chat = x.aiKind === 'greet' || x.aiKind === 'thanks' || x.aiKind === 'praise' || x.aiKind === 'test';
+      let tone = 'background:rgba(139,92,246,.16);color:#ddd6fe;border:1px solid rgba(167,139,250,.38)', hint = '';
+      if (x.aiTopic && x.aiLevel === 'human') { tone = 'background:rgba(245,158,11,.2);color:#fde68a;border:1px solid rgba(251,191,36,.5)'; hint = '⚠ 운영진 처리가 필요한 유형'; }
+      else if (!chat && (!x.aiTopic || x.aiConf === 'low' || x.aiConf === 'none')) { tone = 'background:rgba(51,65,85,.6);color:#e2e8f0;border:1px solid rgba(100,116,139,.55)'; hint = '❔ AI가 확신하지 못했어요 — 직접 확인 권장'; }
+      return '<div class="flex flex-wrap items-center gap-1 mb-1 text-[10px]">' +
+        '<span class="px-1.5 py-0.5 rounded-full font-black" style="' + tone + '">🤖 AI 분류: ' + esc(label) + (confTxt ? ' · ' + confTxt : '') + '</span>' +
+        (hint ? '<span class="font-black text-amber-300">' + hint + '</span>' : '') +
+      '</div>';
+    }
+    function iqDiagHtml(x) {
+      const d = x && x.diag;
+      if (!d || typeof d !== 'object') return '';
+      const nn = (v) => (typeof v === 'number' && isFinite(v)) ? Math.round(v).toLocaleString('ko-KR') : '-';
+      const rows = [];
+      rows.push('📱 ' + esc([d.ver, d.dev, d.scr].filter(Boolean).join(' · ') || '정보 없음'));
+      rows.push('☁ ' + (d.cloud ? ('클라우드 로그인' + (d.synced ? ' · 동기화 완료' : ' · <b class="text-amber-300">동기화 대기 중</b>')) : '로컬(오프라인) 계정'));
+      rows.push('📊 코인 ' + nn(d.coins) + ' · 일반 RP ' + nn(d.rp) + ' · FPS RP ' + nn(d.fpsRp) + ' · MMR ' + nn(d.mmr) + ' / ' + nn(d.fpsMmr) + ' · 판수 ' + nn(d.matches) + ' / ' + nn(d.fpsMatches) + ' · 스킨 ' + nn(d.skins) + ' · 칼 ' + nn(d.knives) + ' · 배틀패스 ' + nn(d.bp) + '티어');
+      if (d.srv && typeof d.srv === 'object') {
+        const diffs = [];
+        [['coins', '코인'], ['rp', '일반 RP'], ['fpsRp', 'FPS RP'], ['matches', '판수'], ['fpsMatches', 'FPS 판수'], ['skins', '스킨']].forEach((kv) => {
+          if (typeof d.srv[kv[0]] === 'number' && typeof d[kv[0]] === 'number' && d[kv[0]] !== d.srv[kv[0]]) diffs.push(kv[1] + ' 기기 ' + nn(d[kv[0]]) + ' ≠ 서버 ' + nn(d.srv[kv[0]]));
+        });
+        rows.push('🗄 서버 저장값: 코인 ' + nn(d.srv.coins) + ' · 일반 RP ' + nn(d.srv.rp) + ' · FPS RP ' + nn(d.srv.fpsRp) + ' · 판수 ' + nn(d.srv.matches) + ' / ' + nn(d.srv.fpsMatches) + ' · 스킨 ' + nn(d.srv.skins) +
+          (diffs.length ? '<br><b class="text-amber-300">⚠ 기기 값과 차이: ' + esc(diffs.join(', ')) + '</b> <span class="text-slate-500">(방금 플레이한 직후엔 잠깐 다를 수 있어요)</span>' : ' <span class="text-emerald-300">· 기기 값과 일치</span>'));
+      }
+      if (d.bak && typeof d.bak === 'object') rows.push('💾 이 기기 자동 백업(' + esc(fmtDate(d.bak.at)) + '): 코인 ' + nn(d.bak.coins) + ' · 일반 RP ' + nn(d.bak.rp) + ' · FPS RP ' + nn(d.bak.fpsRp) + ' · 총 판수 ' + nn(d.bak.matches) + ' · 스킨 ' + nn(d.bak.skins));
+      return '<details class="mb-1.5 text-[10px]"><summary class="cursor-pointer select-none text-slate-400">🔧 접수 시점 기기·계정 정보 (눌러서 보기)</summary>' +
+        '<div class="mt-1 p-1.5 rounded border text-slate-300 leading-relaxed" style="background:rgba(2,6,23,.65);border-color:rgba(51,65,85,.7)">' + rows.map((r) => '<div>' + r + '</div>').join('') +
+        (d.ua ? '<div class="text-slate-500 break-all mt-0.5">' + esc(String(d.ua).slice(0, 180)) + '</div>' : '') + '</div></details>';
+    }
     async function renderAdminInquiries(body) {
       if (!isStaffNow()) return;
       const adm = isAdminNow();
@@ -21094,7 +22612,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           const cardBorder = (x.status === 'open' && isDirect) ? 'border-color:rgba(251,146,60,.75);background:rgba(48,22,8,.35)'
             : (x.status === 'open' && x.escalated) ? 'border-color:rgba(251,191,36,.6)'
             : (x.aiReply && !isAns) ? 'border-color:rgba(167,139,250,.45)' : '';
-          return '<div class="box" data-iqcard="' + esc(x.id) + '" data-iqtxt="' + esc(((x.name || '') + ' ' + (x.title || '') + ' ' + (x.body || '') + ' ' + (x.category || '')).toLowerCase()) + '" style="' + cardBorder + '">' +
+          return '<div class="box" data-iqcard="' + esc(x.id) + '" data-iqtxt="' + esc(((x.name || '') + ' ' + (x.title || '') + ' ' + (x.body || '') + ' ' + (x.category || '') + ' ' + (x.aiTopicName || '')).toLowerCase()) + '" style="' + cardBorder + '">' +
             '<div class="flex items-center justify-between gap-2 flex-wrap mb-1.5">' +
               '<div><span class="px-1.5 py-0.5 rounded ' + (isDirect ? 'bg-amber-500/25 text-amber-200' : 'bg-slate-800 text-cyan-300') + ' font-black mr-1">' + (isDirect ? '👑 ' : '') + esc(x.category || '문의') + '</span>' +
               '<b class="text-white">' + esc(x.name || '알 수 없음') + '</b>' + (x.banned ? ' <span class="text-rose-400 font-black">[정지 중]</span>' : '') +
@@ -21111,7 +22629,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
               '<div class="text-slate-100 whitespace-pre-wrap break-words">' + esc(x.body || '') + '</div>' +
               (Array.isArray(x.images) && x.images.length ? '<div class="mt-1.5">' + renderImgThumbs(x.images) + '</div>' : '') +
             '</div>' +
-            (x.aiReply ? '<div class="mb-1.5 p-2 rounded-lg bg-violet-950/45 border border-violet-400/45 text-[11px]">' +
+            iqDiagHtml(x) +
+            (x.aiReply ? iqAiChipHtml(x) + '<div class="mb-1.5 p-2 rounded-lg bg-violet-950/45 border border-violet-400/45 text-[11px]">' +
               '<div class="font-black text-violet-300 mb-0.5">🤖 AI 1차 답변 내용 · ' + esc(fmtDate(x.aiAt || x.ts)) + '</div>' +
               '<div class="text-slate-100 whitespace-pre-wrap break-words leading-relaxed">' + esc(x.aiReply) + '</div>' +
             '</div>' : '') +
