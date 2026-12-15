@@ -677,6 +677,27 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       #startScreen header button { padding: .3rem .55rem !important; font-size: 11px !important; min-height: 30px !important; }
     }
   </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Noto+Sans+KR:wght@500;900&display=swap">
+<style id="valoUI">
+:root{--v-red:#ff4655;--v-ink:#ece8e1}
+#startScreen{font-family:'Oswald','Noto Sans KR',system-ui,sans-serif}
+#startScreen .lobby-bg{background:radial-gradient(120% 90% at 70% 10%,#1b2b3a 0%,#0f1923 55%,#070c11 100%)!important}
+#startScreen .lobby-grid{opacity:.3}
+#startScreen header{background:rgba(15,25,35,.94)!important;border-bottom:1px solid rgba(255,70,85,.5)!important}
+#startScreen nav{background:linear-gradient(90deg,rgba(15,25,35,.96),rgba(15,25,35,0))!important;border-right:0!important}
+.nav-item,.dock-pill{border-radius:0!important;border:0!important;border-left:3px solid transparent!important;background:rgba(236,232,225,.05)!important;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);transition:transform .14s,background .14s}
+.nav-item:hover,.nav-item.is-active,.dock-pill:hover{border-left-color:var(--v-red)!important;background:linear-gradient(90deg,rgba(255,70,85,.3),rgba(255,70,85,.04))!important;transform:translateX(6px)}
+#openPlayHubBtn{background:var(--v-red)!important;border-left-color:#fff!important}
+#openPlayHubBtn .nav-title{color:#fff!important;text-shadow:none!important}
+.nav-item .nav-title{font-weight:700!important;letter-spacing:.14em;text-transform:uppercase}
+.nav-sub{color:#8b978f!important;letter-spacing:.05em}
+#tierBadge,#coinBadge,#lobbySettingsBtn,#seasonAdminBtn,#verBadge{border-radius:0!important;background:rgba(236,232,225,.06)!important;border:1px solid rgba(236,232,225,.16)!important;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);padding:4px 14px!important}
+.vmodal{width:min(440px,100%);background:#0f1923;border:1px solid rgba(255,70,85,.5);border-left:4px solid var(--v-red);padding:20px;color:var(--v-ink);font-family:'Oswald','Noto Sans KR',sans-serif}
+.vmodal .vm-t{font-size:22px;font-weight:700;letter-spacing:.12em}.vmodal .vm-s{color:var(--v-red);font-weight:700;margin:2px 0 10px}
+.vmodal p{font-size:12.5px;line-height:1.6;color:#b9c0c8;margin-bottom:12px}
+.vmodal input{width:100%;background:#1f2326;border:1px solid rgba(236,232,225,.2);color:#fff;padding:9px 10px;margin-bottom:12px}
+.vmodal .vm-r{display:flex;gap:8px;justify-content:flex-end}.vmodal button{padding:8px 16px;font-weight:700;background:#1f2326;color:var(--v-ink);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}.vmodal button.red{background:var(--v-red);color:#fff}
+</style>
 </head>
 <body>
 
@@ -1295,7 +1316,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-5 h-5 sm:w-6 sm:h-6 rotate-45 rounded-[4px] bg-gradient-to-br from-cyan-400 via-sky-400 to-rose-500 shrink-0"></div>
         <div class="text-[11px] sm:text-sm font-black tracking-[0.28em] uppercase truncate">Tactical <span class="text-rose-400">Pulse</span></div>
-        <span class="hidden sm:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5">BETA v0.9.58</span>
+        <span class="hidden sm:inline text-[10px] font-bold tracking-widest text-slate-400 border border-white/15 rounded px-1.5 py-0.5" id="verBadge">BETA v0.9.58</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button id="tierBadge" type="button" title="경쟁 티어 & 보상 보기" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/15 border border-white/15 hover:border-cyan-400/60 text-[11px] font-bold text-cyan-300 cursor-pointer transition"></button>
@@ -15802,7 +15823,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       { id: 'bp_eclipse', name: '이클립스 제로', rar: 'BP 티어 30', cost: 0, bpOnly: true, bpTier: 30, color: '#fbbf24', w: 3.6, sfx: ['sawtooth', 420, 140, 'triangle', 1046, 523], fin: '검은 일식 코어 · 황금-진홍 코로나 폭발' },
       { id: 'beta_pulse', name: '프로토타입 β', rar: 'BETA 한정', cost: 0, betaOnly: true, color: '#00ffb8', w: 3.1, sfx: ['triangle', 1380, 520, 'sine', 2160, 920], fin: '회로 붕괴 + β 홀로그램 폭발' }
     ];
-    const BP_STEP = 100, BP_MAX_TIER = 30, BP_PREMIUM_COST = 1500, BP_SKIP_COST = 900;
+    const BP_STEP = 100, BP_PREMIUM_COST = 1500, BP_SKIP_COST = 900; let BP_MAX_TIER = 30;
     const mkBp = (tier, free, items) => ({ tier, xp: tier * BP_STEP, free: !!free, items });
     const BP_REWARDS = [
       mkBp(1,  true,  [{ kind: 'title',  id: 'bp_rookie',      rar: '일반', name: '펄스 도전자',      sub: 'BETA 프리시즌 전용 칭호',        col: '#38bdf8' }]),
@@ -15861,7 +15882,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       { id: 'ch_hs5',  name: '정밀 조준',       desc: '헤드샷 5회 달성',       stat: 'hs',      target: 5,  xp: 200 },
       { id: 'ch_hs20', name: '원탭 마스터',     desc: '헤드샷 20회 달성',      stat: 'hs',      target: 20, xp: 400 }
     ];
-    BP_REWARDS.forEach(r => { r.items.forEach(it => Object.freeze(it)); Object.freeze(r.items); Object.freeze(r); }); Object.freeze(BP_REWARDS);
+    BP_REWARDS.forEach(r => { r.items.forEach(it => Object.freeze(it)); Object.freeze(r.items); Object.freeze(r); }); const BP_ALL = BP_REWARDS.slice();
     BP_CHALLENGES.forEach(c => Object.freeze(c)); Object.freeze(BP_CHALLENGES);
     Object.freeze(TIERS); Object.freeze(TIER_COLS); SKINS.forEach(k => Object.freeze(k)); Object.freeze(SKINS);
     const KEY = 'tp3_save_v1';
@@ -16170,7 +16191,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (bpSub) {
         const curT = bpTier();
         const unclaimed = BP_REWARDS.filter(canClaimBpTier).length;
-        bpSub.textContent = unclaimed > 0 ? `🎁 수령 가능 보상 ${unclaimed}개! (T${curT})` : `BETA 프리시즌 · T${curT}/${BP_MAX_TIER} (${S.bpXp} BP)`;
+        bpSub.textContent = unclaimed > 0 ? `🎁 수령 가능 보상 ${unclaimed}개! (T${curT})` : `${window.__TPSEASON >= 1 ? '시즌 ' + window.__TPSEASON : 'BETA 프리시즌'} · T${curT}/${BP_MAX_TIER} (${S.bpXp} BP)`;
         bpSub.style.color = unclaimed > 0 ? '#fde047' : '';
       }
       const tierSub = $('navTierSub');
@@ -18210,20 +18231,36 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       syncShadow(); save(); refresh();
       return { ok: true, tiers: n, cost, newTier: bpTier(), msg: '⏩ 배틀패스 ' + n + '티어 스킵 완료! (T' + curT + ' → T' + bpTier() + ' · -¤' + cost + ')' };
     }
-    function getChallengeProgress(ch) {
+    const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+    function rollDaily() {   /* 일일 퀘스트: 날짜가 바뀌면 수령 기록을 비우고 그날 시작 수치를 기준점으로 저장 */
+      const k = dayKey(); if (S.dqDay === k) return false;
+      S.dqDay = k; S.bpChClaimed = []; S.dqBase = {};
+      BP_CHALLENGES.forEach((c) => { S.dqBase[c.stat] = rawChallengeProgress(c); });
+      save(); return true;
+    }
+    function setSeason(v) {   /* 시즌 1 이상 = 10티어 배틀패스 (배열을 제자리 교체해 UI 참조 유지) */
+      window.__TPSEASON = v;
+      const n = v >= 1 ? 10 : 30; if (BP_MAX_TIER === n) return;
+      BP_MAX_TIER = n;
+      BP_REWARDS.splice(0, BP_REWARDS.length, ...BP_ALL.slice(0, n).map((r) => v < 1 ? r : Object.freeze({ ...r, items: r.items.map((it) => Object.freeze({ ...it, sub: String(it.sub || '').replace('BETA 프리시즌', '시즌 1') })) })));
+      S.bpXp = Math.min(S.bpXp || 0, n * BP_STEP); syncShadow(); refresh();
+    }
+    function getChallengeProgress(ch) { rollDaily(); return Math.max(0, rawChallengeProgress(ch) - ((S.dqBase || {})[ch.stat] || 0)); }
+    function rawChallengeProgress(ch) {
       const st = (TPFX && TPFX.profile && TPFX.profile.data && TPFX.profile.data.stats) || {};
       if (ch.stat === 'matches') return Math.max(S.matches || 0, st.matches || 0);
       if (ch.stat === 'wins') return Math.max(S.wins || 0, st.wins || 0);
       return +(st[ch.stat] || 0);
     }
     function claimChallenge(chId) {
+      rollDaily();
       const ch = BP_CHALLENGES.find(x => x.id === chId);
       if (!ch || S.bpChClaimed.includes(ch.id)) return null;
       if (getChallengeProgress(ch) < ch.target) return null;
       S.bpChClaimed.push(ch.id);
       S.bpXp = Math.min(BP_MAX_TIER * BP_STEP, (S.bpXp || 0) + ch.xp);
       syncShadow(); save(); refresh();
-      return `도전 과제 [${ch.name}] 완료! +${ch.xp} BP 획득!`;
+      return `일일 퀘스트 [${ch.name}] 완료! +${ch.xp} BP 획득!`;
     }
     function claimTutorialReward() {
       if (S.tutDone) return false;
@@ -18280,7 +18317,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (id === 'premier_winner') return (S.premierTitles || 0) >= 1;
       return false;
     };
-    __TP.META = { get: () => S, fpsTier, getMmr, mmrToTier, tierToMmr, rpToMmr, calcWinRate, applyAiDifficulty, grantPremierReward, hasPremierBanner, hasPremierTitle, TIERS, TIER_COLS, TIER_REWARDS, isTierUnlocked, canClaimTierReward, claimTierReward, ACHIEVEMENTS, getAchProgress, canClaimAch, claimAchievement, addAchStat, hasAchBanner, hasAchTitle, SKINS, KNIFE_SKINS, knifeSkinById, currentKnifeSkin, FINISHERS, buyOrEquipFinisher, BP_REWARDS, BP_CHALLENGES, BP_STEP, BP_MAX_TIER, BP_PREMIUM_COST, BP_SKIP_COST, bpTier, canClaimBpTier, hasBpBanner, hasBpTitle, claimBpTier, upgradeBpPremium, skipBpTiers, getChallengeProgress, claimChallenge, claimTutorialReward, applyLeaverPenalty, drawWeaponSvg: drawWeaponGraphic, drawKnifeSvg: drawKnifeGraphic, STORE_THEMES, openStore: openValStore, skinById, skinBarBg, refresh, tier, skinForWeapon, setWeaponSkin, openArmory,
+    setInterval(() => { try { if (rollDaily()) refresh(); } catch (e) {} }, 30000);
+    __TP.META = { get: () => S, fpsTier, getMmr, mmrToTier, tierToMmr, rpToMmr, calcWinRate, applyAiDifficulty, grantPremierReward, hasPremierBanner, hasPremierTitle, TIERS, TIER_COLS, TIER_REWARDS, isTierUnlocked, canClaimTierReward, claimTierReward, ACHIEVEMENTS, getAchProgress, canClaimAch, claimAchievement, addAchStat, hasAchBanner, hasAchTitle, SKINS, KNIFE_SKINS, knifeSkinById, currentKnifeSkin, FINISHERS, buyOrEquipFinisher, BP_REWARDS, BP_CHALLENGES, BP_STEP, get BP_MAX_TIER() { return BP_MAX_TIER; }, setSeason, rollDaily, BP_PREMIUM_COST, BP_SKIP_COST, bpTier, canClaimBpTier, hasBpBanner, hasBpTitle, claimBpTier, upgradeBpPremium, skipBpTiers, getChallengeProgress, claimChallenge, claimTutorialReward, applyLeaverPenalty, drawWeaponSvg: drawWeaponGraphic, drawKnifeSvg: drawKnifeGraphic, STORE_THEMES, openStore: openValStore, skinById, skinBarBg, refresh, tier, skinForWeapon, setWeaponSkin, openArmory,
       checkIntegrity: () => {
         if (typeof S.coins !== 'number' || typeof S.rp !== 'number' || typeof S.fpsRp !== 'number' || !Number.isFinite(S.coins) || !Number.isFinite(S.rp) || !Number.isFinite(S.fpsRp)) return '재화 수치 변조';
         if (S.coins - _shCoins > 2600 || S.rp - _shRp > 200 || (S.fpsRp || 0) - _shFpsRp > 200 || (S.bpXp || 0) - _shBp > 800) return '재화/티어 메모리 변조';
@@ -18419,13 +18457,58 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (__TP.onLimitedSaleUpdate) __TP.onLimitedSaleUpdate();
     }
     function watchLimitedSale() {
-      if (!ENABLED) { try { applyLimitedSales(JSON.parse(lsGet(LLIM) || '{}')); } catch (e) {} return; }
+      if (!ENABLED) { try { applyLimitedSales(JSON.parse(lsGet(LLIM) || '{}')); } catch (e) {} try { seasonCfg = JSON.parse(lsGet('tp_season_cfg') || 'null'); seasonTick(); } catch (e) {} return; }
       if (!db || limUnsub) return;
       limUnsub = db.collection('users').doc(ADMIN_UID).onSnapshot((snap) => {
         const d = snap.exists ? (snap.data() || {}) : {};
-        applyLimitedSales(d.limitedSale || {});
+        applyLimitedSales(d.limitedSale || {}); seasonCfg = d.seasonCfg || null; seasonTick();
       }, () => {});
     }
+    let seasonCfg = null, seasonBusy = false;
+    async function seasonTick() {   /* 관리자 문서의 seasonCfg를 보고 → 접속한 플레이어 계정을 1회 초기화 + 베타 테스터 세트 지급 (관리자 제외) */
+      const v = seasonCfg && seasonCfg.ver > 0 ? seasonCfg.ver : 0;
+      M.setSeason(v);
+      const vb = document.getElementById('verBadge'); if (vb && v) vb.textContent = 'SEASON ' + v;
+      if (isAdminNow()) adminSeasonBtn();
+      if (!v || seasonBusy || !(me || lme) || !myDoc || (me && !cloudReady)) return;
+      const cur = M.get();
+      if (Math.max(cur.seasonVer || 0, myDoc.seasonVer || 0) >= v) return;
+      seasonBusy = true;
+      try {
+        const admin = isAdminNow(), extra = { betaTester: true, mmr: null, fpsMmr: null, fx: { banner: 'beta', title: 'beta_tester', stats: {}, weaponSkins: {}, finisher: 'auto', ownedFinishers: ['auto'] } };
+        const fresh = admin ? { seasonVer: v } : Object.assign({}, RESET, { seasonVer: v, owned: ['default', 'beta_pulse'], skin: 'default', weaponSkins: {}, ownedKnives: ['default_knife'], knifeSkin: 'default_knife', ownedFinishers: ['auto'], finisher: 'auto', wins: 0, matches: 0, premierTeamId: '', premierWins: 0, premierPlayoffs: 0, premierTitles: 0, dqDay: '', dqBase: {} });
+        if (!admin) Object.assign(myDoc, buildSavePayload(Object.assign({}, cur, fresh)), extra);   // '전적 감소 → 클라우드 복구' 안전장치가 초기화를 되돌리지 않도록 먼저 맞춤
+        M.apply(fresh);
+        const payload = admin ? { seasonVer: v } : Object.assign(buildSavePayload(M.get()), extra);
+        if (me && db) await withTimeout(db.collection('users').doc(me.uid).update(payload), 9000);
+        else if (lme) { const u = lu(); if (u[lme]) { Object.assign(u[lme], payload); lsave(u); } }
+        myDoc.seasonVer = v;
+        if (!admin) { ensureBetaOwned(myDoc, getMyName()); if (__TP.onAccountChange) __TP.onAccountChange(extra.fx); toast('🧪 시즌 ' + v + ' 시작! 데이터가 초기화되고 베타 테스터 세트가 지급되었어요'); }
+      } catch (e) { console.warn('[season]', e); } finally { seasonBusy = false; }
+    }
+    async function saveSeasonCfg(cfg) {
+      if (!isAdminNow()) throw new Error('관리자 권한이 없습니다');
+      if (ENABLED) { if (!me || !db) throw new Error('Firebase 연결이 필요합니다'); await withTimeout(db.collection('users').doc(me.uid).set({ seasonCfg: cfg }, { merge: true }), 8000); }
+      else lsSet('tp_season_cfg', JSON.stringify(cfg));
+      seasonCfg = cfg; seasonTick();
+    }
+    function adminSeasonBtn() {
+      const host = document.getElementById('lobbyTools'); if (!host || document.getElementById('seasonAdminBtn')) return;
+      const b = document.createElement('button'); b.id = 'seasonAdminBtn'; b.type = 'button'; b.textContent = '🛠 시즌 관리';
+      b.className = 'text-[11px] font-bold text-rose-300 cursor-pointer'; b.onclick = seasonModal; host.appendChild(b);
+    }
+    function seasonModal() {
+      const v = seasonCfg && seasonCfg.ver > 0 ? seasonCfg.ver : 0, next = v + 1, lbl = v ? '시즌 ' + next + ' 시작' : '베타 종료 · 시즌 1 시작';
+      const w = document.createElement('div'); w.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px';
+      w.innerHTML = '<div class="vmodal"><div class="vm-t">시즌 관리</div><div class="vm-s">현재: ' + (v ? '시즌 ' + v : '오픈 베타') + '</div><p>' + lbl + '을 누르면 <b>관리자를 제외한 모든 플레이어</b>의 재화·스킨·배너·칭호·티어·전적이 초기화되고 배틀패스가 10티어 시즌 패스로 바뀝니다. 지금까지 로그인한 플레이어는 다음 접속 때 베타 테스터 세트를 자동으로 받습니다. 되돌릴 수 없어요.</p><input id="seasonConfirm" placeholder="확인: 시즌' + next + ' 입력"><div class="vm-r"><button id="seasonCancel">취소</button><button id="seasonGo" class="red">' + lbl + '</button></div></div>';
+      document.body.appendChild(w);
+      w.querySelector('#seasonCancel').onclick = () => w.remove();
+      w.querySelector('#seasonGo').onclick = async () => {
+        if (w.querySelector('#seasonConfirm').value.replace(/\s/g, '') !== '시즌' + next) { toast('확인 문구가 일치하지 않아요'); return; }
+        try { await saveSeasonCfg({ ver: next, at: Date.now() }); toast('시즌 ' + next + ' 시작! 플레이어가 접속하면 자동 적용돼요'); w.remove(); } catch (e) { toast('실패: ' + ((e && e.message) || e)); }
+      };
+    }
+    setInterval(seasonTick, 3000);
     async function saveLimitedSale(skinId, startAt, endAt) {
       if (!isAdminNow()) throw new Error('관리자 권한이 없습니다');
       const next = Object.assign({}, limitedSales, { [skinId]: { startAt, endAt } });
@@ -19195,7 +19278,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (!d || typeof d !== 'object') return;
       cloudReady = true;
       const dFx = (d.fx && typeof d.fx === 'object') ? d.fx : {};
-      M.apply({ coins: d.coins, rp: d.rp, fpsRp: d.fpsRp || 0, mmr: d.mmr, fpsMmr: d.fpsMmr, fpsWins: d.fpsWins || 0, fpsMatches: d.fpsMatches || 0, bpXp: d.bpXp || 0, bpClaimed: d.bpClaimed || [], tierClaimed: d.tierClaimed || [], achClaimed: d.achClaimed || [], achStats: d.achStats || {}, bpPremium: !!d.bpPremium, bpChClaimed: d.bpChClaimed || [], tutDone: !!d.tutDone, owned: d.owned, skin: d.skin, weaponSkins: (d.weaponSkins && typeof d.weaponSkins === 'object') ? d.weaponSkins : (dFx.weaponSkins || {}), ownedKnives: Array.isArray(d.ownedKnives) ? d.ownedKnives : ['default_knife'], knifeSkin: typeof d.knifeSkin === 'string' ? d.knifeSkin : 'default_knife', ownedFinishers: Array.isArray(d.ownedFinishers) ? d.ownedFinishers : (Array.isArray(dFx.ownedFinishers) ? dFx.ownedFinishers : ['auto']), finisher: typeof d.finisher === 'string' ? d.finisher : (typeof dFx.finisher === 'string' ? dFx.finisher : 'auto'), wins: d.wins, matches: d.matches, premierTeamId: d.premierTeamId || '', premierWins: d.premierWins || 0, premierPlayoffs: d.premierPlayoffs || 0, premierTitles: d.premierTitles || 0 });
+      M.apply({ seasonVer: d.seasonVer || 0, dqDay: d.dqDay || '', dqBase: d.dqBase || {}, coins: d.coins, rp: d.rp, fpsRp: d.fpsRp || 0, mmr: d.mmr, fpsMmr: d.fpsMmr, fpsWins: d.fpsWins || 0, fpsMatches: d.fpsMatches || 0, bpXp: d.bpXp || 0, bpClaimed: d.bpClaimed || [], tierClaimed: d.tierClaimed || [], achClaimed: d.achClaimed || [], achStats: d.achStats || {}, bpPremium: !!d.bpPremium, bpChClaimed: d.bpChClaimed || [], tutDone: !!d.tutDone, owned: d.owned, skin: d.skin, weaponSkins: (d.weaponSkins && typeof d.weaponSkins === 'object') ? d.weaponSkins : (dFx.weaponSkins || {}), ownedKnives: Array.isArray(d.ownedKnives) ? d.ownedKnives : ['default_knife'], knifeSkin: typeof d.knifeSkin === 'string' ? d.knifeSkin : 'default_knife', ownedFinishers: Array.isArray(d.ownedFinishers) ? d.ownedFinishers : (Array.isArray(dFx.ownedFinishers) ? dFx.ownedFinishers : ['auto']), finisher: typeof d.finisher === 'string' ? d.finisher : (typeof dFx.finisher === 'string' ? dFx.finisher : 'auto'), wins: d.wins, matches: d.matches, premierTeamId: d.premierTeamId || '', premierWins: d.premierWins || 0, premierPlayoffs: d.premierPlayoffs || 0, premierTitles: d.premierTitles || 0 });
       if (__TP.syncMyPremier) __TP.syncMyPremier();
       if (!skipFx) {
         ensureBetaOwned(d, nm);
@@ -19682,7 +19765,8 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         weaponSkins: S.weaponSkins || {}, ownedKnives: S.ownedKnives || ['default_knife'], knifeSkin: S.knifeSkin || 'default_knife', ownedFinishers: S.ownedFinishers || ['auto'], finisher: S.finisher || 'auto',
         wins: S.wins, matches: S.matches,
         premierTeamId: S.premierTeamId || '', premierWins: S.premierWins || 0,
-        premierPlayoffs: S.premierPlayoffs || 0, premierTitles: S.premierTitles || 0
+        premierPlayoffs: S.premierPlayoffs || 0, premierTitles: S.premierTitles || 0,
+        seasonVer: S.seasonVer || 0, dqDay: S.dqDay || '', dqBase: S.dqBase || {}
       };
       if (typeof S.mmr === 'number') payload.mmr = S.mmr;
       if (typeof S.fpsMmr === 'number') payload.fpsMmr = S.fpsMmr;
@@ -19801,10 +19885,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
        · 내 계정 상태(재화·티어·MMR·제재·닉네임 쿨타임·야시장 등)와 게임 데이터(스킨·배틀패스 수치)를 읽어 맞춤 답변
        · 확신이 낮거나 운영진 처리가 필요한 건 억지로 답하지 않고 솔직히 이관을 안내 (+ 이관 시 적어 줄 정보 안내)
        · INQ_AI.reply(category,title,body,imgCount) → {text, kind, conf, topic, topicName, level…} · [👍 해결됐어요]/[🙋 GM/관리자에게 넘기기] 문구는 기존과 동일
-       · ★ 운영자 설정: 현금 결제 상품이나 스토어 앱을 실제로 열면 아래 LIVE 값을 true 로 바꾸세요 (답변 문구가 바뀝니다)
+       · 전제: 현금 결제·다운로드·스토어 앱이 없는 '무료 웹게임' (안내문도 이 전제로 작성 — 바꿀 설정 없음)
        ================================================================================================ */
     const INQ_AI = (() => {
-      const LIVE = { cashShop: false, appStore: false };
       const MENU = '로비 우측 상단 [내 닉네임 ▾]';
       const nf = (v) => Math.floor(+v || 0).toLocaleString('ko-KR');
 
@@ -20171,7 +20254,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           '📌 현재 보유: ¤' + nf(c.coins),
           '매치 보상: 승리 ¤200 / 패배 ¤90 + 킬당 ¤15 + MVP ¤100 (2D·1인칭·일반전·경쟁전 공통, 사설 방·튜토리얼은 제외).',
           '추가 수입: 튜토리얼 첫 완료 ¤300 · 업적 보상 ¤' + nf(c.ach.minCoins) + '~' + nf(c.ach.maxCoins) + ' · 티어 승급 보상 ¤' + nf(c.tr.minCoins) + '~' + nf(c.tr.maxCoins) + ' · 배틀패스 코인 보상 (업적·티어 보상은 해당 화면에서 [받기]를 눌러야 지급돼요).',
-          '코인을 지급해 달라는 요청은 AI가 처리할 수 없고, 이벤트·보상은 운영진 공지로만 지급돼요.' + (LIVE.cashShop ? '' : ' 현금 결제로 코인을 사는 기능은 현재 없어요.')
+          '코인을 지급해 달라는 요청은 AI가 처리할 수 없고, 이벤트·보상은 운영진 공지로만 지급돼요. 이 게임은 무료 웹게임이라 현금으로 코인을 사는 기능은 없어요.'
         )
       });
 
@@ -20187,19 +20270,21 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           [/(돈|현금|실제돈|리얼머니).{0,6}(내고|주고|으로|써서).{0,8}(사|살|구매|충전)/, 8],
           [/(후원|기부|도네|도네이션|donate|donation|응원금)/, 7],
           [/(구매|결제).{0,3}(취소|철회)/, 7],
-          [/(오구매|잘못(샀|구매|눌러|눌렀|산|사))/, 8]
+          [/(오구매|잘못(샀|구매|눌러|눌렀|산|사))/, 8],
+          [/(입금|송금|이체|결제)(을|를)? ?(했|하였|완료|됐|되었).{0,20}(안 ?(들어|왔|받|오|줘|주|됐|돼)|못 ?(받|들어)|없)/, 11],
+          [/(코인|재화|돈|캐시|현금).{0,4}충전(을|를)? ?(했|하였|완료|됐|되었).{0,20}(안 ?(들어|왔|받|오|줘|주|됐|돼)|못 ?(받|들어)|없)/, 11],
+          [/(돈|현금|실제돈)(을|를)? ?(냈|썼|보냈|입금|송금|주고).{0,20}(코인|스킨|재화|아이템|계정|캐시)/, 10]
         ],
         n: [[/(스킨|칼|배너|칭호).{0,10}(사라|없어|누락|안들어)/, 3]],
         cat: { '계정/스킨 문의': 1 },
-        level: 'human',
-        ask: ['환불/확인이 필요한 스킨·아이템 이름', '구매한 시각', '구매 전후 코인 변화'],
+        level: (c, q) => (q.has(/(환불|환급|오구매|잘못(샀|구매|눌러|눌렀|산|사)|(구매|결제).{0,3}(취소|철회)|(입금|송금|이체|결제)(을|를)? ?(했|하였|완료|됐|되었)|(돈|현금|실제돈)(을|를)? ?(냈|썼|보냈|날렸|내고|주고)|(돈|현금)(이|가) ?(나갔|빠졌|빠져나)|이중|중복|두번|2번)/) ? 'human' : 'self'),
+        ask: ['환불/확인이 필요한 스킨·아이템 이름', '구매(또는 결제)한 시각', '구매 전후 코인 변화 (돈을 냈다면 결제 수단·상대방 정보)'],
         rel: ['coins', 'skin_missing'],
         ans: (c, q) => L(
-          LIVE.cashShop
-            ? '결제 관련 문의는 결제 수단·결제 시각·영수증(사진 첨부)을 함께 알려 주셔야 확인할 수 있어요.'
-            : '현재 Tactical Pulse에는 현금 결제·충전 상품이 없어요. 코인(¤)은 매치·업적·배틀패스·티어 보상으로만 얻어요.',
-          !LIVE.cashShop && '누군가 코인·스킨을 현금으로 팔겠다고 하거나 외부 링크로 결제를 요구한다면 공식 운영이 아니에요. 응하지 마시고 알려 주세요.',
-          q.has(/(후원|기부|도네)/) && '후원·기부를 받는 기능은 현재 없어요. 응원해 주셔서 감사해요! 게임에 대한 의견은 [건의사항 (관리자 직통)] 카테고리로 보내 주세요.',
+          'Tactical Pulse는 완전 무료 웹게임이라 현금 결제·충전 상품이 없어요. 코인(¤)은 매치·업적·배틀패스·티어 보상으로만 얻어요.',
+          '누군가 코인·스킨을 현금으로 팔겠다고 하거나 외부 링크로 결제를 요구한다면 공식 운영이 아니에요. 응하지 마시고 알려 주세요.',
+          q.has(/(결제|입금|송금|이체|충전)(을|를)? ?(했|하였|완료|됐|되었)|(돈|현금|실제돈)(을|를)? ?(냈|썼|보냈|날렸|내고|주고)|(돈|현금)(이|가) ?(나갔|빠졌|빠져나)/) && '이미 어딘가에 돈을 내셨다면 이 게임 운영과 무관한 거래예요 (환불은 결제하신 곳·결제 서비스에 문의해야 해요). 상대방 정보와 결제 시각을 적어서 [🙋 GM/관리자에게 넘기기]로 알려 주시면 확인해 볼게요.',
+          q.has(/(후원|기부|도네)/) && '후원·기부를 받는 기능은 없어요. 응원해 주셔서 감사해요! 게임에 대한 의견은 [건의사항 (관리자 직통)] 카테고리로 보내 주세요.',
           q.has(/(환불|오구매|잘못)/) && '코인으로 산 스킨의 오구매·환불은 운영진이 구매 내역을 확인하고 판단해요 (AI가 처리할 수 없어요). 스킨 이름·구매 시각·구매 전후 코인을 적어 주세요.',
           '📌 현재 보유: ¤' + nf(c.coins) + ' · 무기 스킨 ' + c.skins + '종 · 칼 ' + c.knives + '종'
         )
@@ -20305,7 +20390,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         ans: (c) => L(
           '📌 내 배틀패스: T' + c.bp.tier + ' / ' + c.bp.max + ' · ' + nf(c.bp.xp) + ' BP · ' + (c.bp.premium ? '프리미엄 활성화' : '무료 트랙'),
           'BP 획득: 승리 +100 / 패배 +60 / 킬당 +10 / MVP +25 (사설 방 제외) · 도전 과제 ' + c.bp.chN + '종 합계 +' + nf(c.bp.chSum) + ' BP · 업적 보상에도 BP가 포함돼요. ' + c.bp.step + 'BP마다 1티어 올라요.',
-          '프리미엄 업그레이드 ¤' + nf(c.bp.prem) + ' · 티어 스킵 1티어당 ¤' + nf(c.bp.skip) + ' — ' + (LIVE.cashShop ? '코인으로 이용할 수 있어요.' : '모두 현금 결제 없이 인게임 코인으로만 이용해요.'),
+          '프리미엄 업그레이드 ¤' + nf(c.bp.prem) + ' · 티어 스킵 1티어당 ¤' + nf(c.bp.skip) + ' — 모두 현금 결제 없이 인게임 코인으로만 이용해요.',
           '보상 수령: 로비 [배틀패스]에서 해금된 티어의 보상을 직접 눌러 받아야 해요 (자동 지급 아님). 무료/프리미엄 트랙 보상이 따로 있고, 티어 10/20/30에는 전용 스킨이 있어요.',
           '탈주하면 BP가 120 차감되니 주의하세요 (경기 중 끊겨도 5분 안에 재접속하면 면제).'
         )
@@ -20604,7 +20689,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         rel: ['lag', 'login'],
         ans: (c) => L(
           'Tactical Pulse는 웹 게임이라 별도 설치 없이 브라우저에서 바로 실행돼요. PC·모바일 모두 Chrome·Edge·Safari 최신 버전을 권장해요.',
-          LIVE.appStore ? '스토어 앱도 제공 중이에요. 웹 버전과 같은 계정으로 로그인하면 데이터가 이어져요.' : '현재 플레이스토어/앱스토어 앱은 제공되지 않아요. 출시 소식은 공지·패치노트로 안내돼요.',
+          '플레이스토어·앱스토어 앱이나 설치 파일(APK)은 따로 없어요. 같은 아이디로 로그인하면 PC·폰 어디서든 데이터가 이어져요. "공식 앱"이라며 파일을 받게 하는 곳은 가짜일 수 있으니 조심하세요.',
           '카카오톡·인스타그램 같은 인앱 브라우저는 로그인·소리·전체화면이 불안정할 수 있어요 → 링크를 기본 브라우저로 열어 주세요.',
           '모바일은 가로 모드를 권장해요 (2D·1인칭 모두 터치 조작 지원). 아이폰은 사파리, 안드로이드는 크롬이 가장 안정적이에요.',
           c.dev && c.dev.inApp ? '📌 지금 인앱 브라우저로 접속 중인 것 같아요 — 기본 브라우저로 다시 열어 보세요.' : ''
@@ -21261,7 +21346,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         const res = analyze(category, title, body, gameData());
         return safeAns(tp, c, res.q).map(bullet).join('\n');
       };
-      return { analyze, compose, reply, suggest, preview, buildCtx, buildDiag, normCtx, KB, topicById, prep, LIVE };
+      return { analyze, compose, reply, suggest, preview, buildCtx, buildDiag, normCtx, KB, topicById, prep };
     })();
 
     __TP.INQ_AI = INQ_AI;   // 디버그/테스트용 노출 (게임 로직은 이 이름을 쓰지 않음)
@@ -23838,7 +23923,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
                   '<polygon points="36,12 52,12 52,22 44,22" fill="#fb923c"/>' +
                 '</svg>' +
                 '<div class="min-w-0">' +
-                  '<div class="bp-title">BETA PRESEASON<br>BATTLE PASS</div>' +
+                  '<div class="bp-title">' + (window.__TPSEASON >= 1 ? 'SEASON ' + window.__TPSEASON : 'BETA PRESEASON') + '<br>BATTLE PASS</div>' +
                   '<div class="bp-sub">OPEN BETA · 30 TIERS · 현질 없음 (코인 전용)</div>' +
                 '</div>' +
               '</div>' +
