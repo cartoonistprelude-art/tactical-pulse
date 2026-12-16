@@ -4285,6 +4285,16 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     fin_timewarp:   { tier: 'high',  name: '크로노스 시간정지',inspect: 'gun_hold',         inspectName: '양손 감상 · 크로노스 광택',  emblem: '⏳', crest: 'clock',   col: '#fbbf24', col2: '#38bdf8', chime: 'brass' },
     bp_phantom:     { tier: 'high',  name: '미라주 크롬',       inspect: 'gun_hold',          inspectName: '양손 감상 · 크롬 광택',      emblem: '✦', crest: 'crown',   col: '#e2e8f0', col2: '#38bdf8', chime: 'cyber' },
     beta_pulse:     { tier: 'high',  name: '프로토타입 β',    inspect: 'gun_hold',          inspectName: '양손 감상 · β 프로토타입',   emblem: '🧪', crest: 'cyber',   col: '#00ffb8', col2: '#38bdf8', chime: 'cyber' },
+    s1_tidal: { tier: 'basic', name: '타이드 블루', inspect: 'basic', inspectName: '기본 외형 점검', emblem: '💀', crest: 'std', col: '#2dd4bf', col2: '#0369a1', chime: 'std' },
+    s1_dune: { tier: 'basic', name: '듄 카모', inspect: 'basic', inspectName: '기본 외형 점검', emblem: '💀', crest: 'std', col: '#d6a85a', col2: '#7c5a2a', chime: 'std' },
+    s1_moss: { tier: 'basic', name: '모스 포레스트', inspect: 'basic', inspectName: '기본 외형 점검', emblem: '💀', crest: 'std', col: '#65a30d', col2: '#1a2e05', chime: 'std' },
+    s1_bubble: { tier: 'basic', name: '버블검 팝', inspect: 'basic', inspectName: '기본 외형 점검', emblem: '💀', crest: 'std', col: '#f9a8d4', col2: '#7dd3fc', chime: 'std' },
+    s1_aether: { tier: 'high', name: '에테르 서킷', inspect: 'gun_hold', inspectName: '양손 감상 · 에테르 서킷', emblem: '⚡', crest: 'cyber', col: '#5eead4', col2: '#818cf8', chime: 'cyber' },
+    s1_mono: { tier: 'basic', name: '모노크롬 잉크', inspect: 'basic', inspectName: '기본 외형 점검', emblem: '💀', crest: 'std', col: '#f1f5f9', col2: '#334155', chime: 'std' },
+    s1_magma: { tier: 'basic', name: '마그마 코어', inspect: 'basic', inspectName: '기본 외형 점검', emblem: '💀', crest: 'std', col: '#fb6a2c', col2: '#450a0a', chime: 'std' },
+    s1_glacier: { tier: 'high', name: '글레이셔 프리즘', inspect: 'gun_hold', inspectName: '양손 감상 · 글레이셔 프리즘', emblem: '❄', crest: 'frost', col: '#bae6fd', col2: '#6366f1', chime: 'crystal' },
+    s1_royal: { tier: 'basic', name: '로열 벨벳', inspect: 'basic', inspectName: '기본 외형 점검', emblem: '💀', crest: 'std', col: '#c4a1ff', col2: '#facc15', chime: 'std' },
+    s1_zenith: { tier: 'ultra', name: '제니스 오버로드', inspect: 'gun_hold', inspectName: '양손 감상 · 제니스 오버로드', emblem: '👑', crest: 'crown', col: '#ffe08a', col2: '#ff4d8d', chime: 'brass', kfTag: 'ZENITH', kfBg: 'linear-gradient(90deg,#2a0a1e,#7a1f4d,#8a6a10)' },
     // High-Tier Knives (기존 칼 모션 유지)
     karambit_phantom:   { tier: 'high', name: '미라주 카람빗',       inspect: 'karambit_spin', inspectName: '카람빗 무한 핑거링 스핀',   emblem: '🌙', crest: 'cyber',  col: '#38bdf8', col2: '#0284c7', chime: 'cyber' },
     storm_kunai:        { tier: 'high', name: '스톰 쿠나이',       inspect: 'kunai_twirl',   inspectName: '제트 쿠나이 핑거링 스핀',   emblem: '⚡', crest: 'cyber',  col: '#7dd3fc', col2: '#0ea5e9', chime: 'cyber' },
@@ -6330,6 +6340,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         fin_primordium: '#f97316',
         fin_timewarp: '#fbbf24',
         bp_cyber: '#38bdf8',
+        s1_aether: '#5eead4',
+        s1_glacier: '#bae6fd',
+        s1_zenith: '#ffe08a',
         bp_phantom: '#e2e8f0',
         bp_eclipse: '#f59e0b',
         beta_pulse: '#00ffb8'
@@ -9922,6 +9935,16 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         bp_cyber:       { p1: '#0f2847', p2: '#1a1033', top: '#1e3a5f', trim: '#38bdf8', glow: '#f472b6', metal: '#111b33', pat: 'circuit' },
         bp_phantom:     { p1: '#cbd5e1', p2: '#334155', top: '#f8fafc', trim: '#38bdf8', glow: '#e2e8f0', metal: '#475569', pat: 'stripe' },
         bp_eclipse:     { p1: '#18101c', p2: '#09060d', top: '#2c1810', trim: '#fbbf24', glow: '#fb7185', metal: '#120b16', pat: 'champions' },
+        s1_tidal: { p1: '#0369a1', p2: '#0b0f1a', top: '#2dd4bf', trim: '#2dd4bf', glow: '#2dd4bf', metal: '#161b29', pat: 'wave' },
+        s1_dune: { p1: '#7c5a2a', p2: '#0b0f1a', top: '#d6a85a', trim: '#d6a85a', glow: '#d6a85a', metal: '#161b29', pat: 'stripe' },
+        s1_moss: { p1: '#1a2e05', p2: '#0b0f1a', top: '#65a30d', trim: '#65a30d', glow: '#65a30d', metal: '#161b29', pat: 'scales' },
+        s1_bubble: { p1: '#7dd3fc', p2: '#0b0f1a', top: '#f9a8d4', trim: '#f9a8d4', glow: '#f9a8d4', metal: '#161b29', pat: 'stars' },
+        s1_aether: { p1: '#818cf8', p2: '#0b0f1a', top: '#5eead4', trim: '#5eead4', glow: '#5eead4', metal: '#161b29', pat: 'circuit' },
+        s1_mono: { p1: '#334155', p2: '#0b0f1a', top: '#f1f5f9', trim: '#f1f5f9', glow: '#f1f5f9', metal: '#161b29', pat: 'lightning' },
+        s1_magma: { p1: '#450a0a', p2: '#0b0f1a', top: '#fb6a2c', trim: '#fb6a2c', glow: '#fb6a2c', metal: '#161b29', pat: 'lava' },
+        s1_glacier: { p1: '#6366f1', p2: '#0b0f1a', top: '#bae6fd', trim: '#bae6fd', glow: '#bae6fd', metal: '#161b29', pat: 'crystal' },
+        s1_royal: { p1: '#facc15', p2: '#0b0f1a', top: '#c4a1ff', trim: '#c4a1ff', glow: '#c4a1ff', metal: '#161b29', pat: 'jade' },
+        s1_zenith: { p1: '#ff4d8d', p2: '#0b0f1a', top: '#ffe08a', trim: '#ffe08a', glow: '#ffe08a', metal: '#161b29', pat: 'runes' },
         beta_pulse:     { p1: '#0c2b24', p2: '#061412', top: '#134e4a', trim: '#00ffb8', glow: '#67e8f9', metal: '#09201c', pat: 'circuit' }
       };
       return map[skId] || { p1: '#2a3547', p2: '#141c2c', top: '#3c4a60', trim: skCol || '#38bdf8', glow: skCol || '#38bdf8', metal: '#1e293b', pat: 'stripe' };
@@ -15830,6 +15853,16 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       { id: 'bp_cyber', name: '사이버 펄스', rar: 'BP 티어 10', cost: 0, bpOnly: true, bpTier: 10, color: '#38bdf8', w: 2.9, sfx: ['sine', 1240, 540, 'triangle', 1860, 820], fin: '마젠타-시안 디지털 스캔 파동' },
       { id: 'bp_phantom', name: '미라주 크롬', rar: 'BP 티어 20', cost: 0, bpOnly: true, bpTier: 20, color: '#cbd5e1', w: 3.2, sfx: ['triangle', 1480, 740, 'sine', 2217, 1108], fin: '은빛 소닉 충격파 · 6방향 크롬 블레이드' },
       { id: 'bp_eclipse', name: '이클립스 제로', rar: 'BP 티어 30', cost: 0, bpOnly: true, bpTier: 30, color: '#fbbf24', w: 3.6, sfx: ['sawtooth', 420, 140, 'triangle', 1046, 523], fin: '검은 일식 코어 · 황금-진홍 코로나 폭발' },
+      { id: 's1_tidal', name: '타이드 블루', rar: '레어', cost: 0, bpOnly: true, s1: true, bpTier: 10, color: '#2dd4bf', w: 2.6, sfx: null, fin: '청록 물결 도장' },
+      { id: 's1_dune', name: '듄 카모', rar: '레어', cost: 0, bpOnly: true, s1: true, bpTier: 20, color: '#d6a85a', w: 2.6, sfx: null, fin: '사막 위장 도장' },
+      { id: 's1_moss', name: '모스 포레스트', rar: '레어', cost: 0, bpOnly: true, s1: true, bpTier: 30, color: '#65a30d', w: 2.6, sfx: null, fin: '이끼 숲 위장 도장' },
+      { id: 's1_bubble', name: '버블검 팝', rar: '에픽', cost: 0, bpOnly: true, s1: true, bpTier: 40, color: '#f9a8d4', w: 2.6, sfx: null, fin: '파스텔 별무늬 도장' },
+      { id: 's1_aether', name: '에테르 서킷', rar: '전설', cost: 0, bpOnly: true, s1: true, bpTier: 50, color: '#5eead4', w: 3.2, sfx: ['triangle', 1320, 660, 'sine', 1980, 990], fin: '발광 회로 · 전용 킬배너 & 피니셔' },
+      { id: 's1_mono', name: '모노크롬 잉크', rar: '에픽', cost: 0, bpOnly: true, s1: true, bpTier: 60, color: '#f1f5f9', w: 2.6, sfx: null, fin: '흑백 잉크 도장' },
+      { id: 's1_magma', name: '마그마 코어', rar: '에픽', cost: 0, bpOnly: true, s1: true, bpTier: 70, color: '#fb6a2c', w: 2.6, sfx: null, fin: '용암 균열 도장' },
+      { id: 's1_glacier', name: '글레이셔 프리즘', rar: '전설', cost: 0, bpOnly: true, s1: true, bpTier: 80, color: '#bae6fd', w: 3.2, sfx: ['triangle', 1320, 660, 'sine', 1980, 990], fin: '빙하 결정 · 전용 킬배너 & 피니셔' },
+      { id: 's1_royal', name: '로열 벨벳', rar: '전설', cost: 0, bpOnly: true, s1: true, bpTier: 90, color: '#c4a1ff', w: 2.6, sfx: null, fin: '보라 벨벳 & 금장 도장' },
+      { id: 's1_zenith', name: '제니스 오버로드', rar: '신화', cost: 0, bpOnly: true, s1: true, bpTier: 100, color: '#ffe08a', w: 3.8, sfx: ['triangle', 1320, 660, 'sine', 1980, 990], fin: '최종 보상 · 전용 킬로그 & 피니셔' },
       { id: 'beta_pulse', name: '프로토타입 β', rar: 'BETA 한정', cost: 0, betaOnly: true, color: '#00ffb8', w: 3.1, sfx: ['triangle', 1380, 520, 'sine', 2160, 920], fin: '회로 붕괴 + β 홀로그램 폭발' }
     ];
     const BP_STEP = 100, BP_PREMIUM_COST = 1500, BP_SKIP_COST = 900; let BP_MAX_TIER = 30;
@@ -15948,7 +15981,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       { id: 'ach_skins_3',      cat: '수집', icon: '🎨', name: '무기고 컬렉터',    desc: '무기 스킨 3종 이상 보유',       stat: 'skinsCount', target: 3,   coins: 700,  bp: 200, title: 'ach_collector', titleName: '🎨 컬렉터' }
     ];
     ACHIEVEMENTS.forEach(a => Object.freeze(a)); Object.freeze(ACHIEVEMENTS);
-    const DEFAULT_ACH_STATS = () => ({ gachaT: 0, pity: 0, plants: 0, defuses: 0, pings: 0, winStreak: 0, maxStreak: 0, mvpCount: 0 });
+    const DEFAULT_ACH_STATS = () => ({ plants: 0, defuses: 0, pings: 0, winStreak: 0, maxStreak: 0, mvpCount: 0 });
     let S = { coins: 0, rp: 0, fpsRp: 0, mmr: null, fpsMmr: null, fpsWins: 0, fpsMatches: 0, bpXp: 0, bpClaimed: [], tierClaimed: [], achClaimed: [], achStats: DEFAULT_ACH_STATS(), bpPremium: false, bpChClaimed: [], tutDone: false, owned: ['default'], skin: 'default', weaponSkins: {}, ownedKnives: ['default_knife'], knifeSkin: 'default_knife', ownedFinishers: ['auto'], finisher: 'auto', mode: 'normal', wins: 0, matches: 0, premierTeamId: '', premierWins: 0, premierPlayoffs: 0, premierTitles: 0 };
     const sanitizeMeta = (target) => {
       target.coins = Number.isFinite(+target.coins) ? Math.max(0, Math.floor(+target.coins)) : 0;
@@ -16136,6 +16169,9 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       if (k.id === 'fin_primordium') return Math.sin(performance.now() / 135) > 0.4 ? '#fef08a' : '#f97316';
       if (k.id === 'premier2026') return Math.sin(performance.now() / 150) > 0.46 ? '#c084fc' : `hsl(${46 + Math.sin(performance.now() / 110) * 6},98%,${62 + Math.sin(performance.now() / 85) * 8}%)`;
       if (k.id === 'serveropen2026') return Math.sin(performance.now() / 170) > 0.48 ? '#22d3ee' : `hsl(${45 + Math.sin(performance.now() / 120) * 7},98%,${60 + Math.sin(performance.now() / 90) * 9}%)`;
+      if (k.id === 's1_aether') return Math.sin(performance.now() / 165) > 0.4 ? '#818cf8' : '#5eead4';
+      if (k.id === 's1_glacier') return Math.sin(performance.now() / 165) > 0.4 ? '#6366f1' : '#bae6fd';
+      if (k.id === 's1_zenith') return Math.sin(performance.now() / 165) > 0.4 ? '#ff4d8d' : '#ffe08a';
       if (k.id === 'bp_cyber') return Math.sin(performance.now() / 160) > 0.35 ? '#f472b6' : '#38bdf8';
       if (k.id === 'bp_phantom') return Math.sin(performance.now() / 170) > 0.4 ? '#38bdf8' : '#e2e8f0';
       if (k.id === 'bp_eclipse') return Math.sin(performance.now() / 180) > 0.45 ? '#fb7185' : '#fbbf24';
@@ -16607,6 +16643,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       }
       save(); refresh();
     };
+    const getSkinBar2 = (id) => (__TP.getSkinProfile ? __TP.getSkinProfile(id).col2 : '#475569');
     const skinBarBg = (k) => k.id === 'premier2026'
       ? 'linear-gradient(90deg,#0c081a,#7c3aed,#ffd84d,#fb7185,#ffd84d,#0c081a)'
       : k.id === 'serveropen2026'
@@ -16667,7 +16704,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       ? 'linear-gradient(90deg,#05050a,#fb7185,#fbbf24,#ffffff,#fb7185,#05050a)'
       : k.id === 'beta_pulse'
       ? 'linear-gradient(90deg,#00ffb8,#22d3ee,#00ffb8)'
-      : k.id === 'aurora' ? 'linear-gradient(90deg,#22d3ee,#a855f7,#f43f5e,#fbbf24)' : (k.color || '#94a3b8');
+      : k.id === 'aurora' ? 'linear-gradient(90deg,#22d3ee,#a855f7,#f43f5e,#fbbf24)' : (k.s1 ? `linear-gradient(90deg,${k.color},${getSkinBar2(k.id)},${k.color})` : (k.color || '#94a3b8'));
     const getLimitedInfo = (skinId) => (__TP.getLimitedSale ? __TP.getLimitedSale(skinId) : { active: false, remainMs: 0, endAt: 0 });
     const fmtSaleLeft = (ms) => {
       const s = Math.max(0, Math.ceil(ms / 1000));
@@ -17250,7 +17287,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
             }).join('');
         };
 
-        const skinCards = SKINS.filter(k => !k.hiddenInArmory).map(k => {
+        const skinCards = SKINS.filter(k => !k.hiddenInArmory && (!k.bpOnly || !!k.s1 === (window.__TPSEASON >= 1) || S.owned.includes(k.id))).map(k => {
           const own = S.owned.includes(k.id), eq = eqK.id === k.id, isPv = pvK.id === k.id, isBetaSkin = !!k.betaOnly, isDevGift = !!k.devGiftOnly, isLim = !!k.limitedOnly, isBp = !!k.bpOnly;
           const prof = (__TP.getSkinProfile ? __TP.getSkinProfile(k.id) : { tier: 'basic' });
           const limInfo = isLim ? getLimitedInfo(k.id) : null;
@@ -18221,7 +18258,6 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         names.push(it.name);
         if (it.kind === 'coins') S.coins += (it.amount || 0);
         if (it.bonusCoins) S.coins += it.bonusCoins;
-        if (it.tickets) gst().gachaT = (gst().gachaT || 0) + it.tickets;
         if (it.kind === 'skin' && !S.owned.includes(it.id)) S.owned.push(it.id);
         if (it.kind === 'title' && TPFX && TPFX.notifyTitle) TPFX.notifyTitle(it.id, 0);
       });
@@ -18254,51 +18290,51 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       BP_CHALLENGES.forEach((c) => { S.dqBase[c.stat] = rawChallengeProgress(c); });
       save(); return true;
     }
-    function mkS1() {
-      const out = BP_ALL.slice();
-      const sk = { 40: ['aurora', '오로라'], 60: ['prism_wave', '프리즘 웨이브'], 80: ['pulse_beat', '펄스 비트'], 100: ['neo_arcade', '네오 아케이드 88'] };
+    function mkS1() {   /* 시즌 1: 100티어 · 스킨/배너/칭호 전부 시즌 전용 (베타 보상 재사용 없음) */
+      const S1 = {
+        1: [{ kind: 'title', id: 's1t_first', rar: '일반', name: '개막의 요원', sub: '시즌 1 전용 칭호', col: '#7dd3fc' }],
+        5: [{ kind: 'banner', id: 's1b_dawn', rar: '레어', name: '새벽 출격', sub: '시즌 1 전용 애니메이션 배너', col: '#fb923c' }],
+        8: [{ kind: 'title', id: 's1t_runner', rar: '레어', name: '선봉 주자', sub: '시즌 1 전용 칭호', col: '#86efac' }],
+        10: [{ kind: 'skin', id: 's1_tidal', rar: '레어', name: '타이드 블루', sub: '시즌 1 전용 · 청록 물결 도장', col: '#2dd4bf' }],
+        15: [{ kind: 'banner', id: 's1b_tide', rar: '레어', name: '심해 파동', sub: '시즌 1 전용 애니메이션 배너', col: '#67e8f9' }],
+        18: [{ kind: 'title', id: 's1t_tracker', rar: '레어', name: '흔적 추적자', sub: '시즌 1 전용 칭호', col: '#fbbf24' }],
+        20: [{ kind: 'skin', id: 's1_dune', rar: '레어', name: '듄 카모', sub: '시즌 1 전용 · 사막 위장 도장', col: '#d6a85a' }],
+        25: [{ kind: 'banner', id: 's1b_wild', rar: '에픽', name: '야생 추적자', sub: '시즌 1 전용 애니메이션 배너', col: '#bef264' }],
+        28: [{ kind: 'title', id: 's1t_breaker', rar: '에픽', name: '전선 돌파자', sub: '시즌 1 전용 칭호', col: '#fb7185' }],
+        30: [{ kind: 'skin', id: 's1_moss', rar: '레어', name: '모스 포레스트', sub: '시즌 1 전용 · 이끼 숲 위장 도장', col: '#65a30d' }],
+        38: [{ kind: 'title', id: 's1t_shade', rar: '에픽', name: '네온 그림자', sub: '시즌 1 전용 칭호', col: '#c084fc' }],
+        40: [{ kind: 'skin', id: 's1_bubble', rar: '에픽', name: '버블검 팝', sub: '시즌 1 전용 · 파스텔 별무늬 도장', col: '#f9a8d4' }],
+        45: [{ kind: 'banner', id: 's1b_neon', rar: '에픽', name: '네온 시티', sub: '시즌 1 전용 애니메이션 배너', col: '#22d3ee' }],
+        48: [{ kind: 'title', id: 's1t_calm', rar: '에픽', name: '얼음 심장', sub: '시즌 1 전용 칭호', col: '#bae6fd' }],
+        50: [{ kind: 'skin', id: 's1_aether', rar: '전설', name: '에테르 서킷', sub: '시즌 1 전용 · 발광 회로 · 전용 킬배너 & 피니셔', col: '#5eead4' }],
+        55: [{ kind: 'banner', id: 's1b_frost', rar: '에픽', name: '서리 성채', sub: '시즌 1 전용 애니메이션 배너', col: '#7dd3fc' }],
+        60: [{ kind: 'skin', id: 's1_mono', rar: '에픽', name: '모노크롬 잉크', sub: '시즌 1 전용 · 흑백 잉크 도장', col: '#f1f5f9' }],
+        65: [{ kind: 'title', id: 's1t_blaze', rar: '전설', name: '불꽃 지휘관', sub: '시즌 1 전용 칭호', col: '#fb923c' }],
+        70: [{ kind: 'skin', id: 's1_magma', rar: '에픽', name: '마그마 코어', sub: '시즌 1 전용 · 용암 균열 도장', col: '#fb6a2c' }],
+        75: [{ kind: 'banner', id: 's1b_ember', rar: '전설', name: '잿불 군단', sub: '시즌 1 전용 애니메이션 배너', col: '#f87171' }],
+        80: [{ kind: 'skin', id: 's1_glacier', rar: '전설', name: '글레이셔 프리즘', sub: '시즌 1 전용 · 빙하 결정 · 전용 킬배너 & 피니셔', col: '#bae6fd' }],
+        85: [{ kind: 'banner', id: 's1b_cosmos', rar: '전설', name: '성운 항로', sub: '시즌 1 전용 애니메이션 배너', col: '#a78bfa' }],
+        88: [{ kind: 'title', id: 's1t_star', rar: '전설', name: '별을 걷는 자', sub: '시즌 1 전용 칭호', col: '#a5b4fc' }],
+        90: [{ kind: 'skin', id: 's1_royal', rar: '전설', name: '로열 벨벳', sub: '시즌 1 전용 · 보라 벨벳 & 금장 도장', col: '#c4a1ff' }],
+        95: [{ kind: 'banner', id: 's1b_zenith', rar: '신화', name: '천정의 왕관', sub: '시즌 1 전용 애니메이션 배너', col: '#ff4d8d' }],
+        100: [{ kind: 'skin', id: 's1_zenith', rar: '신화', name: '제니스 오버로드', sub: '시즌 1 전용 · 최종 보상 · 전용 킬로그 & 피니셔', col: '#ffe08a' }, { kind: 'title', id: 's1t_zenith', rar: '신화', name: '👑 시즌1 정점', sub: '시즌 1 전용 칭호', col: '#ffe08a' }],
+      };
+      const FREE = [1, 5, 10, 28, 40, 45, 65, 70, 85];
       const C = (amount, rar) => ({ kind: 'coins', amount, rar, name: amount + ' 코인', sub: '시즌 1 보상 재화', col: '#fbbf24' });
-      for (let t = 31; t <= 100; t++) {
-        let items;
-        if (sk[t]) items = [{ kind: 'skin', id: sk[t][0], rar: '신화', name: sk[t][1], sub: '시즌 1 · 티어 ' + t + ' 스킨', col: '#fde047' }, C(t === 100 ? 2000 : 500, '전설')];
-        else if (t % 5 === 0) items = [{ kind: 'coins', amount: 0, tickets: t % 10 ? 1 : 3, rar: '에픽', name: '뽑기권 ' + (t % 10 ? 1 : 3) + '장', sub: '펄스 뽑기 무료 이용권', col: '#f472b6' }];
-        else items = [C(150 + (t % 4) * 50, '레어')];
-        out.push(mkBp(t, t % 5 === 0, items));
+      const out = [];
+      for (let t = 1; t <= 100; t++) {
+        let items = S1[t];
+        if (!items) items = [t % 5 === 0 ? C(t % 10 ? 400 : 600, '에픽') : C(150 + (t % 4) * 50, '레어')];
+        else if (t === 100) items = items.concat(C(2000, '신화'));
+        out.push(mkBp(t, S1[t] ? FREE.includes(t) : t % 5 === 0, items));
       }
       return out;
-    }
-    const gst = () => { S.achStats = S.achStats || {}; return S.achStats; };
-    function gachaPull(n) {
-      const st = gst(), useT = Math.min(n, st.gachaT || 0), cost = (n - useT) * (n === 10 ? 270 : 300);
-      if (S.coins < cost) return { ok: false, msg: '코인이 부족해요 (필요 ¤' + cost + ')' };
-      S.coins -= cost; st.gachaT = (st.gachaT || 0) - useT;
-      const pool = SKINS.filter((k) => !k.limitedOnly && !k.devGiftOnly && !k.hiddenInArmory && k.cost > 0).map((k) => ({ k, own: 'owned' }))
-        .concat(KNIFE_SKINS.filter((k) => !k.limitedOnly && !k.devGiftOnly && k.cost > 0).map((k) => ({ k, own: 'ownedKnives' })));
-      const res = [];
-      for (let i = 0; i < n; i++) {
-        st.pity = (st.pity || 0) + 1;
-        const r = Math.random() * 100;
-        const g = (st.pity >= 30 || r < 2) ? 3 : r < 7 ? 2 : r < 20 ? 1 : 0;
-        if (g === 3) st.pity = 0;
-        if (!g) {
-          if (Math.random() < 0.3) { S.bpXp = Math.min(BP_MAX_TIER * BP_STEP, (S.bpXp || 0) + 50); res.push({ g, name: '+50 BP' }); }
-          else { const c = 80 + 20 * Math.floor(Math.random() * 7); S.coins += c; res.push({ g, name: '¤' + c }); }
-          continue;
-        }
-        const band = pool.filter((p) => (p.k.cost >= 2400 ? 3 : p.k.cost >= 1400 ? 2 : 1) === g);
-        const p = band[Math.floor(Math.random() * band.length)];
-        const list = S[p.own] = S[p.own] || [];
-        if (list.includes(p.k.id)) { const back = [0, 120, 350, 800][g]; S.coins += back; res.push({ g, name: p.k.name + ' (중복 → ¤' + back + ')' }); }
-        else { list.push(p.k.id); res.push({ g, name: p.k.name }); }
-      }
-      syncShadow(); save(); refresh();
-      return { ok: true, res };
     }
     function setSeason(v) {   /* 시즌 1 이상 = 10티어 배틀패스 (배열을 제자리 교체해 UI 참조 유지) */
       window.__TPSEASON = v;
       const n = v >= 1 ? 100 : 30; if (BP_MAX_TIER === n) return;
       BP_MAX_TIER = n;
-      BP_REWARDS.splice(0, BP_REWARDS.length, ...(v >= 1 ? mkS1() : BP_ALL).map((r) => v < 1 ? r : Object.freeze({ ...r, items: r.items.map((it) => Object.freeze({ ...it, sub: String(it.sub || '').replace('BETA 프리시즌', '시즌 1') })) })));
+      BP_REWARDS.splice(0, BP_REWARDS.length, ...(v >= 1 ? mkS1().map((r) => { r.items.forEach((it) => Object.freeze(it)); Object.freeze(r.items); return Object.freeze(r); }) : BP_ALL));
       S.bpXp = Math.min(S.bpXp || 0, n * BP_STEP); syncShadow(); refresh();
     }
     function getChallengeProgress(ch) { rollDaily(); return Math.max(0, rawChallengeProgress(ch) - ((S.dqBase || {})[ch.stat] || 0)); }
@@ -18374,7 +18410,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       return false;
     };
     setInterval(() => { try { if (rollDaily()) refresh(); } catch (e) {} }, 30000);
-    __TP.META = { get: () => S, fpsTier, getMmr, mmrToTier, tierToMmr, rpToMmr, calcWinRate, applyAiDifficulty, grantPremierReward, hasPremierBanner, hasPremierTitle, TIERS, TIER_COLS, TIER_REWARDS, isTierUnlocked, canClaimTierReward, claimTierReward, ACHIEVEMENTS, getAchProgress, canClaimAch, claimAchievement, addAchStat, hasAchBanner, hasAchTitle, SKINS, KNIFE_SKINS, knifeSkinById, currentKnifeSkin, FINISHERS, buyOrEquipFinisher, BP_REWARDS, BP_CHALLENGES, BP_STEP, get BP_MAX_TIER() { return BP_MAX_TIER; }, setSeason, gachaPull, rollDaily, BP_PREMIUM_COST, BP_SKIP_COST, bpTier, canClaimBpTier, hasBpBanner, hasBpTitle, claimBpTier, upgradeBpPremium, skipBpTiers, getChallengeProgress, claimChallenge, claimTutorialReward, applyLeaverPenalty, drawWeaponSvg: drawWeaponGraphic, drawKnifeSvg: drawKnifeGraphic, STORE_THEMES, openStore: openValStore, skinById, skinBarBg, refresh, tier, skinForWeapon, setWeaponSkin, openArmory,
+    __TP.META = { get: () => S, fpsTier, getMmr, mmrToTier, tierToMmr, rpToMmr, calcWinRate, applyAiDifficulty, grantPremierReward, hasPremierBanner, hasPremierTitle, TIERS, TIER_COLS, TIER_REWARDS, isTierUnlocked, canClaimTierReward, claimTierReward, ACHIEVEMENTS, getAchProgress, canClaimAch, claimAchievement, addAchStat, hasAchBanner, hasAchTitle, SKINS, KNIFE_SKINS, knifeSkinById, currentKnifeSkin, FINISHERS, buyOrEquipFinisher, BP_REWARDS, BP_CHALLENGES, BP_STEP, get BP_MAX_TIER() { return BP_MAX_TIER; }, setSeason, rollDaily, BP_PREMIUM_COST, BP_SKIP_COST, bpTier, canClaimBpTier, hasBpBanner, hasBpTitle, claimBpTier, upgradeBpPremium, skipBpTiers, getChallengeProgress, claimChallenge, claimTutorialReward, applyLeaverPenalty, drawWeaponSvg: drawWeaponGraphic, drawKnifeSvg: drawKnifeGraphic, STORE_THEMES, openStore: openValStore, skinById, skinBarBg, refresh, tier, skinForWeapon, setWeaponSkin, openArmory,
       checkIntegrity: () => {
         if (typeof S.coins !== 'number' || typeof S.rp !== 'number' || typeof S.fpsRp !== 'number' || !Number.isFinite(S.coins) || !Number.isFinite(S.rp) || !Number.isFinite(S.fpsRp)) return '재화 수치 변조';
         if (S.coins - _shCoins > 2600 || S.rp - _shRp > 200 || (S.fpsRp || 0) - _shFpsRp > 200 || (S.bpXp || 0) - _shBp > 800) return '재화/티어 메모리 변조';
@@ -23980,7 +24016,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
                 '</svg>' +
                 '<div class="min-w-0">' +
                   '<div class="bp-title">' + (window.__TPSEASON >= 1 ? 'SEASON ' + window.__TPSEASON : 'BETA PRESEASON') + '<br>BATTLE PASS</div>' +
-                  '<div class="bp-sub">OPEN BETA · 30 TIERS · 현질 없음 (코인 전용)</div>' +
+                  '<div class="bp-sub">' + (window.__TPSEASON >= 1 ? 'SEASON ' + window.__TPSEASON : 'OPEN BETA') + ' · ' + M.BP_MAX_TIER + ' TIERS · 현질 없음 (코인 전용)</div>' +
                 '</div>' +
               '</div>' +
               '<div class="bp-cta-stack">' +
@@ -25832,7 +25868,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
           notes = snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
         }
         if (!list.isConnected) return;
-        list.innerHTML = '<div class="box text-xs"><b class="text-rose-300">v0.9.59</b><br>• 시즌 1 배틀패스 100티어(10페이지)<br>• 1인칭 시점·이동 부드럽게<br>• 경쟁전 플래티넘 이상 난이도 상향<br>• 펄스 뽑기 추가</div>' + (notes.length ? notes.map((n) => {
+        list.innerHTML = '<div class="box text-xs"><b class="text-rose-300">v0.9.59</b><br>• 시즌 1 배틀패스 100티어(10페이지)<br>• 1인칭 시점·이동 부드럽게<br>• 경쟁전 플래티넘 이상 난이도 상향</div>' + (notes.length ? notes.map((n) => {
           const col = /^#[0-9a-fA-F]{6}$/.test(n.col || '') ? n.col : '#38bdf8';
           const items = Array.isArray(n.items) ? n.items : String(n.content || '').split('\n').filter(Boolean);
           return '<div class="box" style="border-color:' + col + '55"><div class="flex items-center justify-between gap-2 mb-1.5"><div class="font-black text-sm" style="color:' + col + '">' + esc(n.ver || n.title || '업데이트') + '</div><span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">' + esc(n.tag || 'UPDATE') + ' · ' + esc(n.date || '') + '</span></div><ul class="space-y-1.5 text-slate-200 leading-relaxed" style="padding-left:0;list-style:none">' + items.map((it) => '<li>• ' + esc(it) + '</li>').join('') + '</ul></div>';
@@ -25864,41 +25900,6 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         try { localStorage.setItem(K, JSON.stringify({ v: PV, at: Date.now() })); } catch (e) {}
         badge(0); patchNotesModal();
       });
-      navPatchBtn.insertAdjacentHTML('beforebegin', '<button id="navGachaBtn" type="button" class="dock-pill"><span class="text-sm leading-none">🎰</span><span class="nav-title text-pink-300">뽑기</span></button>');
-      $('navGachaBtn').onclick = () => {
-        __TP.AUDIO.init();
-        const COL = ['#94a3b8', '#38bdf8', '#c084fc', '#fbbf24'], NM = ['일반', '레어', '에픽', '신화'];
-        const o = document.createElement('div');
-        o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(3,6,18,.95);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;overflow:auto';
-        o.innerHTML = '<b style="font-size:24px">🎰 펄스 뽑기</b><div id="gcInfo"></div><div id="gcStage" style="font-size:80px;min-height:100px">🎁</div><div id="gcRes" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:600px"></div>' +
-          '<div style="display:flex;gap:8px">' + [['1', '1회 ¤300'], ['10', '10회 ¤2700'], ['0', '닫기']].map((b) => '<button data-n="' + b[0] + '" style="padding:12px 16px;border-radius:8px;background:#be185d;color:#fff;font-weight:900">' + b[1] + '</button>').join('') + '</div>' +
-          '<small style="color:#94a3b8">신화 2% · 에픽 5% · 레어 13% · 일반(코인/BP) 80% · 30회 안에 신화 확정<br>게임 코인만 사용 · 뽑기권 우선 사용</small>';
-        document.body.appendChild(o);
-        const q = (x) => o.querySelector(x);
-        const info = () => { const S = M.get(), a = S.achStats || {}; q('#gcInfo').textContent = '¤' + S.coins + ' · 뽑기권 ' + (a.gachaT || 0) + '장 · 확정까지 ' + (30 - (a.pity || 0)) + '회'; };
-        info();
-        let busy = false;
-        o.onclick = (e) => {
-          const b = e.target.closest('[data-n]'); if (!b || busy) return;
-          const n = +b.dataset.n; if (!n) { o.remove(); return; }
-          const r = M.gachaPull(n); if (!r.ok) { q('#gcInfo').textContent = r.msg; return; }
-          busy = true; q('#gcRes').innerHTML = '';
-          const best = Math.max(...r.res.map((x) => x.g)), stage = q('#gcStage'); let i = 0;
-          const tick = () => {
-            if (i < 16) {
-              const c = COL[Math.min(best, Math.floor(i / 4))];
-              stage.textContent = '🎁'; stage.style.transform = 'rotate(' + (i % 2 ? 14 : -14) + 'deg) scale(' + (1 + i / 30) + ')';
-              stage.style.filter = 'drop-shadow(0 0 ' + (8 + i * 3) + 'px ' + c + ')';
-              __TP.AUDIO.playUiClick(400 + i * 70); i++; setTimeout(tick, 130 - i * 4); return;
-            }
-            stage.style.transform = 'none'; stage.textContent = ['🪙', '✨', '💎', '👑'][best];
-            if (o.animate && best > 1) o.animate([{ background: COL[best] }, { background: 'rgba(3,6,18,.95)' }], 700);
-            q('#gcRes').innerHTML = r.res.map((x) => '<div style="border:2px solid ' + COL[x.g] + ';border-radius:8px;padding:8px;font-size:12px;box-shadow:0 0 ' + x.g * 7 + 'px ' + COL[x.g] + '"><b style="color:' + COL[x.g] + '">' + NM[x.g] + '</b><br>' + x.name + '</div>').join('');
-            info(); busy = false;
-          };
-          tick();
-        };
-      };
     }
 
     /* ---------- 진행 중 게임 자동 저장 · 재접속 · 중도 탈주 페널티 ---------- */
@@ -30280,6 +30281,14 @@ const SK = TP.skins = {
   bp_cobalt:      { n: '코발트 스트라이크', t: 'bp',          c: ['#60a5fa', '#0c1e4a'], a: '#38bdf8', p: 'stripe',  fx: 'spark', tr: '#60a5fa', bp: true, bpTier: 12 },
   bp_crimson_ops: { n: '크림슨 옵스',      t: 'bp',          c: ['#fb7185', '#3b0816'], a: '#f43f5e', p: 'crack',   fx: 'pulse', tr: '#fb7185', bp: true, bpTier: 22 },
   bp_eclipse:       { n: '이클립스 노바',    t: 'bp',          c: ['#fbbf24', '#450a0a'], a: '#fb7185', p: 'ring',    fx: 'ember', tr: '#fbbf24', bp: true, bpTier: 28 },
+  s1b_dawn: { n: '새벽 출격', t: 'bp', c: ['#fdba74', '#4c1d3d'], a: '#fb923c', p: 'stripe', fx: 'pulse', tr: '#fb923c', bp: true, s1: true, bpTier: 5 },
+  s1b_tide: { n: '심해 파동', t: 'bp', c: ['#2dd4bf', '#082f49'], a: '#67e8f9', p: 'ring', fx: 'pulse', tr: '#67e8f9', bp: true, s1: true, bpTier: 15 },
+  s1b_wild: { n: '야생 추적자', t: 'bp', c: ['#a3e635', '#14290a'], a: '#bef264', p: 'dot', fx: 'spark', tr: '#bef264', bp: true, s1: true, bpTier: 25 },
+  s1b_neon: { n: '네온 시티', t: 'bp', c: ['#f472b6', '#1e1b4b'], a: '#22d3ee', p: 'circuit', fx: 'pulse', tr: '#22d3ee', bp: true, s1: true, bpTier: 45 },
+  s1b_frost: { n: '서리 성채', t: 'bp', c: ['#e0f2fe', '#1e3a8a'], a: '#7dd3fc', p: 'crack', fx: 'spark', tr: '#7dd3fc', bp: true, s1: true, bpTier: 55 },
+  s1b_ember: { n: '잿불 군단', t: 'bp', c: ['#fb923c', '#450a0a'], a: '#f87171', p: 'crack', fx: 'ember', tr: '#f87171', bp: true, s1: true, bpTier: 75 },
+  s1b_cosmos: { n: '성운 항로', t: 'bp', c: ['#c4b5fd', '#1e1040'], a: '#a78bfa', p: 'dot', fx: 'spark', tr: '#a78bfa', bp: true, s1: true, bpTier: 85 },
+  s1b_zenith: { n: '천정의 왕관', t: 'bp', c: ['#ffe08a', '#4a0d2e'], a: '#ff4d8d', p: 'ring', fx: 'hue', tr: '#ff4d8d', bp: true, s1: true, bpTier: 95 },
   ach_ace_bn:       { n: '황금 에이스',      t: 'ach',         c: ['#fde047', '#7c2d12'], a: '#facc15', p: 'stripe',  fx: 'spark', tr: '#fde047', ach: true, achName: '에이스 달성' },
   ach_tactician_bn: { n: '전술 지휘관',      t: 'ach',         c: ['#38bdf8', '#1e1b4b'], a: '#67e8f9', p: 'circuit', fx: 'pulse', tr: '#38bdf8', ach: true, achName: '경쟁전 돌파' },
   premier_playoff:  { n: '그랑프리 플레이오프', t: 'premier',   c: ['#38bdf8', '#1e1b4b'], a: '#fbbf24', p: 'stripe',  fx: 'pulse', tr: '#fbbf24', premier: 'playoff' },
@@ -30559,6 +30568,15 @@ const TITLES = TP.titles = {
   bp_phantom_t:{ n: '유령 저격수',     d: '배틀패스 티어 18 보상',       col: '#cbd5e1', bp: true, bpTier: 18 },
   bp_overlord: { n: '⚡ 시즌 1 지배자', d: '배틀패스 티어 25 보상',       col: '#ffd84d', bp: true, bpTier: 25 },
   bp_mythic:     { n: '☀ 일식의 군주',   d: '배틀패스 티어 30 최종 보상',  col: '#fb7185', bp: true, bpTier: 30 },
+  s1t_first: { n: '개막의 요원', d: '시즌 1 배틀패스 티어 1 보상', col: '#7dd3fc', bp: true, s1: true, bpTier: 1 },
+  s1t_runner: { n: '선봉 주자', d: '시즌 1 배틀패스 티어 8 보상', col: '#86efac', bp: true, s1: true, bpTier: 8 },
+  s1t_tracker: { n: '흔적 추적자', d: '시즌 1 배틀패스 티어 18 보상', col: '#fbbf24', bp: true, s1: true, bpTier: 18 },
+  s1t_breaker: { n: '전선 돌파자', d: '시즌 1 배틀패스 티어 28 보상', col: '#fb7185', bp: true, s1: true, bpTier: 28 },
+  s1t_shade: { n: '네온 그림자', d: '시즌 1 배틀패스 티어 38 보상', col: '#c084fc', bp: true, s1: true, bpTier: 38 },
+  s1t_calm: { n: '얼음 심장', d: '시즌 1 배틀패스 티어 48 보상', col: '#bae6fd', bp: true, s1: true, bpTier: 48 },
+  s1t_blaze: { n: '불꽃 지휘관', d: '시즌 1 배틀패스 티어 65 보상', col: '#fb923c', bp: true, s1: true, bpTier: 65 },
+  s1t_star: { n: '별을 걷는 자', d: '시즌 1 배틀패스 티어 88 보상', col: '#a5b4fc', bp: true, s1: true, bpTier: 88 },
+  s1t_zenith: { n: '👑 시즌1 정점', d: '시즌 1 배틀패스 티어 100 보상', col: '#ffe08a', bp: true, s1: true, bpTier: 100 },
   ach_winner:    { n: '🏆 첫 승자',      d: '업적 [첫 승리의 쾌감] 보상',  col: '#fbbf24', ach: true },
   ach_centurion: { n: '⚔ 백전노장',     d: '업적 [백전노장] 보상',        col: '#38bdf8', ach: true },
   ach_mvp:       { n: '🌟 팀의 에이스',  d: '업적 [팀의 중심] 보상',       col: '#f472b6', ach: true },
@@ -30683,6 +30701,14 @@ function crest(c, id, r) {
   else if (id === 'bp_cobalt') { ngon(8, 1.02); poly([0, -.58, .58, 0, 0, .58, -.58, 0]); }
   else if (id === 'bp_crimson_ops') { poly([-.95, -.25, -.25, -.25, -.25, -.95, .25, -.95, .25, -.25, .95, -.25, .95, .25, .25, .25, .25, .95, -.25, .95, -.25, .25, -.95, .25]); c.moveTo(r * .3, 0); c.arc(0, 0, r * .3, 0, 6.3, true); }
   else if (id === 'bp_eclipse') { c.arc(0, 0, r * 1.04, 0, 6.3); c.moveTo(r * .62, 0); c.arc(0, 0, r * .62, 0, 6.3, true); }
+  else if (id === 's1b_dawn') { c.arc(0, r * .2, r * .6, Math.PI, 0); c.closePath(); poly([-1.05, .36, 1.05, .36, 1.05, .56, -1.05, .56]); poly([-.1, -.6, .1, -.6, 0, -1.05]); poly([-.72, -.42, -.56, -.56, -.98, -.82]); poly([.72, -.42, .56, -.56, .98, -.82]); }
+  else if (id === 's1b_tide') { chevron(-.5); chevron(.05); chevron(.6); }
+  else if (id === 's1b_wild') { poly([-.9, -1, -.35, -.35, .35, -.35, .9, -1, .78, .2, 0, 1.05, -.78, .2]); poly([-.4, .05, -.1, .2, -.35, .3]); poly([.4, .05, .1, .2, .35, .3]); }
+  else if (id === 's1b_neon') { poly([-.9, 1, -.9, -.2, -.45, -.2, -.45, 1]); poly([-.22, 1, -.22, -1.05, .22, -1.05, .22, 1]); poly([.45, 1, .45, -.55, .9, -.55, .9, 1]); }
+  else if (id === 's1b_frost') { for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, co = Math.cos(a), si = Math.sin(a); poly([-si * .09, co * .09, co * 1.08, si * 1.08, si * .09, -co * .09]); } ngon(6, .38); }
+  else if (id === 's1b_ember') { poly([0, -1.1, .34, -.35, .72, -.62, .82, .35, .42, 1, -.42, 1, -.82, .35, -.72, -.62, -.34, -.35]); poly([0, -.1, .3, .45, 0, .78, -.3, .45]); }
+  else if (id === 's1b_cosmos') { ngon(8, 1.1, .28); c.moveTo(r * .2, 0); c.arc(0, 0, r * .2, 0, 6.3, true); }
+  else if (id === 's1b_zenith') { poly([-1.08, -.55, -.55, -.1, -.28, -.85, 0, -.2, .28, -.85, .55, -.1, 1.08, -.55, .85, .55, -.85, .55]); poly([-.85, .68, .85, .68, .85, .94, -.85, .94]); poly([0, -1.15, .16, -.92, 0, -.69, -.16, -.92]); }
   else if (id === 'ach_ace_bn') { ngon(10, 1.08, .48); ngon(5, .42); }
   else if (id === 'ach_tactician_bn') { poly([0, -1.06, .88, -.32, .56, .95, -.56, .95, -.88, -.32]); poly([0, -.52, .46, .24, -.46, .24]); }
   else if (id === 'beta') { ngon(6, 1.08); ngon(6, .82); }
@@ -31103,7 +31129,7 @@ function pick(el, d) { el.querySelectorAll('.on').forEach(x => x.classList.remov
 TP.titleList = function (el, o) {
   o = o || {}; el.innerHTML = '';
   const prio = (k) => k === 'owner' ? 0 : k === 'gm_staff' ? 1 : k === 'partner' ? 2 : k === 'beta_champ' ? 3 : k === 'beta_tester' ? 4 : (TP.hasTitle(k) ? 5 : 6);
-  const orderKeys = Object.keys(TITLES).sort((a, b) => prio(a) - prio(b));
+  const orderKeys = Object.keys(TITLES).filter(k => !TITLES[k].bp || !!TITLES[k].s1 === (window.__TPSEASON >= 1) || TP.hasTitle(k)).sort((a, b) => prio(a) - prio(b));
   orderKeys.forEach(id => {
     const t = TITLES[id], has = TP.hasTitle(id), now = t.k ? Math.min(P.data.stats[t.k], t.v) : 0, d = document.createElement('button');
     d.type = 'button'; d.dataset.id = id; d.className = 'tpfx-title' + (t.owner ? ' tpfx-owner' : t.partner ? ' tpfx-partner' : t.betaChamp ? ' tpfx-betachamp' : '') + (id === P.title() ? ' on' : '') + (has ? '' : ' lock'); d.style.setProperty('--tc', t.col);
@@ -31115,7 +31141,7 @@ TP.titleList = function (el, o) {
 TP.bannerGallery = function (el, o) {
   o = o || {}; el.innerHTML = '';
   const prio = (k) => k === 'owner' ? 0 : k === 'gm_staff' ? 1 : (TP.canEquip(k, P.data.id) ? 2 : 3);
-  const keys = Object.keys(SK).sort((a, b) => prio(a) - prio(b));
+  const keys = Object.keys(SK).filter(k => !SK[k].bp || !!SK[k].s1 === (window.__TPSEASON >= 1) || TP.canEquip(k, P.data.id)).sort((a, b) => prio(a) - prio(b));
   keys.forEach(id => {
     const s = SK[id], t = TC[s.t], lock = !TP.canEquip(id, P.data.id), d = document.createElement('button');
     const col = s.owner ? '#ffd84d' : s.gm ? '#38bdf8' : s.beta ? '#00ffb8' : (s.bp || s.ach || s.premier) ? s.a : (t ? t.col : '#6b7686');
