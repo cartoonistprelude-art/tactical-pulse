@@ -696,7 +696,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 #openPlayHubBtn .nav-title{color:#fff!important;text-shadow:none!important}
 .nav-item .nav-title{font-weight:700!important;letter-spacing:.14em;text-transform:uppercase}
 .nav-sub{color:#8b978f!important;letter-spacing:.05em}
-#tierBadge,#coinBadge,#lobbySettingsBtn,#seasonAdminBtn,#verBadge{border-radius:0!important;background:rgba(236,232,225,.06)!important;border:1px solid rgba(236,232,225,.16)!important;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);padding:4px 14px!important}
+#tierBadge,#coinBadge,#lobbySettingsBtn,#seasonAdminBtn,#maintAdminBtn,#verBadge{border-radius:0!important;background:rgba(236,232,225,.06)!important;border:1px solid rgba(236,232,225,.16)!important;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);padding:4px 14px!important}
 .vmodal{width:min(440px,100%);background:#0f1923;border:1px solid rgba(255,70,85,.5);border-left:4px solid var(--v-red);padding:20px;color:var(--v-ink);font-family:'Oswald','Noto Sans KR',sans-serif}
 .vmodal .vm-t{font-size:22px;font-weight:700;letter-spacing:.12em}.vmodal .vm-s{color:var(--v-red);font-weight:700;margin:2px 0 10px}
 .vmodal p{font-size:12.5px;line-height:1.6;color:#b9c0c8;margin-bottom:12px}
@@ -764,7 +764,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
       H.textContent = ''; B.textContent = rfs ? '전체화면으로 시작' : '시작하기'; B.style.display = '';
     }
     g.style.display = ok ? 'none' : 'flex';
-    W.__tpBlock = !ok;
+    W.__tpGateBlocked = !ok; W.__tpBlock = !ok || !!W.__tpMaint;
     if (last !== ok) {
       last = ok;
       if (!ok) { try { D.exitPointerLock && D.exitPointerLock(); } catch (e) {} W.dispatchEvent(new Event('blur')); }
@@ -18596,12 +18596,85 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       if (__TP.onLimitedSaleUpdate) __TP.onLimitedSaleUpdate();
     }
     function watchLimitedSale() {
-      if (!ENABLED) { try { applyLimitedSales(JSON.parse(lsGet(LLIM) || '{}')); } catch (e) {} try { seasonCfg = JSON.parse(lsGet('tp_season_cfg') || 'null'); seasonTick(); } catch (e) {} return; }
+      if (!ENABLED) { try { applyLimitedSales(JSON.parse(lsGet(LLIM) || '{}')); } catch (e) {} try { seasonCfg = JSON.parse(lsGet('tp_season_cfg') || 'null'); seasonTick(); } catch (e) {} try { maintApply(JSON.parse(lsGet('tp_maint_cfg') || 'null')); } catch (e) {} return; }
       if (!db || limUnsub) return;
       limUnsub = db.collection('users').doc(ADMIN_UID).onSnapshot((snap) => {
         const d = snap.exists ? (snap.data() || {}) : {};
-        applyLimitedSales(d.limitedSale || {}); seasonCfg = d.seasonCfg || null; seasonTick();
-      }, () => {});
+        applyLimitedSales(d.limitedSale || {}); seasonCfg = d.seasonCfg || null; seasonTick(); maintApply(d.maint || null);
+      }, () => { limUnsub = null; if (!watchLimitedSale._r) { watchLimitedSale._r = 1; setTimeout(() => { if (me) watchLimitedSale(); }, 10000); } });
+    }
+    /* ===== 서버 점검: 운영 문서(users/ADMIN_UID).maint 를 실시간 구독. 운영진은 점검 중에도 접속 ===== */
+    let maintCfg = null, maintEl = null, maintBar = null, maintPrev = false;
+    const maintFmt = (t) => { try { return new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
+    const maintClock = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(s % 60).padStart(2, '0'); };
+    function maintApply(c) { maintCfg = c && c.on ? c : null; maintTick(); }
+    function maintTick() {
+      let staff = false, inMatch = false;
+      try { staff = isStaffNow(); } catch (e) {}
+      try { inMatch = !!(GM && GM.state === 'playing' && !GM.isTutorial); } catch (e) {}
+      const c = maintCfg, now = Date.now(), live = !!c && (!c.start || now >= c.start), block = live && !staff;
+      if (block) {
+        if (!maintEl) {
+          maintEl = document.createElement('div'); maintEl.id = 'tpMaint';
+          maintEl.style.cssText = 'position:fixed;inset:0;z-index:2147483500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;color:#f8fafc;background:radial-gradient(circle at 50% 35%,#1b1630,#050914 70%);touch-action:none';
+          maintEl.innerHTML = '<div style="font-size:clamp(40px,12vmin,72px);line-height:1">🛠</div><h2 style="margin:0;font-weight:900;font-size:clamp(20px,5vmin,30px)">서버 점검 중이에요</h2>' +
+            '<p id="tpMm" style="margin:0;max-width:30em;line-height:1.6;color:#cbd5e1;font-size:clamp(13px,3vmin,16px)"></p><div id="tpMt" style="color:#fbbf24;font-weight:800;font-size:clamp(13px,3vmin,16px)"></div><div id="tpMc" style="color:#94a3b8;font-size:13px"></div>' +
+            '<button id="tpMb" type="button" style="margin-top:6px;padding:12px 26px;border:0;border-radius:14px;font:inherit;font-weight:900;color:#1a1200;background:linear-gradient(90deg,#fbbf24,#f59e0b);cursor:pointer">새로고침</button>';
+          document.body.appendChild(maintEl);
+          maintEl.querySelector('#tpMb').onclick = () => location.reload();
+        }
+        maintEl.querySelector('#tpMm').textContent = c.msg || '더 나은 서비스를 위해 서버를 점검하고 있어요.';
+        maintEl.querySelector('#tpMt').textContent = c.end ? '예상 종료 ' + maintFmt(c.end) : '종료 시간은 추후 안내해요';
+        maintEl.querySelector('#tpMc').textContent = c.end ? (c.end > now ? '남은 시간 ' + maintClock(c.end - now) : '곧 마무리돼요. 조금만 기다려 주세요.') : '';
+      } else if (maintEl) { maintEl.remove(); maintEl = null; }
+      const note = !c ? '' : !live ? '🛠 ' + maintClock(c.start - now) + ' 뒤 서버 점검이 시작돼요 (' + maintFmt(c.start) + ')' : (staff ? '🛠 서버 점검 중 · 운영진 접속' : '');
+      if (note && !inMatch) {
+        if (!maintBar) { maintBar = document.createElement('div'); maintBar.style.cssText = 'position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:99998;padding:6px 14px;border-radius:999px;background:rgba(245,158,11,.94);color:#1a1200;font-weight:800;font-size:12px;white-space:nowrap;pointer-events:none'; document.body.appendChild(maintBar); }
+        if (maintBar.textContent !== note) maintBar.textContent = note;
+      } else if (maintBar) { maintBar.remove(); maintBar = null; }
+      window.__tpMaint = block;
+      if (maintPrev !== block) {
+        maintPrev = block; window.__tpBlock = !!window.__tpGateBlocked || block;
+        if (block) { try { document.exitPointerLock && document.exitPointerLock(); } catch (e) {} window.dispatchEvent(new Event('blur')); }
+        window.dispatchEvent(new Event('resize'));
+      }
+    }
+    setInterval(maintTick, 1000);
+    __TP.maintApply = maintApply;
+    async function saveMaintCfg(cfg) {
+      if (!isAdminNow()) throw new Error('관리자 권한이 없습니다');
+      if (ENABLED) { if (!me || !db) throw new Error('Firebase 연결이 필요합니다'); await withTimeout(db.collection('users').doc(me.uid).set({ maint: cfg }, { merge: true }), 8000); }
+      else lsSet('tp_maint_cfg', JSON.stringify(cfg));
+      maintApply(cfg);
+    }
+    function adminMaintBtn() {
+      const host = document.getElementById('lobbyTools'); if (!host || document.getElementById('maintAdminBtn')) return;
+      const b = document.createElement('button'); b.id = 'maintAdminBtn'; b.type = 'button'; b.textContent = '🔧 서버 점검';
+      b.className = 'text-[11px] font-bold text-amber-300 cursor-pointer'; b.onclick = maintModal; host.appendChild(b);
+    }
+    function maintModal() {
+      const w = document.createElement('div');
+      w.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px';
+      const I = 'width:100%;padding:9px 10px;margin:4px 0 10px;border-radius:10px;border:1px solid rgba(148,163,184,.35);background:#0f172a;color:#fff;font:inherit;user-select:text;-webkit-user-select:text';
+      const K = 'font-size:12px;color:#94a3b8', Bt = 'flex:1;padding:11px;border:0;border-radius:12px;font:inherit;font-weight:900;cursor:pointer;';
+      const stat = maintCfg ? (maintCfg.start && maintCfg.start > Date.now() ? '점검 예고 중' : '점검 중') : '정상 운영';
+      w.innerHTML = '<div class="vmodal" style="max-height:92vh;overflow:auto;text-align:left"><div class="vm-t">서버 점검</div><div class="vm-s">현재: ' + stat + '</div>' +
+        '<label style="' + K + '">안내 문구</label><input id="mtMsg" maxlength="120" style="' + I + '" placeholder="더 나은 서비스를 위해 서버를 점검하고 있어요.">' +
+        '<label style="' + K + '">점검 시작 (분 뒤 · 0이면 지금 바로)</label><input id="mtStart" type="number" min="0" max="1440" value="0" inputmode="numeric" style="' + I + '">' +
+        '<label style="' + K + '">점검 시간 (분 · 0이면 미정)</label><input id="mtLen" type="number" min="0" max="10080" value="60" inputmode="numeric" style="' + I + '">' +
+        '<div style="display:flex;gap:8px"><button id="mtOn" type="button" style="' + Bt + 'background:#f59e0b;color:#1a1200">점검 시작</button><button id="mtOff" type="button" style="' + Bt + 'background:#22c55e;color:#04111f">점검 해제</button><button id="mtX" type="button" style="' + Bt + 'background:#334155;color:#e2e8f0">닫기</button></div></div>';
+      document.body.appendChild(w);
+      const q = (id) => w.querySelector(id);
+      q('#mtX').onclick = () => w.remove();
+      q('#mtOn').onclick = async () => {
+        const now = Date.now(), st = Math.max(0, +q('#mtStart').value || 0), len = Math.max(0, +q('#mtLen').value || 0), start = st ? now + st * 60000 : 0;
+        try { await saveMaintCfg({ on: true, msg: q('#mtMsg').value.trim().slice(0, 120), start, end: len ? (start || now) + len * 60000 : 0, at: now }); toast(start ? '점검을 예약했어요' : '점검을 시작했어요'); w.remove(); }
+        catch (e) { toast('실패: ' + ((e && e.message) || e)); }
+      };
+      q('#mtOff').onclick = async () => {
+        try { await saveMaintCfg({ on: false, msg: '', start: 0, end: 0, at: Date.now() }); toast('점검을 해제했어요'); w.remove(); }
+        catch (e) { toast('실패: ' + ((e && e.message) || e)); }
+      };
     }
     let seasonCfg = null;
     function seasonTick() {   /* 시즌 1 표시 유지. 베타 종료 초기화는 로그인할 때 betaWipeAccount가 처리 */
@@ -19284,7 +19357,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       try { detach(false); } catch (e) {}
       unsubs.forEach((u) => { try { u(); } catch (e) {} }); unsubs = [];
       if (inqUnsub) { try { inqUnsub(); } catch (e) {} inqUnsub = null; }
-      if (limUnsub) { try { limUnsub(); } catch (e) {} limUnsub = null; }
+      if (limUnsub) { try { limUnsub(); } catch (e) {} limUnsub = null; } { const mb = document.getElementById('maintAdminBtn'); if (mb) mb.remove(); } maintCfg = null; maintTick();
       openInqCount = 0;
       sessionStarted = false;
       acTriggered = false;
@@ -19374,6 +19447,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       ensureBetaOwned(x, id);
       if (__TP.onAccountChange) __TP.onAccountChange(x.fx || null);
       watchLimitedSale();
+      if (isAdminNow()) adminMaintBtn();
       if (isStaffNow()) watchAdminInquiries();
       setTimeout(() => checkReconnectOnLogin(), 350);
       const lsb = (id === ADMIN_ID) ? EMPTY_SB : getSoftBanState(x, id);
@@ -19433,6 +19507,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       if (__TP.refreshLeaderboard) __TP.refreshLeaderboard();
       watchFriends();
       watchLimitedSale();
+      if (isAdminNow()) adminMaintBtn();
       if (isStaffNow()) watchAdminInquiries();
       setTimeout(() => checkReconnectOnLogin(), 450);
     }
