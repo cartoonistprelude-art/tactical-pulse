@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#060a13" />
   <title>TACTICAL PULSE: 3v3 — SEASON 1</title>
   <script src="https://cdn.tailwindcss.com/3.4.17" onerror="addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.textContent='화면 스타일을 불러오지 못했어요. 인터넷 연결을 확인한 뒤 여기를 눌러 새로고침해 주세요.';d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:2147483647;padding:12px;background:#b91c1c;color:#fff;text-align:center;font-weight:700';d.onclick=function(){location.reload()};document.body.appendChild(d)})"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -701,6 +705,79 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 </style>
 </head>
 <body>
+<style>
+#tpGate{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(16px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:radial-gradient(circle at 50% 35%,#0f1d36,#050914 70%);color:#f8fafc;text-align:center;font-family:'Noto Sans KR','Inter',sans-serif;touch-action:none}
+#tpGate h2{margin:0;font-size:clamp(20px,5vmin,30px);font-weight:900}
+#tpGate p{margin:0;max-width:30em;font-size:clamp(13px,3vmin,16px);line-height:1.6;color:#94a3b8}
+#tpGate small{max-width:30em;font-size:12px;color:#64748b}
+#tpGate button{margin-top:6px;padding:14px 28px;border:0;border-radius:16px;font-family:inherit;font-weight:900;font-size:clamp(14px,3.4vmin,18px);color:#04111f;background:linear-gradient(90deg,#22d3ee,#38bdf8);box-shadow:0 10px 30px rgba(34,211,238,.28);cursor:pointer;touch-action:manipulation}
+.tpg-ph{width:46px;height:78px;border:4px solid #22d3ee;border-radius:12px;animation:tpgRot 2.2s ease-in-out infinite}
+@keyframes tpgRot{0%,25%{transform:rotate(0)}65%,100%{transform:rotate(-90deg)}}
+@supports (height:100dvh){.max-h-\[94vh\]{max-height:94dvh!important}.max-h-\[92vh\]{max-height:92dvh!important}.max-h-\[88vh\]{max-height:88dvh!important}}
+</style>
+<div id="tpGate" role="dialog" aria-modal="true">
+  <div class="tpg-ph" id="tpgP"></div><h2 id="tpgT"></h2><p id="tpgS"></p><button id="tpgB" type="button"></button><small id="tpgH"></small>
+</div>
+<script>
+/* 가로 전체화면 게이트: PC / iOS(iPad·iPhone) / Android(갤럭시) 공용 */
+(function () {
+  var W = window, D = document, de = D.documentElement, nav = navigator;
+  var g = D.getElementById('tpGate'), T = D.getElementById('tpgT'), S = D.getElementById('tpgS'),
+      B = D.getElementById('tpgB'), H = D.getElementById('tpgH'), P = D.getElementById('tpgP');
+  var iOS = /iPad|iPhone|iPod/.test(nav.userAgent) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
+  var touch = nav.maxTouchPoints > 0 || 'ontouchstart' in W;
+  var rfs = de.requestFullscreen || de.webkitRequestFullscreen || de.msRequestFullscreen || de.mozRequestFullScreen;
+  var soft = false, last = null;
+  function mm(q) { try { return W.matchMedia(q).matches; } catch (e) { return false; } }
+  function fsOn() {
+    return !!(D.fullscreenElement || D.webkitFullscreenElement || D.msFullscreenElement || D.mozFullScreenElement) ||
+      mm('(display-mode: fullscreen)') || (touch && (nav.standalone === true || mm('(display-mode: standalone)'))) ||
+      (!touch && Math.abs(W.innerWidth - screen.width) < 3 && Math.abs(W.innerHeight - screen.height) < 3); /* F11 */
+  }
+  function lock() {
+    try {
+      var o = screen.orientation, r;
+      if (o && o.lock) { r = o.lock('landscape'); if (r && r.catch) r.catch(function () {}); }
+      else { var l = screen.lockOrientation || screen.mozLockOrientation || screen.msLockOrientation; if (l) l.call(screen, 'landscape'); }
+    } catch (e) {}
+    /* Chrome/Edge: Esc를 짧게 누르면 게임이 받고, 길게 누르면 전체화면 해제 */
+    try { if (nav.keyboard && nav.keyboard.lock) nav.keyboard.lock(['Escape']).catch(function () {}); } catch (e) {}
+  }
+  function enter() {
+    if (!rfs) { soft = true; return sync(); }
+    var p, ok = function () { lock(); setTimeout(sync, 80); };
+    var fail = function () { soft = true; sync(); }; /* 전체화면이 막힌 환경(iframe 등)에서도 갇히지 않게 */
+    try { p = rfs.call(de, { navigationUI: 'hide' }); } catch (e) { return fail(); }
+    if (p && p.then) p.then(ok, fail); else setTimeout(function () { fsOn() ? ok() : fail(); }, 350);
+  }
+  function sync() {
+    var portrait = W.innerHeight > W.innerWidth, ok = !portrait && (fsOn() || soft);
+    P.style.display = portrait ? '' : 'none';
+    if (portrait) {
+      T.textContent = '화면을 가로로 돌려주세요';
+      S.textContent = touch ? '기기를 가로로 돌리면 바로 이어서 시작할 수 있어요.' : '브라우저 창을 가로로 넓혀 주세요.';
+      H.textContent = iOS ? '회전이 안 되면 제어 센터에서 세로 방향 잠금을 꺼 주세요.' : (touch ? '자동 회전이 꺼져 있어도 버튼을 누르면 가로로 고정돼요.' : '');
+      B.textContent = '전체화면 + 가로 고정'; B.style.display = rfs ? '' : 'none';
+    } else {
+      T.textContent = rfs ? '전체화면으로 시작해요' : '가로 화면으로 시작해요';
+      S.textContent = rfs ? '이 게임은 가로 전체화면에서만 플레이할 수 있어요.' : '공유 버튼 → 홈 화면에 추가로 설치하면 주소창 없이 전체화면으로 실행돼요.';
+      H.textContent = ''; B.textContent = rfs ? '전체화면으로 시작' : '시작하기'; B.style.display = '';
+    }
+    g.style.display = ok ? 'none' : 'flex';
+    W.__tpBlock = !ok;
+    if (last !== ok) {
+      last = ok;
+      if (!ok) { try { D.exitPointerLock && D.exitPointerLock(); } catch (e) {} W.dispatchEvent(new Event('blur')); }
+      [0, 150, 600].forEach(function (t) { setTimeout(function () { W.dispatchEvent(new Event('resize')); }, t); });
+    }
+  }
+  B.addEventListener('click', enter);
+  ['resize', 'orientationchange', 'pageshow'].forEach(function (t) { W.addEventListener(t, function () { sync(); setTimeout(sync, 250); setTimeout(sync, 700); }); });
+  ['fullscreenchange', 'webkitfullscreenchange', 'visibilitychange'].forEach(function (t) { D.addEventListener(t, function () { if (fsOn()) lock(); sync(); }); });
+  setInterval(sync, 1000);
+  sync();
+})();
+</script>
 
   <!-- ===================== LANDSCAPE-ONLY ENFORCEMENT OVERLAY ===================== -->
   <div id="portraitOverlay" class="hidden fixed inset-0 z-[95] bg-[#050914] flex flex-col items-center justify-center p-6 text-center">
@@ -4016,10 +4093,10 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
 
     /* Landscape-Only Guard: blocks gameplay whenever viewport is taller than wide */
     checkOrientation() {
-      const portrait = !!this.isTouchDevice && window.innerHeight > window.innerWidth; // PC의 세로로 긴 창은 막지 않음
+      const portrait = !!window.__tpBlock || (!!this.isTouchDevice && window.innerHeight > window.innerWidth); // 시작 게이트(전체화면·가로)와 연동
       this.isPortraitBlocked = portrait;
       const overlay = document.getElementById('portraitOverlay');
-      if (overlay) overlay.classList.toggle('hidden', !portrait);
+      if (overlay) overlay.classList.add('hidden'); // 안내 화면은 #tpGate가 담당
       // Reset active touches if rotated mid-game
       if (portrait) {
         this.moveStick.active = false;
