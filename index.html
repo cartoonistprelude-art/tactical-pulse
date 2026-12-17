@@ -18619,9 +18619,10 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
           maintEl.style.cssText = 'position:fixed;inset:0;z-index:2147483500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;color:#f8fafc;background:radial-gradient(circle at 50% 35%,#1b1630,#050914 70%);touch-action:none';
           maintEl.innerHTML = '<div style="font-size:clamp(40px,12vmin,72px);line-height:1">🛠</div><h2 style="margin:0;font-weight:900;font-size:clamp(20px,5vmin,30px)">서버 점검 중이에요</h2>' +
             '<p id="tpMm" style="margin:0;max-width:30em;line-height:1.6;color:#cbd5e1;font-size:clamp(13px,3vmin,16px)"></p><div id="tpMt" style="color:#fbbf24;font-weight:800;font-size:clamp(13px,3vmin,16px)"></div><div id="tpMc" style="color:#94a3b8;font-size:13px"></div>' +
-            '<button id="tpMb" type="button" style="margin-top:6px;padding:12px 26px;border:0;border-radius:14px;font:inherit;font-weight:900;color:#1a1200;background:linear-gradient(90deg,#fbbf24,#f59e0b);cursor:pointer">새로고침</button>';
+            '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px"><button id="tpMb" type="button" style="padding:12px 26px;border:0;border-radius:14px;font:inherit;font-weight:900;color:#1a1200;background:linear-gradient(90deg,#fbbf24,#f59e0b);cursor:pointer">새로고침</button><button id="tpMo" type="button" style="padding:11px 22px;border:1px solid rgba(148,163,184,.45);border-radius:14px;font:inherit;font-weight:800;color:#e2e8f0;background:transparent;cursor:pointer">로그아웃</button></div>';
           document.body.appendChild(maintEl);
           maintEl.querySelector('#tpMb').onclick = () => location.reload();
+          maintEl.querySelector('#tpMo').onclick = () => { try { if (me && auth) auth.signOut(); else localLogout(); } catch (e) {} maintCfg = null; maintTick(); };
         }
         maintEl.querySelector('#tpMm').textContent = c.msg || '더 나은 서비스를 위해 서버를 점검하고 있어요.';
         maintEl.querySelector('#tpMt').textContent = c.end ? '예상 종료 ' + maintFmt(c.end) : '종료 시간은 추후 안내해요';
@@ -19027,20 +19028,20 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       if (isBannedSession) return;
       autoShown = true;
       closeAuthModal();
-      let tab = (initialTab === 'signup' || initialTab === 'reset') ? initialTab : 'login';
+      let tab = (initialTab === 'signup' || (initialTab === 'reset' && !ENABLED)) ? initialTab : 'login';
       const m = modal(head('🎮 SEASON 1 · 계정 로그인') +
         '<div class="flex gap-1 mb-3">' +
           '<button type="button" class="atab" data-authtab="login">🔐 로그인</button>' +
           '<button type="button" class="atab" data-authtab="signup">📝 회원가입</button>' +
-          '<button type="button" class="atab" data-authtab="reset">🔑 비번 찾기</button>' +
+          (ENABLED ? '' : '<button type="button" class="atab" data-authtab="reset">🔑 비번 찾기</button>') +
         '</div>' +
         '<div id="aAuthFields">' +
-          '<input id="aId" class="inp" maxlength="64" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="아이디 또는 복구 이메일">' +
+          '<input id="aId" class="inp" maxlength="64" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="아이디">' +
           '<div style="position:relative;margin-bottom:.45rem"><input id="aPw" class="inp" style="margin-bottom:0;padding-right:2.6rem" type="password" autocomplete="current-password" placeholder="비밀번호 (6자 이상)"><button id="aPwVis" type="button" title="비밀번호 보기" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:#94a3b8;font-size:15px;cursor:pointer;padding:4px">👁</button></div>' +
           '<div id="aSignupExtra" style="display:none">' +
             '<input id="aPw2" class="inp" type="password" autocomplete="new-password" placeholder="비밀번호 확인">' +
             (ENABLED
-              ? '<input id="aRecEmail" class="inp" type="email" maxlength="64" autocomplete="email" autocapitalize="none" placeholder="📧 복구 이메일 (선택·권장 — 비번 찾기 시 메일 발송)">'
+              ? ''
               : '<input id="aRecPin" class="inp" type="text" maxlength="12" placeholder="🔑 복구 PIN (4~12자 — 비번 찾기용, 예: 1234)">') +
             '<div class="box mb-2 text-[11px] leading-relaxed" style="border-color:rgba(251,191,36,.45);background:rgba(15,23,42,.92)">' +
               '<div class="font-black text-amber-300 mb-1">📜 밴(정지) 당하지 않으려면 꼭 지켜야 하는 규칙</div>' +
@@ -19091,7 +19092,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         authFields.style.display = tab === 'reset' ? 'none' : '';
         resetFields.style.display = tab === 'reset' ? '' : 'none';
         extra.style.display = tab === 'signup' ? '' : 'none';
-        idInp.placeholder = tab === 'signup' ? '사용할 게임 아이디 (영문·숫자·_ 3~16자)' : '아이디 또는 복구 이메일';
+        idInp.placeholder = tab === 'signup' ? '사용할 게임 아이디 (영문·숫자·_ 3~16자)' : '아이디';
         pwInp.autocomplete = tab === 'signup' ? 'new-password' : 'current-password';
         err.textContent = '';
         if (tab === 'signup') {
@@ -19107,9 +19108,9 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         } else {
           btn.textContent = '▶ 로그인';
           btn.style.background = '#0891b2';
-          foot.innerHTML = '처음이신가요? <button type="button" id="aSwSignup" style="color:#34d399;font-weight:900;background:none;border:0;cursor:pointer">회원가입</button> &nbsp;·&nbsp; <button type="button" id="aSwReset" style="color:#fbbf24;font-weight:900;background:none;border:0;cursor:pointer">비밀번호 찾기</button>';
+          foot.innerHTML = '처음이신가요? <button type="button" id="aSwSignup" style="color:#34d399;font-weight:900;background:none;border:0;cursor:pointer">회원가입</button> ' + (ENABLED ? '' : '&nbsp;·&nbsp; <button type="button" id="aSwReset" style="color:#fbbf24;font-weight:900;background:none;border:0;cursor:pointer">비밀번호 찾기</button>') + '';
           foot.querySelector('#aSwSignup').onclick = () => { tab = 'signup'; syncTab(); };
-          foot.querySelector('#aSwReset').onclick = () => { tab = 'reset'; syncTab(); };
+          const _sr = foot.querySelector('#aSwReset'); if (_sr) _sr.onclick = () => { tab = 'reset'; syncTab(); };
         }
       };
       m.querySelectorAll('[data-authtab]').forEach((b) => { b.onclick = () => { tab = b.dataset.authtab; syncTab(); }; });
@@ -19158,7 +19159,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
           err.style.color = '#38bdf8'; err.textContent = 'Firebase 인증 서버에 요청 중…';
           try {
             if (!(await initFb())) { err.style.color = '#fb7185'; err.textContent = 'Firebase 연결 실패 — 네트워크를 확인해 주세요'; return; }
-            await withTimeout(auth.sendPasswordResetEmail(targetEmail), 9000);
+            throw new Error('이메일 복구는 개인정보 보호를 위해 종료되었습니다');
             err.style.color = '#34d399';
             err.textContent = '✅ ' + targetEmail + ' 으로 재설정 링크를 보냈습니다! 메일함(스팸함 포함)을 확인해 주세요.';
             toast('📧 비밀번호 재설정 메일을 발송했습니다!');
@@ -19185,7 +19186,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         if (tab === 'signup') {
           if (pw2Inp.value !== pw) { err.style.color = '#fb7185'; err.textContent = '비밀번호 확인이 일치하지 않습니다'; return; }
           if (ENABLED) {
-            recEmail = (m.querySelector('#aRecEmail').value || '').trim().toLowerCase();
+            recEmail = '';
             if (recEmail && !isRealEmail(recEmail)) { err.style.color = '#fb7185'; err.textContent = '올바른 복구 이메일 주소를 입력하거나 비워 두세요'; return; }
             if (rawId === ADMIN_ID && recEmail) { err.style.color = '#fb7185'; err.textContent = 'admin 계정은 기본 이메일만 사용 가능합니다'; return; }
           } else {
@@ -19231,7 +19232,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
               const { code } = parseFbErr(e);
               err.style.color = '#fb7185';
               if (code === 'auth/invalid-credential' || code === 'auth/invalid-login-credentials' || code === 'auth/user-not-found') {
-                err.textContent = '아이디(이메일) 또는 비밀번호가 맞지 않습니다. 복구 이메일로 가입했다면 이메일 주소로 로그인해 보세요!';
+                err.textContent = '아이디 또는 비밀번호가 맞지 않습니다. 예전에 이메일로 가입했다면 그 이메일 주소로 로그인해 주세요.';
               } else {
                 err.textContent = errMsg(e);
               }
@@ -19550,7 +19551,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         let name = chosenName;
         myDoc = isExactAdmin ? { name, nameLower: name, isAdmin: true, banned: false } : null;
         const ref = db.collection('users').doc(u.uid);
-        if (isRealEmail(emailLower)) { try { await withTimeout(ref.collection('private').doc('account').set({ authEmail: emailLower }, { merge: true }), 6000); } catch (e) {} }
+        if (isRealEmail(emailLower)) { try { await withTimeout(ref.collection('private').doc('account').set({ authEmail: FV().delete() }, { merge: true }), 6000); } catch (e) {} }
         try { await withTimeout(ref.update({ authEmail: FV().delete() }), 4000); } catch (e) {}
         renderBar();
         let cloudDocOk = false;
@@ -19583,7 +19584,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
           myDoc = data;
           cloudDocOk = true;
           if (data.name) name = String(data.name);
-          if (isRealEmail(emailLower)) saveEmailMap(name, emailLower);
+          
           const bs = getBanState(data);
           if (bs.expired) {
             try { await ref.update({ banned: false, banUntil: 0, banReason: '' }); } catch (_) {}
@@ -19620,7 +19621,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
           const prevName = name;
           if (d.name && String(d.name) !== name) {
             name = String(d.name);
-            if (isRealEmail(emailLower)) saveEmailMap(name, emailLower);
+            
             const curP = GM.getPlayer && GM.getPlayer();
             if (curP && curP.isPlayer) curP.name = name;
           }
@@ -20342,19 +20343,19 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
           const change = q.has(/(변경|바꾸|바꿀|바꿔|수정|바뀌)/);
           const mail = q.has(/(재설정|리셋|reset).{0,6}(메일|이메일|링크)|(메일|이메일).{0,8}(안와|안옴|안왔|못받|안오|안도착|도착안)/);
           return L(
-            '📌 복구 이메일: ' + (c.hasRec ? '등록됨 (' + c.email + ')' : '미등록 (아이디 전용 계정)'),
+            '📌 이 게임은 이메일을 수집하지 않는 아이디 전용 계정이에요.',
             (change || !forgot) && '변경: ' + MENU + ' → [🔑 비밀번호 변경]에서 현재 비밀번호와 새 비밀번호(6자 이상)를 입력하세요.',
             q.has(/000000/) && '운영진이 임시 비밀번호(000000)로 초기화한 경우: 로그인 후 바로 [🔑 비밀번호 변경]에서 새 비밀번호로 바꿔 주세요.',
             forgot && (c.hasRec
               ? '분실: 로그아웃한 뒤 로그인 창 하단 [비밀번호 찾기]에 복구 이메일을 입력하면 재설정 메일이 가요. 메일이 안 오면 스팸함·주소 오타를 확인하세요.'
-              : '분실: 복구 이메일이 없는 계정은 스스로 재설정할 수 없어요. 지금 로그인되어 있다면 로그아웃하지 말고(다시 못 들어올 수 있어요) 이 문의를 운영진에게 넘겨 주세요 — 본인 확인 후 임시 비밀번호로 초기화해 드릴 수 있어요.'),
-            mail && !forgot && '재설정 메일이 안 오면 스팸함 → 입력한 이메일 철자 → 1~2분 뒤 재시도 순으로 확인하세요. 재설정 메일은 등록해 둔 복구 이메일로만 가요.',
-            !c.hasRec && '앞으로를 위해 [📧 복구 이메일]을 꼭 등록해 두세요. 등록해 두면 비밀번호를 잊어도 직접 재설정할 수 있어요.'
+              : '분실: 이메일 복구는 지원하지 않아 스스로 재설정할 수 없어요. 지금 로그인되어 있다면 로그아웃하지 말고(다시 못 들어올 수 있어요) 이 문의를 운영진에게 넘겨 주세요 — 본인 확인 후 임시 비밀번호로 초기화해 드릴 수 있어요.'),
+            mail && !forgot && '이메일 재설정은 지원하지 않아요. 비밀번호를 잊었다면 운영진에게 문의해 주세요.',
+            null
           );
         }
       });
 
-      T('email', '복구 이메일 등록', '📧', {
+      T('email', '이메일 복구 종료 안내', '📧', {
         p: [
           [/복구.{0,3}(이메일|메일)/, 8],
           [/(이메일|메일).{0,8}(등록|연동|변경|바꾸|추가|인증|설정)/, 6],
@@ -20365,10 +20366,10 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         cat: { '계정/스킨 문의': 1 },
         rel: ['pw'],
         ans: (c) => L(
-          '📌 현재 상태: ' + (c.hasRec ? '등록됨 (' + c.email + ')' : '미등록 (아이디 전용 계정)'),
-          '등록/변경: ' + MENU + ' → [📧 복구 이메일]에서 실제 이메일 주소와 본인 확인용 현재 비밀번호를 입력하세요.',
-          '이메일 인증 링크가 발송되는 경우 메일의 링크를 눌러야 최종 변경돼요. 메일이 안 보이면 스팸함을 확인하세요.',
-          '등록해 두면 비밀번호를 잊어도 로그인 창 [비밀번호 찾기]로 직접 재설정할 수 있고, 로그인 칸에 이메일을 넣어 로그인할 수도 있어요.'
+          '복구 이메일 등록·변경과 이메일 비밀번호 재설정은 개인정보 보호를 위해 종료됐어요. 이 게임은 이메일을 수집하지 않아요.',
+          '비밀번호를 잊었다면 운영진에게 문의해 주세요. 본인 확인 후 임시 비밀번호로 초기화해 드려요.',
+          '로그인 중이라면 ' + MENU + ' → [🔑 비밀번호 변경]에서 직접 바꿀 수 있어요.',
+          null
         )
       });
 
@@ -20391,8 +20392,8 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         ask: ['사용 기기·브라우저', '화면에 뜬 오류 문구(스크린샷)', '로그인 아이디'],
         rel: ['pw', 'disconnect'],
         ans: () => L(
-          '아이디는 영문·숫자·_ 3~16자(대소문자 구분 없음), 비밀번호는 6자 이상이에요. 한/영 키·Caps Lock·앞뒤 공백을 먼저 확인해 보세요. 복구 이메일을 등록한 계정은 이메일로도 로그인할 수 있어요.',
-          '비밀번호가 기억나지 않으면 로그인 창 하단 [비밀번호 찾기]를 이용하세요 (복구 이메일을 등록한 계정만 가능).',
+          '아이디는 영문·숫자·_ 3~16자(대소문자 구분 없음), 비밀번호는 6자 이상이에요. 한/영 키·Caps Lock·앞뒤 공백을 먼저 확인해 보세요. 예전에 이메일로 가입한 계정은 그 이메일 주소로 로그인해 주세요.',
+          '비밀번호가 기억나지 않으면 운영진에게 문의해 주세요. 본인 확인 후 임시 비밀번호로 초기화해 드려요.',
           '"너무 많은 시도" 같은 문구가 뜨면 잠시 기다렸다가 다시 시도하세요. 로그인이 자꾸 풀린다면 시크릿 모드나 쿠키·사이트 데이터 차단 설정을 확인하세요.',
           '카카오톡·인스타그램 등 인앱 브라우저, VPN, 회사·학교 네트워크에서는 로그인이 막히는 경우가 있어요 → Chrome/Safari 같은 기본 브라우저로 열고 와이파이↔데이터를 바꿔 다시 시도해 보세요.',
           '회원가입이 안 되면: 이미 쓰는 아이디인지, 필수 동의 체크 2개를 눌렀는지, 비밀번호 확인이 같은지 확인하세요.'
@@ -21243,7 +21244,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         ask: ['의심되는 시각', '평소와 달라진 점(코인·스킨·닉네임 변화)'],
         rel: ['pw'],
         ans: () => L(
-          '비밀번호는 로그인 서버(Firebase 인증)가 관리하며 운영진도 볼 수 없어요. 게임에는 로그인 아이디·닉네임·(등록했다면) 복구 이메일과 게임 기록이 저장돼요.',
+          '비밀번호는 로그인 서버(Firebase 인증)가 관리하며 운영진도 볼 수 없어요. 게임에는 로그인 아이디·닉네임과 게임 기록이 저장되고, 이메일은 수집하지 않아요.',
           '가입할 때 동의하신 대로 부정행위·신고 조사를 위해 인게임 채팅 기록과 경기 리플레이가 수집돼요.',
           '계정 도용이 의심되면 지금 바로 ' + MENU + ' → [🔑 비밀번호 변경]으로 새 비밀번호로 바꾸고, 다른 사이트에서 같은 비밀번호를 쓰고 있다면 그것도 바꾸세요.',
           '이미 값이 바뀌었거나 낯선 기록이 있다면 운영진 확인이 필요해요 — 아래 [넘기기]로 의심되는 시각과 달라진 점을 알려 주세요.'
@@ -21484,8 +21485,8 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         c.ownedKnifeIds = Array.isArray(S.ownedKnives) ? S.ownedKnives.slice() : [];
         c.skins = c.ownedSkinIds.filter((x) => x !== 'default').length;
         c.knives = c.ownedKnifeIds.filter((x) => x !== 'default_knife').length;
-        c.hasRec = !!(me && isRealEmail(me.email));
-        c.email = c.hasRec ? maskEmail(me.email) : '';
+        c.hasRec = false;
+        c.email = '';
         c.cloud = !!(me && db);
         c.synced = !!cloudReady;
         try {
@@ -21979,7 +21980,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
          : gm ? '<button class="menubtn" data-g="ad" style="border-color:#38bdf8">🛡 GM 매니저 패널' + (openInqCount ? ' <span class="px-2 rounded-full bg-rose-500 text-xs">문의 ' + openInqCount + '</span>' : '') + '</button>'
          : '<button class="menubtn" data-g="iq">📩 운영자 문의하기</button>') +
         (!adm ? '<button class="menubtn" data-g="pen"' + ((mySb.active || myWarns > 0) ? ' style="border-color:#f59e0b"' : '') + '>⚠️ 내 경고 · 제재 현황' + penTag + '</button>' : '') +
-        (!adm && me ? '<button class="menubtn" data-g="rec">📧 복구 이메일 ' + (isRealEmail(me.email) ? '<span class="text-xs text-emerald-300 font-bold">(등록됨)</span>' : '<span class="text-xs text-amber-300 font-bold">(미등록 · 비번찾기)</span>') + '</button>' : '') +
+        '' +
         '<button class="menubtn" data-g="nick">✏️ 닉네임 변경</button>' +
         (adm && me ? '<button class="menubtn" data-g="bak" style="border-color:rgba(250,204,21,.45)">💾 기기 백업에서 데이터 복구</button>' : '') +
         '<button class="menubtn" data-g="pw">🔑 비밀번호 변경</button>' +
@@ -22002,7 +22003,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
           afSet(!AF); drawAf(); return;
         }
         m.close();
-        if (k === 'lb') leaderboardModal(); else if (k === 'fr') friendsModal(); else if (k === 'rm') roomModal(); else if (k === 'ad') adminModal('users'); else if (k === 'iq') inquiryModal(); else if (k === 'pen') myPenaltyStatusModal(); else if (k === 'rec') recoveryEmailModal(); else if (k === 'nick') nickModal(); else if (k === 'bak') backupRestoreModal(); else if (k === 'pw') pwModal(); else if (k === 'out') (me ? auth.signOut() : localLogout());
+        if (k === 'lb') leaderboardModal(); else if (k === 'fr') friendsModal(); else if (k === 'rm') roomModal(); else if (k === 'ad') adminModal('users'); else if (k === 'iq') inquiryModal(); else if (k === 'pen') myPenaltyStatusModal(); else if (k === 'nick') nickModal(); else if (k === 'bak') backupRestoreModal(); else if (k === 'pw') pwModal(); else if (k === 'out') (me ? auth.signOut() : localLogout());
       });
     }
     /* 💾 기기 백업 복구 (OWNER 전용) — 랭크·재화가 의도치 않게 초기화됐을 때 이 기기의 자동 백업으로 되돌립니다 */
@@ -22025,54 +22026,6 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         __TP.onSave(M.get(), { force: true });
         m.close(); toast('✅ 기기 백업에서 복구했습니다');
       };
-    }
-    function recoveryEmailModal() {
-      if (!me || isAdminNow()) { toast('최고 관리자(admin) 계정은 보안상 이메일을 변경할 수 없습니다'); return; }
-      const curReal = isRealEmail(me.email) ? me.email : '';
-      const m = modal(head('📧 복구 이메일 등록 · 변경') +
-        '<div class="box text-xs text-slate-200 mb-2.5" style="border-color:rgba(56,189,248,.45)">' +
-          '<div>현재 연동 상태: ' + (curReal ? '<b class="text-emerald-300">' + esc(curReal) + '</b>' : '<b class="text-amber-300">미등록 (아이디 전용 계정)</b>') + '</div>' +
-          '<div class="text-[11px] text-slate-400 mt-1">실제 이메일을 등록해 두면 비밀번호를 잊었을 때 [비밀번호 찾기]로 즉시 재설정 메일을 받을 수 있습니다.</div>' +
-        '</div>' +
-        '<input id="rcEmail" class="inp" type="email" maxlength="64" autocapitalize="none" placeholder="새 복구 이메일 (예: example@gmail.com)" value="' + esc(curReal) + '">' +
-        '<input id="rcPw" class="inp" type="password" autocomplete="current-password" placeholder="본인 확인 · 현재 비밀번호">' +
-        '<div id="rcErr" class="text-[11px] text-rose-400 min-h-[16px] mb-1"></div>' +
-        '<button id="rcGo" type="button" class="abtn bg-cyan-600 w-full py-2.5 text-sm">📧 복구 이메일 저장</button>');
-      const emInp = m.querySelector('#rcEmail'), pwInp = m.querySelector('#rcPw'), err = m.querySelector('#rcErr'), goBtn = m.querySelector('#rcGo');
-      let busy = false;
-      const go = async () => {
-        if (busy) return;
-        const newEm = (emInp.value || '').trim().toLowerCase(), pw = pwInp.value || '';
-        if (!isRealEmail(newEm)) { err.style.color = '#fb7185'; err.textContent = '올바른 실제 이메일 주소를 입력해 주세요'; return; }
-        if (pw.length < 6) { err.style.color = '#fb7185'; err.textContent = '현재 비밀번호를 입력해 주세요'; return; }
-        busy = true; goBtn.disabled = true; err.style.color = '#38bdf8'; err.textContent = '본인 확인 및 등록 중…';
-        try {
-          await withTimeout(me.reauthenticateWithCredential(fb.auth.EmailAuthProvider.credential(me.email, pw)), 9000);
-          let needVerify = false;
-          try {
-            await withTimeout(me.updateEmail(newEm), 9000);
-          } catch (e2) {
-            const p2 = parseFbErr(e2);
-            if ((p2.code === 'auth/operation-not-allowed' || /verify/i.test(p2.msg)) && typeof me.verifyBeforeUpdateEmail === 'function') {
-              await withTimeout(me.verifyBeforeUpdateEmail(newEm), 9000);
-              needVerify = true;
-            } else throw e2;
-          }
-          saveEmailMap(getMyName(), newEm);
-          if (db) await db.collection('users').doc(me.uid).collection('private').doc('account').set({ authEmail: newEm }, { merge: true }).catch(() => {});
-          m.close();
-          toast(needVerify ? '📧 인증 메일을 보냈습니다! 메일의 확인 링크를 누르면 복구 이메일 등록이 완료됩니다.' : '✅ 복구 이메일(' + newEm + ')이 등록되었습니다!');
-        } catch (e) {
-          const p = parseFbErr(e);
-          err.style.color = '#fb7185';
-          err.textContent = (p.code === 'auth/invalid-credential' || p.code === 'auth/wrong-password') ? '현재 비밀번호가 올바르지 않습니다'
-            : (p.code === 'auth/email-already-in-use') ? '이미 다른 계정에서 사용 중인 이메일입니다' : errMsg(e);
-        } finally {
-          busy = false; if (goBtn.isConnected) goBtn.disabled = false;
-        }
-      };
-      goBtn.onclick = go;
-      m.querySelectorAll('input').forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) go(); }));
     }
     function renderBar() {
       const who = (!isBannedSession && (me || lme)) ? getMyName() : null;
@@ -23719,11 +23672,11 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
               '<div class="text-[11px]">' + pwStatusTxt + '</div>' +
             '</div>' +
             '<div class="text-[11px] text-slate-300 mb-2">' + (ENABLED
-              ? '해당 유저의 비밀번호를 <b>000000</b>으로 초기화 요청합니다. (접속 중/세션 유지 유저는 즉시 <b>000000</b>으로 변경되며, 완전 로그아웃 유저는 복구 이메일 재설정 메일을 함께 발송할 수 있습니다)'
+              ? '해당 유저의 비밀번호를 <b>000000</b>으로 초기화 요청합니다. (접속 중/세션 유지 유저는 즉시 <b>000000</b>으로 변경되며)'
               : '해당 로컬 계정의 비밀번호를 즉시 <b>000000</b>으로 초기화합니다.') + '</div>' +
             '<div class="flex flex-wrap gap-1.5">' +
               '<button data-a="pwReset000000" type="button" class="abtn" style="background:linear-gradient(90deg,#d97706,#b45309)">🔑 비밀번호 000000으로 초기화</button>' +
-              (ENABLED ? '<button data-a="pwSendMail" type="button" class="abtn bg-cyan-700">📧 복구 이메일 재설정 메일 발송</button>' : '') +
+              '' +
             '</div>' +
           '</div>'
         : '';
@@ -23898,18 +23851,6 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
             p = { pwResetPending: true, pwResetToken: Date.now(), pwResetBy: ADMIN_ID, pwResetErr: '', pwMustChange: true };
             customMsg = '🔑 비밀번호 000000 초기화 신호를 전송했습니다! (접속 중 유저 즉시 적용)';
           }
-        }
-        if (adm && a === 'pwSendMail') {
-          if (!ENABLED || !auth) { toast('Firebase 연결이 필요합니다'); return; }
-          selBusy = true;
-          try {
-            const pv = await withTimeout(db.collection('users').doc(String(uid)).collection('private').doc('account').get(), 6000);
-            const mailTo = (pv.exists && pv.data() && isRealEmail(pv.data().authEmail)) ? String(pv.data().authEmail) : '';
-            if (!mailTo) { toast('복구 이메일이 등록되지 않은 계정입니다'); return; }
-            await withTimeout(auth.sendPasswordResetEmail(mailTo), 9000);
-            toast('📧 ' + mailTo + ' 으로 비밀번호 재설정 메일을 발송했습니다!');
-          } catch (err) { toast('메일 발송 실패: ' + errMsg(err)); } finally { selBusy = false; }
-          return;
         }
         if (adm && a === 'tier') {
           const tv = parseInt(box.querySelector('#mTier').value, 10);
@@ -28627,7 +28568,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
     { icon: '🏆', title: '티어 보상 로드맵 (브론즈 ~ 챔피언)', col: '#38bdf8', desc: '내 현재 경쟁전 티어와 상위 등급, 승급까지 남은 RP를 배틀패스처럼 한눈에 확인하고 티어별 애니메이션 배너 미리보기·장착 및 승급 코인 보상을 받을 수 있습니다.', actionLabel: '티어 보상 열기', action: 'tier' },
     { icon: '🏠', title: '파티 · 비밀번호 방 & 친구', col: '#34d399', desc: '친구와 같은 방에서 플레이하거나 5자리 방 코드로 초대할 수 있습니다. [🔒 방 비밀번호]를 입력해 비밀방을 만들고 원치 않는 입장을 막을 수 있습니다.', actionLabel: '파티 창 열기', action: 'room' },
     { icon: '📩', title: '문의 (AI 1차 응대 & 관리자 직통 건의)', col: '#60a5fa', desc: '일반 문의는 AI가 즉시 1차 답변해 주며 해결되지 않으면 GM/관리자에게 이관됩니다. [건의사항 (관리자 직통)]을 선택하면 AI를 거치지 않고 관리자에게 직접 전달됩니다.', actionLabel: '문의 창 열기', action: 'inquiry' },
-    { icon: '👤', title: '우측 상단 계정 메뉴 & 조작 안내', col: '#f472b6', desc: '우측 상단 내 닉네임을 누르면 [🎯 모바일 자동발사 ON/OFF], [📧 복구 이메일 등록], [🔑 비밀번호 변경], [⚠️ 내 경고·제재 현황]을 확인할 수 있습니다.', actionLabel: '계정 메뉴 열기', action: 'acct' }
+    { icon: '👤', title: '우측 상단 계정 메뉴 & 조작 안내', col: '#f472b6', desc: '우측 상단 내 닉네임을 누르면 [🎯 모바일 자동발사 ON/OFF], [🔑 비밀번호 변경], [⚠️ 내 경고·제재 현황]을 확인할 수 있습니다.', actionLabel: '계정 메뉴 열기', action: 'acct' }
   ];
 
   const TOTAL_STEPS = 6;
