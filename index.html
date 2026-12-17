@@ -2687,10 +2687,11 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
           // Kunai chain rattle + metallic snap
           [0.02, 0.09, 0.17, 0.25].forEach((d, idx) => tone('triangle', 2600 + idx * 240, 1400, 0.035, 0.09, d));
           this.playKnifeSwing(false, ks);
-        } else if (ks === 'karambit_phantom' || ks === 'reaver_karambit' || ks === 'storm_kunai') {
+        } else if ((ks === 'karambit_phantom' || ks === 'sovereign_karambit') || ks === 'reaver_karambit' || ks === 'storm_kunai') {
           // Ring spin whirr + crisp catch
           this.playInspectSfx('spin');
           if (ks === 'reaver_karambit') tone('sine', 240, 110, 0.32, 0.15, 0.04);
+          if (ks === 'sovereign_karambit') [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone('triangle', f, f * 1.01, 0.36, 0.1, 0.06 + i * 0.05));
           tone('triangle', 1850, 920, 0.05, 0.12, 0.22);
         } else if (ks === 'crown_sword') {
           // Royal broadsword draw chime
@@ -2873,6 +2874,12 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
           tone('sine', 150, 36, 0.65, 0.34, 0);
           tone('sawtooth', 220, 62, 0.32, 0.18, 0.01);
           [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone('triangle', f, f * 1.01, 0.58, 0.12, 0.07 + i * 0.055));
+        } else if (skinId === 'sovereign_prism') {
+          // 소버린 프리즘: 묵직한 베이스 드롭 + 황금 브라스 팡파르 + 프리즘 아르페지오
+          tone('sine', 120, 34, 0.8, 0.32, 0);
+          tone('sawtooth', 98, 49, 0.55, 0.15, 0.02);
+          [392, 523.25, 659.25, 783.99].forEach((f, i) => tone('sawtooth', f, f * 1.008, 0.62, 0.09, 0.08 + i * 0.07));
+          [1046.5, 1318.51, 1567.98, 2093, 2637.02].forEach((f, i) => tone('triangle', f, f * 1.01, 0.4, 0.07, 0.34 + i * 0.07));
         } else if (skinId === 'prism_wave') {
           // 프리즘 웨이브 (스펙트럼 스타일): 베이스 드롭 + 반짝이는 EDM 신스 아르페지오
           tone('sine', 140, 38, 0.72, 0.30, 0);
@@ -3269,6 +3276,14 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
           bass: [110, 0, 110, 110, 0, 130.81, 0, 146.83, 98, 0, 98, 98, 0, 123.47, 130.81, 0],
           lead: [440, 523.25, 659.25, 880, 659.25, 523.25, 783.99, 659.25, 392, 493.88, 587.33, 783.99, 587.33, 493.88, 659.25, 587.33],
           chord: [220, 261.63, 329.63],
+          leadType: 'sawtooth', bassType: 'sine', mode: 'edm'
+        },
+        sovereign_prism: {
+          // 소버린 앤섬: 120 BPM 웅장한 EDM 브라스 앤섬 (C 메이저 영웅 아르페지오)
+          stepMs: 125,
+          bass: [130.81, 0, 130.81, 130.81, 0, 196, 0, 196, 110, 0, 110, 110, 0, 164.81, 0, 174.61],
+          lead: [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 987.77, 783.99, 440, 523.25, 659.25, 880, 659.25, 523.25, 783.99, 659.25],
+          chord: [261.63, 329.63, 392],
           leadType: 'sawtooth', bassType: 'sine', mode: 'edm'
         },
         neo_arcade: {
@@ -4408,7 +4423,9 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
     kuro_chain:         { tier: 'ultra', name: '쿠로하네 사슬 단검',   inspect: 'kuro_cyclone',        inspectName: '쿠로하네 무한 사슬 스핀',      emblem: '⛓', crest: 'cyber',   col: '#38bdf8', col2: '#e0f2fe', chime: 'cyber',  kfTag: 'KURO',    kfBg: 'linear-gradient(90deg,rgba(6,22,48,.96),rgba(2,132,199,.84),rgba(56,189,248,.68))' },
     crown_sword:        { tier: 'ultra', name: '임페리얼 크라운 소드', inspect: 'crown_sword_insp',    inspectName: '소버린 성검 수직 검례 감상',   emblem: '👑', crest: 'crown',   col: '#fde047', col2: '#f59e0b', chime: 'brass',  kfTag: 'CROWN',   kfBg: 'linear-gradient(90deg,rgba(36,24,6,.96),rgba(180,83,9,.85),rgba(234,179,8,.72))' },
     singularity_edge:   { tier: 'ultra', name: '블랙홀 특이점 블레이드',inspect: 'singularity_orbit_kn',inspectName: '싱귤래리티 3파편 공중 분리·조립',emblem: '🌌', crest: 'vortex',  col: '#a855f7', col2: '#22d3ee', chime: 'void',   kfTag: 'VOID',    kfBg: 'linear-gradient(90deg,rgba(20,6,40,.98),rgba(107,33,168,.86),rgba(8,145,178,.78))' },
-    champions_balisong: { tier: 'ultra', name: '서버오픈 2026 발리송', inspect: 'champ_balisong',      inspectName: '챔피언스 발리송 플립 & 하이토스',emblem: '🏆', crest: 'crown',   col: '#ffd84d', col2: '#f59e0b', chime: 'brass',  kfTag: '2026',    kfBg: 'linear-gradient(90deg,rgba(16,14,26,.98),rgba(161,98,7,.88),rgba(234,179,8,.72))' }
+    champions_balisong: { tier: 'ultra', name: '서버오픈 2026 발리송', inspect: 'champ_balisong',      inspectName: '챔피언스 발리송 플립 & 하이토스',emblem: '🏆', crest: 'crown',   col: '#ffd84d', col2: '#f59e0b', chime: 'brass',  kfTag: '2026',    kfBg: 'linear-gradient(90deg,rgba(16,14,26,.98),rgba(161,98,7,.88),rgba(234,179,8,.72))' },
+    sovereign_prism: { tier: 'ultra', name: '소버린 프리즘', inspect: 'gun_hold', inspectName: '양손 감상 · 프리즘 크라운', emblem: '👑', crest: 'crown', col: '#ffd84d', col2: '#22d3ee', chime: 'brass' },
+    sovereign_karambit: { tier: 'ultra', name: '소버린 카람빗', inspect: 'karambit_spin', inspectName: '소버린 핑거링 스핀 & 황금 프리즘', emblem: '👑', crest: 'crown', col: '#ffd84d', col2: '#f59e0b', chime: 'brass', kfTag: 'SOVEREIGN', kfBg: 'linear-gradient(90deg,rgba(10,9,6,.98),rgba(161,98,7,.9),rgba(34,211,238,.68))' }
   };
   const getSkinProfile = (skId) => SKIN_PROFILES[skId] || SKIN_PROFILES.default;
   Object.keys(BPV).forEach((k) => { SKIN_PROFILES[k] = SKIN_PROFILES[BPV[k]] || SKIN_PROFILES[k]; });
@@ -4592,7 +4609,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       const w = this.getWeapon(p);
       if (!w) return;
       const skId = this.getAgentSkinId ? this.getAgentSkinId(p, w.id) : 'default';
-      const musicSkins = ['premier2026', 'pulse_beat', 'prism_wave', 'neo_arcade', 'cyber_rgx', 'star_idol'];
+      const musicSkins = ['premier2026', 'pulse_beat', 'prism_wave', 'sovereign_prism', 'neo_arcade', 'cyber_rgx', 'star_idol'];
       const hasMusic = musicSkins.includes(skId);
 
       // 테마곡이 재생 중이면 자세히보기 종료/캔슬 여부와 무관하게 Y키로 즉시 정지!
@@ -5291,7 +5308,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         if (slot === 'melee') {
           const ks = this.getKnifeSkinId ? this.getKnifeSkinId(p) : 'default_knife';
           const kEquipDur = {
-            default_knife: 0.40, karambit_phantom: 0.56, reaver_karambit: 0.60,
+            default_knife: 0.40, karambit_phantom: 0.56, sovereign_karambit: 0.62, reaver_karambit: 0.60,
             butterfly_balisong: 0.62, champions_balisong: 0.64, storm_kunai: 0.54,
             kuro_chain: 0.62, oni_katana: 0.66, rgx_blade: 0.64,
             crown_sword: 0.62, singularity_edge: 0.68
@@ -6403,6 +6420,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         serveropen2026: '#38bdf8',
         dev_fist: '#ff3b5c',
         prism_wave: '#38bdf8',
+        sovereign_prism: '#ffd84d',
         pulse_beat: '#f472b6',
         neo_arcade: '#facc15',
         hyper_nova: '#fb923c',
@@ -6431,7 +6449,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         beta_pulse: '#00ffb8'
       };
       const mainCol = palette[id] || color || '#38bdf8';
-      const GRAND_SKINS = ['premier2026', 'serveropen2026', 'neo_arcade', 'pulse_beat', 'prism_wave', 'hyper_nova', 'dev_fist', 'storm_blade', 'soul_reaver', 'dragon_flame', 'sakura_oni', 'cyber_rgx', 'gaia_bloom', 'prime_gold', 'araxys_bio', 'glitch_pop', 'frost_king', 'imperial_jade', 'star_idol', 'fin_singularity', 'fin_chaos', 'fin_mystbloom', 'fin_nocturnum', 'fin_evori', 'fin_primordium', 'fin_timewarp'];
+      const GRAND_SKINS = ['premier2026', 'serveropen2026', 'neo_arcade', 'pulse_beat', 'prism_wave', 'sovereign_prism', 'hyper_nova', 'dev_fist', 'storm_blade', 'soul_reaver', 'dragon_flame', 'sakura_oni', 'cyber_rgx', 'gaia_bloom', 'prime_gold', 'araxys_bio', 'glitch_pop', 'frost_king', 'imperial_jade', 'star_idol', 'fin_singularity', 'fin_chaos', 'fin_mystbloom', 'fin_nocturnum', 'fin_evori', 'fin_primordium', 'fin_timewarp'];
       const isEpicFin = id.startsWith('fin_');
       const isGrand = GRAND_SKINS.includes(id);
       const dur = safe ? 0.62 : (isEpicFin ? 2.85 : isGrand ? 2.55 : 1.8);
@@ -9394,9 +9412,9 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         ? ((knifeSk && knifeSk.id) || 'default_knife')
         : ((GAME.getAgentSkinId ? GAME.getAgentSkinId(viewer, wep.id) : 'default') || 'default');
       const skCol = wep.id === 'knife'
-        ? ((knifeSk && (knifeSk.id === 'rgx_blade' ? `hsl(${(now * 160) % 360},96%,60%)` : knifeSk.color)) || '#38bdf8')
+        ? ((knifeSk && ((knifeSk.id === 'rgx_blade' || knifeSk.id === 'sovereign_karambit') ? `hsl(${(now * 160) % 360},96%,60%)` : knifeSk.color)) || '#38bdf8')
         : ((GAME.getAgentSkinColor ? GAME.getAgentSkinColor(viewer, wep.id) : null) || wep.def.tracerColor || '#38bdf8');
-      const musicSkins = ['premier2026', 'pulse_beat', 'prism_wave', 'neo_arcade', 'cyber_rgx', 'star_idol'];
+      const musicSkins = ['premier2026', 'pulse_beat', 'prism_wave', 'sovereign_prism', 'neo_arcade', 'cyber_rgx', 'star_idol'];
       const isMusicSkin = musicSkins.includes(skId);
       const musicOn = AUDIO.isMusicPlaying(skId);
       const beatPulse = musicOn ? Math.max(0, 1 - (performance.now() - AUDIO.musicBeatTs) / 360) : 0;
@@ -9458,7 +9476,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
 
         // Multi-beat SFX during knife inspect (matched per knife archetype)
         if (inspecting && activeProf.tier !== 'basic') {
-          const beats = ['karambit_phantom', 'storm_kunai', 'kuro_chain', 'butterfly_balisong', 'champions_balisong'].includes(ks) ? 6 : 3;
+          const beats = ['karambit_phantom', 'sovereign_karambit', 'storm_kunai', 'kuro_chain', 'butterfly_balisong', 'champions_balisong'].includes(ks) ? 6 : 3;
           const beatStep = Math.floor(ip * beats);
           if (beatStep > (ins.lastBeat || 0) && beatStep < beats) {
             ins.lastBeat = beatStep;
@@ -9492,7 +9510,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
           if (swapOutNow) {
             // 모든 칼 공통: 먼저 손목을 살짝 돌리며 아래로 집어넣기
             pose.handY = equipFrac * 135; pose.handRot = -equipFrac * 0.55; pose.handX = equipFrac * 24;
-          } else if (ks === 'karambit_phantom') {
+          } else if ((ks === 'karambit_phantom' || ks === 'sovereign_karambit')) {
             // Prime 2.0 / RGX Karambit: 1.5x finger-ring spin into reverse grip!
             pose.handY = up * 120;
             pose.handRot = up * 0.28;
@@ -9609,7 +9627,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
                 pose.handY = -h * 0.14 * (1 - t) + h * 0.08 * ch;
                 pose.handRot = -0.52 * (1 - t) + 1.12 * ch;
               }
-            } else if (ks === 'karambit_phantom' || ks === 'reaver_karambit') {
+            } else if ((ks === 'karambit_phantom' || ks === 'sovereign_karambit') || ks === 'reaver_karambit') {
               // Karambit Heavy: Hook raise + reverse half-spin downward stab!
               pose.pivotX = 48; pose.pivotY = -22;
               pose.handX = -w * 0.15 * snap;
@@ -9673,7 +9691,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
               pose.handY = -h * 0.09 * sw;
               pose.handRot = -sgn * 1.05 * sw;
               pose.chainStretch = sw * 0.85;
-            } else if (ks === 'karambit_phantom' || ks === 'reaver_karambit') {
+            } else if ((ks === 'karambit_phantom' || ks === 'sovereign_karambit') || ks === 'reaver_karambit') {
               // Crisp reverse-grip karambit hook cuts
               pose.handX = (-w * 0.13 - sgn * w * 0.11 * Math.cos(kp * Math.PI)) * sw;
               pose.handY = -h * 0.10 * sw;
@@ -9722,7 +9740,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
             pose.handRot = (0.14 + 0.26 * rollv - 0.20 * tossK + Math.sin(ip * Math.PI * 2) * 0.04) * envI;
             pose.weapRot = (0.10 * rollv - 0.34 * tossK * (1 - rollv)) * envI;
             pose.weapScaleX = 1 - 0.58 * rollv * envI;   // 손목을 굴릴 때 날이 옆면으로 돌아가며 얇아졌다가 복귀
-          } else if (ks === 'karambit_phantom') {
+          } else if ((ks === 'karambit_phantom' || ks === 'sovereign_karambit')) {
             // Prime 2.0 / RGX Karambit: Infinite finger-ring loop spin (Hand steady, ONLY karambit spins!)
             pose.handX = -w * 0.12 * envI + Math.sin(ip * Math.PI * 2) * 14 * envI;
             pose.handY = -h * 0.11 * envI;
@@ -9956,7 +9974,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
               // Sovereign grand diagonal downward sweep
               ctx.moveTo(w * 0.26, h * 0.24);
               ctx.quadraticCurveTo(w * 0.52, h * 0.46, w * 0.76, h * 0.74);
-            } else if (ks === 'karambit_phantom' || ks === 'reaver_karambit') {
+            } else if ((ks === 'karambit_phantom' || ks === 'sovereign_karambit') || ks === 'reaver_karambit') {
               // Karambit downward hook arc
               ctx.moveTo(w * 0.62, h * 0.30);
               ctx.quadraticCurveTo(w * 0.44, h * 0.50, w * 0.56, h * 0.74);
@@ -9993,6 +10011,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         serveropen2026: { p1: '#141722', p2: '#070910', top: '#24221a', trim: '#ffd84d', glow: '#ffd84d', metal: '#1e293b', pat: 'champions' },
         dev_fist:       { p1: '#4c0519', p2: '#16040a', top: '#2a0812', trim: '#ffd84d', glow: '#ff3b5c', metal: '#1f0710', pat: 'champions' },
         prism_wave:     { p1: '#f1f5f9', p2: '#cbd5e1', top: '#ffffff', trim: rgbShift,  glow: rgbShift,  metal: '#1e293b', pat: 'spectrum' },
+        sovereign_prism: { p1: '#17120a', p2: '#050505', top: '#2b2210', trim: '#ffd84d', glow: rgbShift, metal: '#1c1608', pat: 'spectrum' },
         pulse_beat:     { p1: '#3b0764', p2: '#140826', top: '#581c87', trim: '#f472b6', glow: '#22d3ee', metal: '#1e1036', pat: 'spectrum' },
         neo_arcade:     { p1: '#e2e8f0', p2: '#4338ca', top: '#f8fafc', trim: '#facc15', glow: '#f43f5e', metal: '#312e81', pat: 'arcade' },
         hyper_nova:     { p1: '#431407', p2: '#140905', top: '#7c2d12', trim: '#fb923c', glow: '#38bdf8', metal: '#240f08', pat: 'lava' },
@@ -10107,7 +10126,52 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
 
         drawGloveBack(26, -44);
 
-        if (ks === 'karambit_phantom') {
+        if (ks === 'sovereign_karambit') {
+          const hh = (performance.now() / 5) % 360, rgb = `hsl(${hh},96%,62%)`;
+          beginWeaponLocal();
+          ctx.save();
+          ctx.strokeStyle = '#1a1408'; ctx.lineWidth = 9.5;
+          ctx.beginPath(); ctx.arc(48, -22, 16, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = '#ffd84d'; ctx.shadowColor = '#ffd84d'; ctx.shadowBlur = 14; ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.arc(48, -22, 16, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = '#0a0a0c'; ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(36, -34); ctx.quadraticCurveTo(-4, -56, -28, -94);
+          ctx.lineTo(-4, -110); ctx.quadraticCurveTo(20, -72, 48, -46);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffd84d';
+          ctx.beginPath(); ctx.moveTo(2, -68); ctx.lineTo(4, -78); ctx.lineTo(9, -72); ctx.lineTo(14, -80); ctx.lineTo(19, -72); ctx.lineTo(24, -78); ctx.lineTo(26, -68); ctx.closePath(); ctx.fill();
+          const kPath = () => {
+            ctx.beginPath();
+            ctx.moveTo(-26, -94); ctx.quadraticCurveTo(-84, -142, -148, -176);
+            ctx.quadraticCurveTo(-92, -206, -4, -108); ctx.closePath();
+          };
+          const bG = ctx.createLinearGradient(-148, -196, 0, -94);
+          bG.addColorStop(0, '#fff7d6'); bG.addColorStop(0.3, '#ffd84d'); bG.addColorStop(0.62, '#2a2110'); bG.addColorStop(1, '#070706');
+          kPath(); ctx.fillStyle = bG; ctx.fill(); ctx.strokeStyle = '#fff1b0'; ctx.lineWidth = 2.2; ctx.stroke();
+          ctx.fillStyle = '#050505';
+          for (let i = 0; i < 3; i++) {
+            ctx.beginPath(); ctx.ellipse(-44 - i * 24, -134 - i * 16, 7.5, 3, -0.55, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 1.2; ctx.stroke();
+          }
+          drawBladeSheen(kPath, -4, -100, -148, -176, 'rgba(255,244,194,0.7)');
+          ctx.save(); ctx.strokeStyle = rgb; ctx.shadowColor = rgb; ctx.shadowBlur = 22; ctx.lineWidth = 3.8;
+          ctx.beginPath(); ctx.moveTo(-22, -98); ctx.quadraticCurveTo(-80, -146, -145, -175); ctx.stroke();
+          const rgb2 = `hsl(${(hh + 140) % 360},96%,66%)`;
+          ctx.strokeStyle = rgb2; ctx.shadowColor = rgb2; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(-14, -112); ctx.quadraticCurveTo(-74, -160, -138, -184); ctx.stroke();
+          ctx.restore();
+          ctx.save(); ctx.fillStyle = '#fff1b0'; ctx.shadowColor = '#ffd84d'; ctx.shadowBlur = 12;
+          for (let i = 0; i < 3; i++) {
+            const ph = (performance.now() / 600 + i / 3) % 1;
+            ctx.globalAlpha = 1 - ph; ctx.beginPath(); ctx.arc(-146 + ph * 26 + i * 6, -176 - ph * 34, 2.4 * (1 - ph) + 0.8, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+          endWeaponLocal();
+          drawGloveFront(16, -54);
+          return { x: -146, y: -176 };
+        } else if (ks === 'karambit_phantom') {
           beginWeaponLocal();
           ctx.save();
           ctx.strokeStyle = '#334155'; ctx.lineWidth = 8.5;
@@ -10764,7 +10828,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       // Spectrum/Music Aura & Dynamic Per-Skin Inspect VFX (Gated: Basic tier has NO fancy VFX!)
       if (showEq || (inspecting && skProf.tier !== 'basic' && inspEase > 0.04)) {
         const h0 = (now * 145) % 360;
-        const glowCol = (skId === 'prism_wave' || skId === 'aurora' || skId === 'cyber_rgx') ? `hsl(${h0},96%,62%)` : (th.glow || skCol);
+        const glowCol = (skId === 'prism_wave' || skId === 'aurora' || skId === 'cyber_rgx' || skId === 'sovereign_prism') ? `hsl(${h0},96%,62%)` : (th.glow || skCol);
         const ax = w * (inspecting ? 0.58 : 0.68), ay = h * (inspecting ? 0.66 : 0.72);
         const baseRad = Math.min(w, h) * (0.24 + beatPulse * 0.06 + (inspecting ? (skProf.tier === 'ultra' ? 0.09 : 0.05) : 0));
 
@@ -10812,7 +10876,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
             const wave = 0.25 + 0.75 * Math.abs(Math.sin(now * 9.5 + b * 0.62 + beatPulse * 3.2));
             const bh = 10 + wave * (34 + beatPulse * 24);
             ctx.globalAlpha = (0.65 + beatPulse * 0.28) * inspEase;
-            ctx.fillStyle = (skId === 'prism_wave' || skId === 'cyber_rgx') ? `hsl(${(h0 + b * 24) % 360},96%,64%)` : glowCol;
+            ctx.fillStyle = (skId === 'prism_wave' || skId === 'cyber_rgx' || skId === 'sovereign_prism') ? `hsl(${(h0 + b * 24) % 360},96%,64%)` : glowCol;
             ctx.fillRect(bx0 + b * (bw + gap), by0 - bh, bw, bh);
           }
           ctx.shadowBlur = 0;
@@ -11464,7 +11528,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
               const u0 = 0.10 + b * 0.10;
               const wave = 0.22 + 0.78 * Math.abs(Math.sin(now * 9.5 + b * 0.9 + beatPulse * 4));
               const vh = GEOM.clamp(0.18 + wave * 0.52 + beatPulse * 0.25, 0.18, 0.88);
-              const col = (skId === 'prism_wave' || skId === 'cyber_rgx') ? `hsl(${(h0 + b * 40) % 360}, 98%, 62%)` : th.glow;
+              const col = (skId === 'prism_wave' || skId === 'cyber_rgx' || skId === 'sovereign_prism') ? `hsl(${(h0 + b * 40) % 360}, 98%, 62%)` : th.glow;
               uvPoly([[u0, 0.12], [u0 + 0.055, 0.12], [u0 + 0.055, 0.12 + vh], [u0, 0.12 + vh]], col);
             }
           }
@@ -12045,6 +12109,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         neo_arcade:      { top: 'rgba(10, 12, 38, 0.48)', edge: 'rgba(250, 204, 21, 0.32)', flash: 'rgba(254, 249, 195, 0.28)' },
         pulse_beat:      { top: 'rgba(32, 8, 48, 0.44)', edge: 'rgba(244, 114, 182, 0.34)', flash: 'rgba(253, 230, 255, 0.26)' },
         prism_wave:      { top: 'rgba(8, 16, 36, 0.42)', edge: 'rgba(34, 211, 238, 0.34)', flash: 'rgba(224, 247, 255, 0.26)' },
+        sovereign_prism: { top: 'rgba(18, 12, 4, 0.50)', edge: 'rgba(255, 216, 77, 0.40)', flash: 'rgba(255, 247, 214, 0.34)' },
         prime_gold:      { top: 'rgba(26, 12, 46, 0.50)', edge: 'rgba(251, 191, 36, 0.34)', flash: 'rgba(254, 249, 195, 0.32)' },
         araxys_bio:      { top: 'rgba(18, 6, 32, 0.58)', edge: 'rgba(168, 85, 247, 0.38)', flash: 'rgba(253, 224, 71, 0.30)' },
         glitch_pop:      { top: 'rgba(26, 8, 42, 0.48)', edge: 'rgba(244, 114, 182, 0.38)', flash: 'rgba(34, 211, 238, 0.30)' },
@@ -13353,6 +13418,47 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
           c.fillText('PULSE FIST · GG!', 0, 50);
         }
         c.restore();
+      } else if (id === 'sovereign_prism') {
+        // 소버린 프리즘: 24밴드 RGB 이퀄라이저 + 황금 월계관 + 승천 빛기둥 + 왕관 (스펙트럼 × 챔피언스 풍 오리지널)
+        const fFade = Math.max(0, 1 - Math.pow(p, 2.0));
+        c.globalAlpha = fw.safe ? fFade * 0.5 : fFade;
+        const h0 = (t * 120 + p * 360) % 360;
+        if (!fw.safe) {
+          const dome = c.createRadialGradient(0, 0, r * 0.1, 0, 0, maxR * 1.3);
+          dome.addColorStop(0, 'rgba(255, 216, 77, 0.40)');
+          dome.addColorStop(0.5, `hsla(${h0}, 92%, 58%, 0.16)`);
+          dome.addColorStop(1, 'rgba(10, 8, 4, 0)');
+          c.fillStyle = dome; c.beginPath(); c.arc(0, 0, maxR * 1.3, 0, Math.PI * 2); c.fill();
+          for (let i = -2; i <= 2; i++) {
+            const bw = 10 * (1 - Math.abs(i) * 0.2), gh = maxR * (1.1 + 0.25 * Math.sin(t * 6 + i)) * (0.4 + 0.6 * Math.min(1, p * 3));
+            const g = c.createLinearGradient(0, 0, 0, -gh);
+            g.addColorStop(0, 'rgba(255, 230, 140, 0.55)'); g.addColorStop(1, 'rgba(255, 216, 77, 0)');
+            c.fillStyle = g; c.fillRect(i * r * 0.22 - bw / 2, -gh, bw, gh);
+          }
+        }
+        const bars = fw.safe ? 12 : 24, innerR = r * 0.36;
+        for (let i = 0; i < bars; i++) {
+          const a = (i / bars) * Math.PI * 2 - p * 0.9;
+          const len = r * 0.52 * (0.3 + 0.7 * Math.abs(Math.sin(t * 8 + i * 0.7 + p * 10)));
+          const col = `hsl(${(h0 + i * (360 / bars)) % 360}, 98%, 62%)`;
+          c.strokeStyle = col; c.shadowColor = col; c.shadowBlur = fw.safe ? 4 : 15; c.lineWidth = (fw.safe ? 3 : 5.5) * fFade;
+          c.beginPath(); c.moveTo(Math.cos(a) * innerR, Math.sin(a) * innerR); c.lineTo(Math.cos(a) * (innerR + len), Math.sin(a) * (innerR + len)); c.stroke();
+        }
+        c.shadowColor = '#ffd84d'; c.shadowBlur = fw.safe ? 6 : 18; c.fillStyle = '#ffd84d';
+        const leaves = fw.safe ? 7 : 12, lr = r * 0.96;
+        for (let s = -1; s <= 1; s += 2) {
+          for (let i = 0; i < leaves; i++) {
+            const a = Math.PI / 2 + s * (0.25 + ((i + 1) / (leaves + 1)) * 2.35);
+            c.save(); c.translate(Math.cos(a) * lr, Math.sin(a) * lr); c.rotate(a + (s > 0 ? 0.55 : -0.55));
+            c.beginPath(); c.ellipse(0, 0, 11 * fFade + 2, 4.2 * fFade + 1, 0, 0, Math.PI * 2); c.fill(); c.restore();
+          }
+        }
+        if (!fw.safe) {
+          c.fillStyle = '#fff4c2'; c.shadowColor = '#ffd84d'; c.shadowBlur = 20;
+          c.beginPath(); c.moveTo(-17, 6); c.lineTo(-17, -8); c.lineTo(-8, 0); c.lineTo(0, -14); c.lineTo(8, 0); c.lineTo(17, -8); c.lineTo(17, 6); c.closePath(); c.fill();
+          c.font = '900 12px Inter, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ffffff';
+          c.fillText('SOVEREIGN // CHAMPION', 0, 24);
+        }
       } else if (id === 'prism_wave') {
         // 프리즘 웨이브 (스펙트럼 스타일): 24밴드 360° RGB 이퀄라이저 링 + 레이브 레이저 돔
         const fFade = Math.max(0, 1 - Math.pow(p, 2.0));
@@ -15910,6 +16016,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       { id: 'serveropen2026', name: '서버오픈 2026', rar: 'OPEN 2026 한정', cost: 3200, limitedOnly: true, color: '#ffd84d', w: 3.8, sfx: ['triangle', 523, 261, 'sine', 1046, 784], fin: '2026 런칭 궤도 암전 · 승천 빛기둥 · 펄스 엠블럼' },
       { id: 'dev_fist', name: '펄스 피스트', rar: '운영자 선물', cost: 0, devGiftOnly: true, color: '#ff3b5c', w: 3.3, sfx: ['triangle', 620, 180, 'sine', 1240, 880], fin: '👊 황금-진홍 주먹인사 임팩트 · DEV SALUTE' },
       { id: 'prism_wave', name: '프리즘 웨이브', rar: '레전드', cost: 2200, hasMusic: true, musicName: 'Spectrum EDM', color: '#38bdf8', w: 3.5, sfx: ['sawtooth', 1420, 480, 'sine', 2100, 960], fin: '🎵 24밴드 RGB 이퀄라이저 링 · 레이브 레이저 돔' },
+      { id: 'sovereign_prism', name: '소버린 프리즘', rar: '신화', cost: 3600, hasMusic: true, musicName: 'Sovereign Anthem', color: '#ffd84d', color2: '#22d3ee', w: 4.0, sfx: ['sawtooth', 1320, 440, 'sine', 2093, 1046], fin: '👑 24밴드 RGB 이퀄라이저 + 황금 월계관 · 승천 빛기둥 · 브라스 팡파르 & 앤섬 테마곡' },
       { id: 'pulse_beat', name: '펄스 비트', rar: '신화', cost: 2500, hasMusic: true, musicName: 'Pulse Pop Beat', color: '#f472b6', w: 3.6, sfx: ['triangle', 880, 1320, 'sine', 1760, 1108], fin: '🎵 신스팝 테마곡 재생 · 네온 콘서트 스테이지 & 음표 폭발' },
       { id: 'neo_arcade', name: '네오 아케이드 88', rar: '신화', cost: 2700, hasMusic: true, musicName: '8-Bit Arcade', color: '#facc15', w: 3.7, sfx: ['square', 1320, 330, 'square', 880, 220], fin: '🕹 8비트 칩튠 사운드 · 레트로 CRT ★ K.O.! ★ 픽셀 폭발' },
       { id: 'hyper_nova', name: '하이퍼노바', rar: '전설', cost: 2100, color: '#fb923c', w: 3.5, sfx: ['sawtooth', 540, 130, 'triangle', 1560, 620], fin: '✦ 초신성 코어 붕괴 · 쌍룡 에너지 궤도 폭발' },
@@ -16015,7 +16122,8 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       { id: 'kuro_chain',         name: '쿠로하네 사슬 단검',  sub: '흔들리는 은빛 사슬 · 뇌전 수풍 단검',rar: '신화', cost: 2600, color: '#38bdf8', color2: '#1d4ed8', inspectStyle: 'kunai',     desc: '링 아래로 실시간 흔들리는 사슬과 푸른 뇌전 아크가 휘감기는 시노비 단검!' },
       { id: 'crown_sword',        name: '임페리얼 크라운 소드',sub: '루비 폼멜 · 황금 날개 가드 대검',    rar: '신화', cost: 2800, color: '#fde047', color2: '#f59e0b', inspectStyle: 'sword',     desc: '사파이어·루비 보석 세팅, 날개형 황금 가드와 백금·황금 빛나는 성검!' },
       { id: 'singularity_edge',   name: '블랙홀 특이점 블레이드',sub: '부유하는 흑요석 파편 · 중력 코어',  rar: '신화', cost: 2900, color: '#a855f7', color2: '#22d3ee', inspectStyle: 'sword',     desc: '중력 특이점 코어가 3개로 갈라진 흑요석 칼날 파편을 공중에 띄워 유지합니다!' },
-      { id: 'champions_balisong', name: '서버오픈 2026 발리송',sub: '24K 챔피언스 골드 · 블랙 에디션',    rar: 'OPEN 2026 한정', cost: 3000, limitedOnly: true, color: '#ffd84d', color2: '#f59e0b', inspectStyle: 'butterfly', desc: '무광 블랙 & 24K 챔피언스 골드 한정 발리송 · 황금 광택 스윕과 승리 불꽃 VFX!' }
+      { id: 'champions_balisong', name: '서버오픈 2026 발리송',sub: '24K 챔피언스 골드 · 블랙 에디션',    rar: 'OPEN 2026 한정', cost: 3000, limitedOnly: true, color: '#ffd84d', color2: '#f59e0b', inspectStyle: 'butterfly', desc: '무광 블랙 & 24K 챔피언스 골드 한정 발리송 · 황금 광택 스윕과 승리 불꽃 VFX!' },
+      { id: 'sovereign_karambit', name: '소버린 카람빗', sub: '블랙 & 24K 골드 · 프리즘 엣지', rar: '신화', cost: 3800, color: '#ffd84d', color2: '#f59e0b', inspectStyle: 'karambit', desc: '무광 블랙 카람빗에 24K 골드 날 · 칼날을 따라 흐르는 RGB 프리즘 엣지와 왕관 문장 · 황금 스파크가 떠다니는 챔피언 카람빗!' }
     ];
     KNIFE_SKINS.forEach(k => Object.freeze(k)); Object.freeze(KNIFE_SKINS);
 
@@ -16220,7 +16328,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       if (!k || !k.color) return null;
       if (k.bpOnly) return Math.sin(performance.now() / 140) > 0 ? k.color : k.color2;
       if (k.id === 'aurora') return `hsl(${(performance.now() / 6) % 360},90%,65%)`;
-      if (k.id === 'prism_wave') return `hsl(${(performance.now() / 4.2) % 360},96%,64%)`;
+      if (k.id === 'prism_wave' || k.id === 'sovereign_prism') return `hsl(${(performance.now() / 4.2) % 360},96%,64%)`;
       if (k.id === 'pulse_beat') return Math.sin(performance.now() / 150) > 0.2 ? '#f472b6' : '#22d3ee';
       if (k.id === 'neo_arcade') { const cols = ['#facc15', '#22d3ee', '#f43f5e', '#4ade80']; return cols[Math.floor(performance.now() / 140) % cols.length]; }
       if (k.id === 'dev_fist') return Math.sin(performance.now() / 180) > 0.45 ? '#ffd84d' : '#ff3b5c';
@@ -16723,6 +16831,8 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       ? 'linear-gradient(90deg,#071022,#22d3ee,#ffd84d,#ffffff,#22d3ee,#071022)'
       : k.id === 'dev_fist'
       ? 'linear-gradient(90deg,#180812,#ff3b5c,#ffd84d,#ff3b5c,#180812)'
+      : k.id === 'sovereign_prism'
+      ? 'linear-gradient(90deg,#0b0905,#ffd84d,#22d3ee,#a855f7,#f43f5e,#ffd84d,#0b0905)'
       : k.id === 'prism_wave'
       ? 'linear-gradient(90deg,#f8fafc,#22d3ee,#a855f7,#f43f5e,#facc15,#4ade80,#f8fafc)'
       : k.id === 'pulse_beat'
@@ -16799,7 +16909,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       const gid = 'kn_' + ((k && k.id) || 'def') + '_' + Math.floor(Math.random() * 99999);
       const glw = 'knf_' + ((k && k.id) || 'def') + '_' + Math.floor(Math.random() * 99999);
       let body = '';
-      if (k.id === 'karambit_phantom') {
+      if ((k.id === 'karambit_phantom' || k.id === 'sovereign_karambit')) {
         body = `<circle cx="64" cy="70" r="15" fill="none" stroke="#334155" stroke-width="7"/>` +
           `<circle cx="64" cy="70" r="15" fill="none" stroke="${c1}" stroke-width="2.4" filter="url(#${glw})"/>` +
           `<path d="M76 64 Q108 42 138 38 L145 55 Q114 60 84 75 Z" fill="#0b1220" stroke="#64748b" stroke-width="2"/>` +
@@ -16884,7 +16994,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       }
       const gradStops = k.id === 'rgx_blade'
         ? `<stop offset="0%" stop-color="#22c55e"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#f43f5e"/>`
-        : k.id === 'champions_balisong'
+        : (k.id === 'champions_balisong' || k.id === 'sovereign_karambit')
           ? `<stop offset="0%" stop-color="#ffffff"/><stop offset="35%" stop-color="#ffd84d"/><stop offset="68%" stop-color="#1e202c"/><stop offset="100%" stop-color="#f59e0b"/>`
           : `<stop offset="0%" stop-color="#ffffff"/><stop offset="38%" stop-color="${c1}"/><stop offset="80%" stop-color="${c2}"/><stop offset="100%" stop-color="#0f172a"/>`;
       return `<svg viewBox="0 0 280 108" class="w-full h-24 sm:h-28 drop-shadow-[0_6px_16px_rgba(0,0,0,0.68)]"><defs>` +
@@ -16955,7 +17065,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
     };
 
     const drawWeaponGraphic = (w, k) => {
-      const isPrem26 = bpv(k.id) === 'premier2026', isChamp = bpv(k.id) === 'serveropen2026', isFist = bpv(k.id) === 'dev_fist', isPrism = bpv(k.id) === 'prism_wave', isBeat = bpv(k.id) === 'pulse_beat', isArcade = bpv(k.id) === 'neo_arcade', isNova = bpv(k.id) === 'hyper_nova';
+      const isPrem26 = bpv(k.id) === 'premier2026', isChamp = bpv(k.id) === 'serveropen2026', isFist = bpv(k.id) === 'dev_fist', isPrism = (bpv(k.id) === 'prism_wave' || bpv(k.id) === 'sovereign_prism'), isBeat = bpv(k.id) === 'pulse_beat', isArcade = bpv(k.id) === 'neo_arcade', isNova = bpv(k.id) === 'hyper_nova';
       const isStorm = bpv(k.id) === 'storm_blade', isReaver = bpv(k.id) === 'soul_reaver', isDragon = bpv(k.id) === 'dragon_flame', isOni = bpv(k.id) === 'sakura_oni', isRgx = bpv(k.id) === 'cyber_rgx', isGaia = bpv(k.id) === 'gaia_bloom';
       const isPrime = bpv(k.id) === 'prime_gold', isAraxys = bpv(k.id) === 'araxys_bio', isGlitch = bpv(k.id) === 'glitch_pop', isFrost = bpv(k.id) === 'frost_king', isJade = bpv(k.id) === 'imperial_jade', isIdol = bpv(k.id) === 'star_idol';
       const isSing = bpv(k.id) === 'fin_singularity', isMyst = bpv(k.id) === 'fin_mystbloom', isTime = bpv(k.id) === 'fin_timewarp', isChaos = bpv(k.id) === 'fin_chaos', isEvori = bpv(k.id) === 'fin_evori', isNoct = bpv(k.id) === 'fin_nocturnum', isPrim = bpv(k.id) === 'fin_primordium';
@@ -17179,7 +17289,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       AUDIO.init();
       AUDIO.playFinisherSound(skinId, false);
       const col = skinById(skinId).color || '#38bdf8';
-      const grandPrev = skinId.startsWith('fin_') || ['premier2026', 'serveropen2026', 'dev_fist', 'prism_wave', 'pulse_beat', 'neo_arcade', 'hyper_nova', 'storm_blade', 'soul_reaver', 'dragon_flame', 'sakura_oni', 'cyber_rgx', 'gaia_bloom', 'prime_gold', 'araxys_bio', 'glitch_pop', 'frost_king', 'imperial_jade', 'star_idol'].includes(skinId);
+      const grandPrev = skinId.startsWith('fin_') || ['premier2026', 'serveropen2026', 'dev_fist', 'prism_wave', 'sovereign_prism', 'pulse_beat', 'neo_arcade', 'hyper_nova', 'storm_blade', 'soul_reaver', 'dragon_flame', 'sakura_oni', 'cyber_rgx', 'gaia_bloom', 'prime_gold', 'araxys_bio', 'glitch_pop', 'frost_king', 'imperial_jade', 'star_idol'].includes(skinId);
       const dur = grandPrev ? 2.55 : 1.75;
       const cy = (skinId === 'serveropen2026' || skinId === 'premier2026') ? cv.height * 0.66 : cv.height / 2;
       prevFw = { x: cv.width / 2, y: cy, r: 6, maxR: Math.min(cv.width, cv.height) * ((skinId === 'serveropen2026' || skinId === 'premier2026') ? 0.54 : grandPrev ? 0.48 : 0.44), skinId, color: col, life: dur, maxLife: dur, safe: false, seed: Math.random() * 100 };
