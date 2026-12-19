@@ -815,7 +815,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
         <canvas id="minimapCanvas" width="182" height="126" class="w-[120px] h-[83px] sm:w-[174px] sm:h-[120px] block"></canvas>
       </div>
       <div id="mapBadgeText" class="hidden">
-        <span id="hudMapName">네오 아크</span> <span id="hudMapSize">(2600×1800)</span> · <span id="playerSideLabel" class="text-rose-400">공격팀</span>
+        <span id="hudMapName">네오 아크</span> <span id="hudMapSize">(3600×2400)</span> · <span id="playerSideLabel" class="text-rose-400">공격팀</span>
       </div>
     </div>
 
@@ -1605,11 +1605,11 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
   (() => {
 
   /* ============================================================================
-   * 1. CONFIG & CONSTANTS (2600x1800 Wide Tactical Scale)
+   * 1. CONFIG & CONSTANTS (3600x2400 Wide Tactical Scale)
    * ========================================================================== */
   const CONFIG = {
-    WORLD_W: 2600,
-    WORLD_H: 1800,
+    WORLD_W: 3600,
+    WORLD_H: 2400,
     AGENT_RADIUS: 18,
     BASE_SPEED: 255,
     WALK_MULT: 0.54,
@@ -1754,7 +1754,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
     scope: { id: 'scope', name: '스코프', role: '정찰가', color: '#2dd4bf', badge: '🎯',
       tip: '적이 어디로 러시하는지 모를 때 X 위성 포착을 켜면 맵 전체 적 위치가 5초간 실시간 공개되어 팀 전체가 완벽히 대응할 수 있습니다.',
       skillQ: { name: '정밀 스캔', icon: '🎯', cd: 13, radius: 780, revealDur: 5.5, desc: '쿨타임 13초 · 반경 780 넓은 벽 투과 정찰 파동을 발사해 범위 내 모든 적의 위치를 5.5초 동안 길게 투시합니다.' },
-      skillX: { name: '위성 포착', icon: '🛰', cost: 6, radius: 3400, revealDur: 5, desc: '궁극기 6pt · 맵 전체(반경 3,400)를 초고속 스캔해 모든 생존 적의 실시간 위치를 5초 동안 벽 너머로 노출합니다.' } },
+      skillX: { name: '위성 포착', icon: '🛰', cost: 6, radius: 3400, revealDur: 5, desc: '궁극기 6pt · 맵 전체를 초고속 스캔해 모든 생존 적의 실시간 위치를 5초 동안 벽 너머로 노출합니다.' } },
     blaze: { id: 'blaze', name: '블레이즈', role: '돌격대', color: '#fb7185', badge: '🔥',
       tip: '좁은 통로나 설치된 펄스 차저 위에 Q 화염 장판을 깔아 접근을 원천 봉쇄하고, 엄폐물 뒤 적은 X 메테오 폭격으로 제압하세요.',
       skillQ: { name: '소이 수류탄', icon: '🔥', cd: 13, radius: 145, duration: 5.5, desc: '쿨타임 13초 · 조준 지점(최대 거리 540)에 5.5초간 불타는 화염 지대를 생성해 범위 내 적에게 초당 28 지속 피해와 이동 둔화를 줍니다.' },
@@ -1851,7 +1851,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
 
   /* ---- Stage 2: 신규 맵 2종 + 격자 웨이포인트 자동 생성(3줄 LOS 검증) ---- */
   MAPS.neoArc.desc = '균형형 · 넓은 미드 광장 + 양 사이트 우회로';
-  MAPS.neoArc.holds = { defA: { x: 420, y: 650 }, defB: { x: 2180, y: 650 }, defM: { x: 1300, y: 620 }, atkA: { x: 520, y: 1340 }, atkB: { x: 2080, y: 1340 } };
+  MAPS.neoArc.holds = { defA: { x: 420, y: 720 }, defB: { x: 2180, y: 720 }, defM: { x: 1300, y: 620 }, atkA: { x: 520, y: 1340 }, atkB: { x: 2080, y: 1340 } };
 
   const buildGridNav = (walls, S = 100, W = 2600, H = 1800) => {
     const wp = [], at = {};
@@ -2066,6 +2066,38 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
      [1460, 440, 140, 60]],
     [[1700, 1040, 200, 200]],
     { x: 450, y: 840 }, 'SOLAR FORGE', 1095);
+
+  /* ============================================================================
+   * 2-B. 맵 확대 — 발로란트급 대형 전장
+   *  2D 전술 맵 6종(원래 2600×1800)을 대형 맵(헤일로 아크 등)과 같은 3600×2400 으로 키웁니다.
+   *  · 벽·사이트·스폰·홀드·준비 장벽 좌표가 전부 같은 비율로 커져서 구조/좌우 대칭은 그대로입니다.
+   *  · AI 웨이포인트(격자 길찾기)는 맵 크기에 맞춰 첫 사용 시 자동 생성됩니다.
+   *  · 더 키우고 싶으면 w / h 숫자만 바꾸세요 (예: 4200 × 2800). 원래 크기로 되돌리려면 enabled: false
+   * ========================================================================== */
+  const MAP_ENLARGE = { enabled: true, w: 3600, h: 2400 };
+  const TUT_MAP = MAPS.neoArc;   // 튜토리얼은 좌표가 고정돼 있어서 원래 크기(2600×1800) 네오 아크를 그대로 사용
+  const enlargeMap = (m) => {
+    const kx = MAP_ENLARGE.w / m.width, ky = MAP_ENLARGE.h / m.height;
+    const X = (v) => Math.round(v * kx), Y = (v) => Math.round(v * ky);
+    const P = (p) => ({ x: X(p.x), y: Y(p.y) });
+    // 모서리 좌표를 각각 반올림 → 맞닿아 있던 벽끼리 반올림 오차로 틈이 벌어지지 않음
+    const rect = (r) => {
+      const x1 = X(r.x), y1 = Y(r.y), x2 = X(r.x + r.w), y2 = Y(r.y + r.h);
+      return { ...r, x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+    };
+    const holds = {};
+    Object.keys(m.holds || {}).forEach((k) => { holds[k] = P(m.holds[k]); });
+    return {
+      ...m, width: MAP_ENLARGE.w, height: MAP_ENLARGE.h,
+      attackerBarrierY: Y(m.attackerBarrierY), defenderBarrierY: Y(m.defenderBarrierY),
+      spawns: { attack: m.spawns.attack.map(P), defense: m.spawns.defense.map(P) },
+      sites: m.sites.map((st) => ({ ...rect(st), plantPos: P(st.plantPos) })),
+      walls: m.walls.map(rect), holds,
+      midLabelY: m.midLabelY ? Y(m.midLabelY) : m.midLabelY,
+      waypoints: null
+    };
+  };
+  if (MAP_ENLARGE.enabled) Object.keys(MAPS).forEach((id) => { if (!MAPS[id].fpsPreferred) MAPS[id] = enlargeMap(MAPS[id]); });
 
   /* ============================================================================
    * 3. PROCEDURAL WEB AUDIO ENGINE
@@ -4989,7 +5021,9 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         this.selectedAgentId = agentId;
       }
       const shuf = arr => arr.slice().sort(() => Math.random() - 0.5);
-      const remainingAllies = shuf(poolIds.filter(id => id !== agentId)).slice(0, Math.max(0, teamSize - 1));
+      const presetAllies = (Array.isArray(this._presetAllies) ? this._presetAllies : []).filter(id => DATA_AGENTS[id] && id !== agentId && poolIds.includes(id));
+      this._presetAllies = null;
+      const remainingAllies = (presetAllies.length >= teamSize - 1 ? presetAllies : shuf(poolIds.filter(id => id !== agentId))).slice(0, Math.max(0, teamSize - 1));
       const enemyPick = shuf(poolIds).slice(0, teamSize);
       const acctMe = (__TP && __TP.getAccount) ? __TP.getAccount() : null;
       const rawMyName = (acctMe && acctMe.name && acctMe.name !== 'PLAYER') ? acctMe.name : '나 (플레이어)';
@@ -5131,7 +5165,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         ? humanAtks[Math.floor(Math.random() * humanAtks.length)]
         : (attackers.find(a => a.isPlayer) || attackers[0] || this.agents[0]);
       this.spike = {
-        state: carrier ? 'carried' : 'dropped', carrierId: carrier ? carrier.id : null, x: carrier ? carrier.x : 1300, y: carrier ? carrier.y : 1620,
+        state: carrier ? 'carried' : 'dropped', carrierId: carrier ? carrier.id : null, x: carrier ? carrier.x : this.map.width / 2, y: carrier ? carrier.y : Math.round(this.map.height * 0.9),
         siteId: null, timer: CONFIG.SPIKE_TIME, beepAccum: 0,
         plantProgress: 0, defuseProgress: 0, defuseHalfReached: false, activeInteractorId: null
       };
@@ -5982,7 +6016,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         }
         this.skillSfx(a, 'dash');
       } else if (id === 'scope') {
-        this.sonarWaves.push({ x: a.x, y: a.y, radius: 10, maxRadius: d.radius, speed: slot === 'Q' ? 900 : 2600, team: a.team, revealDur: d.revealDur, isUlt: false, hitIds: new Set() });
+        this.sonarWaves.push({ x: a.x, y: a.y, radius: 10, maxRadius: slot === 'Q' ? d.radius : Math.max(d.radius, Math.hypot(M.width, M.height)), speed: slot === 'Q' ? 900 : 2600, team: a.team, revealDur: d.revealDur, isUlt: false, hitIds: new Set() });
         this.skillSfx(a, 'sonar');
       } else if (id === 'blaze') {
         const p = aim(540);
@@ -10108,21 +10142,35 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
           ctx.fill(); ctx.stroke();
         };
 
-        const drawBladeSheen = (clipFn, x1, y1, x2, y2, col = 'rgba(255,255,255,0.52)') => {
-          if (sheen > 1.1) return;
-          ctx.save();
-          clipFn();
-          ctx.clip();
-          const t = sheen / 1.1;
-          const sx = x1 + (x2 - x1) * t, sy = y1 + (y2 - y1) * t;
-          const sg = ctx.createLinearGradient(sx - 26, sy - 26, sx + 26, sy + 26);
-          sg.addColorStop(0, 'rgba(255,255,255,0)');
-          sg.addColorStop(0.5, col);
-          sg.addColorStop(1, 'rgba(255,255,255,0)');
-          ctx.fillStyle = sg;
-          ctx.fillRect(-250, -290, 340, 340);
-          ctx.restore();
-        };
+const drawBladeSheen = (clipFn, x1, y1, x2, y2, col = 'rgba(255,255,255,0.52)') => {
+const dx = x2 - x1, dy = y2 - y1, ln = Math.hypot(dx, dy) || 1, ux = dx / ln, uy = dy / ln, nx = -uy, ny = ux, mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+ctx.save();
+ctx.shadowBlur = 0;
+clipFn();
+ctx.clip();
+ctx.lineWidth = 1;
+for (let i = -13; i <= 13; i++) {
+const o = i * 3.2, a = 0.03 + ((i * i * 7) % 5) * 0.012;
+ctx.strokeStyle = (i & 1) ? `rgba(255,255,255,${a})` : `rgba(0,0,0,${a * 1.5})`;
+ctx.beginPath(); ctx.moveTo(x1 + nx * o - ux * 16, y1 + ny * o - uy * 16); ctx.lineTo(x2 + nx * o + ux * 24, y2 + ny * o + uy * 24); ctx.stroke();
+}
+const fg = ctx.createLinearGradient(mx - nx * 26, my - ny * 26, mx + nx * 26, my + ny * 26);
+fg.addColorStop(0, 'rgba(255,255,255,0.30)'); fg.addColorStop(0.25, 'rgba(255,255,255,0)'); fg.addColorStop(0.5, 'rgba(0,0,0,0.16)'); fg.addColorStop(0.75, 'rgba(255,255,255,0)'); fg.addColorStop(1, 'rgba(255,255,255,0.30)');
+ctx.fillStyle = fg; ctx.fillRect(-300, -320, 420, 420);
+clipFn(); ctx.lineJoin = 'round';
+ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.stroke();
+ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.stroke();
+const hs = ctx.createRadialGradient(x2 - ux * 8, y2 - uy * 8, 0, x2 - ux * 8, y2 - uy * 8, 16);
+hs.addColorStop(0, 'rgba(255,255,255,0.75)'); hs.addColorStop(1, 'rgba(255,255,255,0)');
+ctx.fillStyle = hs; ctx.fillRect(x2 - 30, y2 - 30, 60, 60);
+if (sheen <= 1.1) {
+const t = sheen / 1.1, sx = x1 + dx * t, sy = y1 + dy * t;
+const sg = ctx.createLinearGradient(sx - 18, sy - 18, sx + 18, sy + 18);
+sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.45, col); sg.addColorStop(0.5, 'rgba(255,255,255,0.95)'); sg.addColorStop(0.55, col); sg.addColorStop(1, 'rgba(255,255,255,0)');
+ctx.fillStyle = sg; ctx.fillRect(-300, -320, 420, 420);
+}
+ctx.restore();
+};
 
         drawGloveBack(26, -44);
 
@@ -10577,35 +10625,51 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
           return { x: -202, y: -262 };
 
         } else {
-          beginWeaponLocal();
-          ctx.fillStyle = '#334155'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(46, -22); ctx.lineTo(58, -34); ctx.lineTo(44, -48); ctx.lineTo(32, -36); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.2;
-          ctx.beginPath(); ctx.moveTo(36, -34); ctx.lineTo(-12, -80); ctx.lineTo(6, -96); ctx.lineTo(52, -48); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 3.2;
-          ctx.beginPath(); ctx.moveTo(34, -44); ctx.lineTo(2, -76); ctx.stroke();
-          ctx.fillStyle = '#cbd5e1';
-          ctx.beginPath(); ctx.arc(28, -50, 2.8, 0, Math.PI * 2); ctx.arc(8, -70, 2.8, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.2;
-          ctx.beginPath(); ctx.moveTo(-24, -74); ctx.lineTo(-8, -90); ctx.lineTo(16, -108); ctx.lineTo(22, -100); ctx.lineTo(-16, -66); ctx.closePath(); ctx.fill(); ctx.stroke();
-
-          const dfPath = () => {
-            ctx.beginPath();
-            ctx.moveTo(-16, -86); ctx.lineTo(-128, -188); ctx.lineTo(-166, -222); ctx.lineTo(-118, -202); ctx.lineTo(-86, -172);
-            ctx.lineTo(-80, -170); ctx.lineTo(-74, -162); ctx.lineTo(-68, -160); ctx.lineTo(-60, -150);
-            ctx.lineTo(2, -98); ctx.closePath();
-          };
-          const bG = ctx.createLinearGradient(-166, -222, -6, -86);
-          bG.addColorStop(0, '#f8fafc'); bG.addColorStop(0.28, '#94a3b8'); bG.addColorStop(0.62, '#1e293b'); bG.addColorStop(1, '#090f1d');
-          dfPath(); ctx.fillStyle = bG; ctx.fill(); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.2; ctx.stroke();
-          drawBladeSheen(dfPath, -6, -90, -166, -222, 'rgba(248,250,252,0.62)');
-          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.6;
-          ctx.beginPath(); ctx.moveTo(-18, -88); ctx.lineTo(-128, -188); ctx.lineTo(-164, -220); ctx.stroke();
-          ctx.strokeStyle = 'rgba(15, 23, 42, 0.8)'; ctx.lineWidth = 3.8;
-          ctx.beginPath(); ctx.moveTo(-26, -106); ctx.lineTo(-102, -174); ctx.stroke();
-          endWeaponLocal();
-          drawGloveFront(16, -54);
-          return { x: -164, y: -220 };
+beginWeaponLocal();
+const hA = [36, -34], hB = [-12, -80], hC = [6, -96], hD = [52, -48];
+const lp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+const mG = (x0, y0, x1, y1) => { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, '#e2e8f0'); g.addColorStop(0.35, '#94a3b8'); g.addColorStop(0.7, '#334155'); g.addColorStop(1, '#0f172a'); return g; };
+ctx.fillStyle = mG(32, -48, 58, -22); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.6;
+ctx.beginPath(); ctx.moveTo(46, -22); ctx.lineTo(58, -34); ctx.lineTo(44, -48); ctx.lineTo(32, -36); ctx.closePath(); ctx.fill(); ctx.stroke();
+ctx.fillStyle = '#05080f'; ctx.beginPath(); ctx.arc(45, -35, 2.4, 0, Math.PI * 2); ctx.fill();
+ctx.save(); ctx.lineJoin = 'round';
+const hgG = ctx.createLinearGradient((hA[0] + hB[0]) / 2, (hA[1] + hB[1]) / 2, (hC[0] + hD[0]) / 2, (hC[1] + hD[1]) / 2);
+hgG.addColorStop(0, '#0a0f18'); hgG.addColorStop(0.35, '#2a3547'); hgG.addColorStop(0.7, '#111827'); hgG.addColorStop(1, '#070b12');
+ctx.fillStyle = hgG; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.8;
+ctx.beginPath(); ctx.moveTo(hA[0], hA[1]); ctx.lineTo(hB[0], hB[1]); ctx.lineTo(hC[0], hC[1]); ctx.lineTo(hD[0], hD[1]); ctx.closePath(); ctx.fill(); ctx.stroke();
+for (let g = 1; g <= 8; g++) {
+const t = 0.08 + g * 0.1, p = lp(hA, hB, t), q = lp(hD, hC, t);
+ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+ctx.strokeStyle = 'rgba(148,163,184,0.24)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p[0] + 1.3, p[1] + 1.3); ctx.lineTo(q[0] + 1.3, q[1] + 1.3); ctx.stroke();
+}
+const sA = lp(lp(hA, hD, 0.5), lp(hB, hC, 0.5), 0.16), sB = lp(lp(hA, hD, 0.5), lp(hB, hC, 0.5), 0.84);
+ctx.strokeStyle = '#f43f5e'; ctx.shadowColor = '#f43f5e'; ctx.shadowBlur = 8; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+ctx.beginPath(); ctx.moveTo(sA[0], sA[1]); ctx.lineTo(sB[0], sB[1]); ctx.stroke();
+ctx.restore();
+[[28, -50], [8, -70]].forEach(([rx, ry]) => { const rg = ctx.createRadialGradient(rx - 1, ry - 1, 0.4, rx, ry, 3.8); rg.addColorStop(0, '#ffffff'); rg.addColorStop(1, '#64748b'); ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(rx, ry, 3.2, 0, Math.PI * 2); ctx.fill(); });
+ctx.fillStyle = mG(-24, -66, 22, -108); ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.6;
+ctx.beginPath(); ctx.moveTo(-24, -74); ctx.lineTo(-8, -90); ctx.lineTo(16, -108); ctx.lineTo(22, -100); ctx.lineTo(-16, -66); ctx.closePath(); ctx.fill(); ctx.stroke();
+const dfPath = () => {
+ctx.beginPath();
+ctx.moveTo(-16, -86); ctx.lineTo(-128, -188); ctx.lineTo(-166, -222); ctx.lineTo(-118, -202); ctx.lineTo(-86, -172);
+ctx.lineTo(-80, -170); ctx.lineTo(-74, -162); ctx.lineTo(-68, -160); ctx.lineTo(-60, -150);
+ctx.lineTo(2, -98); ctx.closePath();
+};
+const bG = ctx.createLinearGradient(-166, -222, -6, -86);
+bG.addColorStop(0, '#f1f5f9'); bG.addColorStop(0.3, '#aab6c6'); bG.addColorStop(0.65, '#5b6779'); bG.addColorStop(1, '#1e293b');
+dfPath(); ctx.fillStyle = bG; ctx.fill();
+ctx.save(); dfPath(); ctx.clip(); ctx.lineCap = 'round';
+ctx.strokeStyle = 'rgba(241,245,249,0.30)'; ctx.lineWidth = 15; ctx.beginPath(); ctx.moveTo(-16, -86); ctx.lineTo(-166, -222); ctx.stroke();
+ctx.strokeStyle = 'rgba(2,6,23,0.34)'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(2, -98); ctx.lineTo(-60, -150); ctx.lineTo(-86, -172); ctx.lineTo(-118, -202); ctx.lineTo(-166, -222); ctx.stroke();
+ctx.restore();
+dfPath(); ctx.strokeStyle = 'rgba(226,232,240,0.9)'; ctx.lineWidth = 1.6; ctx.stroke();
+drawBladeSheen(dfPath, -6, -90, -166, -222, 'rgba(248,250,252,0.62)');
+ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-18, -88); ctx.lineTo(-128, -188); ctx.lineTo(-164, -220); ctx.stroke();
+ctx.strokeStyle = 'rgba(8,12,22,0.85)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-26, -106); ctx.lineTo(-102, -174); ctx.stroke();
+ctx.strokeStyle = 'rgba(226,232,240,0.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-28, -104); ctx.lineTo(-104, -172); ctx.stroke();
+endWeaponLocal();
+drawGloveFront(16, -54);
+return { x: -164, y: -220 };
         }
       }
 
@@ -12293,7 +12357,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         ctx.font = '900 14px Noto Sans KR, sans-serif';
         ctx.fillStyle = `rgba(${rgb}, 0.95)`;
         ctx.textAlign = 'center';
-        ctx.fillText(label, 1300, y - 10);
+        ctx.fillText(label, m.width / 2, y - 10);
         ctx.restore();
       };
 
@@ -14714,6 +14778,144 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         }
         T.GAME.startMatch(T.GAME.selectedAgentId);
       };
+      // ── 발로란트식 요원 픽창: 매칭 완료 후 · 게임 시작 직전에 표시 (멀티/파티/프리미어/커스텀은 기존 흐름 유지) ──
+      (() => {
+        const baseStart = __TP.realStart;
+        let busy = false;
+        const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const sfx = (f, d) => setTimeout(() => { try { AUDIO.playUiClick(f); } catch (e) {} }, d || 0);
+        const CSS = `
+#pk{position:fixed;inset:0;z-index:90000;background:#060a13;color:#fff;font-family:'Noto Sans KR',Inter,sans-serif;overflow:hidden;--c:#38bdf8;transition:opacity .3s}
+#pk.out{opacity:0}#pk *{box-sizing:border-box}
+#pk .pk-bg{position:absolute;inset:0;background:radial-gradient(110% 90% at 68% 42%,color-mix(in srgb,var(--c) 30%,#060a13),#060a13 72%);transition:background .4s}
+#pk .pk-intro{position:absolute;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none;animation:pkFade .35s 1.95s forwards}
+#pk.go .pk-intro{display:none}
+#pk .pk-intro::before{content:"";position:absolute;inset:0;background:#fff;opacity:0;animation:pkFlash .45s .3s}
+#pk .pk-intro i{position:absolute;left:-20%;width:140%;height:30%;background:#0d1524;transform:translateX(-120%) skewY(-6deg);animation:pkSlab .5s cubic-bezier(.2,.9,.25,1) forwards}
+#pk .pk-intro .pk-s1{top:20%;border-block:3px solid #38bdf8}
+#pk .pk-intro .pk-s2{top:50%;border-block:3px solid #fbbf24;animation-delay:.1s}
+#pk .pk-t1,#pk .pk-t2{font-weight:900;text-align:center;opacity:0}
+#pk .pk-t1{position:relative;font-size:clamp(40px,11vw,120px);letter-spacing:.04em;animation:pkSlam 1s .4s both}
+#pk .pk-t2{position:absolute;font-size:clamp(18px,4vw,38px);letter-spacing:.2em;color:#fbbf24;animation:pkRise .6s 1.35s both}
+#pk .pk-main{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;gap:8px;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));opacity:0;pointer-events:none}
+#pk.go .pk-main{opacity:1;pointer-events:auto;animation:pkUp .5s both}
+#pk .pk-top{display:flex;align-items:baseline;gap:12px}
+#pk .pk-top b{font:900 clamp(28px,7vh,44px)/1 Inter,sans-serif;font-variant-numeric:tabular-nums;min-width:2ch}
+#pk.hot .pk-top b{color:#fb7185;animation:pkPulse 1s infinite}
+#pk .pk-top span{font-weight:700;color:#94a3b8;font-size:14px}
+#pk .pk-mid{flex:1;min-height:0;display:flex;gap:12px}
+#pk .pk-team{flex:none;width:150px;display:flex;flex-direction:column;gap:6px}
+#pk .pk-slot{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#0d1524d9;border-left:3px solid var(--sc)}
+#pk .pk-slot>span{font-size:22px;width:30px;text-align:center}
+#pk .pk-slot b{display:block;font-size:12px}#pk .pk-slot small{font-size:11px;color:#94a3b8}
+#pk .pk-hero{position:relative;flex:1;min-width:0;overflow:hidden}
+#pk .pk-big{position:absolute;left:0;bottom:-4%;font-weight:900;font-size:clamp(72px,24vh,230px);line-height:.9;letter-spacing:-.04em;white-space:nowrap;color:transparent;-webkit-text-stroke:2px color-mix(in srgb,var(--c) 50%,transparent);animation:pkIn .4s both}
+#pk .pk-badge{position:absolute;left:22%;top:50%;font-size:clamp(84px,30vh,200px);line-height:1;transform:translate(-50%,-50%);filter:drop-shadow(0 0 34px var(--c));animation:pkIn .35s both}
+#pk .pk-info{position:absolute;right:0;top:0;bottom:0;width:min(48%,400px);display:flex;flex-direction:column;justify-content:center;gap:6px;animation:pkIn .4s .05s both}
+#pk .pk-role{color:var(--c);font-weight:700;font-size:13px}
+#pk .pk-name{font-weight:900;font-size:clamp(28px,7vh,48px);line-height:1}
+#pk .pk-tip{margin:0;font-size:12px;line-height:1.5;color:#cbd5e1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#pk .pk-sk{background:#0d1524d9;border-left:3px solid var(--c);padding:6px 8px;font-size:11px;color:#cbd5e1}
+#pk .pk-sk b{color:var(--c);font-size:13px;margin-right:6px}
+#pk .pk-sk small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;color:#94a3b8}
+#pk .pk-bot{display:flex;gap:10px;align-items:flex-end}
+#pk .pk-roster{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;padding:8px 2px 2px;scrollbar-width:none}
+#pk .pk-tile{flex:none;width:60px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:24px;background:#0d1524;color:#fff;border:2px solid #243049;cursor:pointer;transition:transform .15s,border-color .15s}
+#pk .pk-tile small{font-size:10px;font-weight:700;color:#94a3b8}
+#pk .pk-tile.on{border-color:var(--tc);transform:translateY(-6px);box-shadow:0 0 18px color-mix(in srgb,var(--tc) 55%,transparent)}
+#pk .pk-tile.tk{opacity:.35;cursor:not-allowed}
+#pk .pk-lock{flex:none;min-width:150px;height:62px;border:0;font:900 18px 'Noto Sans KR',sans-serif;background:#fbbf24;color:#1a1204;cursor:pointer;clip-path:polygon(0 0,100% 0,100% 68%,90% 100%,0 100%)}
+#pk .pk-lock:disabled{background:#334155;color:#94a3b8;cursor:default}
+#pk .pk-tile:focus-visible,#pk .pk-lock:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#pk.lk .pk-hero{animation:pkBright .5s}
+@keyframes pkSlab{to{transform:translateX(0) skewY(-6deg)}}
+@keyframes pkFlash{0%{opacity:.9}100%{opacity:0}}
+@keyframes pkSlam{0%{opacity:0;transform:scale(2.6)}25%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(.96)}}
+@keyframes pkRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pkFade{to{opacity:0}}
+@keyframes pkUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes pkIn{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+@keyframes pkPulse{50%{transform:scale(1.15)}}
+@keyframes pkBright{0%{filter:brightness(2.2)}100%{filter:none}}
+@media(max-height:430px){#pk .pk-team{width:118px}#pk .pk-tile{width:50px;height:50px;font-size:20px}#pk .pk-tile small,#pk .pk-tip{display:none}#pk .pk-lock{height:50px;min-width:120px;font-size:16px}}
+@media(prefers-reduced-motion:reduce){#pk *{animation-duration:.01s!important;animation-delay:0s!important}}`;
+        const open = (done) => {
+          if (!document.getElementById('pkCss')) { const st = document.createElement('style'); st.id = 'pkCss'; st.textContent = CSS; document.head.appendChild(st); }
+          const ids = Object.keys(DATA_AGENTS);
+          const quick = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          let sel = ids.includes(GAME.selectedAgentId) ? GAME.selectedAgentId : ids[0];
+          let locked = false, started = false, left = 30, tick = 0, t1 = 0, t2 = 0;
+          const ally = [null, null], t0 = Date.now();
+          const el = document.createElement('div');
+          el.id = 'pk';
+          el.innerHTML = '<div class="pk-bg"></div><div class="pk-intro"><i class="pk-s1"></i><i class="pk-s2"></i><div class="pk-t1">매치 발견</div><div class="pk-t2">요원을 선택하세요</div></div>' +
+            '<div class="pk-main"><div class="pk-top"><b id="pkTime">30</b><span id="pkPhase">요원 선택</span></div>' +
+            '<div class="pk-mid"><div class="pk-team" id="pkTeam"></div><div class="pk-hero" id="pkHero"></div></div>' +
+            '<div class="pk-bot"><div class="pk-roster" id="pkRoster"></div><button type="button" class="pk-lock" id="pkLock">확정하기</button></div></div>';
+          document.body.appendChild(el);
+          const $ = id => el.querySelector('#' + id);
+          const taken = id => ally.includes(id);
+          const draw = () => {
+            const a = DATA_AGENTS[sel];
+            el.style.setProperty('--c', a.color);
+            $('pkHero').innerHTML = `<div class="pk-big">${esc(a.name)}</div><div class="pk-badge">${a.badge}</div><div class="pk-info"><div class="pk-role">${esc(a.role)}</div><div class="pk-name">${esc(a.name)}</div><p class="pk-tip">${esc(a.tip)}</p><div class="pk-sk"><b>Q</b>${esc(a.skillQ.name)}<small>${esc(a.skillQ.desc)}</small></div><div class="pk-sk"><b>X</b>${esc(a.skillX.name)}<small>${esc(a.skillX.desc)}</small></div></div>`;
+            $('pkRoster').innerHTML = ids.map(id => { const g = DATA_AGENTS[id], tk = taken(id); return `<button type="button" class="pk-tile${id === sel ? ' on' : ''}${tk ? ' tk' : ''}" data-id="${id}" style="--tc:${g.color}" aria-label="${esc(g.name)}">${tk ? '🔒' : g.badge}<small>${esc(g.name)}</small></button>`; }).join('');
+            $('pkTeam').innerHTML = [sel, ally[0], ally[1]].map((id, i) => { const g = id && DATA_AGENTS[id]; return `<div class="pk-slot" style="--sc:${g ? g.color : '#334155'}"><span>${g ? g.badge : '…'}</span><div><b>${i ? '아군 ' + i : '나'}</b><small>${g ? esc(g.name) : '고르는 중'}</small></div></div>`; }).join('');
+            $('pkLock').disabled = locked;
+            $('pkLock').textContent = locked ? '확정됨' : '확정하기';
+          };
+          const pick = (id) => {
+            if (locked || !DATA_AGENTS[id]) return;
+            if (taken(id)) { sfx(220); return; }
+            sel = id; sfx(680 + ids.indexOf(id) * 18); draw();
+          };
+          const allyLock = (i) => {
+            if (ally[i]) return;
+            const free = ids.filter(id => id !== sel && !ally.includes(id));
+            ally[i] = free[Math.floor(Math.random() * free.length)];
+            sfx(520); draw();
+          };
+          const key = (e) => {
+            if (e.key === 'Enter') { if (started) lock(); return; }
+            const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+            if (!d || !started) return;
+            for (let k = 1; k <= ids.length; k++) { const id = ids[(ids.indexOf(sel) + d * k + ids.length * k) % ids.length]; if (!taken(id)) { pick(id); break; } }
+          };
+          const lock = () => {
+            if (locked) return;
+            locked = true; clearInterval(tick); clearTimeout(t1); clearTimeout(t2);
+            [0, 1].forEach(allyLock);
+            GAME.selectedAgentId = sel;
+            GAME._presetAllies = ally.slice();
+            try { __TP.onAgentSelected && __TP.onAgentSelected(sel); } catch (e) {}
+            el.classList.add('lk'); $('pkPhase').textContent = '곧 시작합니다'; sfx(900); sfx(1250, 110);
+            draw();
+            setTimeout(() => { el.classList.add('out'); setTimeout(() => { window.removeEventListener('keydown', key); el.remove(); done(); }, 320); }, 1300);
+          };
+          const go = () => {
+            if (started) return;
+            started = true; el.classList.add('go'); sfx(700);
+            tick = setInterval(() => { left--; $('pkTime').textContent = Math.max(left, 0); if (left <= 5) el.classList.add('hot'); if (left <= 0) lock(); }, 1000);
+            t1 = setTimeout(() => allyLock(0), 2500 + Math.random() * 5000);
+            t2 = setTimeout(() => allyLock(1), 6000 + Math.random() * 7000);
+          };
+          $('pkRoster').addEventListener('click', (e) => { const b = e.target.closest('.pk-tile'); if (b) pick(b.dataset.id); });
+          $('pkLock').addEventListener('click', lock);
+          el.addEventListener('click', () => { if (!started && Date.now() - t0 > 900) go(); });
+          window.addEventListener('keydown', key);
+          draw(); sfx(110); sfx(160, 330); sfx(420, 1300);
+          setTimeout(go, quick ? 350 : 2300);
+        };
+        __TP.realStart = () => {
+          const T = __TP, mp = T.MP;
+          if ((T.isLoggedIn && !T.isLoggedIn()) || (mp && mp.role) || GAME.premierMatch || GAME.customGame || (T.isInPartyRoom && T.isInPartyRoom())) return baseStart();
+          if (busy) return;
+          busy = true;
+          try { AUDIO.init(); } catch (e) {}
+          try { open(() => { busy = false; baseStart(); }); }
+          catch (err) { console.error(err); busy = false; const o = document.getElementById('pk'); if (o) o.remove(); baseStart(); }
+        };
+      })();
       document.getElementById('startMatchBtn').addEventListener('click', () => {
         try {
           GAME.fpsMode = false;
@@ -15977,7 +16179,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
   deepFreeze(DATA_AGENTS);
 
   /* [내부 폐쇄형 연동 객체] 외부 전역(window)에 노출하지 않음 */
-  Object.assign(__TP, { GAME, UI, AUDIO, INPUT, GEOM, CONFIG, MAPS, DATA_AGENTS, DATA_WEAPONS, RAYCASTER, buildGridNav, drawFinisher: (c, fw) => RENDERER.drawSingleFinisher(c, fw) });
+  Object.assign(__TP, { GAME, UI, AUDIO, INPUT, GEOM, CONFIG, MAPS, TUT_MAP, DATA_AGENTS, DATA_WEAPONS, RAYCASTER, buildGridNav, drawFinisher: (c, fw) => RENDERER.drawSingleFinisher(c, fw) });
 })();
 
   /* ===================== STAGE 3: META SYSTEM (모드·티어·재화·스킨·저장) ===================== */
@@ -19612,7 +19814,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         const st = sn.exists && sn.data() && sn.data().srvTs;
         if (st && typeof st.toMillis === 'function') { srvOffset = st.toMillis() - Date.now(); srvSynced = true; }
       }).catch(() => {});
-      hbT = setInterval(() => { if (!isBannedSession && me) ref.update({ lastSeen: Date.now() }).catch(() => {}); }, 40000);
+      hbT = setInterval(() => { if (!isBannedSession && me && !isAdminNow()) ref.update({ lastSeen: Date.now() }).catch(() => {}); }, 300000);
       ensureBetaOwned(myDoc, name);
       if (__TP.onAccountChange) __TP.onAccountChange((myDoc && !needsBetaWipe(myDoc) && myDoc.fx) || null);
       if (__TP.refreshLeaderboard) __TP.refreshLeaderboard();
@@ -20031,7 +20233,16 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       if (me && db) {
         try {
           /* 시즌 1로 초기화됐거나 새로 만든 계정만 순위에 포함 (아직 접속하지 않은 베타 계정의 옛 RP 제외) */
-          const snap = await withTimeout(db.collection('users').where('betaWipe', '==', BETA_WIPE).limit(1000).get(), 8000);
+          const __lbc = __TP._lbc || (__TP._lbc = { t: 0, docs: null });
+if (!__lbc.docs || Date.now() - __lbc.t > 1800000) {
+const __lbBase = db.collection('users').where('betaWipe', '==', BETA_WIPE);
+const __lbQ = async (fld) => { try { return await withTimeout(__lbBase.orderBy(fld, 'desc').limit(100).get(), 8000); } catch (e) { console.warn('[순위표] 색인 필요(betaWipe + ' + fld + '):', e && e.message); return null; } };
+const __lbM = new Map();
+(await Promise.all([__lbQ('rp'), __lbQ('fpsRp')])).forEach((s) => { if (s) s.forEach((doc) => __lbM.set(doc.id, doc)); });
+if (!__lbM.size) { const s0 = await withTimeout(__lbBase.limit(150).get(), 8000); s0.forEach((doc) => __lbM.set(doc.id, doc)); }
+__lbc.docs = Array.from(__lbM.values()); __lbc.t = Date.now();
+}
+const snap = { forEach: (cb) => __lbc.docs.forEach(cb) };
           snap.forEach((doc) => {
             const d = doc.data();
             if (!d || getBanState(d).active) return;
@@ -22214,14 +22425,14 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       if (!fm || !fm.isConnected) return;
       let h = '';
       if (pin.length) h += '<div class="font-black text-amber-300 mb-1">받은 요청</div>' + pin.map((r) => '<div class="flex items-center justify-between box mb-1"><b class="text-white">' + esc(r.fromName) + '</b><span><button data-ac="' + r.id + '" type="button" class="abtn bg-emerald-600">수락</button> <button data-rm="' + r.id + '" type="button" class="abtn bg-rose-600">거절</button></span></div>').join('');
-      h += '<div class="font-black text-cyan-300 my-1">친구 목록 (' + fr.length + ')</div>' + (fr.length ? fr.map((f) => { const on = Date.now() - seen[f.uid] < 90000; return '<div class="flex items-center justify-between box mb-1"><span class="text-white font-bold">' + (on ? '🟢' : '⚫') + ' ' + esc(f.name) + ' <span class="text-[10px] text-slate-400">' + (on ? '온라인' : '오프라인') + '</span></span><span><button data-iv="' + f.uid + '" type="button" class="abtn bg-cyan-700">초대</button> <button data-rm="' + f.id + '" type="button" class="abtn">삭제</button></span></div>'; }).join('') : '<div class="text-slate-400">아직 친구가 없어요. 아이디로 검색해 보세요.</div>');
+      h += '<div class="font-black text-cyan-300 my-1">친구 목록 (' + fr.length + ')</div>' + (fr.length ? fr.map((f) => { const on = Date.now() - seen[f.uid] < 420000; return '<div class="flex items-center justify-between box mb-1"><span class="text-white font-bold">' + (on ? '🟢' : '⚫') + ' ' + esc(f.name) + ' <span class="text-[10px] text-slate-400">' + (on ? '온라인' : '오프라인') + '</span></span><span><button data-iv="' + f.uid + '" type="button" class="abtn bg-cyan-700">초대</button> <button data-rm="' + f.id + '" type="button" class="abtn">삭제</button></span></div>'; }).join('') : '<div class="text-slate-400">아직 친구가 없어요. 아이디로 검색해 보세요.</div>');
       if (pout.length) h += '<div class="font-black text-slate-400 my-1">보낸 요청</div>' + pout.map((r) => '<div class="flex items-center justify-between box mb-1"><span class="text-slate-300">' + esc(r.toName) + ' (대기 중)</span><button data-rm="' + r.id + '" type="button" class="abtn">취소</button></div>').join('');
       box.innerHTML = h;
       box.querySelectorAll('[data-ac]').forEach((b) => b.onclick = () => db.collection('friendReqs').doc(b.dataset.ac).update({ status: 'accepted' }).catch((e) => toast('실패: ' + e.code)));
       box.querySelectorAll('[data-iv]').forEach((b) => b.onclick = () => inviteFriend(b.dataset.iv));
       box.querySelectorAll('[data-rm]').forEach((b) => b.onclick = () => db.collection('friendReqs').doc(b.dataset.rm).delete().catch((e) => toast('실패: ' + e.code)));
     }
-    setInterval(() => { if (fm) drawFriends(); }, 30000);
+    setInterval(() => { if (fm) drawFriends(); }, 120000);
     setInterval(() => {
       if (am && am.isConnected && adminTab === 'limited') {
         let needRerender = false;
@@ -23102,6 +23313,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         startTs: Date.now(),
         mapId: m ? m.id : 'neoArc',
         mapName: m ? m.name : '네오 아크',
+        mapW: m ? m.width : 0, mapH: m ? m.height : 0,
         mode: __TP.GAME.matchMode || 'normal',
         agents: [],
         frames: [],
@@ -23188,6 +23400,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         reported: !!(isReported || curRec.hasReport),
         mapId: curRec.mapId,
         mapName: curRec.mapName,
+        mapW: curRec.mapW || 0, mapH: curRec.mapH || 0,
         mode: curRec.mode,
         score: g.allyScore + ' : ' + g.enemyScore,
         rounds: g.roundNum,
@@ -23315,6 +23528,13 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       const chats = Array.isArray(rec.chats) ? rec.chats : [];
       const kills = Array.isArray(rec.kills) ? rec.kills : [];
       const mapObj = __TP.MAPS[rec.mapId] || Object.values(__TP.MAPS).find((m) => m.name === rec.mapName) || __TP.MAPS.neoArc;
+      /* 맵 확대 이전에 저장된 옛 리플레이(2600×1800 좌표, mapW 없음)는 확대된 맵 크기에 맞춰 좌표 보정 */
+      if (!rec.mapW && mapObj && !mapObj.fpsPreferred && mapObj.width > 2600) {
+        try {
+          const kx = mapObj.width / 2600, ky = mapObj.height / 1800;
+          frames = frames.map((fr) => { const g = fr.slice(); g[6] = Math.round((+g[6] || 0) * kx); g[7] = Math.round((+g[7] || 0) * ky); g[8] = (g[8] || []).map((row) => { const q = row.slice(); q[0] = Math.round(q[0] * kx); q[1] = Math.round(q[1] * ky); return q; }); return g; });
+        } catch (e) {}
+      }
 
       const fpvDef = Math.max(0, agentsMeta.findIndex((a) => focusName ? a.name === focusName : a.isHuman));
       const fpvCtl = '<button id="rvFpv" type="button" class="abtn bg-fuchsia-600" style="min-width:68px">👁 1인칭</button><select id="rvFpvSel" class="inp" style="margin:0;max-width:110px;padding:.3rem .4rem;font-size:12px">' + agentsMeta.map((a, i) => '<option value="' + i + '"' + (i === fpvDef ? ' selected' : '') + '>' + esc(a.name) + '</option>').join('') + '</select>';
@@ -26053,7 +26273,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       try {
         let notes = [];
         if (ENABLED && db) {
-          const snap = await withTimeout(db.collection('patchNotes').orderBy('createdAt', 'desc').limit(50).get(), 9000);
+          const snap = (window.__pnC && Date.now() - window.__pnC.t < 600000) ? window.__pnC.s : await withTimeout(db.collection('patchNotes').orderBy('createdAt', 'desc').limit(50).get(), 9000); if (!window.__pnC || window.__pnC.s !== snap) window.__pnC = { t: Date.now(), s: snap };
           notes = snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
         }
         if (!list.isConnected) return;
@@ -26083,7 +26303,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         } catch (e) {}
         badge(n);
       };
-      check(); setInterval(check, 300000);
+      check(); setInterval(check, 1800000);
       navPatchBtn.addEventListener('click', () => {
         __TP.AUDIO.init(); __TP.AUDIO.playUiClick(640);
         try { localStorage.setItem(K, JSON.stringify({ v: PV, at: Date.now() })); } catch (e) {}
@@ -26874,6 +27094,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
     const getRankedTierBand = (elapsedMs) => (elapsedMs >= 12000 ? 2 : 1);
     const findJoinableRoom = (docs, myMode, preferOlderThanRoom, elapsedMs = 0) => {
       const now = serverNow(), myT = srchTier();
+if (srvSynced) docs.forEach((doc) => { try { const z = doc.data() || {}; const zp = (z.hostPingTs && typeof z.hostPingTs.toMillis === 'function') ? z.hostPingTs.toMillis() : (z.hostPing || z.createdAt || 0); if (z.status === 'waiting' && zp && now - zp > 180000 && !(room && room.code === doc.id)) doc.ref.delete().catch(() => {}); } catch (e) {} });
       const maxTierDiff = myMode === 'ranked' ? getRankedTierBand(elapsedMs) : 99;
       const valid = docs.filter((doc) => {
         const x = doc.data();
@@ -27804,7 +28025,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
               banner: a.fxBanner || null, title: a.fxTitle || null, tier: a.fxTier || null,
               skin: a.fxSkin || 'default', wskins: a.fxWeaponSkins || {}, finisher: a.fxFinisher || 'auto'
             }));
-            send(peer.ch, { t: 'start', map: G.map.name, mode: G.matchMode, fpsMode: !!G.fpsMode, fpsRanked: !!G.fpsRanked, customGame: G.customGame || null, agents: roster, me: ag.id, rejoin: true });
+            send(peer.ch, { t: 'start', map: G.map.name, mw: G.map.width, mh: G.map.height, mode: G.matchMode, fpsMode: !!G.fpsMode, fpsRanked: !!G.fpsRanked, customGame: G.customGame || null, agents: roster, me: ag.id, rejoin: true });
             toast('🔄 ' + peer.name + ' 님이 경기에 재접속했습니다!');
             UI.addChatMessage('시스템', peer.name + ' 님이 경기에 재접속했습니다.', 'system');
           }
@@ -27965,7 +28186,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       }));
       const pmLabel = (G.premierMatch && G.premierMatch.label) ? ('🏆 GRAND PRIX · ' + G.premierMatch.label) : '';
       MP.guests.forEach((g) => send(g.ch, {
-        t: 'start', map: G.map.name, mode: G.matchMode, pmLabel,
+        t: 'start', map: G.map.name, mw: G.map.width, mh: G.map.height, mode: G.matchMode, pmLabel,
         fpsMode: !!G.fpsMode, fpsRanked: !!G.fpsRanked, customGame: G.customGame || null,
         agents: finalRoster, me: g.agent.id
       }));
@@ -28119,6 +28340,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       INPUT.syncMobileVisibility();
       const tHudEl = document.getElementById('tutorialHud'); if (tHudEl) tHudEl.classList.add('hidden');
       const mp = Object.values(MAPS).find((x) => x.name === m.map); if (mp) G.map = mp;
+      if (mp && ((Number.isFinite(+m.mw) && (+m.mw !== mp.width || +m.mh !== mp.height)) || (!Number.isFinite(+m.mw) && !mp.fpsPreferred && mp.width !== 2600))) toast('⚠️ 방장과 게임 버전이 달라 맵이 어긋날 수 있어요. 페이지를 새로고침한 뒤 다시 접속해 주세요.');
       try { G.startMatch(G.selectedAgentId); } finally { MP._ok = false; }
       if (m.mode) G.matchMode = m.mode;
       G._guestPremierLabel = m.pmLabel || '';
@@ -29108,7 +29330,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
     const useAgId = (agentIdOverride && DATA_AGENTS[agentIdOverride]) ? agentIdOverride : (G.selectedAgentId || 'volt');
     const ag = DATA_AGENTS[useAgId] || DATA_AGENTS.volt;
 
-    G.map = MAPS.neoArc;
+    G.map = __TP.TUT_MAP || MAPS.neoArc;
     G.map.walls = G.map.walls.filter((w) => !w.temp);
     if (!G.map.waypoints && __TP.buildGridNav) G.map.waypoints = __TP.buildGridNav(G.map.walls, 100, G.map.width, G.map.height);
     const hm = $('hudMapName'); if (hm) hm.textContent = (G.fpsMode ? '🎯 1인칭 ' : '') + (tutMode === 'agent' ? ('요원 훈련장 · ' + ag.name) : '훈련장 (네오 아크)');
@@ -29158,6 +29380,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
     G._tutBuyPrompt = false;
     G.tracers = []; G.particles = []; G.ripples = []; G.smokes = []; G.sonarWaves = []; G.traps = []; G.hazards = []; G.gravFields = [];
     if (G.map && Array.isArray(G.map.walls)) G.map.walls = G.map.walls.filter((w) => !w.temp);
+    if (__TP.TUT_MAP && G.map === __TP.TUT_MAP && MAPS.neoArc) G.map = MAPS.neoArc;   /* 튜토리얼용 원본 크기 맵 → 정식 대형 맵으로 복귀 */
     G.finisherCam = null; G.slowMoTimer = 0; G.timeScale = 1;
     G.state = 'menu';
     UI.setBuyMenuVisible(false);
