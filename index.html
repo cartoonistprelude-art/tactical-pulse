@@ -2405,6 +2405,13 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
           tone('sine', 110 * pitchUp, 55, 0.48, 0.24, 0);
         } else if (style === 'arcade') {
           [523.25, 659.25, 783.99, 1046.5, 1318.5].slice(0, 2 + Math.min(3, st)).forEach((f, i) => tone('square', f * pitchUp, f * pitchUp, 0.085, 0.11, i * 0.048));
+        } else if (style === 'rhythm') {
+          // 리듬 스텝 99: 스텝을 밟을 때마다 한 음씩 올라가는 PERFECT 판정음 + 킥
+          tone('sine', 150 * pitchUp, 58, 0.12, 0.17, 0);
+          [659.25, 783.99, 987.77, 1318.51, 1567.98].slice(0, 3 + Math.min(2, st)).forEach((f, k) => {
+            tone('square', f * pitchUp, f * pitchUp, 0.07, 0.085, k * 0.055);
+            tone('triangle', f * pitchUp * 2, f * pitchUp * 2, 0.10, 0.04, k * 0.055 + 0.012);
+          });
         } else if (style === 'dragon') {
           tone('sawtooth', 175 * pitchUp, 52, 0.42, 0.24, 0);
           [329.63, 493.88, 659.25].forEach((f, i) => tone('sawtooth', f * pitchUp, f * pitchUp * 0.9, 0.34, 0.11, 0.03 + i * 0.045));
@@ -2936,6 +2943,18 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
           chiptune.forEach(([f, d, dur]) => tone('square', f, f, dur, 0.11, d));
           tone('triangle', 130.81, 65.41, 0.22, 0.18, 0);
           tone('triangle', 261.63, 261.63, 0.42, 0.13, 0.52);
+        } else if (skinId === 'rhythm_step') {
+          // 리듬 스텝 99 (RES 계열 · 리듬 게임): 150BPM 간격 스텝 4연타(0.30/0.70/1.10/1.50s) → 풀콤보 팡파르(1.94s). 피니셔 연출과 싱크
+          tone('square', 330, 990, 0.10, 0.09, 0);
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, k) => {
+            const d = 0.30 + k * 0.40;
+            tone('sine', 160, 48, 0.14, 0.22, d);
+            tone('square', f, f, 0.12, 0.10, d);
+            tone('triangle', f * 2, f * 2, 0.16, 0.05, d + 0.01);
+          });
+          [1046.5, 1318.51, 1567.98, 2093.0].forEach((f, k) => tone('triangle', f, f * 1.01, 0.62, 0.10, 1.94 + k * 0.03));
+          tone('sawtooth', 220, 440, 0.38, 0.08, 1.94);
+          tone('sine', 110, 36, 0.60, 0.30, 1.94);
         } else if (skinId === 'hyper_nova') {
           // 하이퍼노바: 초신성 붕괴 딥 베이스 + 천체 하모닉 폭발
           tone('sine', 180, 32, 0.92, 0.34, 0);
@@ -3325,6 +3344,14 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
           lead: [523.25, 659.25, 783.99, 1046.5, 0, 783.99, 880, 783.99, 659.25, 587.33, 523.25, 659.25, 783.99, 0, 1046.5, 0],
           chord: [],
           leadType: 'square', bassType: 'triangle', mode: '8bit'
+        },
+        rhythm_step: {
+          // 리듬 스텝 99 (RES 계열 · 리듬 게임): 150 BPM 유로비트풍 댄스 스텝차트 비트!
+          stepMs: 100,
+          bass: [110, 220, 110, 220, 110, 220, 110, 220, 98, 196, 98, 196, 87.31, 174.61, 98, 196],
+          lead: [659.25, 0, 880, 0, 783.99, 659.25, 0, 523.25, 587.33, 0, 698.46, 880, 783.99, 0, 659.25, 0],
+          chord: [220, 261.63, 329.63],
+          leadType: 'sawtooth', bassType: 'sawtooth', mode: 'edm'
         },
         cyber_rgx: {
           // 오버드라이브 RGB 스타일: 132 BPM 사이버펑크 신스웨이브 드라이브
@@ -4442,6 +4469,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
     star_idol:      { tier: 'ultra', name: '스타라이트 아이돌',inspect: 'gun_hold',         inspectName: '양손 감상 · 별빛 리듬',      emblem: '🌟', crest: 'star',    col: '#f472b6', col2: '#fde047', chime: 'synth',   kfTag: 'IDOL',    kfBg: 'linear-gradient(90deg,rgba(54,10,64,.96),rgba(219,39,119,.78),rgba(14,165,233,.72))' },
     fin_chaos:      { tier: 'ultra', name: '카오스 차원문',   inspect: 'gun_hold',          inspectName: '양손 감상 · 카오스 오라',    emblem: '⛓', crest: 'chaos',   col: '#ef4444', col2: '#fbbf24', chime: 'void',    kfTag: 'CHAOS',   kfBg: 'linear-gradient(90deg,rgba(36,4,8,.96),rgba(185,28,28,.82),rgba(120,53,15,.82))' },
     neo_arcade:     { tier: 'ultra', name: '네오 아케이드 88',inspect: 'gun_hold',          inspectName: '양손 감상 · 8비트 칩튠',     emblem: '🕹', crest: 'arcade',  col: '#facc15', col2: '#f43f5e', chime: 'arcade',  kfTag: '8-BIT',   kfBg: 'linear-gradient(90deg,rgba(30,27,75,.96),rgba(67,56,202,.84),rgba(225,29,72,.75))' },
+    rhythm_step:    { tier: 'ultra', name: '리듬 스텝 99',    inspect: 'gun_hold',          inspectName: '양손 감상 · 150BPM 스텝차트', emblem: '🎶', crest: 'rhythm',  col: '#e879f9', col2: '#a3e635', chime: 'rhythm',  kfTag: 'STEP',    kfBg: 'linear-gradient(90deg,rgba(28,8,58,.96),rgba(162,28,175,.82),rgba(14,116,144,.80))' },
     araxys_bio:     { tier: 'ultra', name: '아크시온 코어',   inspect: 'gun_hold',          inspectName: '양손 감상 · 바이오 플라즈마',emblem: '🛸', crest: 'vortex',  col: '#c084fc', col2: '#fde047', chime: 'void',    kfTag: 'ARAXYS',  kfBg: 'linear-gradient(90deg,rgba(24,8,44,.96),rgba(107,33,168,.84),rgba(161,98,7,.72))' },
     fin_evori:      { tier: 'ultra', name: '은하수 성좌',     inspect: 'gun_hold',          inspectName: '양손 감상 · 성좌 빛무리',    emblem: '⭐', crest: 'star',    col: '#38bdf8', col2: '#fde047', chime: 'crystal', kfTag: 'EVORI',   kfBg: 'linear-gradient(90deg,rgba(10,20,58,.96),rgba(2,132,199,.78),rgba(192,38,211,.74))' },
     dragon_flame:   { tier: 'ultra', name: '인페르노 드래곤', inspect: 'gun_hold',          inspectName: '양손 감상 · 화염룡 불씨',    emblem: '🔥', crest: 'dragon',  col: '#f97316', col2: '#fef08a', chime: 'dragon',  kfTag: 'DRAGON',  kfBg: 'linear-gradient(90deg,rgba(42,8,4,.96),rgba(194,65,12,.86),rgba(234,179,8,.68))' },
@@ -4641,7 +4669,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       const w = this.getWeapon(p);
       if (!w) return;
       const skId = this.getAgentSkinId ? this.getAgentSkinId(p, w.id) : 'default';
-      const musicSkins = ['premier2026', 'pulse_beat', 'prism_wave', 'sovereign_prism', 'neo_arcade', 'cyber_rgx', 'star_idol'];
+      const musicSkins = ['premier2026', 'pulse_beat', 'prism_wave', 'sovereign_prism', 'neo_arcade', 'rhythm_step', 'cyber_rgx', 'star_idol'];
       const hasMusic = musicSkins.includes(skId);
 
       // 테마곡이 재생 중이면 자세히보기 종료/캔슬 여부와 무관하게 Y키로 즉시 정지!
@@ -5021,9 +5049,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         this.selectedAgentId = agentId;
       }
       const shuf = arr => arr.slice().sort(() => Math.random() - 0.5);
-      const presetAllies = (Array.isArray(this._presetAllies) ? this._presetAllies : []).filter(id => DATA_AGENTS[id] && id !== agentId && poolIds.includes(id));
-      this._presetAllies = null;
-      const remainingAllies = (presetAllies.length >= teamSize - 1 ? presetAllies : shuf(poolIds.filter(id => id !== agentId))).slice(0, Math.max(0, teamSize - 1));
+      const remainingAllies = shuf(poolIds.filter(id => id !== agentId)).slice(0, Math.max(0, teamSize - 1));
       const enemyPick = shuf(poolIds).slice(0, teamSize);
       const acctMe = (__TP && __TP.getAccount) ? __TP.getAccount() : null;
       const rawMyName = (acctMe && acctMe.name && acctMe.name !== 'PLAYER') ? acctMe.name : '나 (플레이어)';
@@ -6457,6 +6483,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         sovereign_prism: '#ffd84d',
         pulse_beat: '#f472b6',
         neo_arcade: '#facc15',
+        rhythm_step: '#e879f9',
         hyper_nova: '#fb923c',
         storm_blade: '#38bdf8',
         soul_reaver: '#a855f7',
@@ -6483,7 +6510,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         beta_pulse: '#00ffb8'
       };
       const mainCol = palette[id] || color || '#38bdf8';
-      const GRAND_SKINS = ['premier2026', 'serveropen2026', 'neo_arcade', 'pulse_beat', 'prism_wave', 'sovereign_prism', 'hyper_nova', 'dev_fist', 'storm_blade', 'soul_reaver', 'dragon_flame', 'sakura_oni', 'cyber_rgx', 'gaia_bloom', 'prime_gold', 'araxys_bio', 'glitch_pop', 'frost_king', 'imperial_jade', 'star_idol', 'fin_singularity', 'fin_chaos', 'fin_mystbloom', 'fin_nocturnum', 'fin_evori', 'fin_primordium', 'fin_timewarp'];
+      const GRAND_SKINS = ['premier2026', 'serveropen2026', 'neo_arcade', 'rhythm_step', 'pulse_beat', 'prism_wave', 'sovereign_prism', 'hyper_nova', 'dev_fist', 'storm_blade', 'soul_reaver', 'dragon_flame', 'sakura_oni', 'cyber_rgx', 'gaia_bloom', 'prime_gold', 'araxys_bio', 'glitch_pop', 'frost_king', 'imperial_jade', 'star_idol', 'fin_singularity', 'fin_chaos', 'fin_mystbloom', 'fin_nocturnum', 'fin_evori', 'fin_primordium', 'fin_timewarp'];
       const isEpicFin = id.startsWith('fin_');
       const isGrand = GRAND_SKINS.includes(id);
       const dur = safe ? 0.62 : (isEpicFin ? 2.85 : isGrand ? 2.55 : 1.8);
@@ -9286,6 +9313,9 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
           } else if (id === 'neo_arcade') {
             const ps = Math.max(4, 9 * scale);
             ctx.fillRect(px - ps * 0.5, py - ps * 0.5, ps, ps);
+          } else if (id === 'rhythm_step') {
+            const as = 7 * scale;
+            ctx.beginPath(); ctx.moveTo(px, py - as); ctx.lineTo(px + as * 0.8, py + as * 0.7); ctx.lineTo(px - as * 0.8, py + as * 0.7); ctx.closePath(); ctx.fill();
           } else {
             ctx.fillRect(px - 1.5, py - 18 * scale, 3, 28 * scale);
           }
@@ -9448,7 +9478,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       const skCol = wep.id === 'knife'
         ? ((knifeSk && ((knifeSk.id === 'rgx_blade' || knifeSk.id === 'sovereign_karambit') ? `hsl(${(now * 160) % 360},96%,60%)` : knifeSk.color)) || '#38bdf8')
         : ((GAME.getAgentSkinColor ? GAME.getAgentSkinColor(viewer, wep.id) : null) || wep.def.tracerColor || '#38bdf8');
-      const musicSkins = ['premier2026', 'pulse_beat', 'prism_wave', 'sovereign_prism', 'neo_arcade', 'cyber_rgx', 'star_idol'];
+      const musicSkins = ['premier2026', 'pulse_beat', 'prism_wave', 'sovereign_prism', 'neo_arcade', 'rhythm_step', 'cyber_rgx', 'star_idol'];
       const isMusicSkin = musicSkins.includes(skId);
       const musicOn = AUDIO.isMusicPlaying(skId);
       const beatPulse = musicOn ? Math.max(0, 1 - (performance.now() - AUDIO.musicBeatTs) / 360) : 0;
@@ -10048,6 +10078,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         sovereign_prism: { p1: '#17120a', p2: '#050505', top: '#2b2210', trim: '#ffd84d', glow: rgbShift, metal: '#1c1608', pat: 'spectrum' },
         pulse_beat:     { p1: '#3b0764', p2: '#140826', top: '#581c87', trim: '#f472b6', glow: '#22d3ee', metal: '#1e1036', pat: 'spectrum' },
         neo_arcade:     { p1: '#e2e8f0', p2: '#4338ca', top: '#f8fafc', trim: '#facc15', glow: '#f43f5e', metal: '#312e81', pat: 'arcade' },
+        rhythm_step:    { p1: '#3b0764', p2: '#12052a', top: '#5b21b6', trim: '#f0abfc', glow: '#22d3ee', metal: '#1e0b3d', pat: 'rhythm' },
         hyper_nova:     { p1: '#431407', p2: '#140905', top: '#7c2d12', trim: '#fb923c', glow: '#38bdf8', metal: '#240f08', pat: 'lava' },
         storm_blade:    { p1: '#172554', p2: '#0a1228', top: '#1e3a5f', trim: '#bae6fd', glow: '#38bdf8', metal: '#0f1c38', pat: 'wave' },
         soul_reaver:    { p1: '#230d3c', p2: '#0c0518', top: '#3b1566', trim: '#e9d5ff', glow: '#a855f7', metal: '#150826', pat: 'runes' },
@@ -10917,6 +10948,8 @@ return { x: -164, y: -220 };
               ctx.beginPath(); ctx.ellipse(px, py, 7, 3.4, now * 2.4 + k, 0, Math.PI * 2); ctx.fill();
             } else if (th.pat === 'arcade') {
               ctx.fillRect(px - 4, py - 4, 8, 8);
+            } else if (th.pat === 'rhythm') {
+              ctx.beginPath(); ctx.moveTo(px, py - 6); ctx.lineTo(px + 5, py + 4); ctx.lineTo(px - 5, py + 4); ctx.closePath(); ctx.fill();
             } else if (th.pat === 'runes' || th.pat === 'void') {
               ctx.strokeStyle = glowCol; ctx.lineWidth = 1.9;
               ctx.strokeRect(px - 4.5, py - 4.5, 9, 9);
@@ -11561,6 +11594,17 @@ return { x: -164, y: -220 };
               const u0 = 0.08 + k * 0.14, v0 = 0.2 + (k % 3) * 0.22;
               uvPoly([[u0, v0], [u0 + 0.08, v0], [u0 + 0.08, v0 + 0.24], [u0, v0 + 0.24]], cols[k % cols.length]);
             }
+          } else if (th.pat === 'rhythm') {
+            // 리듬 게임 노트 하이웨이: 4레인 + 판정선, ←↓↑→ 노트가 판정선으로 흘러듦
+            const lc = ['#f472b6', '#22d3ee', '#a3e635', '#fbbf24'];
+            for (let k = 0; k < 4; k++) { const v0 = 0.10 + k * 0.215; uvPoly([[0.04, v0], [0.96, v0], [0.96, v0 + 0.17], [0.04, v0 + 0.17]], 'rgba(8, 4, 28, 0.62)'); }
+            uvPoly([[0.15, 0.06], [0.185, 0.06], [0.185, 0.95], [0.15, 0.95]], th.trim);
+            for (let k = 0; k < 4; k++) {
+              for (let n = 0; n < 2; n++) {
+                const u = 0.19 + ((now * 0.42 + k * 0.21 + n * 0.5) % 1) * 0.74, v0 = 0.10 + k * 0.215;
+                uvPoly([[u, v0 + 0.025], [u + 0.065, v0 + 0.025], [u + 0.065, v0 + 0.145], [u, v0 + 0.145]], lc[k]);
+              }
+            }
           } else if (th.pat === 'glitch') {
             const cols = ['#22d3ee', '#f472b6', '#facc15'];
             for (let k = 0; k < 5; k++) {
@@ -12171,6 +12215,7 @@ return { x: -164, y: -220 };
         dragon_flame:    { top: 'rgba(40, 8, 4, 0.54)',  edge: 'rgba(249, 115, 22, 0.36)', flash: 'rgba(254, 240, 138, 0.32)' },
         sakura_oni:      { top: 'rgba(32, 8, 26, 0.44)', edge: 'rgba(251, 113, 133, 0.34)', flash: 'rgba(255, 228, 230, 0.28)' },
         neo_arcade:      { top: 'rgba(10, 12, 38, 0.48)', edge: 'rgba(250, 204, 21, 0.32)', flash: 'rgba(254, 249, 195, 0.28)' },
+        rhythm_step:     { top: 'rgba(22, 6, 46, 0.50)', edge: 'rgba(232, 121, 249, 0.34)', flash: 'rgba(240, 253, 244, 0.28)' },
         pulse_beat:      { top: 'rgba(32, 8, 48, 0.44)', edge: 'rgba(244, 114, 182, 0.34)', flash: 'rgba(253, 230, 255, 0.26)' },
         prism_wave:      { top: 'rgba(8, 16, 36, 0.42)', edge: 'rgba(34, 211, 238, 0.34)', flash: 'rgba(224, 247, 255, 0.26)' },
         sovereign_prism: { top: 'rgba(18, 12, 4, 0.50)', edge: 'rgba(255, 216, 77, 0.40)', flash: 'rgba(255, 247, 214, 0.34)' },
@@ -12516,7 +12561,7 @@ return { x: -164, y: -220 };
           ctx.font = '900 12px Inter, sans-serif';
           ctx.fillStyle = sk || '#f472b6';
           const ny = -a.radius - 20 - (1 - bt) * 14;
-          ctx.fillText(skId === 'neo_arcade' ? '★' : (Math.floor(AUDIO.musicStep / 4) % 2 ? '♪' : '♫'), Math.sin(performance.now() * 0.008) * 12, ny);
+          ctx.fillText(skId === 'neo_arcade' ? '★' : skId === 'rhythm_step' ? ['←', '↓', '↑', '→'][Math.floor(AUDIO.musicStep / 2) % 4] : (Math.floor(AUDIO.musicStep / 4) % 2 ? '♪' : '♫'), Math.sin(performance.now() * 0.008) * 12, ny);
           ctx.restore();
         }
         // 펄스 피스트(주먹인사) 총기 장식 아이콘 글로우
@@ -13650,6 +13695,101 @@ return { x: -164, y: -220 };
           c.fillText('HIGH SCORE +9999 · 1UP', 0, 26);
         }
         c.restore();
+      } else if (id === 'rhythm_step') {
+        // 리듬 스텝 99 (RES 계열 · 리듬 게임 변형): 3×3 스텝 패드 → ←↓↑→ 순서 점등 → PERFECT!! 콤보 → FULL COMBO 컨페티
+        const R = maxR * (maxR < 150 ? 0.90 : 0.70);                              // 작은 미리보기는 크게, 실전(카메라 확대·1인칭)은 화면 밖으로 잘리지 않게
+        const fOut = Math.max(0, 1 - Math.pow(Math.max(0, p - 0.72) / 0.28, 1.7));
+        const pop = Math.min(1, p / 0.10);
+        const sc = (1 - Math.pow(1 - pop, 3)) * (1 + 0.10 * Math.sin(pop * Math.PI));
+        const lane = ['#f472b6', '#22d3ee', '#a3e635', '#fbbf24'];              // ← ↓ ↑ →
+        const dirs = [[-1, 0, Math.PI], [0, 1, Math.PI / 2], [0, -1, -Math.PI / 2], [1, 0, 0]];
+        const stepP = [0.12, 0.27, 0.43, 0.59], finalP = 0.76;                    // 150BPM 간격 스텝(0.30/0.70/1.10/1.50s) + 풀콤보(1.94s)
+        const cs = R * 0.34, gap = cs * 0.10, pitch = cs + gap, half = pitch * 1.5 + gap;
+        const arrow = (s) => {
+          c.beginPath();
+          c.moveTo(s, 0); c.lineTo(0, -s * 0.85); c.lineTo(0, -s * 0.40); c.lineTo(-s, -s * 0.40);
+          c.lineTo(-s, s * 0.40); c.lineTo(0, s * 0.40); c.lineTo(0, s * 0.85); c.closePath();
+        };
+        const flashK = p >= finalP ? Math.max(0, 1 - (p - finalP) / 0.14) : 0;
+        c.globalAlpha = fOut;
+        c.save();
+        c.scale(sc, sc);
+        // 패드 베이스 + 네온 테두리
+        c.fillStyle = 'rgba(8, 6, 30, 0.82)';
+        c.fillRect(-half - 10, -half - 10, (half + 10) * 2, (half + 10) * 2);
+        c.strokeStyle = lane[Math.floor(p * 20) % 4]; c.shadowColor = c.strokeStyle; c.shadowBlur = 14; c.lineWidth = 3;
+        c.strokeRect(-half - 10, -half - 10, (half + 10) * 2, (half + 10) * 2);
+        c.shadowBlur = 0;
+        // 9개 패널 (상하좌우 4칸만 화살표)
+        for (let gy = -1; gy <= 1; gy++) {
+          for (let gx = -1; gx <= 1; gx++) {
+            let di = -1;
+            for (let d = 0; d < 4; d++) if (dirs[d][0] === gx && dirs[d][1] === gy) di = d;
+            const x0 = gx * pitch - cs / 2, y0 = gy * pitch - cs / 2;
+            let lit = flashK * ((di >= 0 || (gx === 0 && gy === 0)) ? 1 : 0.5);
+            if (di >= 0 && p >= stepP[di]) lit = Math.max(lit, (p - stepP[di]) < 0.10 ? 1 - ((p - stepP[di]) / 0.10) * 0.5 : 0.5);
+            const col = di >= 0 ? lane[di] : '#e2e8f0';
+            const a0 = c.globalAlpha;
+            c.fillStyle = 'rgba(18, 14, 52, 0.94)'; c.fillRect(x0, y0, cs, cs);
+            if (lit > 0) { c.globalAlpha = a0 * (0.22 + 0.62 * lit); c.fillStyle = col; c.fillRect(x0, y0, cs, cs); }
+            c.globalAlpha = a0 * (0.42 + 0.5 * lit); c.strokeStyle = col; c.lineWidth = 2; c.strokeRect(x0 + 1, y0 + 1, cs - 2, cs - 2);
+            c.globalAlpha = a0;
+            if (di >= 0) {
+              c.save(); c.translate(gx * pitch, gy * pitch); c.rotate(dirs[di][2]); arrow(cs * 0.30);
+              c.fillStyle = lit > 0.55 ? '#ffffff' : col; c.shadowColor = col; c.shadowBlur = lit > 0.55 ? 12 : 0; c.fill(); c.restore();
+            }
+          }
+        }
+        // 스텝 히트 링 (밟는 순간 패널에서 번지는 네온 사각 링)
+        for (let k = 0; k < 4; k++) {
+          const dt = p - stepP[k];
+          if (dt > 0 && dt < 0.14) {
+            const q = dt / 0.14, s = cs * (0.52 + q * 0.75), a0 = c.globalAlpha;
+            c.globalAlpha = a0 * (1 - q); c.strokeStyle = lane[k]; c.lineWidth = 1 + 3.5 * (1 - q);
+            c.strokeRect(dirs[k][0] * pitch - s, dirs[k][1] * pitch - s, s * 2, s * 2);
+            c.globalAlpha = a0;
+          }
+        }
+        // 판정 · 콤보 · 점수
+        const hits = (p >= stepP[0] ? 1 : 0) + (p >= stepP[1] ? 1 : 0) + (p >= stepP[2] ? 1 : 0) + (p >= stepP[3] ? 1 : 0);
+        const full = p >= finalP;
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        if (hits > 0) {
+          const lastP = full ? finalP : stepP[hits - 1];
+          const pulse = Math.max(0, 1 - (p - lastP) / 0.07);
+          const ty = -half - R * 0.20;
+          c.font = '900 ' + Math.max(9, Math.round(R * (0.15 + pulse * 0.05))) + 'px monospace';
+          c.fillStyle = full ? '#fde047' : '#ffffff';
+          c.shadowColor = full ? '#f472b6' : lane[hits - 1]; c.shadowBlur = 14;
+          c.fillText(full ? 'PERFECT!!' : 'PERFECT', 0, ty);
+          c.font = '900 ' + Math.max(8, Math.round(R * 0.10)) + 'px monospace';
+          c.fillStyle = lane[(hits - 1) % 4]; c.shadowBlur = 8;
+          c.fillText((full ? 5 : hits) + ' COMBO', 0, ty + R * 0.145);
+        }
+        const by = half + R * 0.14;
+        const prog = Math.min(1, Math.max(0, (p - 0.10) / 0.66));
+        c.font = '900 ' + Math.max(8, Math.round(R * 0.09)) + 'px monospace';
+        c.fillStyle = '#a3e635'; c.shadowColor = '#22d3ee'; c.shadowBlur = 8;
+        c.fillText('SCORE ' + String(prog >= 1 ? 999999 : Math.floor(prog * 99999) * 10 + 9).padStart(6, '0'), 0, by);
+        if (full) {
+          const q2 = Math.min(1, (p - finalP) / 0.06), s2 = 1 + (1 - q2) * 0.9;
+          c.save(); c.translate(0, by + R * 0.15); c.scale(s2, s2);
+          c.font = '900 ' + Math.max(10, Math.round(R * 0.135)) + 'px monospace';
+          c.fillStyle = '#fde047'; c.shadowColor = '#f472b6'; c.shadowBlur = 16;
+          c.fillText('★ FULL COMBO ★', 0, 0); c.restore();
+          // 풀콤보 컨페티 (화살표 조각)
+          const q = Math.min(1, (p - finalP) / (1 - finalP));
+          for (let n = 0; n < 18; n++) {
+            const ang = (fw.seed || 0) + n * 2.399;
+            const dist = R * (0.30 + q * (0.55 + ((n * 37) % 10) / 22));
+            const a0 = c.globalAlpha;
+            c.globalAlpha = a0 * (1 - q * 0.9);
+            c.save(); c.translate(Math.cos(ang) * dist, Math.sin(ang) * dist - q * R * 0.12); c.rotate(ang + q * 5);
+            arrow(R * 0.045); c.fillStyle = lane[n % 4]; c.shadowColor = lane[n % 4]; c.shadowBlur = 6; c.fill(); c.restore();
+            c.globalAlpha = a0;
+          }
+        }
+        c.restore();
       } else if (id === 'hyper_nova') {
         // 하이퍼노바: 초신성 코어 붕괴 + 쌍룡 궤도 나선 + 솔라 플레어 폭발
         const fFade = Math.max(0, 1 - Math.pow(p, 2.0));
@@ -14778,144 +14918,6 @@ return { x: -164, y: -220 };
         }
         T.GAME.startMatch(T.GAME.selectedAgentId);
       };
-      // ── 발로란트식 요원 픽창: 매칭 완료 후 · 게임 시작 직전에 표시 (멀티/파티/프리미어/커스텀은 기존 흐름 유지) ──
-      (() => {
-        const baseStart = __TP.realStart;
-        let busy = false;
-        const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        const sfx = (f, d) => setTimeout(() => { try { AUDIO.playUiClick(f); } catch (e) {} }, d || 0);
-        const CSS = `
-#pk{position:fixed;inset:0;z-index:90000;background:#060a13;color:#fff;font-family:'Noto Sans KR',Inter,sans-serif;overflow:hidden;--c:#38bdf8;transition:opacity .3s}
-#pk.out{opacity:0}#pk *{box-sizing:border-box}
-#pk .pk-bg{position:absolute;inset:0;background:radial-gradient(110% 90% at 68% 42%,color-mix(in srgb,var(--c) 30%,#060a13),#060a13 72%);transition:background .4s}
-#pk .pk-intro{position:absolute;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none;animation:pkFade .35s 1.95s forwards}
-#pk.go .pk-intro{display:none}
-#pk .pk-intro::before{content:"";position:absolute;inset:0;background:#fff;opacity:0;animation:pkFlash .45s .3s}
-#pk .pk-intro i{position:absolute;left:-20%;width:140%;height:30%;background:#0d1524;transform:translateX(-120%) skewY(-6deg);animation:pkSlab .5s cubic-bezier(.2,.9,.25,1) forwards}
-#pk .pk-intro .pk-s1{top:20%;border-block:3px solid #38bdf8}
-#pk .pk-intro .pk-s2{top:50%;border-block:3px solid #fbbf24;animation-delay:.1s}
-#pk .pk-t1,#pk .pk-t2{font-weight:900;text-align:center;opacity:0}
-#pk .pk-t1{position:relative;font-size:clamp(40px,11vw,120px);letter-spacing:.04em;animation:pkSlam 1s .4s both}
-#pk .pk-t2{position:absolute;font-size:clamp(18px,4vw,38px);letter-spacing:.2em;color:#fbbf24;animation:pkRise .6s 1.35s both}
-#pk .pk-main{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;gap:8px;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));opacity:0;pointer-events:none}
-#pk.go .pk-main{opacity:1;pointer-events:auto;animation:pkUp .5s both}
-#pk .pk-top{display:flex;align-items:baseline;gap:12px}
-#pk .pk-top b{font:900 clamp(28px,7vh,44px)/1 Inter,sans-serif;font-variant-numeric:tabular-nums;min-width:2ch}
-#pk.hot .pk-top b{color:#fb7185;animation:pkPulse 1s infinite}
-#pk .pk-top span{font-weight:700;color:#94a3b8;font-size:14px}
-#pk .pk-mid{flex:1;min-height:0;display:flex;gap:12px}
-#pk .pk-team{flex:none;width:150px;display:flex;flex-direction:column;gap:6px}
-#pk .pk-slot{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#0d1524d9;border-left:3px solid var(--sc)}
-#pk .pk-slot>span{font-size:22px;width:30px;text-align:center}
-#pk .pk-slot b{display:block;font-size:12px}#pk .pk-slot small{font-size:11px;color:#94a3b8}
-#pk .pk-hero{position:relative;flex:1;min-width:0;overflow:hidden}
-#pk .pk-big{position:absolute;left:0;bottom:-4%;font-weight:900;font-size:clamp(72px,24vh,230px);line-height:.9;letter-spacing:-.04em;white-space:nowrap;color:transparent;-webkit-text-stroke:2px color-mix(in srgb,var(--c) 50%,transparent);animation:pkIn .4s both}
-#pk .pk-badge{position:absolute;left:22%;top:50%;font-size:clamp(84px,30vh,200px);line-height:1;transform:translate(-50%,-50%);filter:drop-shadow(0 0 34px var(--c));animation:pkIn .35s both}
-#pk .pk-info{position:absolute;right:0;top:0;bottom:0;width:min(48%,400px);display:flex;flex-direction:column;justify-content:center;gap:6px;animation:pkIn .4s .05s both}
-#pk .pk-role{color:var(--c);font-weight:700;font-size:13px}
-#pk .pk-name{font-weight:900;font-size:clamp(28px,7vh,48px);line-height:1}
-#pk .pk-tip{margin:0;font-size:12px;line-height:1.5;color:#cbd5e1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-#pk .pk-sk{background:#0d1524d9;border-left:3px solid var(--c);padding:6px 8px;font-size:11px;color:#cbd5e1}
-#pk .pk-sk b{color:var(--c);font-size:13px;margin-right:6px}
-#pk .pk-sk small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;color:#94a3b8}
-#pk .pk-bot{display:flex;gap:10px;align-items:flex-end}
-#pk .pk-roster{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;padding:8px 2px 2px;scrollbar-width:none}
-#pk .pk-tile{flex:none;width:60px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:24px;background:#0d1524;color:#fff;border:2px solid #243049;cursor:pointer;transition:transform .15s,border-color .15s}
-#pk .pk-tile small{font-size:10px;font-weight:700;color:#94a3b8}
-#pk .pk-tile.on{border-color:var(--tc);transform:translateY(-6px);box-shadow:0 0 18px color-mix(in srgb,var(--tc) 55%,transparent)}
-#pk .pk-tile.tk{opacity:.35;cursor:not-allowed}
-#pk .pk-lock{flex:none;min-width:150px;height:62px;border:0;font:900 18px 'Noto Sans KR',sans-serif;background:#fbbf24;color:#1a1204;cursor:pointer;clip-path:polygon(0 0,100% 0,100% 68%,90% 100%,0 100%)}
-#pk .pk-lock:disabled{background:#334155;color:#94a3b8;cursor:default}
-#pk .pk-tile:focus-visible,#pk .pk-lock:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#pk.lk .pk-hero{animation:pkBright .5s}
-@keyframes pkSlab{to{transform:translateX(0) skewY(-6deg)}}
-@keyframes pkFlash{0%{opacity:.9}100%{opacity:0}}
-@keyframes pkSlam{0%{opacity:0;transform:scale(2.6)}25%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(.96)}}
-@keyframes pkRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@keyframes pkFade{to{opacity:0}}
-@keyframes pkUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-@keyframes pkIn{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
-@keyframes pkPulse{50%{transform:scale(1.15)}}
-@keyframes pkBright{0%{filter:brightness(2.2)}100%{filter:none}}
-@media(max-height:430px){#pk .pk-team{width:118px}#pk .pk-tile{width:50px;height:50px;font-size:20px}#pk .pk-tile small,#pk .pk-tip{display:none}#pk .pk-lock{height:50px;min-width:120px;font-size:16px}}
-@media(prefers-reduced-motion:reduce){#pk *{animation-duration:.01s!important;animation-delay:0s!important}}`;
-        const open = (done) => {
-          if (!document.getElementById('pkCss')) { const st = document.createElement('style'); st.id = 'pkCss'; st.textContent = CSS; document.head.appendChild(st); }
-          const ids = Object.keys(DATA_AGENTS);
-          const quick = matchMedia('(prefers-reduced-motion: reduce)').matches;
-          let sel = ids.includes(GAME.selectedAgentId) ? GAME.selectedAgentId : ids[0];
-          let locked = false, started = false, left = 30, tick = 0, t1 = 0, t2 = 0;
-          const ally = [null, null], t0 = Date.now();
-          const el = document.createElement('div');
-          el.id = 'pk';
-          el.innerHTML = '<div class="pk-bg"></div><div class="pk-intro"><i class="pk-s1"></i><i class="pk-s2"></i><div class="pk-t1">매치 발견</div><div class="pk-t2">요원을 선택하세요</div></div>' +
-            '<div class="pk-main"><div class="pk-top"><b id="pkTime">30</b><span id="pkPhase">요원 선택</span></div>' +
-            '<div class="pk-mid"><div class="pk-team" id="pkTeam"></div><div class="pk-hero" id="pkHero"></div></div>' +
-            '<div class="pk-bot"><div class="pk-roster" id="pkRoster"></div><button type="button" class="pk-lock" id="pkLock">확정하기</button></div></div>';
-          document.body.appendChild(el);
-          const $ = id => el.querySelector('#' + id);
-          const taken = id => ally.includes(id);
-          const draw = () => {
-            const a = DATA_AGENTS[sel];
-            el.style.setProperty('--c', a.color);
-            $('pkHero').innerHTML = `<div class="pk-big">${esc(a.name)}</div><div class="pk-badge">${a.badge}</div><div class="pk-info"><div class="pk-role">${esc(a.role)}</div><div class="pk-name">${esc(a.name)}</div><p class="pk-tip">${esc(a.tip)}</p><div class="pk-sk"><b>Q</b>${esc(a.skillQ.name)}<small>${esc(a.skillQ.desc)}</small></div><div class="pk-sk"><b>X</b>${esc(a.skillX.name)}<small>${esc(a.skillX.desc)}</small></div></div>`;
-            $('pkRoster').innerHTML = ids.map(id => { const g = DATA_AGENTS[id], tk = taken(id); return `<button type="button" class="pk-tile${id === sel ? ' on' : ''}${tk ? ' tk' : ''}" data-id="${id}" style="--tc:${g.color}" aria-label="${esc(g.name)}">${tk ? '🔒' : g.badge}<small>${esc(g.name)}</small></button>`; }).join('');
-            $('pkTeam').innerHTML = [sel, ally[0], ally[1]].map((id, i) => { const g = id && DATA_AGENTS[id]; return `<div class="pk-slot" style="--sc:${g ? g.color : '#334155'}"><span>${g ? g.badge : '…'}</span><div><b>${i ? '아군 ' + i : '나'}</b><small>${g ? esc(g.name) : '고르는 중'}</small></div></div>`; }).join('');
-            $('pkLock').disabled = locked;
-            $('pkLock').textContent = locked ? '확정됨' : '확정하기';
-          };
-          const pick = (id) => {
-            if (locked || !DATA_AGENTS[id]) return;
-            if (taken(id)) { sfx(220); return; }
-            sel = id; sfx(680 + ids.indexOf(id) * 18); draw();
-          };
-          const allyLock = (i) => {
-            if (ally[i]) return;
-            const free = ids.filter(id => id !== sel && !ally.includes(id));
-            ally[i] = free[Math.floor(Math.random() * free.length)];
-            sfx(520); draw();
-          };
-          const key = (e) => {
-            if (e.key === 'Enter') { if (started) lock(); return; }
-            const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-            if (!d || !started) return;
-            for (let k = 1; k <= ids.length; k++) { const id = ids[(ids.indexOf(sel) + d * k + ids.length * k) % ids.length]; if (!taken(id)) { pick(id); break; } }
-          };
-          const lock = () => {
-            if (locked) return;
-            locked = true; clearInterval(tick); clearTimeout(t1); clearTimeout(t2);
-            [0, 1].forEach(allyLock);
-            GAME.selectedAgentId = sel;
-            GAME._presetAllies = ally.slice();
-            try { __TP.onAgentSelected && __TP.onAgentSelected(sel); } catch (e) {}
-            el.classList.add('lk'); $('pkPhase').textContent = '곧 시작합니다'; sfx(900); sfx(1250, 110);
-            draw();
-            setTimeout(() => { el.classList.add('out'); setTimeout(() => { window.removeEventListener('keydown', key); el.remove(); done(); }, 320); }, 1300);
-          };
-          const go = () => {
-            if (started) return;
-            started = true; el.classList.add('go'); sfx(700);
-            tick = setInterval(() => { left--; $('pkTime').textContent = Math.max(left, 0); if (left <= 5) el.classList.add('hot'); if (left <= 0) lock(); }, 1000);
-            t1 = setTimeout(() => allyLock(0), 2500 + Math.random() * 5000);
-            t2 = setTimeout(() => allyLock(1), 6000 + Math.random() * 7000);
-          };
-          $('pkRoster').addEventListener('click', (e) => { const b = e.target.closest('.pk-tile'); if (b) pick(b.dataset.id); });
-          $('pkLock').addEventListener('click', lock);
-          el.addEventListener('click', () => { if (!started && Date.now() - t0 > 900) go(); });
-          window.addEventListener('keydown', key);
-          draw(); sfx(110); sfx(160, 330); sfx(420, 1300);
-          setTimeout(go, quick ? 350 : 2300);
-        };
-        __TP.realStart = () => {
-          const T = __TP, mp = T.MP;
-          if ((T.isLoggedIn && !T.isLoggedIn()) || (mp && mp.role) || GAME.premierMatch || GAME.customGame || (T.isInPartyRoom && T.isInPartyRoom())) return baseStart();
-          if (busy) return;
-          busy = true;
-          try { AUDIO.init(); } catch (e) {}
-          try { open(() => { busy = false; baseStart(); }); }
-          catch (err) { console.error(err); busy = false; const o = document.getElementById('pk'); if (o) o.remove(); baseStart(); }
-        };
-      })();
       document.getElementById('startMatchBtn').addEventListener('click', () => {
         try {
           GAME.fpsMode = false;
@@ -15951,6 +15953,11 @@ return { x: -164, y: -220 };
       } else if (cr === 'sakura') {
         shape = `<circle cx="50" cy="50" r="36" fill="rgba(34,10,24,0.9)" stroke="${c1}" stroke-width="2.6"/>` +
           `<path d="M50,8 C60,22 72,22 86,32 C76,46 80,62 72,78 C58,72 42,72 28,78 C20,62 24,46 14,32 C28,22 40,22 50,8 Z" fill="none" stroke="${c2}" stroke-width="2"/>`;
+      } else if (cr === 'rhythm') {
+        shape = `<rect x="10" y="10" width="80" height="80" rx="6" fill="rgba(14,6,38,0.94)" stroke="${c1}" stroke-width="3.2"/>` +
+          `<rect x="28" y="28" width="44" height="44" fill="none" stroke="${c2}" stroke-width="1.4" stroke-dasharray="6 3" opacity="0.75"/>` +
+          `<polygon points="50,14 60,26 40,26" fill="${c2}"/><polygon points="50,86 60,74 40,74" fill="${c1}"/>` +
+          `<polygon points="14,50 26,40 26,60" fill="${c1}"/><polygon points="86,50 74,40 74,60" fill="${c2}"/>`;
       } else if (cr === 'cyber' || cr === 'arcade') {
         shape = `<polygon points="28,10 72,10 92,50 72,90 28,90 8,50" fill="rgba(8,16,32,0.92)" stroke="${c1}" stroke-width="3.2"/>` +
           `<polygon points="33,19 67,19 82,50 67,81 33,81 18,50" fill="none" stroke="${c2}" stroke-width="1.5" stroke-dasharray="8 4"/>`;
@@ -16221,6 +16228,7 @@ return { x: -164, y: -220 };
       { id: 'sovereign_prism', name: '소버린 프리즘', rar: '신화', cost: 3600, hasMusic: true, musicName: 'Sovereign Anthem', color: '#ffd84d', color2: '#22d3ee', w: 4.0, sfx: ['sawtooth', 1320, 440, 'sine', 2093, 1046], fin: '👑 24밴드 RGB 이퀄라이저 + 황금 월계관 · 승천 빛기둥 · 브라스 팡파르 & 앤섬 테마곡' },
       { id: 'pulse_beat', name: '펄스 비트', rar: '신화', cost: 2500, hasMusic: true, musicName: 'Pulse Pop Beat', color: '#f472b6', w: 3.6, sfx: ['triangle', 880, 1320, 'sine', 1760, 1108], fin: '🎵 신스팝 테마곡 재생 · 네온 콘서트 스테이지 & 음표 폭발' },
       { id: 'neo_arcade', name: '네오 아케이드 88', rar: '신화', cost: 2700, hasMusic: true, musicName: '8-Bit Arcade', color: '#facc15', w: 3.7, sfx: ['square', 1320, 330, 'square', 880, 220], fin: '🕹 8비트 칩튠 사운드 · 레트로 CRT ★ K.O.! ★ 픽셀 폭발' },
+      { id: 'rhythm_step', name: '리듬 스텝 99', rar: '신화', cost: 2750, hasMusic: true, musicName: 'Step Chart 150', color: '#e879f9', w: 3.7, sfx: ['square', 880, 1760, 'triangle', 1320, 660], fin: '🎶 리듬 게임 스텝 패드 · ←↓↑→ PERFECT!! 콤보 → FULL COMBO 컨페티 · 🎵150BPM 스텝차트 테마곡' },
       { id: 'hyper_nova', name: '하이퍼노바', rar: '전설', cost: 2100, color: '#fb923c', w: 3.5, sfx: ['sawtooth', 540, 130, 'triangle', 1560, 620], fin: '✦ 초신성 코어 붕괴 · 쌍룡 에너지 궤도 폭발' },
       { id: 'storm_blade', name: '스톰 닌자', rar: '신화', cost: 2600, color: '#38bdf8', w: 3.6, sfx: ['sine', 1680, 420, 'sawtooth', 980, 240], fin: '⚡ 워터 스피어 소용돌이 · 뇌우 번개 직격' },
       { id: 'soul_reaver', name: '소울 리퍼', rar: '전설', cost: 2150, color: '#a855f7', w: 3.5, sfx: ['triangle', 440, 210, 'sine', 880, 440], fin: '☠ 5방향 영혼의 손길 · 고딕 성당 종소리' },
@@ -16533,6 +16541,7 @@ return { x: -164, y: -220 };
       if (k.id === 'prism_wave' || k.id === 'sovereign_prism') return `hsl(${(performance.now() / 4.2) % 360},96%,64%)`;
       if (k.id === 'pulse_beat') return Math.sin(performance.now() / 150) > 0.2 ? '#f472b6' : '#22d3ee';
       if (k.id === 'neo_arcade') { const cols = ['#facc15', '#22d3ee', '#f43f5e', '#4ade80']; return cols[Math.floor(performance.now() / 140) % cols.length]; }
+      if (k.id === 'rhythm_step') { const cols = ['#f472b6', '#22d3ee', '#a3e635', '#fbbf24']; return cols[Math.floor(performance.now() / 150) % cols.length]; }
       if (k.id === 'dev_fist') return Math.sin(performance.now() / 180) > 0.45 ? '#ffd84d' : '#ff3b5c';
       if (k.id === 'hyper_nova') return Math.sin(performance.now() / 160) > 0.35 ? '#38bdf8' : '#fb923c';
       if (k.id === 'storm_blade') return Math.sin(performance.now() / 150) > 0.35 ? '#e0f2fe' : '#38bdf8';
@@ -16951,6 +16960,16 @@ return { x: -164, y: -220 };
           o.connect(g); g.connect(out); o.start(n); o.stop(n + 0.11);
           return;
         }
+        if (k.id === 'rhythm_step') {
+          // 리듬 게임 스텝 히트음: 펜타토닉 음계를 한 칸씩 밟는 짧은 '틱~'
+          const sc = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+          const f = sc[_beatShotIdx++ % sc.length];
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = 'square'; o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(f * 1.5, n + 0.04);
+          g.gain.setValueAtTime(0.07, n); g.gain.exponentialRampToValueAtTime(0.001, n + 0.09);
+          o.connect(g); g.connect(out); o.start(n); o.stop(n + 0.1);
+          return;
+        }
         if (k.id === 'gaia_bloom') {
           // 가이아 스타일: 청아한 수정 공명 핑(Ping!) 사격음
           [1760, 2637].forEach((f, idx) => {
@@ -17039,6 +17058,8 @@ return { x: -164, y: -220 };
       ? 'linear-gradient(90deg,#f8fafc,#22d3ee,#a855f7,#f43f5e,#facc15,#4ade80,#f8fafc)'
       : k.id === 'pulse_beat'
       ? 'linear-gradient(90deg,#1e1b4b,#f472b6,#22d3ee,#fde047,#f472b6,#1e1b4b)'
+      : k.id === 'rhythm_step'
+      ? 'linear-gradient(90deg,#1e0b3d,#f472b6,#22d3ee,#a3e635,#fbbf24,#1e0b3d)'
       : k.id === 'neo_arcade'
       ? 'linear-gradient(90deg,#e2e8f0,#312e81,#f43f5e,#facc15,#22d3ee,#4ade80)'
       : k.id === 'hyper_nova'
@@ -17270,18 +17291,18 @@ return { x: -164, y: -220 };
       const isPrem26 = bpv(k.id) === 'premier2026', isChamp = bpv(k.id) === 'serveropen2026', isFist = bpv(k.id) === 'dev_fist', isPrism = (bpv(k.id) === 'prism_wave' || bpv(k.id) === 'sovereign_prism'), isBeat = bpv(k.id) === 'pulse_beat', isArcade = bpv(k.id) === 'neo_arcade', isNova = bpv(k.id) === 'hyper_nova';
       const isStorm = bpv(k.id) === 'storm_blade', isReaver = bpv(k.id) === 'soul_reaver', isDragon = bpv(k.id) === 'dragon_flame', isOni = bpv(k.id) === 'sakura_oni', isRgx = bpv(k.id) === 'cyber_rgx', isGaia = bpv(k.id) === 'gaia_bloom';
       const isPrime = bpv(k.id) === 'prime_gold', isAraxys = bpv(k.id) === 'araxys_bio', isGlitch = bpv(k.id) === 'glitch_pop', isFrost = bpv(k.id) === 'frost_king', isJade = bpv(k.id) === 'imperial_jade', isIdol = bpv(k.id) === 'star_idol';
-      const isSing = bpv(k.id) === 'fin_singularity', isMyst = bpv(k.id) === 'fin_mystbloom', isTime = bpv(k.id) === 'fin_timewarp', isChaos = bpv(k.id) === 'fin_chaos', isEvori = bpv(k.id) === 'fin_evori', isNoct = bpv(k.id) === 'fin_nocturnum', isPrim = bpv(k.id) === 'fin_primordium';
+      const isSing = bpv(k.id) === 'fin_singularity', isMyst = bpv(k.id) === 'fin_mystbloom', isTime = bpv(k.id) === 'fin_timewarp', isChaos = bpv(k.id) === 'fin_chaos', isEvori = bpv(k.id) === 'fin_evori', isNoct = bpv(k.id) === 'fin_nocturnum', isPrim = bpv(k.id) === 'fin_primordium', isRhythm = bpv(k.id) === 'rhythm_step';
       const gid = `wg_${w.id}_${k.id}`;
-      const c1 = k.bpOnly ? k.color : isPrem26 ? '#1b1434' : isChamp || isTime ? '#ffd84d' : isFist || isNoct ? '#ff3b5c' : isPrism ? '#e2e8f0' : isBeat || isIdol || isMyst ? '#f472b6' : isArcade || isPrime ? '#f8fafc' : isNova ? '#fb923c'
+      const c1 = k.bpOnly ? k.color : isRhythm ? '#f0abfc' : isPrem26 ? '#1b1434' : isChamp || isTime ? '#ffd84d' : isFist || isNoct ? '#ff3b5c' : isPrism ? '#e2e8f0' : isBeat || isIdol || isMyst ? '#f472b6' : isArcade || isPrime ? '#f8fafc' : isNova ? '#fb923c'
         : isStorm || isFrost || isEvori ? '#38bdf8' : isReaver || isAraxys || isSing ? '#a855f7' : isDragon || isPrim ? '#f97316' : isChaos ? '#ef4444' : isOni ? '#fb7185' : isRgx ? '#22c55e' : isGaia ? '#f8fafc' : isGlitch ? '#22d3ee' : isJade ? '#10b981'
         : bpv(k.id) === 'aurora' ? '#22d3ee' : bpv(k.id) === 'beta_pulse' ? '#00ffb8' : (k.color || '#94a3b8');
-      const c2 = k.bpOnly ? k.color2 : isPrem26 ? '#a855f7' : isChamp || isSing || isTime ? '#22d3ee' : isFist || isJade || isChaos ? '#ffd84d' : isPrism ? '#38bdf8' : isBeat ? '#22d3ee' : isArcade ? '#312e81' : isNova ? '#38bdf8'
+      const c2 = k.bpOnly ? k.color2 : isRhythm ? '#7e22ce' : isPrem26 ? '#a855f7' : isChamp || isSing || isTime ? '#22d3ee' : isFist || isJade || isChaos ? '#ffd84d' : isPrism ? '#38bdf8' : isBeat ? '#22d3ee' : isArcade ? '#312e81' : isNova ? '#38bdf8'
         : isStorm ? '#312e81' : isReaver ? '#4c1d95' : isDragon || isPrim ? '#991b1b' : isOni ? '#2dd4bf' : isRgx ? '#38bdf8' : isGaia ? '#f43f5e'
         : isPrime ? '#fbbf24' : isAraxys || isMyst ? '#fde047' : isGlitch || isEvori ? '#f472b6' : isFrost ? '#0284c7' : isIdol ? '#fde047' : isNoct ? '#881337'
         : bpv(k.id) === 'aurora' ? '#f43f5e' : bpv(k.id) === 'beta_pulse' ? '#22d3ee' : (k.color ? k.color + '88' : '#475569');
       const isPistol = w.slot === 'secondary';
       const isLmg = w.id === 'breaker', isShotgun = !!w.pellets, isSniper = (w.id === 'guardian' || w.id === 'operatorx');
-      const strokeMain = isPrem26 || isChamp || isFist || isPrime || isJade || isTime ? '#ffd84d' : isPrism || isStorm || isFrost || isEvori ? '#7dd3fc' : isBeat || isGlitch || isIdol || isMyst ? '#f472b6' : isArcade ? '#facc15' : isNova || isDragon || isPrim ? '#fef08a' : isReaver || isAraxys || isSing ? '#d8b4fe' : isChaos || isNoct ? '#fda4af' : isOni ? '#2dd4bf' : isRgx ? '#22c55e' : isGaia ? '#f43f5e' : '#e2e8f0';
+      const strokeMain = isRhythm ? '#f0abfc' : isPrem26 || isChamp || isFist || isPrime || isJade || isTime ? '#ffd84d' : isPrism || isStorm || isFrost || isEvori ? '#7dd3fc' : isBeat || isGlitch || isIdol || isMyst ? '#f472b6' : isArcade ? '#facc15' : isNova || isDragon || isPrim ? '#fef08a' : isReaver || isAraxys || isSing ? '#d8b4fe' : isChaos || isNoct ? '#fda4af' : isOni ? '#2dd4bf' : isRgx ? '#22c55e' : isGaia ? '#f43f5e' : '#e2e8f0';
       const bodySvg = isPistol
         ? `<rect x="78" y="34" width="128" height="24" rx="4" fill="url(#${gid})" stroke="${strokeMain}" stroke-opacity=".85" stroke-width="${isChamp || isFist || isArcade || isPrime ? 2 : 1.5}"/>
            <rect x="198" y="38" width="${w.silenced ? 54 : 18}" height="12" rx="2" fill="${w.silenced ? '#1e293b' : c1}" stroke="${c1}" stroke-width="1.5"/>
@@ -17327,6 +17348,14 @@ return { x: -164, y: -220 };
            <text x="215" y="26" fill="#f472b6" font-size="14" font-weight="900">♪</text>
            <text x="232" y="34" fill="#22d3ee" font-size="13" font-weight="900">♫</text>
            <text x="136" y="21" text-anchor="middle" fill="#f9a8d4" font-size="8.5" font-weight="900" font-family="Inter,sans-serif">♪ PULSE BEAT · LIVE MUSIC ♪</text>`;
+      } else if (isRhythm) {
+        // 리듬 게임 스텝 패드: 3×3 패널(←↓↑→ 4색) + 흘러오는 노트 + 타이틀
+        extraOverlay = `<rect x="95" y="35" width="26" height="26" fill="#0a0620" stroke="#e879f9" stroke-width="1.4"/>
+           <rect x="104" y="36" width="8" height="8" fill="#a3e635"/><rect x="96" y="44" width="8" height="8" fill="#f472b6"/>
+           <rect x="112" y="44" width="8" height="8" fill="#fbbf24"/><rect x="104" y="52" width="8" height="8" fill="#22d3ee"/>
+           <rect x="130" y="42" width="10" height="6" fill="#f472b6"/><rect x="144" y="42" width="10" height="6" fill="#22d3ee"/>
+           <rect x="158" y="42" width="10" height="6" fill="#a3e635"/><rect x="172" y="42" width="10" height="6" fill="#fbbf24"/>
+           <text x="138" y="21" text-anchor="middle" fill="#f0abfc" font-size="8.5" font-weight="900" font-family="monospace">♪ RHYTHM STEP 99 ♪</text>`;
       } else if (isArcade) {
         // 레디언트 엔터테인먼트 시스템 스타일: 아케이드 미니 CRT 화면 + 컬러 버튼 4종
         extraOverlay = `<rect x="90" y="40" width="34" height="16" rx="2" fill="#090d1f" stroke="#22d3ee" stroke-width="1.5"/>
@@ -17438,6 +17467,8 @@ return { x: -164, y: -220 };
         ? `<stop offset="0%" stop-color="#f8fafc"/><stop offset="45%" stop-color="#cbd5e1"/><stop offset="78%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#a855f7"/>`
         : isBeat
         ? `<stop offset="0%" stop-color="#1e1b4b"/><stop offset="40%" stop-color="#db2777"/><stop offset="78%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#fde047"/>`
+        : isRhythm
+        ? `<stop offset="0%" stop-color="#12052a"/><stop offset="45%" stop-color="#7e22ce"/><stop offset="78%" stop-color="#e879f9"/><stop offset="100%" stop-color="#22d3ee"/>`
         : isArcade
         ? `<stop offset="0%" stop-color="#f1f5f9"/><stop offset="55%" stop-color="#cbd5e1"/><stop offset="80%" stop-color="#4338ca"/><stop offset="100%" stop-color="#f43f5e"/>`
         : isNova
@@ -17491,7 +17522,7 @@ return { x: -164, y: -220 };
       AUDIO.init();
       AUDIO.playFinisherSound(skinId, false);
       const col = skinById(skinId).color || '#38bdf8';
-      const grandPrev = skinId.startsWith('fin_') || ['premier2026', 'serveropen2026', 'dev_fist', 'prism_wave', 'sovereign_prism', 'pulse_beat', 'neo_arcade', 'hyper_nova', 'storm_blade', 'soul_reaver', 'dragon_flame', 'sakura_oni', 'cyber_rgx', 'gaia_bloom', 'prime_gold', 'araxys_bio', 'glitch_pop', 'frost_king', 'imperial_jade', 'star_idol'].includes(skinId);
+      const grandPrev = skinId.startsWith('fin_') || ['premier2026', 'serveropen2026', 'dev_fist', 'prism_wave', 'sovereign_prism', 'pulse_beat', 'neo_arcade', 'rhythm_step', 'hyper_nova', 'storm_blade', 'soul_reaver', 'dragon_flame', 'sakura_oni', 'cyber_rgx', 'gaia_bloom', 'prime_gold', 'araxys_bio', 'glitch_pop', 'frost_king', 'imperial_jade', 'star_idol'].includes(skinId);
       const dur = grandPrev ? 2.55 : 1.75;
       const cy = (skinId === 'serveropen2026' || skinId === 'premier2026') ? cv.height * 0.66 : cv.height / 2;
       prevFw = { x: cv.width / 2, y: cy, r: 6, maxR: Math.min(cv.width, cv.height) * ((skinId === 'serveropen2026' || skinId === 'premier2026') ? 0.54 : grandPrev ? 0.48 : 0.44), skinId, color: col, life: dur, maxLife: dur, safe: false, seed: Math.random() * 100 };
