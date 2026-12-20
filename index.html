@@ -5049,7 +5049,13 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         this.selectedAgentId = agentId;
       }
       const shuf = arr => arr.slice().sort(() => Math.random() - 0.5);
-      const remainingAllies = shuf(poolIds.filter(id => id !== agentId)).slice(0, Math.max(0, teamSize - 1));
+      let remainingAllies = shuf(poolIds.filter(id => id !== agentId)).slice(0, Math.max(0, teamSize - 1));
+      /* 요원 픽창에서 아군 AI가 락인한 요원을 그대로 반영 (픽창을 거치지 않은 시작은 기존처럼 랜덤) */
+      const pickPlan = this._pickPlan; this._pickPlan = null;
+      if (pickPlan && Array.isArray(pickPlan.allies)) {
+        const planned = pickPlan.allies.filter((id, i, arr) => DATA_AGENTS[id] && id !== agentId && !bannedSet.has(id) && arr.indexOf(id) === i);
+        if (planned.length >= Math.max(0, teamSize - 1)) remainingAllies = planned.slice(0, Math.max(0, teamSize - 1));
+      }
       const enemyPick = shuf(poolIds).slice(0, teamSize);
       const acctMe = (__TP && __TP.getAccount) ? __TP.getAccount() : null;
       const rawMyName = (acctMe && acctMe.name && acctMe.name !== 'PLAYER') ? acctMe.name : '나 (플레이어)';
@@ -31909,6 +31915,689 @@ TP.closeIntro = () => { if (cur) cur.finish(false); };
     return r;
   };
 })();
+
+  /* ===================== VALORANT-STYLE AGENT SELECT · 매치 시작 전 요원 픽창 ===================== */
+  /* 매치가 잡힌 뒤(= GAME.startMatch 호출 직전) 30초 요원 선택 화면을 띄우고, 락인이 끝나면 원래 시작 흐름(인트로 → 구매 페이즈)으로 이어 줍니다.
+     · 적용: AI 매치 · 다시 플레이 · 사람 없는 파티/사설 방
+     · 제외: 그랑프리(자체 밴/픽 드래프트), 사람끼리 실시간 매칭된 멀티플레이(방장이 요원을 자동 배정하므로 대기 시간을 늘리면 참가자가 이탈함) */
+  (function () {
+    const T = __TP, G = T.GAME, UI = T.UI, AUDIO = T.AUDIO, DATA = T.DATA_AGENTS;
+    if (!G || !DATA || typeof G.startMatch !== 'function') return;
+
+    const PICK_MS = 30000;      // 발로란트와 같은 30초
+    const HOLD_MS = 1700;       // 전원 락인 후 '게임 시작' 연출 시간 (이후 기존 인트로가 이어짐)
+    const REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const EN = { volt: 'VOLT', mist: 'MIST', echo: 'ECHO', rift: 'RIFT', nova: 'NOVA', aegis: 'AEGIS', medic: 'LIV', snare: 'SNARE', scope: 'SCOPE', blaze: 'BLAZE', warden: 'WARDEN', valkyrie: 'VALKYRIE', hunter: 'HUNTER' };
+    const ROLE_RANK = { '돌격대': 0, '개척자': 1, '첨병대': 2, '정찰가': 3, '전략가': 4, '수호자': 5, '지원가': 6, '함정가': 7 };
+    const SV = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+    const ROLE_SVG = {
+      '돌격대': SV('<path d="M5 13l7-7 7 7"/><path d="M5 20l7-7 7 7"/>'),
+      '개척자': SV('<path d="M12 3v18M3 12h18"/><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" opacity=".45"/>'),
+      '첨병대': SV('<circle cx="12" cy="12" r="3"/><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/>'),
+      '정찰가': SV('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'),
+      '전략가': SV('<path d="M7 18a4 4 0 010-8 5 5 0 019.6-1A3.7 3.7 0 0117 18z"/>'),
+      '수호자': SV('<path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/>'),
+      '지원가': SV('<path d="M12 4v16M4 12h16"/>'),
+      '함정가': SV('<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/>')
+    };
+    const roleIcon = (r) => ROLE_SVG[r] || ROLE_SVG['돌격대'];
+
+    /* ---------- 사운드 (게임 오디오 엔진 재사용) ---------- */
+    function tone(f, d, type, vol, at, f2) {
+      try {
+        if (!AUDIO.enabled || !AUDIO.ctx) return;
+        const c = AUDIO.ctx, t = c.currentTime + (at || 0);
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = type || 'triangle'; o.frequency.setValueAtTime(f, t);
+        if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+        g.gain.setValueAtTime(Math.min(0.3, vol || 0.08), t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        o.connect(g); g.connect(AUDIO.dest(0));
+        o.start(t); o.stop(t + d + 0.03);
+      } catch (e) {}
+    }
+    const sfx = {
+      open() { tone(110, 0.42, 'sawtooth', 0.05); tone(330, 0.3, 'triangle', 0.06, 0.08); tone(660, 0.22, 'triangle', 0.045, 0.2); },
+      pick(i) { try { AUDIO.playUiClick(620 + (i % 7) * 34); } catch (e) {} },
+      deny() { tone(190, 0.18, 'sawtooth', 0.07, 0, 110); },
+      lock() { tone(78, 0.34, 'sine', 0.24, 0, 38); tone(523, 0.5, 'triangle', 0.09, 0.02); tone(784, 0.5, 'triangle', 0.08, 0.07); tone(1047, 0.62, 'triangle', 0.07, 0.12); },
+      ally() { tone(740, 0.12, 'triangle', 0.05); tone(1110, 0.16, 'triangle', 0.04, 0.05); },
+      tick() { tone(900, 0.06, 'square', 0.035); },
+      go() { [523, 784, 1047].forEach((f, i) => tone(f, 0.4, 'triangle', 0.08, i * 0.05)); tone(98, 0.5, 'sawtooth', 0.06); }
+    };
+
+    /* ---------- 스타일 ---------- */
+    const CSS = [
+      '.vpk{position:fixed;inset:0;z-index:85;overflow:hidden;color:#ece8e1;background:#0a1118;font-family:"Oswald","Noto Sans KR",system-ui,sans-serif;font-size:clamp(10px,1.9vh,18px);-webkit-user-select:none;user-select:none;touch-action:manipulation;',
+      'display:grid;grid-template-columns:minmax(0,19em) minmax(0,1fr) minmax(0,21em);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top top top" "team stage abil" "grid grid grid";',
+      'padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);animation:vpkIn .35s ease-out both}',
+      '@media (max-width:820px){.vpk{grid-template-columns:minmax(0,13.5em) minmax(0,1fr) minmax(0,15.5em)}}',
+      '.vpk *{box-sizing:border-box}',
+      '.vpk.vpk-out{pointer-events:none;animation:vpkOut .32s ease-in both}',
+      '@keyframes vpkIn{from{opacity:0}to{opacity:1}}@keyframes vpkOut{to{opacity:0}}',
+      '.vpk-cv{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}',
+      '.vpk-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0,rgba(0,0,0,.07) 1px,transparent 1px,transparent 4px),linear-gradient(90deg,rgba(8,13,19,.82) 0,rgba(8,13,19,0) 30%,rgba(8,13,19,0) 68%,rgba(8,13,19,.82) 100%),linear-gradient(180deg,rgba(8,13,19,.7) 0,rgba(8,13,19,0) 18%,rgba(8,13,19,0) 70%,rgba(8,13,19,.92) 100%)}',
+      '.vpk-top,.vpk-team,.vpk-stage,.vpk-ab,.vpk-grid{position:relative;z-index:2}',
+      /* 상단 바 */
+      '.vpk-top{grid-area:top;display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.7em 1.4em;border-bottom:1px solid rgba(255,70,85,.45);background:linear-gradient(180deg,rgba(15,25,35,.92),rgba(15,25,35,.55))}',
+      '.vpk-ttl{display:flex;flex-direction:column;line-height:1.1;min-width:0}',
+      '.vpk-ttl b{font-size:1.5em;font-weight:700;letter-spacing:.2em;color:#ece8e1}',
+      '.vpk-ttl b i{font-style:normal;color:#ff4655}',
+      '.vpk-ttl span{font-size:.85em;color:#8b978f;letter-spacing:.06em;margin-top:.2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.vpk-tm{display:flex;flex-direction:column;align-items:center;min-width:12em}',
+      '.vpk-cnt{font-size:2.6em;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:#ece8e1;text-shadow:0 0 .6em rgba(255,70,85,.0);transition:color .2s}',
+      '.vpk-cnt.ok{color:#2ecfa0;text-shadow:0 0 .7em rgba(46,207,160,.55)}',
+      '.vpk-cnt.warn{color:#ff4655;text-shadow:0 0 .7em rgba(255,70,85,.65);animation:vpkBeat 1s ease-in-out infinite}',
+      '@keyframes vpkBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}',
+      '.vpk-bar{width:100%;height:.28em;margin-top:.35em;background:rgba(236,232,225,.14);overflow:hidden}',
+      '.vpk-bar i{display:block;height:100%;width:100%;background:#ff4655;transform-origin:left center}',
+      '.vpk-ph{font-size:.8em;letter-spacing:.12em;color:#8b978f;margin-top:.35em;text-transform:uppercase}',
+      '.vpk-exit{font:inherit;font-weight:700;letter-spacing:.1em;font-size:.9em;padding:.55em 1.2em;color:#ece8e1;background:rgba(236,232,225,.07);border:1px solid rgba(236,232,225,.22);cursor:pointer;clip-path:polygon(.6em 0,100% 0,calc(100% - .6em) 100%,0 100%);transition:background .15s,border-color .15s}',
+      '.vpk-exit:hover{background:rgba(255,70,85,.28);border-color:#ff4655}',
+      /* 팀 패널 */
+      '.vpk-team{grid-area:team;display:flex;flex-direction:column;gap:.55em;padding:1em 0 .8em 1.2em;min-height:0;overflow-x:hidden;overflow-y:auto}',
+      '.vpk-h{font-size:.8em;font-weight:700;letter-spacing:.24em;color:#8b978f;margin-bottom:.1em}',
+      '.vpk-h small{font-size:1em;letter-spacing:.08em;color:#5d6a64;margin-left:.5em}',
+      '.vpk-slot{position:relative;display:flex;align-items:center;gap:.7em;padding:.55em .7em .55em .55em;background:linear-gradient(90deg,rgba(236,232,225,.07),rgba(236,232,225,.015));border-left:.28em solid rgba(236,232,225,.22);clip-path:polygon(0 0,100% 0,calc(100% - .7em) 100%,0 100%);transition:background .25s,border-color .25s;min-width:0}',
+      '.vpk-slot.me{border-left-color:#ff4655;background:linear-gradient(90deg,rgba(255,70,85,.22),rgba(255,70,85,.03))}',
+      '.vpk-slot.lk{border-left-color:var(--c);background:linear-gradient(90deg,var(--ca),rgba(236,232,225,.03))}',
+      '.vpk-slot.pop{animation:vpkPop .5s cubic-bezier(.2,1.5,.4,1)}',
+      '@keyframes vpkPop{0%{transform:translateX(-1.2em) scale(.96);filter:brightness(2.2)}100%{transform:none;filter:none}}',
+      '.vpk-si{flex:none;width:2.7em;height:2.7em;display:flex;align-items:center;justify-content:center;font-size:1.4em;line-height:1;background:rgba(10,17,24,.8);border:1px solid rgba(236,232,225,.18);clip-path:polygon(.35em 0,100% 0,100% calc(100% - .35em),calc(100% - .35em) 100%,0 100%,0 .35em);color:#5d6a64}',
+      '.vpk-slot.lk .vpk-si{border-color:var(--c);color:var(--c);box-shadow:inset 0 0 .8em var(--ca)}',
+      '.vpk-slot:not(.lk) .vpk-si.hv{opacity:.55}',
+      '.vpk-sx{min-width:0;display:flex;flex-direction:column;line-height:1.2}',
+      '.vpk-sx b{font-size:1.05em;font-weight:700;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.vpk-sx em{font-style:normal;font-size:.78em;color:#8b978f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.vpk-slot.lk .vpk-sx em{color:var(--c)}',
+      '.vpk-sx u{text-decoration:none;font-size:.72em;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.vpk-st{margin-left:auto;flex:none;font-size:.7em;font-weight:700;letter-spacing:.1em;padding:.15em .55em;background:#ff4655;color:#fff}',
+      '.vpk-en{margin-top:auto;padding-top:.6em}',
+      '.vpk-pips{display:flex;gap:.4em;margin-top:.4em}',
+      '.vpk-pips i{flex:1;height:.55em;background:rgba(236,232,225,.14);clip-path:polygon(.3em 0,100% 0,calc(100% - .3em) 100%,0 100%);transition:background .3s}',
+      '.vpk-pips i.on{background:#ff4655}',
+      /* 가운데 스테이지 */
+      '.vpk-stage{grid-area:stage;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:.35em;padding:0 1em 1em;min-height:0;text-align:center;pointer-events:none}',
+      '.vpk-stage>*{pointer-events:auto}',
+      '.vpk-role{display:inline-flex;align-items:center;gap:.5em;font-size:.95em;font-weight:700;letter-spacing:.2em;padding:.25em .9em .25em .6em;background:rgba(10,17,24,.72);border:1px solid var(--cc);color:var(--c)}',
+      '.vpk-role svg{width:1.3em;height:1.3em}',
+      '.vpk-nm{font-size:3.6em;font-weight:700;line-height:1;letter-spacing:.06em;text-shadow:0 .06em .5em rgba(0,0,0,.85),0 0 1.1em var(--cb)}',
+      '.vpk-eng{font-size:1.05em;letter-spacing:.5em;color:var(--c);font-weight:500;margin-top:-.2em}',
+      '.vpk-tip{max-width:36em;margin:.35em 0 .1em;font-size:.88em;line-height:1.55;color:#b9c0c8;text-shadow:0 1px .4em rgba(0,0,0,.9);font-family:"Noto Sans KR",system-ui,sans-serif}',
+      '.vpk-lock{position:relative;font:inherit;font-weight:700;font-size:1.35em;letter-spacing:.34em;padding:.62em 3.6em .62em 3.9em;color:#fff;background:#ff4655;border:0;cursor:pointer;clip-path:polygon(1em 0,100% 0,calc(100% - 1em) 100%,0 100%);box-shadow:0 0 1.4em rgba(255,70,85,.55);transition:transform .12s,filter .12s,background .2s}',
+      '.vpk-lock:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-.08em)}',
+      '.vpk-lock:active:not(:disabled){transform:scale(.97)}',
+      '.vpk-lock:disabled{cursor:default;background:#37424b;color:#8b978f;box-shadow:none}',
+      '.vpk-lock.done{background:#2ecfa0;color:#04211a;box-shadow:0 0 1.4em rgba(46,207,160,.55)}',
+      '.vpk-lock.shake{animation:vpkShake .32s}',
+      '@keyframes vpkShake{0%,100%{transform:none}20%{transform:translateX(-.4em)}40%{transform:translateX(.4em)}60%{transform:translateX(-.3em)}80%{transform:translateX(.3em)}}',
+      '.vpk-stage.swap .vpk-nm,.vpk-stage.swap .vpk-eng,.vpk-stage.swap .vpk-role{animation:vpkSw .38s cubic-bezier(.2,.9,.3,1) both}',
+      '@keyframes vpkSw{from{opacity:0;transform:translateX(-1.4em)}to{opacity:1;transform:none}}',
+      /* 스킬 패널 */
+      '.vpk-ab{grid-area:abil;display:flex;flex-direction:column;gap:.7em;padding:1em 1.2em .8em 0;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}',
+      '.vpk-abi{display:flex;gap:.7em;padding:.7em .8em;background:linear-gradient(270deg,rgba(15,25,35,.86),rgba(15,25,35,.62));border-right:.28em solid var(--c);clip-path:polygon(.7em 0,100% 0,100% 100%,0 100%,0 .7em)}',
+      '.vpk-abi.x{border-right-color:#ffd35a}',
+      '.vpk-ai{flex:none;width:2.9em;height:2.9em;display:flex;align-items:center;justify-content:center;font-size:1.5em;background:rgba(236,232,225,.07);border:1px solid rgba(236,232,225,.2);clip-path:polygon(.4em 0,100% 0,100% calc(100% - .4em),calc(100% - .4em) 100%,0 100%,0 .4em)}',
+      '.vpk-ax{min-width:0;font-family:"Noto Sans KR",system-ui,sans-serif}',
+      '.vpk-at{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;font-family:"Oswald","Noto Sans KR",sans-serif}',
+      '.vpk-key{font-size:.78em;font-weight:700;padding:.05em .5em;background:var(--c);color:#0a1118}',
+      '.vpk-abi.x .vpk-key{background:#ffd35a}',
+      '.vpk-at b{font-size:1.05em;letter-spacing:.04em}',
+      '.vpk-at em{font-style:normal;font-size:.78em;margin-left:auto;color:#8b978f;letter-spacing:.06em}',
+      '.vpk-ax p{margin:.35em 0 0;font-size:.78em;line-height:1.55;color:#b9c0c8}',
+      '.vpk-ab .vpk-h{text-align:right}',
+      /* 하단 요원 그리드 */
+      '.vpk-grid{grid-area:grid;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:.5em;padding:.7em 1em .9em;background:linear-gradient(0deg,rgba(15,25,35,.96),rgba(15,25,35,.7));border-top:1px solid rgba(236,232,225,.1)}',
+      '.vpk-tl{position:relative;font:inherit;width:clamp(2.9em,5.6vw,5.4em);aspect-ratio:1/1.12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15em;padding:0;color:#ece8e1;cursor:pointer;background:linear-gradient(160deg,var(--cm),#0f1923);border:1px solid rgba(236,232,225,.16);clip-path:polygon(.5em 0,100% 0,100% calc(100% - .5em),calc(100% - .5em) 100%,0 100%,0 .5em);transition:transform .14s,border-color .14s,filter .14s}',
+      '.vpk-tl:hover:not(.tk){border-color:var(--c);transform:translateY(-.2em)}',
+      '.vpk-tl .ti{font-size:1.9em;line-height:1}',
+      '.vpk-tl .tn{font-size:.72em;font-weight:500;letter-spacing:.04em;color:#b9c0c8;white-space:nowrap}',
+      '.vpk-tl.sel{border-color:var(--c);transform:translateY(-.45em) scale(1.08);box-shadow:0 0 1.1em var(--cb);z-index:3}',
+      '.vpk-tl.sel .tn{color:#fff}',
+      '.vpk-tl.tk{cursor:not-allowed;filter:grayscale(.85) brightness(.5)}',
+      '.vpk-tl.tk::after{content:"\\1F512";position:absolute;right:.2em;top:.1em;font-size:.8em}',
+      '.vpk-tl.mine::before{content:"LOCKED";position:absolute;left:0;right:0;bottom:0;font-size:.55em;font-weight:700;letter-spacing:.14em;background:var(--c);color:#0a1118;padding:.1em 0}',
+      '.vpk-grid.frozen .vpk-tl:not(.sel){filter:brightness(.55)}',
+      '.vpk-grid.frozen .vpk-tl{cursor:default;pointer-events:none}',
+      /* 게임 시작 연출 */
+      '.vpk-go{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:.3em;background:radial-gradient(60% 50% at 50% 50%,rgba(10,17,24,.5),rgba(10,17,24,.86));cursor:pointer}',
+      '.vpk-go.on{display:flex;animation:vpkIn .3s ease-out both}',
+      '.vpk-go b{font-size:3.4em;font-weight:700;letter-spacing:.3em;text-indent:.3em;text-shadow:0 0 1em rgba(255,70,85,.7)}',
+      '.vpk-go span{font-size:1.1em;letter-spacing:.3em;color:#8b978f}',
+      '.vpk-go i{display:block;width:16em;height:.2em;margin-top:.8em;background:rgba(236,232,225,.16);overflow:hidden}',
+      '.vpk-go i::after{content:"";display:block;height:100%;background:#ff4655;transform-origin:left;animation:vpkFill var(--hold,2.3s) linear forwards}',
+      '@keyframes vpkFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}',
+      '.vpk-flash{position:absolute;inset:0;z-index:4;pointer-events:none;background:var(--c);opacity:0}',
+      '.vpk-flash.on{animation:vpkFl .55s ease-out}',
+      '@keyframes vpkFl{0%{opacity:.5}100%{opacity:0}}',
+      /* 낮은 화면(모바일 가로) */
+      '@media (max-height:480px){.vpk{font-size:clamp(8px,2.45vh,11px)}.vpk-top{padding:.35em 1em}.vpk-tip{display:none}.vpk-nm{font-size:2.8em}.vpk-lock{font-size:1.15em;padding:.5em 3em .5em 3.3em}.vpk-grid{padding:.4em .6em .5em;gap:.35em}.vpk-tl{width:clamp(2.7em,6.4vw,4em)}.vpk-ax p{font-size:.74em;line-height:1.4}.vpk-slot{padding:.35em .6em .35em .4em}.vpk-team{gap:.35em;padding-top:.6em}.vpk-ab{padding-top:.6em;gap:.45em}.vpk-abi{padding:.45em .6em}}',
+      '@media (prefers-reduced-motion:reduce){.vpk,.vpk *{animation-duration:.01s!important}}'
+    ].join('\n');
+    function injectCss() {
+      if (document.getElementById('vpkCss')) return;
+      const st = document.createElement('style'); st.id = 'vpkCss'; st.textContent = CSS; document.head.appendChild(st);
+    }
+
+    /* ---------- 요원 포트레이트 (벡터 · 캔버스) ---------- */
+    const hex2rgb = (h) => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(h || ''); return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : [56, 189, 248]; };
+    const rgba = (h, a) => { const c = hex2rgb(h); return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; };
+    const ease = (x) => { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); };
+    const mixHex = (h, base, k) => { const a = hex2rgb(h), b = hex2rgb(base); return 'rgb(' + a.map((v, i) => Math.round(v * k + b[i] * (1 - k))).join(',') + ')'; };
+    /* color-mix() 미지원 구형 모바일 브라우저도 되도록 색 변수를 JS에서 미리 계산해 둠 */
+    function colorVars(el, col) {
+      col = col || '#38bdf8';
+      el.style.setProperty('--c', col); el.style.setProperty('--ca', rgba(col, 0.34)); el.style.setProperty('--cb', rgba(col, 0.55));
+      el.style.setProperty('--cc', rgba(col, 0.7)); el.style.setProperty('--cm', mixHex(col, '#0f1923', 0.26));
+    }
+    const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+
+    function roleDecor(c, role, o) {
+      const { cx, hy, rx, ry, sy, u, col } = o;
+      c.save();
+      c.fillStyle = rgba(col, 0.92); c.strokeStyle = rgba(col, 0.95); c.lineWidth = u * 0.5; c.lineJoin = 'round'; c.lineCap = 'round';
+      if (role === '돌격대') {            // 양쪽 블레이드 뿔
+        [-1, 1].forEach((s) => {
+          c.beginPath();
+          c.moveTo(cx + s * rx * 0.88, hy - ry * 0.1);
+          c.lineTo(cx + s * rx * 1.95, hy - ry * 1.55);
+          c.lineTo(cx + s * rx * 1.18, hy + ry * 0.12);
+          c.closePath(); c.fill();
+        });
+      } else if (role === '개척자') {     // 고글 스트랩 + 렌즈
+        c.fillStyle = rgba(col, 0.55); c.fillRect(cx - rx * 1.04, hy - ry * 0.42, rx * 2.08, ry * 0.2);
+        c.beginPath(); c.arc(cx + rx * 0.5, hy - ry * 0.05, ry * 0.36, 0, 6.283); c.stroke();
+        c.beginPath(); c.arc(cx - rx * 0.5, hy - ry * 0.05, ry * 0.36, 0, 6.283); c.stroke();
+      } else if (role === '첨병대') {     // 안테나 + 레이더 호
+        const ax = cx + o.sw * 0.86, ay = sy - u * 11.5;
+        c.beginPath(); c.moveTo(cx + o.sw * 0.74, sy - u * 0.5); c.lineTo(ax, ay); c.stroke();
+        c.beginPath(); c.arc(ax, ay, u * 1.0, 0, 6.283); c.fill();
+        c.lineWidth = u * 0.3; c.globalAlpha = 0.65;
+        [2.2, 3.6].forEach((k) => { c.beginPath(); c.arc(ax, ay, u * k, -2.4, -0.7); c.stroke(); });
+      } else if (role === '정찰가') {     // 모노클 + 조준선
+        const ex = cx + rx * 0.46, ey = hy - ry * 0.02, er = ry * 0.52;
+        c.beginPath(); c.arc(ex, ey, er, 0, 6.283); c.stroke();
+        c.lineWidth = u * 0.28; c.beginPath(); c.moveTo(ex - er * 1.7, ey); c.lineTo(ex + er * 1.7, ey); c.moveTo(ex, ey - er * 1.7); c.lineTo(ex, ey + er * 1.7); c.stroke();
+      } else if (role === '전략가') {     // 후드
+        c.fillStyle = 'rgba(8,13,19,.92)';
+        c.beginPath();
+        c.moveTo(cx - rx * 1.7, sy + u * 1.2);
+        c.quadraticCurveTo(cx - rx * 1.9, hy - ry * 1.1, cx, hy - ry * 1.62);
+        c.quadraticCurveTo(cx + rx * 1.9, hy - ry * 1.1, cx + rx * 1.7, sy + u * 1.2);
+        c.quadraticCurveTo(cx + rx * 1.0, hy + ry * 0.5, cx + rx * 0.98, hy - ry * 0.4);
+        c.quadraticCurveTo(cx, hy - ry * 1.2, cx - rx * 0.98, hy - ry * 0.4);
+        c.quadraticCurveTo(cx - rx * 1.0, hy + ry * 0.5, cx - rx * 1.7, sy + u * 1.2);
+        c.fill(); c.strokeStyle = rgba(col, 0.85); c.lineWidth = u * 0.35; c.stroke();
+      } else if (role === '수호자') {     // 큰 방패 견갑
+        const px = cx - o.sw * 0.74, py = sy + u * 5.2;
+        c.beginPath();
+        for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i + Math.PI / 6; c.lineTo(px + Math.cos(a) * u * 7.4, py + Math.sin(a) * u * 7.4); }
+        c.closePath(); c.fillStyle = 'rgba(14,22,31,.96)'; c.fill(); c.strokeStyle = rgba(col, 0.95); c.lineWidth = u * 0.5; c.stroke();
+        c.beginPath();
+        for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i + Math.PI / 6; c.lineTo(px + Math.cos(a) * u * 4.0, py + Math.sin(a) * u * 4.0); }
+        c.closePath(); c.fillStyle = rgba(col, 0.5); c.fill();
+      } else if (role === '지원가') {     // 헤드 램프 + 십자 마크
+        c.beginPath(); c.arc(cx, hy - ry * 0.95, u * 1.1, 0, 6.283); c.fill();
+        const k = u * 2.1, kx = cx - o.sw * 0.6, ky = sy + u * 6.5; c.fillRect(kx - k * 0.4, ky - k * 1.2, k * 0.8, k * 2.4); c.fillRect(kx - k * 1.2, ky - k * 0.4, k * 2.4, k * 0.8);
+      } else if (role === '함정가') {     // 가시 칼라
+        c.beginPath();
+        for (let i = -4; i <= 4; i++) { const bx = cx + i * u * 2.1; c.moveTo(bx - u * 0.9, sy - u * 3); c.lineTo(bx, sy - u * (6.2 - Math.abs(i) * 0.5)); c.lineTo(bx + u * 0.9, sy - u * 3); }
+        c.fill();
+      }
+      c.restore();
+    }
+
+    function drawPortrait(c, W, H, ag, t, swapK, lockK) {
+      const col = ag.color || '#38bdf8', u = H / 100;
+      // 배경
+      let g = c.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#0a1118'); g.addColorStop(0.55, '#0f1923'); g.addColorStop(1, '#0a1118');
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      const cx = W * 0.5 + (1 - ease(swapK)) * -W * 0.05, hy = H * 0.238, rx = u * 6.2, ry = u * 7.5, sy = H * 0.352, sw = u * 23.5;
+      // 후광
+      g = c.createRadialGradient(W * 0.5, H * 0.3, 0, W * 0.5, H * 0.3, H * 0.6);
+      g.addColorStop(0, rgba(col, 0.42 + 0.06 * Math.sin(t * 1.8))); g.addColorStop(0.5, rgba(col, 0.12)); g.addColorStop(1, rgba(col, 0));
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      // 대각 밴드
+      c.save();
+      const drift = Math.sin(t * 0.35) * W * 0.012;
+      [[0.20, 0.09, 0.1], [0.34, 0.035, 0.06], [0.70, 0.075, 0.09], [0.82, 0.03, 0.05]].forEach((b) => {
+        const x0 = W * b[0] + drift, bw = W * b[1];
+        c.fillStyle = rgba(col, b[2] * (0.8 + 0.2 * ease(swapK)));
+        c.beginPath(); c.moveTo(x0, H); c.lineTo(x0 + bw, H); c.lineTo(x0 + bw + W * 0.24, 0); c.lineTo(x0 + W * 0.24, 0); c.closePath(); c.fill();
+      });
+      c.restore();
+      // 워터마크 이름
+      const label = EN[ag.id] || String(ag.id).toUpperCase();
+      c.save();
+      let fs = H * 0.36; c.font = '700 ' + fs + 'px "Oswald","Noto Sans KR",sans-serif';
+      const tw = c.measureText(label).width; if (tw > W * 0.9) { fs *= (W * 0.9) / tw; c.font = '700 ' + fs + 'px "Oswald","Noto Sans KR",sans-serif'; }
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = 'rgba(236,232,225,.045)'; c.fillText(label, W * 0.5 - (1 - ease(swapK)) * W * 0.03, H * 0.5);
+      c.lineWidth = Math.max(1, u * 0.16); c.strokeStyle = rgba(col, 0.2); c.strokeText(label, W * 0.5 - (1 - ease(swapK)) * W * 0.03, H * 0.5);
+      c.restore();
+      // 파티클
+      if (!REDUCE) {
+        c.save();
+        for (let i = 0; i < 26; i++) {
+          const ph = (i * 0.6180339 + t * (0.035 + (i % 5) * 0.01)) % 1;
+          const px = (((i * 0.37) % 1) * 0.9 + 0.05) * W + Math.sin(t * 0.8 + i) * u * 2.5, py = H * (1.02 - ph * 1.05);
+          const sz = u * (0.35 + (i % 4) * 0.22), al = Math.sin(ph * Math.PI) * 0.55;
+          c.fillStyle = rgba(col, al); c.save(); c.translate(px, py); c.rotate(Math.PI / 4 + t * 0.4); c.fillRect(-sz, -sz, sz * 2, sz * 2); c.restore();
+        }
+        c.restore();
+      }
+      // 인물
+      const pop = 1 + 0.035 * Math.max(0, 1 - lockK * 2.2) * (lockK > 0 ? 1 : 0);
+      c.save();
+      c.translate(cx, H); c.scale(pop, pop); c.translate(-cx, -H);
+      c.globalAlpha = 0.25 + 0.75 * ease(swapK * 1.2);
+      // 지면 빛
+      g = c.createRadialGradient(cx, H * 0.97, 0, cx, H * 0.97, W * 0.2);
+      g.addColorStop(0, rgba(col, 0.35)); g.addColorStop(1, rgba(col, 0));
+      c.fillStyle = g; c.fillRect(cx - W * 0.25, H * 0.8, W * 0.5, H * 0.2);
+      // 몸통
+      c.beginPath();
+      c.moveTo(cx - sw * 1.3, H); c.lineTo(cx - sw * 1.14, sy + u * 13);
+      c.quadraticCurveTo(cx - sw * 1.06, sy - u * 0.5, cx - sw * 0.62, sy - u * 2);
+      c.lineTo(cx - u * 4.4, sy - u * 4.2); c.lineTo(cx + u * 4.4, sy - u * 4.2); c.lineTo(cx + sw * 0.62, sy - u * 2);
+      c.quadraticCurveTo(cx + sw * 1.06, sy - u * 0.5, cx + sw * 1.14, sy + u * 13); c.lineTo(cx + sw * 1.3, H); c.closePath();
+      g = c.createLinearGradient(0, sy - u * 4, 0, H);
+      g.addColorStop(0, '#223243'); g.addColorStop(0.5, '#141f2b'); g.addColorStop(1, '#0b121a');
+      c.fillStyle = g; c.fill();
+      c.save(); c.clip();
+      // 가슴 판 / 라인
+      c.strokeStyle = 'rgba(236,232,225,.08)'; c.lineWidth = u * 0.3;
+      c.beginPath(); c.moveTo(cx - sw * 0.6, sy); c.lineTo(cx - sw * 0.3, sy + u * 24); c.lineTo(cx + sw * 0.3, sy + u * 24); c.lineTo(cx + sw * 0.6, sy); c.stroke();
+      c.beginPath(); c.moveTo(cx, sy - u * 3); c.lineTo(cx, H); c.stroke();
+      g = c.createLinearGradient(cx - sw, 0, cx + sw, 0);
+      g.addColorStop(0, rgba(col, 0)); g.addColorStop(0.5, rgba(col, 0.35)); g.addColorStop(1, rgba(col, 0));
+      c.fillStyle = g; c.beginPath(); c.moveTo(cx - u * 4.4, sy - u * 4.2); c.lineTo(cx, sy + u * 9); c.lineTo(cx + u * 4.4, sy - u * 4.2); c.lineTo(cx + u * 2.2, sy - u * 4.2); c.lineTo(cx, sy + u * 3.5); c.lineTo(cx - u * 2.2, sy - u * 4.2); c.closePath(); c.fill();
+      // 오른쪽 림 라이트
+      g = c.createLinearGradient(cx + sw * 0.3, sy, cx + sw * 1.2, sy + u * 30);
+      g.addColorStop(0, rgba(col, 0)); g.addColorStop(1, rgba(col, 0.38));
+      c.fillStyle = g; c.fillRect(cx, sy - u * 4, sw * 1.4, H);
+      c.restore();
+      c.strokeStyle = rgba(col, 0.55); c.lineWidth = u * 0.34;
+      c.beginPath(); c.moveTo(cx + sw * 0.62, sy - u * 2); c.quadraticCurveTo(cx + sw * 1.06, sy - u * 0.5, cx + sw * 1.14, sy + u * 13); c.stroke();
+      // 목
+      c.fillStyle = '#0c141c'; c.fillRect(cx - u * 3.6, hy + ry * 0.7, u * 7.2, sy - hy - ry * 0.7);
+      // 머리
+      g = c.createLinearGradient(cx - rx, hy - ry, cx + rx, hy + ry);
+      g.addColorStop(0, '#2a3b4d'); g.addColorStop(1, '#0d151d');
+      c.fillStyle = g; c.beginPath(); c.ellipse(cx, hy, rx, ry, 0, 0, 6.283); c.fill();
+      c.strokeStyle = rgba(col, 0.5); c.lineWidth = u * 0.3; c.beginPath(); c.ellipse(cx, hy, rx, ry, 0, -1.2, 1.0); c.stroke();
+      roleDecor(c, ag.role, { cx, hy, rx, ry, sy, u, col, sw });
+      // 바이저
+      c.save();
+      c.shadowColor = col; c.shadowBlur = u * 3.2;
+      c.fillStyle = rgba(col, 0.78 + 0.2 * Math.sin(t * 2.2));
+      const vx = cx - rx * 0.8, vy = hy - ry * 0.08, vw = rx * 1.6, vh = ry * 0.26;
+      c.beginPath(); c.moveTo(vx + vh * 0.5, vy); c.lineTo(vx + vw, vy); c.lineTo(vx + vw - vh * 0.5, vy + vh); c.lineTo(vx, vy + vh); c.closePath(); c.fill();
+      c.restore();
+      // 가슴 엠블럼
+      const ey = sy + u * 13.6;
+      c.save();
+      c.strokeStyle = rgba(col, 0.85); c.lineWidth = u * 0.42; c.shadowColor = col; c.shadowBlur = u * 1.8;
+      c.beginPath(); c.arc(cx, ey, u * 5.0, 0, 6.283); c.stroke();
+      c.shadowBlur = 0; c.fillStyle = 'rgba(8,13,19,.82)'; c.beginPath(); c.arc(cx, ey, u * 4.6, 0, 6.283); c.fill();
+      c.font = (u * 5.7) + 'px ' + EMOJI_FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff';
+      c.fillText(ag.badge || '', cx, ey + u * 0.3);
+      c.restore();
+      c.restore();
+      // 락인 링 + 플래시
+      if (lockK > 0 && lockK < 1) {
+        c.save(); c.strokeStyle = rgba(col, (1 - lockK) * 0.9); c.lineWidth = u * (1.4 - lockK);
+        c.beginPath(); c.arc(cx, H * 0.34, u * (8 + lockK * 60), 0, 6.283); c.stroke(); c.restore();
+      }
+    }
+
+    /* ---------- 상태 ---------- */
+    let S = null;
+
+    function partyTaken() {
+      try { return (T.getPartyTakenAgents && T.getPartyTakenAgents()) || {}; } catch (e) { return {}; }
+    }
+    function matchInfo() {
+      const cg = G.customGame || null;
+      const teamSize = cg ? Math.max(1, Math.min(5, Math.round(+cg.teamSize || 3))) : 3;
+      const fillAi = cg ? (cg.fillAi !== false) : true;
+      let modeTxt;
+      if (cg) modeTxt = '사용자 설정 · ' + teamSize + ' VS ' + teamSize;
+      else if (G.fpsMode) modeTxt = (G.fpsRanked ? '1인칭 경쟁전' : '1인칭 일반전') + ' · 3 VS 3';
+      else {
+        let m = 'normal'; try { m = (T.META && T.META.get && T.META.get().mode) || 'normal'; } catch (e) {}
+        modeTxt = (m === 'ranked' ? '경쟁전' : '일반전') + ' · 3 VS 3';
+      }
+      return { teamSize, fillAi, modeTxt, mapName: (G.map && G.map.name) || '' };
+    }
+    function myInfo() {
+      let name = '나 (플레이어)', title = '', tcol = '#9fb0c3';
+      try { const a = T.getAccount && T.getAccount(); if (a && a.name && a.name !== 'PLAYER') name = a.name; } catch (e) {}
+      try {
+        const FX = TPFX;
+        if (FX && FX.profile && FX.titles) { const t = FX.titles[FX.profile.title()]; if (t) { title = t.n || ''; tcol = t.col || tcol; } }
+      } catch (e) {}
+      return { name, title, tcol };
+    }
+    function canPick() {
+      try {
+        if (T.isLoggedIn && !T.isLoggedIn()) return false;      // 로그인 안내는 원래 흐름이 처리
+        if (G.premierMatch) return false;                        // 그랑프리: 자체 밴/픽 드래프트 사용
+        const MP = T.MP;
+        if (MP && (MP.role || MP._ok)) return false;             // 사람끼리 실시간 멀티: 방장 자동 배정 규칙 유지
+        if (G.isTutorial || G.isRange) return false;
+      } catch (e) { return false; }
+      return true;
+    }
+    const agentList = () => Object.values(DATA).map((a, i) => ({ a, i })).sort((x, y) => {
+      const rx = ROLE_RANK[x.a.role], ry = ROLE_RANK[y.a.role];
+      return ((rx == null ? 9 : rx) - (ry == null ? 9 : ry)) || (x.i - y.i);
+    }).map((o) => o.a);
+
+    /* ---------- 열기 ---------- */
+    function openPick(wantId) {
+      injectCss();
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      try { if (T.hideSearch) T.hideSearch(); } catch (e) {}          // 매칭 오버레이/타이머 정리 (매치가 잡힌 시점)
+      try { if (T.INPUT && T.INPUT.exitPointerLock) T.INPUT.exitPointerLock(); } catch (e) {}
+      try { AUDIO.init(); } catch (e) {}
+      const info = matchInfo(), list = agentList(), taken = partyTaken(), now = performance.now();
+      const free = (id) => !!(id && DATA[id] && !taken[id]);
+      const hover = free(wantId) ? wantId : (free(G.selectedAgentId) ? G.selectedAgentId : (list.find((a) => !taken[a.id]) || list[0]).id);
+      const allyN = info.fillAi ? Math.max(0, info.teamSize - 1) : 0;
+      S = {
+        info, list, taken, hover, locked: null, phase: 'pick', me: myInfo(),
+        t0: now, ends: now + PICK_MS, lastDraw: 0, lastLeft: 99, swapAt: now, lockAt: 0, wantId,
+        allies: [], enemy: [], els: {}, raf: 0, tick: 0, timers: [], tiles: {}, slots: {}, pips: []
+      };
+      for (let i = 0; i < allyN; i++) S.allies.push({ name: '아군 AI ' + (i + 1), hover: null, locked: null, lockAt: now + 3200 + i * 2300 + rnd(0, 6500), nextHv: now + rnd(500, 1500) });
+      if (info.fillAi) for (let i = 0; i < info.teamSize; i++) S.enemy.push({ at: now + 2600 + rnd(0, 20000), on: false });
+      build();
+      sfx.open();
+      S.tick = setInterval(tick, 100);
+      S.raf = requestAnimationFrame(frame);
+      S.onKey = onKey; window.addEventListener('keydown', S.onKey, true);
+      S.onResize = () => resizeCv(); window.addEventListener('resize', S.onResize); window.addEventListener('orientationchange', S.onResize);
+      refreshAll(true);
+    }
+
+    function build() {
+      const root = document.createElement('div');
+      root.className = 'vpk'; root.id = 'vpkRoot'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', '요원 선택');
+      root.innerHTML =
+        '<canvas class="vpk-cv"></canvas><div class="vpk-shade"></div>' +
+        '<header class="vpk-top">' +
+          '<div class="vpk-ttl"><b>AGENT <i>SELECT</i></b><span>' + esc((S.info.mapName ? S.info.mapName + ' · ' : '') + S.info.modeTxt) + '</span></div>' +
+          '<div class="vpk-tm"><div class="vpk-cnt" data-r="cnt">30</div><div class="vpk-bar"><i data-r="bar"></i></div><div class="vpk-ph" data-r="ph">요원을 선택하세요</div></div>' +
+          '<button type="button" class="vpk-exit" data-r="exit">나가기</button>' +
+        '</header>' +
+        '<aside class="vpk-team" data-r="team"></aside>' +
+        '<main class="vpk-stage" data-r="stage">' +
+          '<div class="vpk-role" data-r="role"></div><div class="vpk-nm" data-r="nm"></div><div class="vpk-eng" data-r="eng"></div><p class="vpk-tip" data-r="tip"></p>' +
+          '<button type="button" class="vpk-lock" data-r="lock">락인</button>' +
+        '</main>' +
+        '<aside class="vpk-ab" data-r="ab"></aside>' +
+        '<footer class="vpk-grid" data-r="grid" role="listbox" aria-label="요원 목록"></footer>' +
+        '<div class="vpk-flash" data-r="flash"></div>' +
+        '<div class="vpk-go" data-r="go"><b>MATCH STARTING</b><span data-r="gosub"></span><i></i></div>';
+      document.body.appendChild(root);
+      const els = S.els; els.root = root; els.cv = root.querySelector('.vpk-cv');
+      root.querySelectorAll('[data-r]').forEach((n) => { els[n.getAttribute('data-r')] = n; });
+      // 팀
+      const mk = (cls, tag) => {
+        const d = document.createElement('div'); d.className = 'vpk-slot ' + cls;
+        d.innerHTML = '<div class="vpk-si">?</div><div class="vpk-sx"><b></b><u></u><em></em></div>' + (tag ? '<span class="vpk-st">' + tag + '</span>' : '');
+        return { root: d, ico: d.children[0], nm: d.querySelector('b'), ttl: d.querySelector('u'), sub: d.querySelector('em'), key: '' };
+      };
+      els.team.innerHTML = '<div class="vpk-h">YOUR TEAM<small>아군</small></div>';
+      S.slots.me = mk('me', '나'); els.team.appendChild(S.slots.me.root);
+      S.allies.forEach((a, i) => { a.ref = mk('ai', ''); els.team.appendChild(a.ref.root); });
+      if (S.enemy.length) {
+        const en = document.createElement('div'); en.className = 'vpk-en';
+        en.innerHTML = '<div class="vpk-h">ENEMY TEAM<small>상대 팀</small></div><div class="vpk-pips"></div>';
+        const pw = en.querySelector('.vpk-pips'); S.enemy.forEach((e) => { const p = document.createElement('i'); pw.appendChild(p); S.pips.push(p); });
+        els.team.appendChild(en);
+      }
+      // 요원 그리드
+      S.list.forEach((ag, i) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'vpk-tl'; b.dataset.id = ag.id; colorVars(b, ag.color);
+        b.setAttribute('role', 'option'); b.setAttribute('aria-label', ag.name + ' · ' + ag.role);
+        b.innerHTML = '<span class="ti">' + esc(ag.badge) + '</span><span class="tn">' + esc(ag.name) + '</span>';
+        b.addEventListener('click', () => choose(ag.id, true));
+        els.grid.appendChild(b); S.tiles[ag.id] = b;
+      });
+      els.lock.addEventListener('click', () => lockIn());
+      els.exit.addEventListener('click', () => cancel());
+      els.go.addEventListener('click', () => { if (S && S.phase === 'starting' && performance.now() - S.goAt > 700) finish(); });
+      ['pointerdown', 'mousedown', 'touchstart'].forEach((n) => root.addEventListener(n, (e) => e.stopPropagation(), { passive: true }));
+      resizeCv();
+    }
+
+    function resizeCv() {
+      if (!S) return;
+      const cv = S.els.cv, d = Math.min(window.devicePixelRatio || 1, window.innerWidth < 900 ? 1.25 : 1.5);
+      const w = Math.max(2, Math.round(window.innerWidth * d)), h = Math.max(2, Math.round(window.innerHeight * d));
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    }
+
+    /* ---------- 선택 / 락인 ---------- */
+    function isTakenByAlly(id) { return S.allies.some((a) => a.locked === id); }
+    function isBlocked(id) { return !!(S.taken[id] || isTakenByAlly(id)); }
+    function choose(id, fromUser) {
+      if (!S || S.phase !== 'pick' || !DATA[id]) return;
+      if (fromUser) { try { AUDIO.init(); } catch (e) {} }
+      if (isBlocked(id)) {
+        sfx.deny();
+        const who = S.taken[id] ? S.taken[id].name : (S.allies.find((a) => a.locked === id) || {}).name;
+        if (T.toast && fromUser) T.toast('🔒 [' + DATA[id].name + '] 요원은 ' + (who || '아군') + ' 님이 이미 선택했습니다');
+        return;
+      }
+      if (S.hover === id) { if (fromUser) sfx.pick(S.list.findIndex((a) => a.id === id)); return; }
+      S.hover = id; S.swapAt = performance.now();
+      sfx.pick(S.list.findIndex((a) => a.id === id));
+      refreshAll(false);
+    }
+    function lockIn(auto) {
+      if (!S || S.phase !== 'pick') return;
+      if (!auto) { try { AUDIO.init(); } catch (e) {} }
+      if (isBlocked(S.hover)) {                                   // 시간 종료 시점에 막힌 요원이면 가장 가까운 선택 가능 요원으로
+        const alt = S.list.find((a) => !isBlocked(a.id));
+        if (!alt) { cancel(); return; }
+        S.hover = alt.id;
+      }
+      const now = performance.now();
+      S.locked = S.hover; S.phase = 'locked'; S.lockAt = now;
+      sfx.lock();
+      S.els.cnt.textContent = '✓'; S.els.cnt.classList.remove('warn'); S.els.cnt.classList.add('ok');
+      S.els.bar.style.transform = 'scaleX(1)'; S.els.bar.style.background = '#2ecfa0';
+      const fl = S.els.flash; fl.style.setProperty('--c', DATA[S.locked].color || '#38bdf8'); fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
+      // 아직 고르지 않은 AI 아군은 곧바로 순서대로 락인
+      let k = 0;
+      S.allies.forEach((a) => { if (!a.locked) { a.lockAt = Math.min(a.lockAt, now + 450 + k * 520 + rnd(0, 220)); k++; } });
+      S.enemy.forEach((e) => { if (!e.on) e.at = Math.min(e.at, now + 600 + rnd(0, 1400)); });
+      refreshAll(false);
+    }
+
+    /* ---------- 틱 (타이머 · AI 아군) ---------- */
+    function tick() {
+      if (!S) return;
+      const now = performance.now();
+      // 타이머
+      if (S.phase === 'pick') {
+        const left = Math.max(0, Math.ceil((S.ends - now) / 1000));
+        if (left !== S.lastLeft) {
+          S.lastLeft = left;
+          S.els.cnt.textContent = left; S.els.cnt.classList.toggle('warn', left <= 10);
+          if (left <= 5 && left > 0) sfx.tick();
+        }
+        S.els.bar.style.transform = 'scaleX(' + Math.max(0, (S.ends - now) / PICK_MS).toFixed(4) + ')';
+        if (now >= S.ends) { lockIn(true); return; }
+      }
+      // AI 아군
+      let changed = false;
+      S.allies.forEach((a, idx) => {
+        if (a.locked) return;
+        if (now >= a.lockAt) {
+          const cand = S.list.filter((ag) => !isBlocked(ag.id) && ag.id !== S.hover && ag.id !== S.locked);
+          if (cand.length) {
+            const pick = cand[Math.floor(Math.random() * cand.length)];
+            a.locked = pick.id; a.hover = pick.id; changed = true; sfx.ally();
+            a.ref.root.classList.remove('pop'); void a.ref.root.offsetWidth; a.ref.root.classList.add('pop');
+          } else { a.lockAt = now + 800; }
+        } else if (now >= a.nextHv) {
+          const cand = S.list.filter((ag) => !isBlocked(ag.id) && ag.id !== S.hover);
+          if (cand.length) { a.hover = cand[Math.floor(Math.random() * cand.length)].id; changed = true; }
+          a.nextHv = now + rnd(700, 1500);
+        }
+      });
+      S.enemy.forEach((e, i) => { if (!e.on && now >= e.at) { e.on = true; S.pips[i].classList.add('on'); } });
+      if (changed) refreshAll(false);
+      // 전원 락인 → 게임 시작 연출
+      if (S.phase === 'locked' && S.allies.every((a) => a.locked) && S.enemy.every((e) => e.on) && now - S.lockAt > 900) {
+        S.phase = 'starting'; S.goAt = now;
+        S.els.ph.textContent = '전원 락인 완료';
+        S.els.go.style.setProperty('--hold', (HOLD_MS / 1000) + 's');
+        S.els.gosub.textContent = (S.info.mapName ? S.info.mapName + ' · ' : '') + S.info.modeTxt;
+        S.els.go.classList.add('on'); sfx.go();
+        S.timers.push(setTimeout(() => { if (S && S.phase === 'starting') finish(); }, HOLD_MS));
+      }
+    }
+
+    /* ---------- 화면 갱신 ---------- */
+    function setSlot(ref, ag, locked, name, ttl, tcol, sub) {
+      const key = (ag ? ag.id : '') + '|' + locked + '|' + name + '|' + sub;
+      if (ref.key === key) return; ref.key = key;
+      ref.ico.textContent = ag ? ag.badge : '?'; ref.ico.classList.toggle('hv', !locked);
+      ref.root.classList.toggle('lk', !!locked);
+      if (ag) colorVars(ref.root, ag.color);
+      ref.nm.textContent = name; ref.ttl.textContent = ttl || ''; ref.ttl.style.color = tcol || '';
+      ref.ttl.style.display = ttl ? '' : 'none'; ref.sub.textContent = sub;
+    }
+    function refreshAll(first) {
+      if (!S) return;
+      const ag = DATA[S.locked || S.hover], els = S.els;
+      // 스테이지 · 스킬 패널: 표시 요원이 바뀔 때만 갱신 (스크롤/애니메이션 유지)
+      if (S.shown !== ag.id) {
+        S.shown = ag.id;
+        colorVars(els.root, ag.color);
+        const stage = els.stage;
+        stage.classList.remove('swap'); void stage.offsetWidth; stage.classList.add('swap');
+        els.role.innerHTML = roleIcon(ag.role) + '<span>' + esc(ag.role) + '</span>';
+        els.nm.textContent = ag.name; els.eng.textContent = EN[ag.id] || String(ag.id).toUpperCase();
+        els.tip.textContent = ag.tip ? '💡 ' + ag.tip : '';
+        const q = ag.skillQ, x = ag.skillX;
+        els.ab.innerHTML = '<div class="vpk-h">ABILITIES<small>스킬</small></div>' +
+          '<div class="vpk-abi q"><div class="vpk-ai">' + esc(q.icon || ag.badge) + '</div><div class="vpk-ax"><div class="vpk-at"><span class="vpk-key">Q</span><b>' + esc(q.name) + '</b><em>쿨타임 ' + esc(q.cd) + '초</em></div><p>' + esc(q.desc) + '</p></div></div>' +
+          '<div class="vpk-abi x"><div class="vpk-ai">' + esc(x.icon || ag.badge) + '</div><div class="vpk-ax"><div class="vpk-at"><span class="vpk-key">X</span><b>' + esc(x.name) + '</b><em>궁극기 ' + esc(x.cost) + 'pt</em></div><p>' + esc(x.desc) + '</p></div></div>';
+      }
+      // 그리드
+      S.list.forEach((a) => {
+        const b = S.tiles[a.id], blocked = isBlocked(a.id);
+        b.classList.toggle('sel', a.id === (S.locked || S.hover));
+        b.classList.toggle('tk', blocked);
+        b.classList.toggle('mine', a.id === S.locked);
+        b.setAttribute('aria-selected', a.id === (S.locked || S.hover) ? 'true' : 'false');
+        b.setAttribute('aria-disabled', blocked ? 'true' : 'false');
+        if (blocked) { const who = S.taken[a.id] ? S.taken[a.id].name : (S.allies.find((al) => al.locked === a.id) || {}).name; b.title = (who || '아군') + ' 선택'; } else b.removeAttribute('title');
+      });
+      els.grid.classList.toggle('frozen', S.phase !== 'pick');
+      // 락인 버튼
+      const lk = els.lock;
+      if (S.phase === 'pick') { lk.disabled = false; lk.classList.remove('done'); lk.textContent = '락인 LOCK IN'; }
+      else { lk.disabled = true; lk.classList.add('done'); lk.textContent = '락인 완료 ✓'; }
+      els.ph.textContent = S.phase === 'pick' ? '요원을 선택하세요' : (S.phase === 'locked' ? '아군 락인 대기 중…' : '전원 락인 완료');
+      // 팀 슬롯
+      const my = S.locked ? DATA[S.locked] : DATA[S.hover];
+      setSlot(S.slots.me, my, !!S.locked, S.me.name, S.me.title, S.me.tcol, S.locked ? '락인 · ' + my.name + ' (' + my.role + ')' : '선택 중 · ' + my.name);
+      S.allies.forEach((a) => {
+        const aa = a.locked ? DATA[a.locked] : (a.hover ? DATA[a.hover] : null);
+        setSlot(a.ref, aa, !!a.locked, a.name, '', '', a.locked ? '락인 · ' + aa.name + ' (' + aa.role + ')' : '선택 중…');
+      });
+    }
+
+    /* ---------- 캔버스 루프 ---------- */
+    function frame(ts) {
+      if (!S) return;
+      S.raf = requestAnimationFrame(frame);
+      const now = performance.now();
+      if (now - S.lastDraw < 24) return;                               // 약 40fps 상한 (모바일 발열/배터리)
+      S.lastDraw = now;
+      const cv = S.els.cv, c = cv.getContext('2d'); if (!c) return;
+      const ag = DATA[S.locked || S.hover];
+      const swapK = REDUCE ? 1 : Math.min(1, (now - S.swapAt) / 420);
+      const lockK = S.lockAt ? Math.min(1, (now - S.lockAt) / 700) : 0;
+      try { drawPortrait(c, cv.width, cv.height, ag, now / 1000, swapK, lockK); } catch (e) { /* 렌더 오류가 시작 흐름을 막지 않도록 */ }
+    }
+
+    /* ---------- 키보드 ---------- */
+    function onKey(e) {
+      if (!S) return;
+      const k = e.key;
+      if (k === 'Enter' || k === ' ') {
+        e.preventDefault(); e.stopPropagation();
+        if (S.phase === 'pick') lockIn();
+        else if (S.phase === 'starting' && performance.now() - S.goAt > 700) finish();
+        return;
+      }
+      if (S.phase !== 'pick') return;
+      const dir = (k === 'ArrowRight' || k === 'ArrowDown' || k === 'd' || k === 'D') ? 1 : ((k === 'ArrowLeft' || k === 'ArrowUp' || k === 'a' || k === 'A') ? -1 : 0);
+      if (!dir) return;
+      e.preventDefault(); e.stopPropagation();
+      const n = S.list.length; let i = S.list.findIndex((a) => a.id === S.hover);
+      for (let step = 0; step < n; step++) {
+        i = (i + dir + n) % n;
+        if (!isBlocked(S.list[i].id)) { choose(S.list[i].id, false); break; }
+      }
+    }
+
+    /* ---------- 종료 ---------- */
+    function teardown(fade) {
+      if (!S) return;
+      const s = S; S = null;
+      clearInterval(s.tick); cancelAnimationFrame(s.raf); s.timers.forEach(clearTimeout);
+      window.removeEventListener('keydown', s.onKey, true);
+      window.removeEventListener('resize', s.onResize); window.removeEventListener('orientationchange', s.onResize);
+      const root = s.els.root;
+      if (fade) { root.classList.add('vpk-out'); setTimeout(() => root.remove(), 340); } else root.remove();
+    }
+    function finish() {
+      if (!S || !S.locked) return;
+      const pick = S.locked, allies = S.allies.map((a) => a.locked).filter(Boolean);
+      teardown(true);
+      G._pickPlan = { allies };
+      G.selectedAgentId = pick;
+      try { if (T.onAgentSelected) T.onAgentSelected(pick); } catch (e) {}
+      try { if (UI && UI.renderAgentCards) UI.renderAgentCards(); } catch (e) {}   // 로비 요원 표시 동기화
+      try { _sm.call(G, pick); }
+      catch (err) { console.error(err); if (T.toast) T.toast('시작 오류: ' + (err && err.message)); }
+      finally { G._pickPlan = null; }                               // 로그인 확인 등으로 시작이 중단돼도 계획이 다음 매치에 새지 않게
+    }
+    function cancel() {
+      if (!S) return;
+      teardown(true);
+      G._pickPlan = null;
+      try {
+        if (T.isInPartyRoom && T.isInPartyRoom()) { if (T.returnToParty) T.returnToParty(); }   // 파티: 대기방 상태로 복귀
+        else if (T.leaveRoom) T.leaveRoom();                                                      // 일반 매칭: 방 정리
+      } catch (e) {}
+    }
+
+    /* ---------- GAME.startMatch 최외곽 래퍼 ---------- */
+    const _sm = G.startMatch;
+    G.startMatch = function (agentId) {
+      const mp = T.MP, mpStart = !!(mp && (mp.role || mp._ok));
+      if (S) {
+        if (!mpStart) return;                                         // 픽창이 열려 있는 동안 중복 시작 요청은 무시
+        teardown(false);                                              // 사람 매칭(멀티) 시작이 들어오면 픽창을 닫고 그쪽을 우선
+      }
+      if (mpStart || !canPick()) return _sm.apply(G, arguments);
+      try { openPick(agentId); }
+      catch (err) { console.error(err); try { teardown(false); } catch (e) {} return _sm.apply(G, arguments); }   // 픽창 오류 시 기존 방식으로 안전하게 시작
+    };
+  })();
 })();
 </script>
 </body>
