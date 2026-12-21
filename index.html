@@ -5048,7 +5048,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         agentId = poolIds[0];
         this.selectedAgentId = agentId;
       }
-      const shuf = arr => arr.slice().sort(() => Math.random() - 0.5);
+      const shuf = arr => { const r = arr.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; };
       let remainingAllies = shuf(poolIds.filter(id => id !== agentId)).slice(0, Math.max(0, teamSize - 1));
       /* 요원 픽창에서 아군 AI가 락인한 요원을 그대로 반영 (픽창을 거치지 않은 시작은 기존처럼 랜덤) */
       const pickPlan = this._pickPlan; this._pickPlan = null;
@@ -6398,7 +6398,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
 
         if (this.spike.state === 'carried' && this.spike.carrierId === victim.id) {
           this.spike.state = 'dropped';
-          this.spike.carrierId = null;
+          this.spike.carrierId = null; this.spike.plantProgress = 0;
           this.spike.x = victim.x; this.spike.y = victim.y;
           UI.addChatMessage('시스템', '펄스 차저가 떨어졌습니다!', 'system');
         }
@@ -6708,7 +6708,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       }
       if (this.allyScore === (winTarget - 1) && this.enemyScore === (winTarget - 1) && !this.isOvertime) {
         this.isOvertime = true;
-        UI.addChatMessage('시스템', `${winTarget - 1}:${winTarget - 1} 동점! 2점 차 연장전 돌입! (매 라운드 4000 크레드)`, 'system');
+        UI.addChatMessage('시스템', `${winTarget - 1}:${winTarget - 1} 동점! 2점 차 연장전 돌입! (매 라운드 ${CONFIG.OT_CREDITS} 크레드)`, 'system');
       }
       this.roundNum++;
       let swapSides = false;
@@ -6833,7 +6833,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
           if ((a.isPlayer && this.customCheats.god) || a.cheatGod) a.hp = a.maxHp;
         }
         if (a.isPlayer) this.updatePlayerControl(a, dt);
-        else { try { this.updateAIBot(a, dt); } catch (err) { a.vx = 0; a.vy = 0; } }
+        else { try { this.updateAIBot(a, dt); } catch (err) { a.vx = 0; a.vy = 0; if (!this._aiErrAt || Date.now() - this._aiErrAt > 5000) { this._aiErrAt = Date.now(); console.warn('[AI 오류]', a.name, err); } } }
 
         const isGhost = !!(this.isCustomCheatsActive() && ((a.isPlayer && this.customCheats.ghost) || a.cheatGhost));
         const barrierY = (this.phase === 'buy' && !isGhost)
@@ -6918,7 +6918,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
 
         if (this.spike.state === 'dropped' && a.side === 'attack' && !(a.spikeDropCd > 0) && GEOM.dist(a.x, a.y, this.spike.x, this.spike.y) < 48) {
           this.spike.state = 'carried';
-          this.spike.carrierId = a.id;
+          this.spike.carrierId = a.id; this.spike.plantProgress = 0;
           if (!a.isPlayer && !a.remote && a.ai) { a.ai.path = []; a.ai.roamGoal = null; a.ai.repathTimer = 0; }
           AUDIO.playUiClick(700);
         }
@@ -7603,7 +7603,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
               }
             });
             UI.showRoundBanner(`${inSite.name}에 펄스 차저 설치됨!`, 'SPIKE PLANTED', 2.0);
-            UI.addChatMessage('시스템', `${inSite.name}에 펄스 차저가 설치되었습니다! (35초 후 폭파)`, 'system');
+            UI.addChatMessage('시스템', `${inSite.name}에 펄스 차저가 설치되었습니다! (${CONFIG.SPIKE_TIME}초 후 폭파)`, 'system');
             AUDIO.playSpikeBeep(1040, 0.25, 0.25);
           }
         } else {
@@ -18764,8 +18764,15 @@ return { x: -164, y: -220 };
       const bpLoss = Math.min(S.bpXp || 0, 120);
       S.coins = Math.max(0, S.coins - 150);
       S.bpXp = Math.max(0, (S.bpXp || 0) - 120);
-      syncShadow(); save(); refresh();
-      return { coinLoss, bpLoss };
+let rpLoss = 0;
+try {   /* 랭크전 도중 탈주는 패배로 처리 (지는 경기 회피용 탈주 방지) */
+if (GAME.state === 'playing' && !GAME.premierMatch && !GAME.customGame && !GAME.isTutorial) {
+if (GAME.fpsMode && GAME.fpsRanked) { rpLoss = Math.min(S.fpsRp || 0, 18); S.fpsRp = (S.fpsRp || 0) - rpLoss; S.fpsMatches = (S.fpsMatches || 0) + 1; }
+else if (GAME.matchMode === 'ranked') { rpLoss = Math.min(S.rp || 0, 18); S.rp = (S.rp || 0) - rpLoss; S.matches = (S.matches || 0) + 1; }
+}
+} catch (e) {}
+syncShadow(); save(); refresh();
+return { coinLoss, bpLoss, rpLoss };
     }
     function buyOrEquipFinisher(finId) {
       const f = FINISHERS.find(x => x.id === finId);
@@ -19963,7 +19970,7 @@ return { x: -164, y: -220 };
         setTimeout(() => { if (me && me.uid === u.uid && !cloudReady && !isBannedSession) toast('⚠️ 클라우드 데이터를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요 (그 전에는 진행 상황이 클라우드에 저장되지 않아요)'); }, 12000);
 
         let lastNickForceTs = Number((myDoc && myDoc.nickForcedAt) || 0);
-        let lastPwResetTok = 0;
+        let lastPwResetTok = Number(lsGet('tp_pwtok_' + u.uid) || 0); /* 처리한 초기화 요청 번호를 기기에 기억 (플래그 해제가 실패해도 000000 재초기화 방지) */
         unsubs.push(ref.onSnapshot((s) => {
           if (seq !== authSeq || !s.exists) return;
           const d = s.data() || {}; myDoc = d;
@@ -20015,7 +20022,7 @@ return { x: -164, y: -220 };
           const prTok = Number(d.pwResetToken || 0);
           if (!isExactAdmin && d.pwResetPending && prTok > lastPwResetTok && me) {
             lastPwResetTok = prTok;
-            me.updatePassword('000000').then(() => {
+            me.updatePassword('000000').then(() => { lsSet('tp_pwtok_' + u.uid, String(prTok));
               ref.update({ pwResetPending: false, pwResetDoneAt: Date.now(), pwResetErr: '', pwMustChange: true }).catch(() => {});
               const pm = modal(head('🔑 비밀번호 초기화 안내') +
                 '<div class="box text-xs text-slate-200 mb-3" style="border-color:rgba(251,191,36,.55)">' +
@@ -26548,7 +26555,7 @@ const snap = { forEach: (cb) => __lbc.docs.forEach(cb) };
         m.close();
         if (isAdminNow()) { toast('👑 관리자 계정: 탈주 페널티가 면제되었습니다'); return; }
         const pen = M.applyLeaverPenalty();
-        toast('⚠️ 중도 탈주 페널티 적용: 코인 -¤' + pen.coinLoss + ' · 배틀패스 -' + pen.bpLoss + ' BP');
+        toast('⚠️ 중도 탈주 페널티 적용: 코인 -¤' + pen.coinLoss + ' · 배틀패스 -' + pen.bpLoss + ' BP' + (pen.rpLoss ? ' · RP -' + pen.rpLoss + ' (랭크전 패배 처리)' : ''));
       };
     }
 
@@ -26573,6 +26580,7 @@ const snap = { forEach: (cb) => __lbc.docs.forEach(cb) };
             '<div class="font-black text-rose-300 mb-1">지금 경기를 포기하고 나가면 탈주 페널티가 적용됩니다!</div>' +
             '<div>• 재화(코인) 차감: <b class="text-amber-300">-150 ¤</b></div>' +
             '<div>• 배틀패스 포인트 차감: <b class="text-rose-300">-120 BP</b></div>' +
+((GM.matchMode === 'ranked' || (GM.fpsMode && GM.fpsRanked)) && !GM.premierMatch ? '<div>• 랭크전: <b class="text-rose-300">패배 처리 (RP -18)</b></div>' : '') +
             '<div class="text-[11px] text-slate-400 mt-1">※ 튕김/새로고침의 경우 바로 다시 접속하면 하던 게임으로 복귀할 수 있습니다.</div>' +
           '</div>' +
           '<div class="flex gap-2">' +
@@ -26587,7 +26595,7 @@ const snap = { forEach: (cb) => __lbc.docs.forEach(cb) };
           if (__TP.MP && __TP.MP.role) __TP.MP.stop();
           if (room) leaveRoom();
           kickToLobby();
-          toast(admFree ? '👑 관리자 계정: 탈주 페널티 없이 로비로 이동했습니다' : ('⚠️ 탈주 페널티 적용: 코인 -¤' + pen.coinLoss + ' · 배틀패스 -' + pen.bpLoss + ' BP'));
+          toast(admFree ? '👑 관리자 계정: 탈주 페널티 없이 로비로 이동했습니다' : ('⚠️ 탈주 페널티 적용: 코인 -¤' + pen.coinLoss + ' · 배틀패스 -' + pen.bpLoss + ' BP' + (pen.rpLoss ? ' · RP -' + pen.rpLoss + ' (랭크전 패배 처리)' : '')));
         };
       });
     }
