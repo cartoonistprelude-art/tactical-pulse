@@ -1493,6 +1493,7 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
 
       <aside class="lobby-side w-[clamp(172px,17vw,226px)] shrink-0 flex flex-col justify-end gap-3 p-3 sm:p-5">
         <div id="lobbyStatsCard" class="glass rounded-xl p-3">
+<button id="onlineBadge" type="button" title="지금 접속 중인 플레이어 (탭하면 새로고침)" style="display:none" class="w-full flex items-center justify-between mb-2 pb-1.5 border-b border-white/10 text-[10px] font-black tracking-[0.18em] text-emerald-300 cursor-pointer bg-transparent"></button>
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-[10px] font-black tracking-[0.22em] text-amber-300 uppercase">내 순위 · 승률</span>
             <span id="lobbyRankVal" class="text-[11px] font-black text-amber-300 tabular-nums">#-위</span>
@@ -18863,7 +18864,7 @@ return { coinLoss, bpLoss, rpLoss };
     const M = __TP.META, $ = (id) => document.getElementById(id);
     const GM = __TP.GAME, UIo = __TP.UI, { GAME: G, INPUT, GEOM, CONFIG } = __TP;
     const ENABLED = !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
-    let fb = null, auth = null, db = null, me = null, myDoc = null, bound = false, unsubs = [], hbT = null, syncT = null, fm = null, srvOffset = 0, srvSynced = false;
+    let fb = null, auth = null, db = null, me = null, myDoc = null, bound = false, unsubs = [], hbT = null, onlineT = null, syncT = null, fm = null, srvOffset = 0, srvSynced = false;
     const serverNow = () => Date.now() + srvOffset;
     /* ☁️ 클라우드 ↔ 로컬 동기화 안전장치 상태
        cloudReady : 로그인 후 클라우드 문서를 로컬에 한 번 반영했는지 (false인 동안은 클라우드로 저장하지 않음 → 기본값/오래된 값이 클라우드를 덮어쓰는 사고 방지)
@@ -19656,7 +19657,7 @@ return { coinLoss, bpLoss, rpLoss };
       isBannedSession = true;
       kickToLobby();
       try { detach(false); } catch (e) {}
-      clearInterval(hbT); clearInterval(banTimerId);
+      clearInterval(hbT); clearInterval(banTimerId); stopOnlineCount();
       if (banOverlayEl) banOverlayEl.remove();
       const b = info || { permanent: true, until: 0, reason: '관리자에 의해 접근이 차단되었습니다.' };
       const o = document.createElement('div');
@@ -19722,7 +19723,7 @@ return { coinLoss, bpLoss, rpLoss };
       reconnectPrompted = false;
       shownWarnTs = 0;
       shownSoftBanTs = 0;
-      clearInterval(hbT); hbT = null;
+      clearInterval(hbT); hbT = null; stopOnlineCount();
       clearTimeout(syncT); syncT = null;
       clearTimeout(fxSyncT); fxSyncT = null;
       cloudReady = false; saveDirty = false; pendingSaveFn = null;
@@ -19850,7 +19851,82 @@ return { coinLoss, bpLoss, rpLoss };
         renderBar(); syncAdminInqBadge();
       }, () => {});
     }
-    function startActiveSession(ref, name) {
+    /* 👥 접속 중 인원 — Firebase 최소 사용
+   · 쓰기: 추가 없음 (기존 5분 하트비트 lastSeen 그대로 사용)
+   · 읽기: 집계 쿼리 1회 = 읽기 1회. 로그인 시 1번 + 5분마다 + 배지 탭(30초 제한). 결과는 4분간 sessionStorage에 저장
+   · 경기 중 · 탭이 숨겨진 동안 · 로그아웃/정지 상태에서는 조회하지 않음 */
+function setOnlineBadge(state, n, capped) {
+  const el = document.getElementById('onlineBadge');
+  if (!el) return;
+  if (state === 'off') { el.style.display = 'none'; return; }
+  el.style.display = '';
+  const dot = '<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;background:' + (state === 'err' ? '#fbbf24' : '#34d399') + '"></span>';
+  const val = state === 'ok' ? (n + (capped ? '+' : '') + '명') : (state === 'err' ? '?' : '…');
+  el.innerHTML = '<span>' + dot + '접속 중</span><b style="font-size:12px;font-variant-numeric:tabular-nums">' + val + '</b>';
+}
+async function countOnlineRest() {
+  const tok = await me.getIdToken();
+  const r = await fetch('https://firestore.googleapis.com/v1/projects/' + FIREBASE_CONFIG.projectId + '/databases/(default)/documents:runAggregationQuery', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+    body: JSON.stringify({ structuredAggregationQuery: {
+      structuredQuery: { from: [{ collectionId: 'users' }], where: { fieldFilter: { field: { fieldPath: 'lastSeen' }, op: 'GREATER_THAN', value: { integerValue: String(Date.now() - 360000) } } } },
+      aggregations: [{ alias: 'n', count: {} }]
+    } })
+  });
+  if (!r.ok) throw new Error('count ' + r.status);
+  const j = await r.json();
+  const v = j && j[0] && j[0].result && j[0].result.aggregateFields && j[0].result.aggregateFields.n;
+  const n = Number(v && v.integerValue);
+  if (!isFinite(n)) throw new Error('count parse');
+  return n;
+}
+async function tickOnline(force) {
+  if (!me || !db || isBannedSession) { setOnlineBadge('off'); return; }
+  if (document.visibilityState !== 'visible') return;
+  if (typeof GAME !== 'undefined' && GAME.state === 'playing') return;
+  const now = Date.now();
+  let c = null;
+  try { c = JSON.parse(sessionStorage.getItem('tp_online') || 'null'); } catch (e) {}
+  if (c && now - c.t < (force ? 30000 : 240000)) { setOnlineBadge('ok', c.n, c.cap); return; }
+  if (tickOnline.busy) return;
+  tickOnline.busy = true;
+  try {
+    let n = null, cap = false;
+    if (tickOnline.restBad && now - tickOnline.badAt > 1800000) tickOnline.restBad = false;
+    if (!tickOnline.restBad) {
+      try { n = await countOnlineRest(); }
+      catch (e) { tickOnline.restBad = true; tickOnline.badAt = now; console.warn('[접속자 수] 집계 조회 실패 → 대체 방식(최대 20건)', e); }
+    }
+    if (n == null) {
+      const sn = await db.collection('users').where('lastSeen', '>', Date.now() - 360000).limit(20).get();
+      n = sn.size; cap = sn.size >= 20;
+    }
+    n = Math.max(1, n);
+    try { sessionStorage.setItem('tp_online', JSON.stringify({ n: n, cap: cap, t: Date.now() })); } catch (e) {}
+    if (me) setOnlineBadge('ok', n, cap);
+  } catch (e) {
+    console.warn('[접속자 수] 조회 실패', e);
+    if (me) setOnlineBadge('err');
+  } finally { tickOnline.busy = false; }
+}
+function startOnlineCount() {
+  stopOnlineCount();
+  const el = document.getElementById('onlineBadge');
+  if (el && !el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener('click', () => tickOnline(true)); }
+  if (!startOnlineCount.bound) {
+    startOnlineCount.bound = true;
+    document.addEventListener('visibilitychange', () => { if (onlineT && document.visibilityState === 'visible') tickOnline(); });
+  }
+  setOnlineBadge('loading');
+  tickOnline();
+  onlineT = setInterval(() => tickOnline(), 300000);
+}
+function stopOnlineCount() {
+  if (onlineT) { clearInterval(onlineT); onlineT = null; }
+  setOnlineBadge('off');
+}
+function startActiveSession(ref, name) {
       if (sessionStarted || isBannedSession || !me) return;
       sessionStarted = true;
       clearInterval(hbT);
@@ -19858,7 +19934,7 @@ return { coinLoss, bpLoss, rpLoss };
         const st = sn.exists && sn.data() && sn.data().srvTs;
         if (st && typeof st.toMillis === 'function') { srvOffset = st.toMillis() - Date.now(); srvSynced = true; }
       }).catch(() => {});
-      hbT = setInterval(() => { if (!isBannedSession && me && !isAdminNow()) ref.update({ lastSeen: Date.now() }).catch(() => {}); }, 300000);
+      hbT = setInterval(() => { if (!isBannedSession && me && !isAdminNow()) ref.update({ lastSeen: Date.now() }).catch(() => {}); }, 300000); startOnlineCount();
       ensureBetaOwned(myDoc, name);
       if (__TP.onAccountChange) __TP.onAccountChange((myDoc && !needsBetaWipe(myDoc) && myDoc.fx) || null);
       if (__TP.refreshLeaderboard) __TP.refreshLeaderboard();
