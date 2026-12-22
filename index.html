@@ -115,8 +115,15 @@
       border-radius: 9999px;
       pointer-events: none;
     }
+    #mobileControls {
+      touch-action: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
     .touch-action-btn {
       touch-action: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
     }
@@ -151,6 +158,9 @@
       max-height: 44px;
       font-size: 10px;
     }
+    /* 아이폰: 16px 미만 입력창은 포커스할 때 화면이 확대될 수 있어 터치 기기에서는 16px */
+    @media (pointer: coarse) { #chatInput, #rMsg { font-size: 16px !important; } }
+    body.mobile-ui-active #chatWidget:has(#chatInputWrap:not(.hidden)) { width: 250px; z-index: 25; }
     body.mobile-ui-active #minimapWrap.expanded {
       transform: scale(1.85);
       transform-origin: top left;
@@ -751,7 +761,12 @@ body.mobile-ui-active #timeoutBanner{font-size:9px;padding:2px 8px}
     if (p && p.then) p.then(ok, fail); else setTimeout(function () { fsOn() ? ok() : fail(); }, 350);
   }
   function sync() {
-    var portrait = W.innerHeight > W.innerWidth, ok = !portrait && (fsOn() || soft);
+    var ae = D.activeElement;
+    var typing = !!(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT'));
+    var vw = (W.visualViewport && W.visualViewport.width) ? W.visualViewport.width : W.innerWidth;
+    var vh = (W.visualViewport && W.visualViewport.height) ? W.visualViewport.height : W.innerHeight;
+    var portrait = (typing && last === true) ? false : (vh > vw && W.innerHeight > W.innerWidth);
+    var ok = !portrait && (fsOn() || soft);
     P.style.display = portrait ? '' : 'none';
     if (portrait) {
       T.textContent = '화면을 가로로 돌려주세요';
@@ -3882,12 +3897,16 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
     mobileFpsFireRightLastX: 0,
     mobileFpsFireRightLastY: 0,
     mobileFpsFireLeftHeld: false,
+    mobileFpsFireLeftId: null,
+    mobileSpikeTouchId: null,
+    _holdResetters: [],
     mobileFpsJustPressed: false,
     mobileFpsAltPressed: false,
     mobileFpsJumpPressed: false,
     mobileFpsCrouchToggle: false,
     isPcOnlyAllowed() {
-      const uaMob = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+      const nav = navigator || {};
+      const uaMob = /Android|iPhone|iPad|iPod|Mobile/i.test(nav.userAgent || '') || (nav.platform === 'MacIntel' && (nav.maxTouchPoints || 0) > 1);
       const finePtr = !!(window.matchMedia && window.matchMedia('(any-pointer: fine)').matches);
       const coarseOnly = !finePtr && !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
       return !uaMob && !coarseOnly;
@@ -3908,19 +3927,21 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
     },
 
     init(canvas) {
+      const nav = navigator || {};
+      const isIPadOS = (nav.platform === 'MacIntel' && (nav.maxTouchPoints || 0) > 1) || /iPad|iPhone|iPod/i.test(nav.userAgent || '');
       const coarse = !!(window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches));
-      this.isTouchDevice = (('ontouchstart' in window || navigator.maxTouchPoints > 0) && coarse);
-      window.addEventListener('touchstart', () => {
-        // 일부 Android 브라우저/데스크톱 모드에서는 최초 기기 판별이 false로 남는다.
-        // 첫 실제 터치가 들어오면 모바일 입력 모드를 켜고 조작 UI를 즉시 표시한다.
+      this.isTouchDevice = (('ontouchstart' in window || (nav.maxTouchPoints || 0) > 0) && (coarse || isIPadOS));
+      const onFirstTouch = () => {
         const wasMobileUI = this.isMobileUI;
         this.isTouchDevice = true;
-        const compactTouchViewport = Math.min(window.innerWidth || 0, window.innerHeight || 0) <= 1100;
+        const compactTouchViewport = Math.min(window.innerWidth || 0, window.innerHeight || 0) <= 1100 || isIPadOS;
         if (compactTouchViewport) this.isMobileUI = true;
         if (this.isMobileUI !== wasMobileUI) this.syncMobileVisibility();
         else if (__TP && __TP.onMobileUiToggle) __TP.onMobileUiToggle(this.isMobileUI);
-      }, { passive: true, once: true });
-      this.isMobileUI = this.isTouchDevice && Math.min(window.innerWidth, window.innerHeight) <= 950;
+        if (this.isMobileUI) window.removeEventListener('touchstart', onFirstTouch, true);
+      };
+      window.addEventListener('touchstart', onFirstTouch, { passive: true, capture: true });
+      this.isMobileUI = this.isTouchDevice && (Math.min(window.innerWidth || 0, window.innerHeight || 0) <= 950 || isIPadOS);
       this.syncMobileVisibility();
       this.checkOrientation();
 
@@ -4091,12 +4112,17 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       // Mobile 1인칭: 캔버스 빈 영역을 스와이프해 360° 시점 회전 + 관전 중 화면 탭으로 아군 전환
       canvas.addEventListener('touchstart', (e) => {
         if (!GAME.fpsMode || !this.isMobileUI || this.isPortraitBlocked || GAME.state !== 'playing') return;
+        if (e.cancelable) e.preventDefault();
+        this.reconcileTouches(e.touches);
         AUDIO.init();
         if (this.fpsTouchLook.active) {
           const stillDown = Array.prototype.some.call(e.touches, (tt) => tt.identifier === this.fpsTouchLook.id);
           if (stillDown) return;
+          this.fpsTouchLook.active = false;
+          this.fpsTouchLook.id = null;
         }
         const t = e.changedTouches[0];
+        if (!t) return;
         this.fpsTouchLook.active = true;
         this.fpsTouchLook.id = t.identifier;
         this.fpsTouchLook.lastX = t.clientX;
@@ -4105,13 +4131,15 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         this.fpsTouchLook.startY = t.clientY;
         this.fpsTouchLook.startTime = performance.now();
         this.fpsTouchLook.moved = 0;
-      }, { passive: true });
+      }, { passive: false });
       canvas.addEventListener('touchmove', (e) => {
         if (!GAME.fpsMode || !this.fpsTouchLook.active) return;
+        if (e.cancelable) e.preventDefault();
+        let found = false;
         for (let i = 0; i < e.changedTouches.length; i++) {
           const t = e.changedTouches[i];
           if (t.identifier === this.fpsTouchLook.id) {
-            e.preventDefault();
+            found = true;
             const dx = t.clientX - this.fpsTouchLook.lastX;
             const dy = t.clientY - this.fpsTouchLook.lastY;
             this.fpsTouchLook.moved += Math.hypot(dx, dy);
@@ -4122,11 +4150,14 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
             break;
           }
         }
+        if (!found) this.reconcileTouches(e.touches);
       }, { passive: false });
       const endFpsLook = (e) => {
         if (!this.fpsTouchLook.active) return;
+        let matched = false;
         for (let i = 0; i < e.changedTouches.length; i++) {
           if (e.changedTouches[i].identifier === this.fpsTouchLook.id) {
+            matched = true;
             const elapsed = performance.now() - (this.fpsTouchLook.startTime || 0);
             if (elapsed < 280 && (this.fpsTouchLook.moved || 0) < 16 && GAME.state === 'playing' && !GAME.introActive && GAME.phase !== 'roundEnd') {
               const pNow = GAME.getPlayer();
@@ -4136,6 +4167,10 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
             this.fpsTouchLook.id = null;
             break;
           }
+        }
+        if (!matched) {
+          const stillDown = e.touches && Array.prototype.some.call(e.touches, (tt) => tt.identifier === this.fpsTouchLook.id);
+          if (!stillDown) { this.fpsTouchLook.active = false; this.fpsTouchLook.id = null; }
         }
       };
       canvas.addEventListener('touchend', endFpsLook, { passive: true });
@@ -4149,7 +4184,15 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         if (e.button === 0) this.mouseDown = false;
         else if (e.button === 2) this.rightMouseDown = false;
       });
-      window.addEventListener('blur', () => { if (this.keys['Tab']) UI.setScoreboardVisible(false); this.mouseDown = false; this.rightMouseDown = false; this.keys = {}; });
+      window.addEventListener('blur', () => { if (this.keys['Tab']) UI.setScoreboardVisible(false); this.resetAllTouches(true); });
+      window.addEventListener('pagehide', () => { this.resetAllTouches(true); });
+      window.addEventListener('orientationchange', () => { this.resetAllTouches(false); setTimeout(() => this.checkOrientation(), 150); setTimeout(() => this.checkOrientation(), 520); });
+      document.addEventListener('visibilitychange', () => { this.resetAllTouches(document.visibilityState === 'hidden'); });
+      // iOS Safari 안전망: 어떤 터치 이벤트든 사라진 터치 ID가 남아 있으면 즉시 해제
+      const globalReconcile = (e) => { if (this.isMobileUI) this.reconcileTouches(e.touches); };
+      document.addEventListener('touchstart', globalReconcile, { capture: true, passive: true });
+      document.addEventListener('touchend', globalReconcile, { capture: true, passive: true });
+      document.addEventListener('touchcancel', globalReconcile, { capture: true, passive: true });
 
       canvas.addEventListener('wheel', (e) => {
         if (GAME.state !== 'playing') return;
@@ -4166,25 +4209,97 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       this.bindMobileControls();
     },
 
+    resetAllTouches(clearKeys = false) {
+      this.mouseDown = false;
+      this.rightMouseDown = false;
+      this.mouseJustPressed = false;
+      this.rightClickJustPressed = false;
+      if (clearKeys) this.keys = {};
+      this.fpsDeltaX = 0;
+      this.fpsDeltaY = 0;
+      this.moveStick.active = false;
+      this.moveStick.id = null;
+      this.moveStick.dx = 0; this.moveStick.dy = 0; this.moveStick.mag = 0;
+      const mKnob = document.getElementById('moveStickKnob');
+      if (mKnob) mKnob.style.transform = 'translate(-50%, -50%)';
+      this.aimStick.active = false;
+      this.aimStick.id = null;
+      this.aimStick.dx = 0; this.aimStick.dy = 0; this.aimStick.mag = 0;
+      this.aimStick.maxMag = 0; this.aimStick.firing = false; this.aimStick.cancelZone = false;
+      this.aimStick.pendingAutoAim = false; this.aimStick.pendingReleaseFire = false; this.aimStick.firedThisHold = false;
+      const aKnob = document.getElementById('aimStickKnob');
+      if (aKnob) aKnob.style.transform = 'translate(-50%, -50%)';
+      this.fpsTouchLook.active = false;
+      this.fpsTouchLook.id = null;
+      this.fpsTouchLook.moved = 0;
+      this.mobileFpsFireHeld = false;
+      this.mobileFpsFireRightId = null;
+      const fBtn = document.getElementById('mFpsFireBtn');
+      if (fBtn) fBtn.style.transform = '';
+      this.mobileFpsFireLeftHeld = false;
+      this.mobileFpsFireLeftId = null;
+      this.mobileSpikeHeld = false;
+      this.mobileSpikeTouchId = null;
+      this.mobileFpsJustPressed = false;
+      this.mobileFpsAltPressed = false;
+      if (Array.isArray(this._holdResetters)) {
+        this._holdResetters.forEach((fn) => { try { fn(); } catch (_) {} });
+      }
+    },
+
+    reconcileTouches(touchList) {
+      const hasId = (id) => {
+        if (id === null || id === undefined || !touchList || !touchList.length) return false;
+        for (let i = 0; i < touchList.length; i++) {
+          if (touchList[i].identifier === id) return true;
+        }
+        return false;
+      };
+      if (this.moveStick.active && !hasId(this.moveStick.id)) {
+        this.moveStick.active = false; this.moveStick.id = null;
+        this.moveStick.dx = 0; this.moveStick.dy = 0; this.moveStick.mag = 0;
+        const k = document.getElementById('moveStickKnob');
+        if (k) k.style.transform = 'translate(-50%, -50%)';
+      }
+      if (this.aimStick.active && !hasId(this.aimStick.id)) {
+        this.aimStick.active = false; this.aimStick.id = null;
+        this.aimStick.dx = 0; this.aimStick.dy = 0; this.aimStick.mag = 0;
+        this.aimStick.maxMag = 0; this.aimStick.firing = false; this.aimStick.cancelZone = false;
+        const k = document.getElementById('aimStickKnob');
+        if (k) k.style.transform = 'translate(-50%, -50%)';
+      }
+      if (this.fpsTouchLook.active && !hasId(this.fpsTouchLook.id)) {
+        this.fpsTouchLook.active = false; this.fpsTouchLook.id = null;
+      }
+      if (this.mobileFpsFireRightId !== null && !hasId(this.mobileFpsFireRightId)) {
+        this.mobileFpsFireRightId = null;
+        this.mobileFpsFireHeld = false;
+        const fb = document.getElementById('mFpsFireBtn');
+        if (fb) fb.style.transform = '';
+      }
+      if (this.mobileFpsFireLeftId !== null && !hasId(this.mobileFpsFireLeftId)) {
+        this.mobileFpsFireLeftId = null;
+        this.mobileFpsFireLeftHeld = false;
+      }
+      if (this.mobileSpikeTouchId !== null && !hasId(this.mobileSpikeTouchId)) {
+        this.mobileSpikeTouchId = null;
+        this.mobileSpikeHeld = false;
+      }
+    },
+
     /* Landscape-Only Guard: blocks gameplay whenever viewport is taller than wide */
     checkOrientation() {
-      const portrait = !!window.__tpBlock || (!!this.isTouchDevice && window.innerHeight > window.innerWidth); // 시작 게이트(전체화면·가로)와 연동
+      const ae = document.activeElement;
+      const typing = !!(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT'));
+      const vw = (window.visualViewport && window.visualViewport.width) ? window.visualViewport.width : window.innerWidth;
+      const vh = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : window.innerHeight;
+      const realPortrait = !typing && (vh > vw && window.innerHeight > window.innerWidth);
+      const portrait = !!window.__tpBlock || (!!this.isTouchDevice && realPortrait); // 시작 게이트(전체화면·가로)와 연동
       this.isPortraitBlocked = portrait;
       const overlay = document.getElementById('portraitOverlay');
       if (overlay) overlay.classList.add('hidden'); // 안내 화면은 #tpGate가 담당
       // Reset active touches if rotated mid-game
-      if (portrait) {
-        this.moveStick.active = false;
-        this.moveStick.dx = 0; this.moveStick.dy = 0; this.moveStick.mag = 0;
-        this.aimStick.active = false;
-        this.aimStick.firing = false;
-        this.mouseDown = false;
-        this.mobileSpikeHeld = false;
-        this.mobileFpsFireHeld = false;
-        this.mobileFpsFireLeftHeld = false;
-        this.mobileFpsFireRightId = null;
-        this.fpsTouchLook.active = false; this.fpsTouchLook.id = null;
-      }
+      if (portrait) this.resetAllTouches(false);
     },
 
     syncMobileVisibility() {
@@ -4192,12 +4307,8 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       el.classList.toggle('hidden', !this.isMobileUI);
       document.body.classList.toggle('mobile-ui-active', this.isMobileUI);
       if (!this.isMobileUI) {
-        this.moveStick.active = false; this.moveStick.id = null; this.moveStick.dx = 0; this.moveStick.dy = 0; this.moveStick.mag = 0;
-        this.aimStick.active = false; this.aimStick.id = null; this.aimStick.dx = 0; this.aimStick.dy = 0; this.aimStick.mag = 0;
-        this.aimStick.firing = false; this.aimStick.cancelZone = false; this.aimStick.pendingAutoAim = false; this.aimStick.pendingReleaseFire = false;
-        this.mobileSpikeHeld = false; this.mobileWalkToggle = false;
-        this.mobileFpsFireHeld = false; this.mobileFpsFireLeftHeld = false; this.mobileFpsFireRightId = null;
-        this.fpsTouchLook.active = false; this.fpsTouchLook.id = null;
+        this.resetAllTouches(false);
+        this.mobileWalkToggle = false;
         const mwBtn = document.getElementById('mWalkBtn');
         if (mwBtn) mwBtn.classList.remove('border-cyan-400', 'bg-cyan-900/80');
       }
@@ -4211,6 +4322,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
 
         const updateFromTouch = (touch) => {
           const rect = base.getBoundingClientRect();
+          if (!rect || rect.width < 10) return;
           const maxR = rect.width * 0.44;
           const cx = rect.left + rect.width / 2;
           const cy = rect.top + rect.height / 2;
@@ -4233,15 +4345,30 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
           }
         };
 
+        const resetStick = () => {
+          if (isAim) {
+            stateObj.firing = false;
+            stateObj.cancelZone = false;
+            stateObj.maxMag = 0;
+          }
+          stateObj.active = false;
+          stateObj.id = null;
+          stateObj.dx = 0; stateObj.dy = 0; stateObj.mag = 0;
+          knob.style.transform = 'translate(-50%, -50%)';
+        };
+
         base.addEventListener('touchstart', (e) => {
-          e.preventDefault();
+          if (e.cancelable) e.preventDefault();
+          this.reconcileTouches(e.touches);
           AUDIO.init();
           if (stateObj.active) {
             // 이전 터치의 touchend가 유실돼 스틱이 멈춘 경우 복구 (총이 안 나가는 버그 원인)
             const stillDown = Array.prototype.some.call(e.touches, (tt) => tt.identifier === stateObj.id);
             if (stillDown) return;
+            resetStick();
           }
           const t = e.changedTouches[0];
+          if (!t) return;
           stateObj.active = true;
           stateObj.id = t.identifier;
           if (isAim) {
@@ -4255,16 +4382,24 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         }, { passive: false });
 
         base.addEventListener('touchmove', (e) => {
-          e.preventDefault();
+          if (e.cancelable) e.preventDefault();
+          let moved = false;
           for (let i = 0; i < e.changedTouches.length; i++) {
             const t = e.changedTouches[i];
-            if (t.identifier === stateObj.id) { updateFromTouch(t); break; }
+            if (t.identifier === stateObj.id) { updateFromTouch(t); moved = true; break; }
+          }
+          if (!moved && stateObj.active) {
+            const stillDown = Array.prototype.some.call(e.touches, (tt) => tt.identifier === stateObj.id);
+            if (!stillDown) resetStick();
           }
         }, { passive: false });
 
         const endStick = (e) => {
+          if (!stateObj.active) return;
+          let matched = false;
           for (let i = 0; i < e.changedTouches.length; i++) {
             if (e.changedTouches[i].identifier === stateObj.id) {
+              matched = true;
               if (isAim) {
                 const elapsed = performance.now() - stateObj.startTime;
                 const wasTap = elapsed < 230 && stateObj.maxMag < 0.26;
@@ -4276,16 +4411,14 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
                 } else if (!cancelled && stateObj.mag >= 0.20) {
                   stateObj.pendingReleaseFire = true;
                 }
-                stateObj.firing = false;
-                stateObj.cancelZone = false;
-                stateObj.maxMag = 0;
               }
-              stateObj.active = false;
-              stateObj.id = null;
-              stateObj.dx = 0; stateObj.dy = 0; stateObj.mag = 0;
-              knob.style.transform = 'translate(-50%, -50%)';
+              resetStick();
               break;
             }
+          }
+          if (!matched) {
+            const stillDown = e.touches && Array.prototype.some.call(e.touches, (tt) => tt.identifier === stateObj.id);
+            if (!stillDown) resetStick();
           }
         };
         base.addEventListener('touchend', endStick, { passive: false });
@@ -4298,17 +4431,47 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       setupStick('moveStickBase', 'moveStickKnob', this.moveStick, false);
       setupStick('aimStickBase', 'aimStickKnob', this.aimStick, true);
 
-      const bindHold = (id, onDown, onUp) => {
+      const bindHold = (id, onDown, onUp, setTid) => {
         const el = document.getElementById(id);
         if (!el) return;
-        let lastT = 0;
-        el.addEventListener('touchstart', (e) => { e.preventDefault(); lastT = performance.now(); AUDIO.init(); onDown(); }, { passive: false });
-        el.addEventListener('touchend', (e) => { e.preventDefault(); lastT = performance.now(); onUp(); }, { passive: false });
-        el.addEventListener('touchcancel', (e) => { e.preventDefault(); lastT = performance.now(); onUp(); }, { passive: false });
+        let lastT = 0, activeId = null;
+        const release = () => {
+          activeId = null;
+          if (setTid) setTid(null);
+          onUp();
+        };
+        this._holdResetters.push(release);
+        el.addEventListener('touchstart', (e) => {
+          if (e.cancelable) e.preventDefault();
+          e.stopPropagation();
+          lastT = performance.now();
+          AUDIO.init();
+          const t = e.changedTouches[0];
+          if (!t) return;
+          activeId = t.identifier;
+          if (setTid) setTid(t.identifier);
+          onDown();
+        }, { passive: false });
+        const endHold = (e) => {
+          if (activeId === null) return;
+          let matched = false;
+          for (let i = 0; i < e.changedTouches.length; i++) {
+            if (e.changedTouches[i].identifier === activeId) { matched = true; break; }
+          }
+          if (matched || !e.touches || !Array.prototype.some.call(e.touches, (tt) => tt.identifier === activeId)) {
+            if (e.cancelable && e.currentTarget === el) e.preventDefault();
+            lastT = performance.now();
+            release();
+          }
+        };
+        el.addEventListener('touchend', endHold, { passive: false });
+        el.addEventListener('touchcancel', endHold, { passive: false });
+        window.addEventListener('touchend', endHold, { passive: true });
+        window.addEventListener('touchcancel', endHold, { passive: true });
         el.addEventListener('mousedown', (e) => { if (performance.now() - lastT < 450) return; e.preventDefault(); AUDIO.init(); onDown(); });
-        el.addEventListener('mouseup', (e) => { if (performance.now() - lastT < 450) return; e.preventDefault(); onUp(); });
+        window.addEventListener('mouseup', () => { if (activeId === null && performance.now() - lastT >= 450) onUp(); });
       };
-      bindHold('mSpikeBtn', () => { this.mobileSpikeHeld = true; }, () => { this.mobileSpikeHeld = false; });
+      bindHold('mSpikeBtn', () => { this.mobileSpikeHeld = true; }, () => { this.mobileSpikeHeld = false; }, (id) => { this.mobileSpikeTouchId = id; });
 
       const bindTap = (id, fn) => {
         const el = document.getElementById(id);
@@ -4335,7 +4498,13 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         const cur = Math.max(0, slots.indexOf((GAME.fpsMode && GAME.fpsSwapPending) || p.activeSlot));
         GAME.switchPlayerSlot(slots[(cur + 1) % slots.length]);
       });
-      bindTap('mChatBtn', () => UI.toggleChatInput());
+      // 채팅 버튼은 touchend에서 열어야 아이폰 키보드가 뜸 (touchstart + preventDefault는 키보드를 막을 수 있음)
+      const mChatEl = document.getElementById('mChatBtn');
+      if (mChatEl) {
+        let lastChatTap = 0;
+        mChatEl.addEventListener('touchend', (e) => { e.preventDefault(); lastChatTap = performance.now(); AUDIO.init(); UI.toggleChatInput(); }, { passive: false });
+        mChatEl.addEventListener('click', () => { if (performance.now() - lastChatTap < 450) return; AUDIO.init(); UI.toggleChatInput(); });
+      }
       bindTap('mPingBtn', () => { if (GAME.cancelWeaponInspect) GAME.cancelWeaponInspect(); if (GAME.triggerPlayerPing) GAME.triggerPlayerPing(); });
       bindTap('mDropSpikeBtn', () => { if (GAME.cancelWeaponInspect) GAME.cancelWeaponInspect(); if (GAME.dropSpike) GAME.dropSpike(); });
 
@@ -4343,10 +4512,24 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
       const fpsFireBtn = document.getElementById('mFpsFireBtn');
       if (fpsFireBtn) {
         let lastFireTouch = 0;
+        const resetFpsFireRight = () => {
+          this.mobileFpsFireHeld = false;
+          this.mobileFpsFireRightId = null;
+          fpsFireBtn.style.transform = '';
+        };
+        this._holdResetters.push(resetFpsFireRight);
         fpsFireBtn.addEventListener('touchstart', (e) => {
-          e.preventDefault(); e.stopPropagation();
+          if (e.cancelable) e.preventDefault();
+          e.stopPropagation();
+          this.reconcileTouches(e.touches);
           lastFireTouch = performance.now(); AUDIO.init();
+          if (this.mobileFpsFireRightId !== null) {
+            const stillDown = Array.prototype.some.call(e.touches, (tt) => tt.identifier === this.mobileFpsFireRightId);
+            if (stillDown) return;
+            resetFpsFireRight();
+          }
           const t = e.changedTouches[0];
+          if (!t) return;
           this.mobileFpsFireHeld = true;
           this.mobileFpsJustPressed = true;
           this.mobileFpsFireRightId = t.identifier;
@@ -4355,11 +4538,14 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
           fpsFireBtn.style.transform = 'scale(0.93)';
         }, { passive: false });
         fpsFireBtn.addEventListener('touchmove', (e) => {
-          e.preventDefault(); e.stopPropagation();
+          if (e.cancelable) e.preventDefault();
+          e.stopPropagation();
           if (this.mobileFpsFireRightId === null) return;
+          let found = false;
           for (let i = 0; i < e.changedTouches.length; i++) {
             const t = e.changedTouches[i];
             if (t.identifier === this.mobileFpsFireRightId) {
+              found = true;
               this.fpsDeltaX += (t.clientX - this.mobileFpsFireRightLastX) * 1.95;
               this.fpsDeltaY += (t.clientY - this.mobileFpsFireRightLastY) * 1.35;
               this.mobileFpsFireRightLastX = t.clientX;
@@ -4367,16 +4553,18 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
               break;
             }
           }
+          if (!found && !Array.prototype.some.call(e.touches, (tt) => tt.identifier === this.mobileFpsFireRightId)) {
+            resetFpsFireRight();
+          }
         }, { passive: false });
         const endFpsFireRight = (e) => {
           if (this.mobileFpsFireRightId === null) return;
+          let matched = false;
           for (let i = 0; i < e.changedTouches.length; i++) {
-            if (e.changedTouches[i].identifier === this.mobileFpsFireRightId) {
-              this.mobileFpsFireHeld = false;
-              this.mobileFpsFireRightId = null;
-              fpsFireBtn.style.transform = '';
-              break;
-            }
+            if (e.changedTouches[i].identifier === this.mobileFpsFireRightId) { matched = true; break; }
+          }
+          if (matched || !e.touches || !Array.prototype.some.call(e.touches, (tt) => tt.identifier === this.mobileFpsFireRightId)) {
+            resetFpsFireRight();
           }
         };
         fpsFireBtn.addEventListener('touchend', endFpsFireRight, { passive: false });
@@ -4403,7 +4591,7 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         this.mobileFpsJustPressed = true;
       }, () => {
         this.mobileFpsFireLeftHeld = false;
-      });
+      }, (id) => { this.mobileFpsFireLeftId = id; });
 
       // 1인칭 Mobile FPS Scope Zoom & Inspect Spin Toggle
       bindTap('mFpsZoomBtn', () => { if (GAME.fpsMode && GAME.toggleFpsScope) GAME.toggleFpsScope(); });
@@ -6971,6 +7159,10 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
         this.updatePlayerControlFPS(p, dt);
         return;
       }
+      if (INPUT.chatOpen) {
+        const cw = document.getElementById('chatInputWrap');
+        if (!cw || cw.classList.contains('hidden')) INPUT.chatOpen = false;
+      }
       let mx = 0, my = 0, walking = false;
       if (INPUT.isMobileUI && INPUT.moveStick.active) {
         mx = INPUT.moveStick.dx; my = INPUT.moveStick.dy;
@@ -7069,6 +7261,10 @@ function bpShine(c) { return [[60,22],[150,12],[232,28],[100,88],[190,80]].map((
     },
 
     updatePlayerControlFPS(p, dt) {
+      if (INPUT.chatOpen) {
+        const cw = document.getElementById('chatInputWrap');
+        if (!cw || cw.classList.contains('hidden')) INPUT.chatOpen = false;
+      }
       const buyOpen = !document.getElementById('buyMenuModal').classList.contains('hidden');
       const sbOpen = !document.getElementById('scoreboardModal').classList.contains('hidden');
       const setOpen = !document.getElementById('settingsModal').classList.contains('hidden');
@@ -15073,22 +15269,41 @@ return { x: -164, y: -220 };
 
       document.getElementById('chatSendBtn').addEventListener('click', () => this.toggleChatInput());
       const _chatInpEl = document.getElementById('chatInput');
-      if (_chatInpEl) _chatInpEl.addEventListener('keydown', (e) => {
-        if (e.code === 'Tab' || e.key === 'Tab') {
-          e.preventDefault(); e.stopPropagation();
-          this.cycleChatChannel();
-          return;
-        }
-        if ((e.code === 'Enter' || e.key === 'Enter' || e.keyCode === 13) && !e.isComposing && e.keyCode !== 229) {
-          e.preventDefault(); e.stopPropagation();
-          if (INPUT.chatOpen) this.toggleChatInput();
-        }
-      });
+      if (_chatInpEl) {
+        _chatInpEl.addEventListener('keydown', (e) => {
+          if (e.code === 'Tab' || e.key === 'Tab') {
+            e.preventDefault(); e.stopPropagation();
+            this.cycleChatChannel();
+            return;
+          }
+          if ((e.code === 'Enter' || e.key === 'Enter' || e.keyCode === 13) && !e.isComposing && e.keyCode !== 229) {
+            e.preventDefault(); e.stopPropagation();
+            if (INPUT.chatOpen) this.toggleChatInput();
+          }
+        });
+        // iOS 키보드에서 완료/바깥 탭으로 닫아도 chatOpen이 영구 true로 잠기지 않도록 자동 해제
+        _chatInpEl.addEventListener('blur', () => {
+          setTimeout(() => {
+            if (!INPUT.chatOpen) return;
+            const ae = document.activeElement;
+            if (ae && (ae.id === 'chatInput' || ae.id === 'chatSendBtn' || ae.id === 'chatChannelBtn')) return;
+            this.closeChatInput();
+          }, 180);
+        });
+      }
       document.getElementById('chatChannelBtn').addEventListener('click', () => {
         this.cycleChatChannel();
         const inp = document.getElementById('chatInput');
         if (INPUT.chatOpen && inp) inp.focus();
       });
+      // 채팅 중에 게임 화면·조이스틱을 누르면 채팅을 닫아 조작이 멈추지 않게 함
+      // (조작 버튼은 preventDefault를 써서 입력창 blur가 일어나지 않음)
+      document.addEventListener('touchstart', (e) => {
+        if (!INPUT.chatOpen) return;
+        const t = e.target;
+        if (t && t.closest && t.closest('#chatWidget, #mChatBtn')) return;
+        this.closeChatInput();
+      }, { capture: true, passive: true });
     },
 
     renderMapCards() {
@@ -15184,8 +15399,7 @@ return { x: -164, y: -220 };
       const modal = document.getElementById('settingsModal');
       if (!modal) return;
       if (show) {
-        INPUT.mouseDown = false; INPUT.aimStick.firing = false;
-        INPUT.keys = {};
+        INPUT.resetAllTouches(true);
         if (GAME.fpsMode) INPUT.exitPointerLock();
         const lv = document.getElementById('settingsLeaveMatchBtn');
         if (lv) lv.classList.toggle('hidden', GAME.state !== 'playing' || GAME.isTutorial);
@@ -15378,7 +15592,7 @@ return { x: -164, y: -220 };
     setBuyMenuVisible(show) {
       const modal = document.getElementById('buyMenuModal');
       if (show && (GAME.phase === 'buy' || GAME.isTutorial)) {
-        INPUT.mouseDown = false; INPUT.aimStick.firing = false; INPUT.keys = {};
+        INPUT.resetAllTouches(true);
         if (GAME.fpsMode) INPUT.exitPointerLock();
         this.renderBuyMenu(); modal.classList.remove('hidden');
       } else modal.classList.add('hidden');
@@ -15504,7 +15718,7 @@ return { x: -164, y: -220 };
     setScoreboardVisible(show) {
       const modal = document.getElementById('scoreboardModal');
       if (!show) { modal.classList.add('hidden'); return; }
-      INPUT.mouseDown = false; INPUT.aimStick.firing = false;
+      INPUT.resetAllTouches(false);
       if (GAME.fpsMode) INPUT.exitPointerLock();
       modal.classList.remove('hidden');
       this.renderScoreboard(document.getElementById('scoreboardBody'));
@@ -16094,10 +16308,12 @@ return { x: -164, y: -220 };
       }
       if (!INPUT.chatOpen) {
         INPUT.chatOpen = true;
-        INPUT.mouseDown = false; INPUT.keys = {};
-        if (GAME.fpsMode) INPUT.exitPointerLock(); INPUT.aimStick.firing = false;
+        INPUT.resetAllTouches(true);
+        if (GAME.fpsMode) INPUT.exitPointerLock();
         this.syncChatChannelBtn();
-        wrap.classList.remove('hidden'); input.value = ''; input.focus();
+        wrap.classList.remove('hidden'); input.value = '';
+        input.placeholder = INPUT.isMobileUI ? '메시지 입력' : '메시지 입력 (Tab 전환 · Enter 전송)';
+        input.focus();
       } else {
         const raw = input.value.trim();
         if (raw.length > 0) {
@@ -16123,6 +16339,8 @@ return { x: -164, y: -220 };
       INPUT.chatOpen = false;
       document.getElementById('chatInputWrap').classList.add('hidden');
       document.getElementById('chatInput').blur();
+      // 아이폰: 키보드가 내려간 뒤 화면이 밀리거나 작게 남지 않도록 복구
+      if (INPUT.isMobileUI) setTimeout(() => { window.scrollTo(0, 0); RENDERER.resize(); }, 350);
     },
 
     clearChat() { document.getElementById('chatMessages').innerHTML = ''; },
@@ -16156,10 +16374,10 @@ return { x: -164, y: -220 };
    * ========================================================================== */
   function boot() {
     RENDERER.resize();
-    window.addEventListener('resize', () => RENDERER.resize());
-    window.addEventListener('orientationchange', () => setTimeout(() => RENDERER.resize(), 120));
-    window.addEventListener('orientationchange', () => setTimeout(() => RENDERER.resize(), 500)); // iOS는 크기 갱신이 늦음
-    if (window.visualViewport) window.visualViewport.addEventListener('resize', () => RENDERER.resize());
+    window.addEventListener('resize', () => { RENDERER.resize(); INPUT.checkOrientation(); });
+    window.addEventListener('orientationchange', () => setTimeout(() => { RENDERER.resize(); INPUT.checkOrientation(); }, 120));
+    window.addEventListener('orientationchange', () => setTimeout(() => { RENDERER.resize(); INPUT.checkOrientation(); }, 500)); // iOS는 크기 갱신이 늦음
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { RENDERER.resize(); INPUT.checkOrientation(); });
     // iOS Safari는 user-scalable=no를 무시하므로 조작 중 핀치 확대를 직접 차단
     ['gesturestart', 'gesturechange'].forEach((t) => document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
     // 첫 입력 및 전화·앱 전환 뒤에 소리 다시 켜기
@@ -19162,11 +19380,13 @@ return { coinLoss, bpLoss, rpLoss };
       if (!d || !d.banned || isAdminDoc(d, uid)) return { active: false, expired: false };
       const until = Number(d.banUntil || 0);
       if (until > 0) {
-        if (Date.now() >= until) return { active: false, expired: true };
-        return { active: true, permanent: false, until, remainMs: until - Date.now(), reason: d.banReason || '운영 정책 위반으로 일시 정지되었습니다.', by: d.bannedBy || 'admin', at: d.bannedAt || 0 };
+        if (serverNow() >= until) return { active: false, expired: true };
+        return { active: true, permanent: false, until, remainMs: until - serverNow(), reason: d.banReason || '운영 정책 위반으로 일시 정지되었습니다.', by: d.bannedBy || 'admin', at: d.bannedAt || 0 };
       }
       return { active: true, permanent: true, until: 0, remainMs: Infinity, reason: d.banReason || '영구 이용 제한 처리되었습니다.', by: d.bannedBy || 'admin', at: d.bannedAt || 0 };
     };
+    /* 만료로 보이지만 서버가 아직 해제를 받아주지 않은 상태의 정지 화면 정보 */
+    const expiredBanInfo = (d) => ({ active: true, permanent: false, until: Number(d.banUntil || 0), remainMs: 0, reason: d.banReason || '운영 정책 위반으로 일시 정지되었습니다.', by: d.bannedBy || 'admin', at: d.bannedAt || 0 });
     const SOFTBAN_LABELS = { chat: '💬 채팅 금지', ranked: '🏆 경쟁전 금지', aiOnly: '🤖 AI 봇전 격리' };
     const EMPTY_SB = Object.freeze({ active: false, expired: false, types: [], chat: false, ranked: false, aiOnly: false, label: '' });
     const getSoftBanState = (d, uid) => {
@@ -19671,7 +19891,7 @@ return { coinLoss, bpLoss, rpLoss };
             '<div class="text-slate-400 mb-1">제재 사유</div>' +
             '<div class="font-bold text-rose-300 break-words">' + esc(b.reason) + '</div>' +
             (b.permanent ? '<div class="mt-2 text-rose-400 font-black">해제 예정: 영구 정지 (해제 없음)</div>'
-              : '<div class="mt-2 text-amber-300 font-black">남은 시간: <span id="banRemainLbl">' + esc(fmtRemain(b.until - Date.now())) + '</span></div>' +
+              : '<div class="mt-2 text-amber-300 font-black">남은 시간: <span id="banRemainLbl">' + esc(fmtRemain(b.until - serverNow())) + '</span></div>' +
                 '<div class="text-[11px] text-slate-400 mt-0.5">해제 예정: ' + esc(fmtDate(b.until)) + '</div>') +
           '</div>' +
           '<div class="flex flex-col gap-2">' +
@@ -19687,12 +19907,13 @@ return { coinLoss, bpLoss, rpLoss };
       document.body.appendChild(o);
       banOverlayEl = o;
       if (!b.permanent && b.until > 0) {
+        let lastTry = 0;
         banTimerId = setInterval(async () => {
-          const left = b.until - Date.now();
+          const left = b.until - serverNow();
           const el = o.querySelector('#banRemainLbl');
           if (left <= 0) {
-            clearInterval(banTimerId); banTimerId = null;
-            await tryLiftExpiredBan();
+            if (el) el.textContent = '서버 확인 중…';
+            if (Date.now() - lastTry > 10000) { lastTry = Date.now(); await tryLiftExpiredBan(); }
           } else if (el) {
             el.textContent = fmtRemain(left);
           }
@@ -19700,10 +19921,24 @@ return { coinLoss, bpLoss, rpLoss };
       }
       renderBar();
     }
+    /* 만료 정지 해제: 트랜잭션은 서버가 받아준 뒤에만 반영됨(로컬 선반영 없음).
+       보안 규칙이 서버 시각으로 확인하므로 기기 시각을 바꿔도 풀리지 않음 */
+    const liftBanOnServer = async (ref) => {
+      try {
+        await withTimeout(db.runTransaction(async (tx) => {
+          await tx.get(ref);
+          tx.update(ref, { banned: false, banUntil: 0, banReason: '' });
+        }), 9000);
+        return true;
+      } catch (e) { return false; }
+    };
     async function tryLiftExpiredBan() {
       if (me && db) {
-        try { await db.collection('users').doc(me.uid).update({ banned: false, banUntil: 0, banReason: '' }); } catch (e) {}
-      } else if (lme) {
+        // 성공하면 실시간 리스너가 banned:false를 받아 화면을 닫고 세션을 다시 시작함
+        await liftBanOnServer(db.collection('users').doc(me.uid));
+        return;
+      }
+      if (lme) {
         const u = lu(); if (u[lme]) { u[lme].banned = false; u[lme].banUntil = 0; u[lme].banReason = ''; lsave(u); myDoc = u[lme]; }
       }
       hideBanScreen();
@@ -20019,10 +20254,12 @@ function startActiveSession(ref, name) {
           
           const bs = getBanState(data);
           if (bs.expired) {
-            try { await ref.update({ banned: false, banUntil: 0, banReason: '' }); } catch (_) {}
+            const lifted = await liftBanOnServer(ref);
             if (seq !== authSeq) return;
-            data.banned = false; data.banUntil = 0; data.banReason = '';
-            toast('정지 기간이 만료되어 접속 제한이 해제되었습니다');
+            if (lifted) {
+              data.banned = false; data.banUntil = 0; data.banReason = '';
+              toast('정지 기간이 만료되어 접속 제한이 해제되었습니다');
+            } else if (!isExactAdmin) banScreen(expiredBanInfo(data));
           } else if (bs.active && !isExactAdmin) {
             banScreen(bs);
           }
@@ -20059,9 +20296,9 @@ function startActiveSession(ref, name) {
           }
           const bs = getBanState(d);
           if (bs.expired && !isExactAdmin) {
-            ref.update({ banned: false, banUntil: 0, banReason: '' }).catch(() => {});
-            hideBanScreen();
-            startActiveSession(ref, name);
+            // 정지 화면을 유지한 채 카운트다운이 서버에 해제를 요청 (성공하면 다음 스냅샷에서 풀림)
+            if (!isBannedSession) banScreen(expiredBanInfo(d));
+            return;
           } else if (bs.active && !isExactAdmin) {
             if (!isBannedSession) banScreen(bs);
             return;
@@ -26686,6 +26923,19 @@ const snap = { forEach: (cb) => __lbc.docs.forEach(cb) };
     const myName = () => (me ? getMyName() : '');
     const clean = (t) => { let x = String(t); (UIo.badWords || []).forEach((w) => { x = x.replace(new RegExp(w, 'gi'), '***'); }); return x; };
     const genCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = ''; for (let i = 0; i < 5; i++) c += A[Math.floor(Math.random() * A.length)]; return c; };
+    const dedupeMembers = (arr) => {
+      if (!Array.isArray(arr)) return [];
+      const map = new Map();
+      arr.forEach((m) => { if (m && m.uid) map.set(String(m.uid), m); });
+      return Array.from(map.values());
+    };
+    const safePingMs = (x) => {
+      if (!x) return 0;
+      if (x.hostPingTs && typeof x.hostPingTs.toMillis === 'function') return x.hostPingTs.toMillis();
+      if (Number.isFinite(+x.hostPing) && +x.hostPing > 0) return +x.hostPing;
+      if (Number.isFinite(+x.createdAt) && +x.createdAt > 0) return +x.createdAt;
+      return 0;
+    };
     const startFromRoom = () => {
       const rd = room && room.data;
       const wf = !!(rd && (rd.isCustom ? (rd.customCfg && rd.customCfg.fpsMode) : rd.fpsMode));
@@ -26700,7 +26950,7 @@ const snap = { forEach: (cb) => __lbc.docs.forEach(cb) };
       if (!$('startScreen').classList.contains('hidden')) __TP.realStart();
     };
 
-    __TP.clearAutoT = () => { clearTimeout(autoT); autoT = null; };
+    __TP.clearAutoT = () => { clearTimeout(autoT); autoT = null; if (room) clearTimeout(room.reqOfferT); };
     /* ---------- 파티 내 동일 요원 중복 방지 · 실시간 동기화 ---------- */
     let lastPartyTakenSig = '';
     function getPartyAgentMap(d) {
@@ -26804,6 +27054,7 @@ const snap = { forEach: (cb) => __lbc.docs.forEach(cb) };
       try { __TP.MP && __TP.MP.stop(); } catch (e) {}
       if (room) {
         clearInterval(room.pingT);
+        clearTimeout(room.reqOfferT);
         room.stop.forEach((u) => { try { u(); } catch (e) {} });
         room = null;
       }
@@ -26815,7 +27066,7 @@ const snap = { forEach: (cb) => __lbc.docs.forEach(cb) };
       if (!me) return;
       detach(false);
       const ref = db.collection('rooms').doc(code);
-      room = { code, ref, data: null, joinTs: serverNow(), lastStart: 0, stop: [], pingT: null };
+      room = { code, ref, data: null, joinTs: serverNow(), lastStart: 0, mpTok: 0, reqOfferTok: 0, handledSigs: new Set(), stop: [], pingT: null, reqOfferT: null };
       room.pingT = setInterval(() => {
         if (room && room.ref === ref && room.data && room.data.host === me.uid && room.data.status === 'waiting') {
           ref.update({ hostPing: serverNow(), hostPingTs: FV().serverTimestamp() }).catch(() => {});
@@ -26844,26 +27095,42 @@ const snap = { forEach: (cb) => __lbc.docs.forEach(cb) };
         const d = s.data(), first = room.data === null; room.data = d;
         resolvePartyAgentConflict(d, ref);
         const startConnectingFallback = () => {
-          room.mpTok = d.mpToken; toast('🔗 방장과 연결 중…');
+          if (!room || room.ref !== ref || !d.mpToken) return;
+          if (room.mpTok === d.mpToken && autoT) return;
+          room.mpTok = d.mpToken;
+          toast('🔗 방장과 연결 중…');
+          clearTimeout(room.reqOfferT);
+          // 4.5초 안에 offer를 못 받았으면 방장에게 offer 재전송을 1회 요청 (패킷 유실·타이밍 경합 복구)
+          room.reqOfferT = setTimeout(() => {
+            const M2 = __TP.MP;
+            if (!room || room.ref !== ref || !me || d.host === me.uid) return;
+            if (M2 && (M2.role === 'guest' || (M2.gpc && (M2.gpc.connectionState === 'connected' || M2.gpc.iceConnectionState === 'connected' || M2.gpc.iceConnectionState === 'checking')))) return;
+            if (room.reqOfferTok === d.mpToken) return;
+            room.reqOfferTok = d.mpToken;
+            ref.collection('signals').doc('ro_' + me.uid + '_' + d.mpToken).set({
+              from: me.uid, to: d.host, kind: 'req_offer', token: d.mpToken
+            }).catch((err) => console.warn('req_offer err:', err));
+          }, 4500);
           clearTimeout(autoT);
           autoT = setTimeout(() => {
             const M2 = __TP.MP, G2 = __TP.GAME;
             if (room && room.ref === ref && isLoggedIn() && !(M2 && M2.role === 'guest' && G2.state === 'playing')) {
+              if (M2 && M2.gpc && (M2.gpc.connectionState === 'connected' || M2.gpc.iceConnectionState === 'connected')) return;
               toast('연결 실패 — 이 기기에서 AI 봇전으로 시작해요');
               startFromRoom();
             }
-          }, 20000);
+          }, 26000);
         };
         if (first) {
           room.lastStart = d.startedAt || 0;
-          room.mpTok = d.mpToken || 0;
           if (d.status === 'connecting' && d.mpToken && d.host !== me.uid) startConnectingFallback();
+          else room.mpTok = d.mpToken || 0;
         } else {
           if (d.startedAt && d.startedAt !== room.lastStart) {
             room.lastStart = d.startedAt;
-            if (d.host !== me.uid && (d.members || []).length < 2) startFromRoom();
+            if (d.host !== me.uid && dedupeMembers(d.members).length < 2) startFromRoom();
           }
-          if (d.mpToken && d.mpToken !== room.mpTok && d.host !== me.uid) startConnectingFallback();
+          if (d.mpToken && d.mpToken !== room.mpTok && d.host !== me.uid && (d.status === 'connecting' || d.status === 'playing')) startConnectingFallback();
         }
         drawRoom();
       }, (err) => {
@@ -26892,23 +27159,41 @@ const snap = { forEach: (cb) => __lbc.docs.forEach(cb) };
         drawRoom();
       }), () => {}));
       room.stop.push(ref.collection('signals').where('to', '==', me.uid).onSnapshot((s) => s.docChanges().forEach(async (ch) => {
-        if (ch.type !== 'added' || !me) return; const d = ch.doc.data(), MPn = __TP.MP; ch.doc.ref.delete().catch(() => {});
-        if (!MPn || Math.abs(serverNow() - (d.token || 0)) > 300000) return;
+        if (ch.type !== 'added' || !me || !room || room.ref !== ref) return;
+        const d = ch.doc.data() || {}, MPn = __TP.MP;
+        const sigKey = ch.doc.id + '|' + (d.kind || '') + '|' + (d.token || 0) + '|' + (d.rid || '');
+        if (room.handledSigs.has(sigKey)) return;
+        room.handledSigs.add(sigKey);
+        const tokMatch = !!(d.token && room.mpTok && d.token === room.mpTok);
+        const isFresh = !d.token || !srvSynced || Math.abs(serverNow() - d.token) <= 600000;
+        const accept = !!MPn && (tokMatch || d.kind === 'rejoin' || d.kind === 'req_offer' || isFresh);
+        if (!accept) { ch.doc.ref.delete().catch(() => {}); return; }
         try {
           if (d.kind === 'rejoin' && MPn.role === 'host' && GM.state === 'playing') {
-            const targetAg = GM.agents.find((a) => !a.isPlayer && (a.uid === d.from || (d.myId && a.id === d.myId)));
+            const targetAg = GM.agents.find((a) => !a.isPlayer && a.uid === d.from); // 본인 캐릭터만 (보낸 myId는 위조 가능)
             if (targetAg) {
               const sdp = await MPn.hostOffer(d.from, targetAg.id);
-              if (me) await ref.collection('signals').doc('o_' + d.from + '_' + d.token).set({ from: me.uid, to: d.from, kind: 'offer', sdp, token: d.token });
+              if (me && room && room.ref === ref) await ref.collection('signals').doc('o_' + d.from + '_' + d.token).set({ from: me.uid, to: d.from, kind: 'offer', sdp, token: d.token });
             }
+          } else if (d.kind === 'req_offer' && room.data && room.data.host === me.uid && (room.data.status === 'connecting' || (MPn.role === 'host' && GM.state === 'playing'))) {
+            const tok = d.token || room.mpTok || serverNow();
+            const existingAg = GM.state === 'playing' ? GM.agents.find((a) => !a.isPlayer && a.uid === d.from) : null;
+            const sdp = await MPn.hostOffer(d.from, existingAg ? existingAg.id : '');
+            const rid = Date.now().toString(36); if (me && room && room.ref === ref) await ref.collection('signals').doc('o_' + d.from + '_' + tok + '_' + rid).set({ from: me.uid, to: d.from, kind: 'offer', sdp, token: tok, rid });
           } else if (d.kind === 'offer') {
-            const ans = await MPn.guestAnswer(d.sdp, myName(), me.uid);
-            if (me) await ref.collection('signals').doc('a_' + me.uid + '_' + d.token).set({ from: me.uid, to: d.from, kind: 'answer', sdp: ans, token: d.token });
+            // 방장이 보낸 offer만 받음
+            const hostUid = room.data ? room.data.host : ((await ref.get()).data() || {}).host;
+            if (!room || room.ref !== ref || d.from !== hostUid) return;
+            clearTimeout(room.reqOfferT);
+            if (d.token) room.mpTok = d.token;
+            const ans = await MPn.guestAnswer(d.sdp, myName(), me.uid, d.token || 0);
+            const aSuffix = d.rid ? ('_' + String(d.rid)) : ''; if (me && room && room.ref === ref) await ref.collection('signals').doc('a_' + me.uid + '_' + (d.token || 0) + aSuffix).set({ from: me.uid, to: d.from, kind: 'answer', sdp: ans, token: d.token || 0 });
           } else if (d.kind === 'answer') {
             await MPn.hostAnswer(d.from, d.sdp);
           }
         } catch (e) { console.warn('WebRTC signal err:', e); }
-      }), () => {}));
+        finally { ch.doc.ref.delete().catch(() => {}); }
+      }), (err) => { console.warn('WebRTC signals snapshot err:', err); }));
     }
     async function createRoom(isPublicMatch = true, password = '', customOpts = null) {
       if (!me) throw new Error('로그인이 필요합니다');
@@ -26999,38 +27284,57 @@ const snap = { forEach: (cb) => __lbc.docs.forEach(cb) };
         }
       }
       if (!alreadyIn) {
-        const isCustTarget = !!d.isCustom;
-        const isPartyTarget = !isCustTarget && d.open === false;
-        const maxCap = isCustTarget ? Math.max(2, Math.min(10, ((d.customCfg && +d.customCfg.teamSize) || 5) * 2)) : (isPartyTarget ? 3 : 6);
-        if (d.members.length >= maxCap) {
-          if (!requireOpen) toast(isPartyTarget ? '파티 방은 같은 팀 최대 3명까지 입장할 수 있어요! (5v5 대결은 사용자 설정 게임 이용)' : ('방이 가득 찼어요 (최대 ' + maxCap + '명)'));
-          return false;
-        }
-        let joinAgent = GM.selectedAgentId;
-        let autoSwitchedFrom = '';
-        if (isPartyTarget) {
-          const takenInTarget = getPartyTakenAgents(d);
-          if (takenInTarget[joinAgent]) {
-            autoSwitchedFrom = (__TP.DATA_AGENTS[joinAgent] && __TP.DATA_AGENTS[joinAgent].name) || joinAgent;
-            joinAgent = pickFreePartyAgent(takenInTarget);
-            GM.selectedAgentId = joinAgent;
+        let autoSwitchedFrom = '', finalJoinAgent = GM.selectedAgentId;
+        try {
+          const txRes = await withTimeout(db.runTransaction(async (tx) => {
+            const snapTx = await tx.get(ref);
+            if (!snapTx.exists) return { ok: false, reason: 'missing' };
+            const cur = snapTx.data() || {};
+            if (cur.status && cur.status !== 'waiting') return { ok: false, reason: 'started' };
+            if (requireOpen && (cur.open === false || cur.locked || cur.pwHash)) return { ok: false, reason: 'closed' };
+            const mems = dedupeMembers(cur.members);
+            if (mems.some((m) => m.uid === me.uid) || cur.host === me.uid) return { ok: true };
+            const isCustT = !!cur.isCustom;
+            const isPartyT = !isCustT && cur.open === false;
+            const maxCap = isCustT ? Math.max(2, Math.min(10, ((cur.customCfg && +cur.customCfg.teamSize) || 5) * 2)) : (isPartyT ? 3 : 6);
+            if (mems.length >= maxCap) return { ok: false, reason: 'full', maxCap, isPartyT };
+            let joinAgent = GM.selectedAgentId;
+            let swFrom = '';
+            if (isPartyT) {
+              const taken = getPartyTakenAgents(cur);
+              if (taken[joinAgent]) {
+                swFrom = (__TP.DATA_AGENTS[joinAgent] && __TP.DATA_AGENTS[joinAgent].name) || joinAgent;
+                joinAgent = pickFreePartyAgent(taken);
+              }
+            }
+            const nextMems = mems.concat([{ uid: me.uid, name: myName(), tier: M.tier(), fpsTier: M.fpsTier ? M.fpsTier() : 0 }]);
+            const updObj = { members: nextMems, ['memberAgents.' + me.uid]: joinAgent };
+            if (isCustT) {
+              const mt = (cur.memberTeams && typeof cur.memberTeams === 'object') ? cur.memberTeams : {};
+              const half = Math.floor(maxCap / 2);
+              const aCnt = mems.filter((m) => (mt[m.uid] || 'ally') === 'ally').length;
+              const bCnt = mems.filter((m) => mt[m.uid] === 'enemy').length;
+              updObj['memberTeams.' + me.uid] = (bCnt < aCnt && bCnt < half) ? 'enemy' : (aCnt < half ? 'ally' : 'enemy');
+            }
+            tx.update(ref, updObj);
+            return { ok: true, swFrom, joinAgent };
+          }), 8000);
+          if (!txRes || !txRes.ok) {
+            if (!requireOpen) {
+              if (txRes && txRes.reason === 'started') toast('이미 게임이 시작된 방이에요');
+              else if (txRes && txRes.reason === 'full') toast(txRes.isPartyT ? '파티 방은 같은 팀 최대 3명까지 입장할 수 있어요!' : ('방이 가득 찼어요 (최대 ' + txRes.maxCap + '명)'));
+              else if (txRes && txRes.reason === 'missing') toast('없는 방 코드예요');
+            }
+            return false;
           }
-        }
-        let assignTeam = 'ally';
-        if (isCustTarget) {
-          const mt = (d.memberTeams && typeof d.memberTeams === 'object') ? d.memberTeams : {};
-          const half = Math.floor(maxCap / 2);
-          const aCnt = d.members.filter((m) => (mt[m.uid] || 'ally') === 'ally').length;
-          const bCnt = d.members.filter((m) => mt[m.uid] === 'enemy').length;
-          assignTeam = (bCnt < aCnt && bCnt < half) ? 'enemy' : (aCnt < half ? 'ally' : 'enemy');
-        }
-        const entry = { uid: me.uid, name: myName(), tier: M.tier(), fpsTier: M.fpsTier ? M.fpsTier() : 0 };
-        const updObj = { members: FV().arrayUnion(entry), ['memberAgents.' + me.uid]: joinAgent };
-        if (isCustTarget) updObj['memberTeams.' + me.uid] = assignTeam;
-        try { await withTimeout(ref.update(updObj), 8000); }
-        catch (e) { if (!requireOpen) toast('입장 실패: ' + (e.code || e.message)); return false; }
+          if (txRes.swFrom) {
+            autoSwitchedFrom = txRes.swFrom;
+            finalJoinAgent = txRes.joinAgent;
+            GM.selectedAgentId = finalJoinAgent;
+          }
+        } catch (e) { if (!requireOpen) toast('입장 실패: ' + (e.code || e.message)); return false; }
         if (autoSwitchedFrom) {
-          const newNm = (__TP.DATA_AGENTS[joinAgent] && __TP.DATA_AGENTS[joinAgent].name) || joinAgent;
+          const newNm = (__TP.DATA_AGENTS[finalJoinAgent] && __TP.DATA_AGENTS[finalJoinAgent].name) || finalJoinAgent;
           toast('⚠️ [' + autoSwitchedFrom + '] 요원은 파티원이 사용 중이라 [' + newNm + '] 요원으로 자동 변경되었습니다!');
           UIo.renderAgentCards();
         }
@@ -27043,12 +27347,31 @@ const snap = { forEach: (cb) => __lbc.docs.forEach(cb) };
       if (!room) return; const r = room; detach(false);
       if (!me) { drawRoom(); return; }
       try {
-        if (r.data && r.data.host === me.uid) {
-          await r.ref.delete();
-        } else if (r.data && Array.isArray(r.data.members)) {
-          const nextMems = r.data.members.filter((m) => m.uid !== me.uid);
-          await r.ref.update({ members: nextMems, ['memberAgents.' + me.uid]: FV().delete() });
-        }
+        await withTimeout(db.runTransaction(async (tx) => {
+          const snapTx = await tx.get(r.ref);
+          if (!snapTx.exists) return;
+          const cur = snapTx.data() || {};
+          const nextMems = dedupeMembers(cur.members).filter((m) => m.uid !== me.uid);
+          if (cur.host === me.uid) {
+            if (!nextMems.length) {
+              tx.delete(r.ref);
+            } else if (cur.status === 'waiting') {
+              const nh = nextMems[0];
+              tx.update(r.ref, {
+                host: nh.uid,
+                hostName: nh.name || '방장',
+                members: nextMems,
+                ['memberAgents.' + me.uid]: FV().delete(),
+                hostPing: serverNow(),
+                hostPingTs: FV().serverTimestamp()
+              });
+            } else {
+              tx.update(r.ref, { members: nextMems, ['memberAgents.' + me.uid]: FV().delete() });
+            }
+          } else {
+            tx.update(r.ref, { members: nextMems, ['memberAgents.' + me.uid]: FV().delete() });
+          }
+        }), 5000);
       } catch (e) {}
       drawRoom();
     }
@@ -27110,21 +27433,39 @@ const snap = { forEach: (cb) => __lbc.docs.forEach(cb) };
         if (__TP.INPUT.isMobileUI) __TP.INPUT.exitPointerLock();
         __TP.INPUT.syncMobileVisibility();
       };
-      const guests = (curRoom.data.members || []).filter((m) => m.uid !== me.uid), MPn = __TP.MP;
+      let guests = dedupeMembers(curRoom.data.members).filter((m) => m.uid !== me.uid);
+      const MPn = __TP.MP;
       try {
+        // 트랜잭션으로 waiting -> connecting 전환 및 최신 참가자 목록 확정 (매칭 직전 합류한 게스트 유실 방지!)
+        const txStart = await withTimeout(db.runTransaction(async (tx) => {
+          const snapTx = await tx.get(curRoom.ref);
+          if (!snapTx.exists) return null;
+          const cur = snapTx.data() || {};
+          if (cur.host !== me.uid) return { notHost: true };
+          const latestMems = dedupeMembers(cur.members);
+          const latestGuests = latestMems.filter((m) => m.uid !== me.uid);
+          if (!latestGuests.length || !MPn) {
+            tx.update(curRoom.ref, { status: 'playing', open: false, mode: roomMode, fpsMode: wantFps, startedAt: t });
+          } else {
+            tx.update(curRoom.ref, { status: 'connecting', open: false, mode: roomMode, fpsMode: wantFps, mpToken: t, mpGuests: latestGuests.map((m) => m.uid) });
+          }
+          return { members: latestMems, guests: latestGuests };
+        }), 8000);
+        if (!txStart || txStart.notHost || room !== curRoom || !me || isBannedSession) { curRoom.startingHost = false; return; }
+        curRoom.data = Object.assign({}, curRoom.data, { members: txStart.members });
+        guests = txStart.guests;
+        curRoom.mpTok = t;
         if (!guests.length || !MPn) {
           GM._partyTierOverride = (isPublic || isCustom) ? null : partyTier;
           applyHostModeFlags();
-          await curRoom.ref.update({ status: 'playing', open: false, mode: roomMode, fpsMode: wantFps, startedAt: t });
-          if (room !== curRoom || !me || isBannedSession) return;
           curRoom.lastStart = t; curRoom.startingHost = false;
           if (rm) { rm.close(); rm = null; }
           if (!$('startScreen').classList.contains('hidden')) __TP.realStart();
           return;
         }
         toast('🔗 참가자 ' + guests.length + '명과 연결 중…'); MPn.stop();
-        await curRoom.ref.update({ status: 'connecting', open: false, mode: roomMode, fpsMode: wantFps, mpToken: t });
-        await Promise.all(guests.map(async (m) => {
+        // 한 명의 offer 생성/전송이 실패해도 다른 정상 참가자와는 계속 연결 진행
+        await Promise.allSettled(guests.map(async (m) => {
           const sdp = await MPn.hostOffer(m.uid);
           if (room === curRoom && me) await curRoom.ref.collection('signals').doc('o_' + m.uid + '_' + t).set({ from: me.uid, to: m.uid, kind: 'offer', sdp, token: t });
         }));
@@ -27215,18 +27556,18 @@ const snap = { forEach: (cb) => __lbc.docs.forEach(cb) };
     const getRankedTierBand = (elapsedMs) => (elapsedMs >= 12000 ? 2 : 1);
     const findJoinableRoom = (docs, myMode, preferOlderThanRoom, elapsedMs = 0) => {
       const now = serverNow(), myT = srchTier();
-if (srvSynced) docs.forEach((doc) => { try { const z = doc.data() || {}; const zp = (z.hostPingTs && typeof z.hostPingTs.toMillis === 'function') ? z.hostPingTs.toMillis() : (z.hostPing || z.createdAt || 0); if (z.status === 'waiting' && zp && now - zp > 180000 && !(room && room.code === doc.id)) doc.ref.delete().catch(() => {}); } catch (e) {} });
+if (srvSynced) docs.forEach((doc) => { try { const z = doc.data() || {}; const zp = safePingMs(z); if (z.status === 'waiting' && zp && now - zp > 180000 && !(room && room.code === doc.id)) doc.ref.delete().catch(() => {}); } catch (e) {} });
       const maxTierDiff = myMode === 'ranked' ? getRankedTierBand(elapsedMs) : 99;
       const valid = docs.filter((doc) => {
         const x = doc.data();
         if (!x || x.open === false || x.locked || x.pwHash || x.status !== 'waiting') return false;
         if (x.mode && myMode && x.mode !== myMode) return false;
         if (!!x.fpsMode !== srchFps()) return false;
-        const mems = Array.isArray(x.members) ? x.members : [];
+        const mems = dedupeMembers(x.members);
         if (mems.length >= SEATS || mems.some((m) => m.uid === me.uid)) return false;
-        const srvPingMs = (x.hostPingTs && typeof x.hostPingTs.toMillis === 'function') ? x.hostPingTs.toMillis() : (x.hostPing || x.createdAt || 0);
+        const srvPingMs = safePingMs(x);
         const pingAge = Math.abs(now - srvPingMs);
-        if (pingAge > (srvSynced ? 22000 : 40000)) return false;
+        if (pingAge > (srvSynced ? 25000 : 45000)) return false;
         if (myMode === 'ranked') {
           const roomTier = roomTierOf(x);
           if (Math.abs(roomTier - myT) > maxTierDiff) return false;
@@ -27295,13 +27636,16 @@ if (srvSynced) docs.forEach((doc) => { try { const z = doc.data() || {}; const z
           return;
         }
       }
-      // 안전망 3: 방은 playing인데 게스트가 여전히 탐색창에 남아 있으면 6초 뒤 AI 전환
+      // 안전망 3: 방은 playing인데 게스트가 아직 start 패킷을 기다리는 중이면 WebRTC 연결 여부에 따라 충분히 대기 후 전환
       if (!host && d && d.status === 'playing' && (!__TP.MP || __TP.MP.role !== 'guest')) {
         srch.playWait = srch.playWait || now;
-        if (now - srch.playWait > 6000) { toast('방장과 연결되지 않아 AI 봇전으로 시작해요'); cancelSearch(true); return; }
+        const gpc = __TP.MP && __TP.MP.gpc;
+        const handshaking = !!(gpc && (gpc.connectionState === 'connecting' || gpc.connectionState === 'connected' || gpc.iceConnectionState === 'checking' || gpc.iceConnectionState === 'connected'));
+        const maxWait = handshaking ? 18000 : 10000;
+        if (now - srch.playWait > maxWait) { toast('방장과 연결되지 않아 AI 봇전으로 시작해요'); cancelSearch(true); return; }
       }
       if (host && !room.starting && !d.startedAt && (mem.length >= SEATS || left <= 0)) { room.starting = true; hostStart(); }
-      if (!host && d && !d.startedAt && !d.mpToken && left <= 0 && elapsed > SEARCH_MS + 14000) {
+      if (!host && d && d.status !== 'connecting' && !d.startedAt && !d.mpToken && left <= 0 && elapsed > SEARCH_MS + 14000) {
         toast('방장이 시작하지 않아 AI 봇전으로 전환해요'); cancelSearch(true); return;
       }
       srchEl('srchCount').textContent = left;
@@ -27390,7 +27734,7 @@ if (srvSynced) docs.forEach((doc) => { try { const z = doc.data() || {}; const z
           if (srch !== mySrch || !room || room.starting || (room.data && room.data.members.length > 1)) return;
           const elapsed = Math.max(0, serverNow() - mySrch.t0);
           const cand = findJoinableRoom(s.docs, srchMode(), room, elapsed);
-          if (cand) {
+          if (cand && room && room.data && room.data.host === me.uid && dedupeMembers(room.data.members).length <= 1 && room.data.status === 'waiting') {
             const ok = await joinRoom(cand.id, true);
             if (!ok && srch === mySrch && !room) await requeueInSearch();
           }
@@ -27999,36 +28343,54 @@ if (srvSynced) docs.forEach((doc) => { try { const z = doc.data() || {}; const z
       if (pc.iceGatheringState === 'complete') return res();
       let done = false, earlyT = null;
       const finish = () => { if (done) return; done = true; clearTimeout(t); clearTimeout(earlyT); res(); };
-      const t = setTimeout(finish, 3600);
+      const t = setTimeout(finish, 4500);
       pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') finish(); });
+      pc.addEventListener('icecandidateerror', () => {});
       pc.addEventListener('icecandidate', (ev) => {
         if (!ev.candidate) { finish(); return; }
         if (ev.candidate.candidate && ev.candidate.candidate.indexOf('srflx') >= 0 && !earlyT) {
-          earlyT = setTimeout(finish, 850);
+          earlyT = setTimeout(finish, 1400);
         }
       });
     });
     MP.hostOffer = async (id, rejoinAgentId = '') => {
+      if (MP.peers[id] && MP.peers[id].pc) { try { MP.peers[id].pc.close(); } catch (e) {} }
       const pc = new RTCPeerConnection(ICE), ch = pc.createDataChannel('g', { ordered: true });
-      const peer = { id, pc, ch, open: false, hi: false, roleVerified: false, chatMuted: false, name: id, uid: id, agentId: '', agent: null, rejoinAgentId: rejoinAgentId || '', last: performance.now() };
+      const peer = { id, pc, ch, open: false, hi: false, started: false, startRetries: 0, lastStartSend: 0, roleVerified: false, chatMuted: false, name: id, uid: id, agentId: '', agent: null, rejoinAgentId: rejoinAgentId || '', last: performance.now() };
       pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' || pc.connectionState === 'closed') hostLost(peer); };
       pc.oniceconnectionstatechange = () => { if (pc.iceConnectionState === 'failed') hostLost(peer); };
+      pc.onicecandidateerror = () => {};
       MP.peers[id] = peer;
-      ch.onopen = () => { peer.open = true; };
+      ch.onopen = () => { peer.open = true; peer.last = performance.now(); };
       ch.onclose = () => hostLost(peer);
       ch.onmessage = (e) => hostMsg(peer, e.data);
       await pc.setLocalDescription(await pc.createOffer()); await waitIce(pc);
       return JSON.stringify(pc.localDescription);
     };
-    MP.hostAnswer = (id, sdp) => MP.peers[id] && MP.peers[id].pc && MP.peers[id].pc.setRemoteDescription(JSON.parse(sdp));
-    MP.ready = (id) => !!(MP.peers[id] && MP.peers[id].open && MP.peers[id].hi && MP.peers[id].roleVerified);
+    MP.hostAnswer = (id, sdp) => {
+      const peer = MP.peers[id];
+      if (!peer || !peer.pc || peer.pc.signalingState !== 'have-local-offer') return Promise.resolve();
+      return peer.pc.setRemoteDescription(JSON.parse(sdp));
+    };
+    MP.ready = (id) => !!(MP.peers[id] && MP.peers[id].open && MP.peers[id].hi);
     MP.failed = (id) => !!(MP.peers[id] && MP.peers[id].pc && (MP.peers[id].pc.connectionState === 'failed' || MP.peers[id].pc.iceConnectionState === 'failed'));
-    MP.guestAnswer = async (offer, name, uid) => {
+    MP.guestAnswer = async (offer, name, uid, token = 0) => {
       MP.name = String(name || MP.name).slice(0, 16);
       MP.myUid = String(uid || '');
+      if (MP.gpc && token && MP._gpcTok === token && (MP.gpc.connectionState === 'connected' || MP.gpc.iceConnectionState === 'connected')) {
+        return JSON.stringify(MP.gpc.localDescription);
+      }
       try { MP.gpc && MP.gpc.close(); } catch (e) {}
       clearInterval(MP._hiT);
-      const pc = new RTCPeerConnection(ICE); MP.gpc = pc;
+      const pc = new RTCPeerConnection(ICE); MP.gpc = pc; MP._gpcTok = token || 0;
+      pc.onicecandidateerror = () => {};
+      pc.onconnectionstatechange = () => {
+        if ((pc.connectionState === 'failed' || pc.connectionState === 'closed') && MP.gpc === pc && MP.role === 'guest' && G.state === 'playing') {
+          if (__TP.clearActiveMatch) __TP.clearActiveMatch();
+          toast('방장과 연결이 끊겨 로비로 이동합니다 (페널티 없음)');
+          MP.stop();
+        }
+      };
       clearInterval(MP._ping); MP._ping = setInterval(() => send(MP.hostCh, { t: 'p' }), 1000);
       pc.ondatachannel = (e) => {
         const ch = e.channel; MP.hostCh = ch;
@@ -28063,7 +28425,7 @@ if (srvSynced) docs.forEach((doc) => { try { const z = doc.data() || {}; const z
       if (TPFX) TPFX.closeIntro(); G.introActive = false;
       if (MP.role === 'guest' && (G.state === 'playing' || G.state === 'matchEnd')) { G.state = 'menu'; UI.setBuyMenuVisible(false); UI.setScoreboardVisible(false); UI.hideMatchEnd(); UI.closeChatInput(); const fo = document.getElementById('flashOverlay'); if (fo) fo.style.opacity = '0'; document.getElementById('startScreen').classList.remove('hidden'); document.getElementById('hudLayer').classList.add('hidden'); }
       (G.agents || []).forEach((a) => { if (a.remote) a.remote = false; });
-      MP.peers = {}; MP.guests = []; MP.gpc = null; MP.hostCh = null; MP.role = null; MP.myId = null; MP._buySig = '';
+      MP.peers = {}; MP.guests = []; MP.gpc = null; MP._gpcTok = 0; MP._startSig = ''; MP.hostCh = null; MP.role = null; MP.myId = null; MP._buySig = '';
     };
 
     /* ---------- 방장: 참가자 입력 처리 ---------- */
@@ -28085,6 +28447,7 @@ if (srvSynced) docs.forEach((doc) => { try { const z = doc.data() || {}; const z
     }
     function hostMsg(peer, raw) {
       peer.last = performance.now(); let m; try { m = JSON.parse(raw); } catch (e) { return; }
+      if (m.t === 'start_ack') { peer.started = true; return; }
       if (m.t === 'hi') {
         peer.hi = true; peer.name = String(m.name || peer.id).slice(0, 16); peer.agentId = String(m.agent || '');
         const reqBanner = String(m.banner || 'basic');
@@ -28306,11 +28669,18 @@ if (srvSynced) docs.forEach((doc) => { try { const z = doc.data() || {}; const z
         skin: a.fxSkin || 'default', wskins: a.fxWeaponSkins || {}, finisher: a.fxFinisher || 'auto'
       }));
       const pmLabel = (G.premierMatch && G.premierMatch.label) ? ('🏆 GRAND PRIX · ' + G.premierMatch.label) : '';
-      MP.guests.forEach((g) => send(g.ch, {
-        t: 'start', map: G.map.name, mw: G.map.width, mh: G.map.height, mode: G.matchMode, pmLabel,
-        fpsMode: !!G.fpsMode, fpsRanked: !!G.fpsRanked, customGame: G.customGame || null,
-        agents: finalRoster, me: g.agent.id
-      }));
+      MP.guests.forEach((g) => {
+        if (!g.agent) return;
+        g.started = false;
+        g.startRetries = 0;
+        g.lastStartSend = performance.now();
+        g._startMsg = {
+          t: 'start', map: G.map.name, mw: G.map.width, mh: G.map.height, mode: G.matchMode, pmLabel,
+          fpsMode: !!G.fpsMode, fpsRanked: !!G.fpsRanked, customGame: G.customGame || null,
+          agents: finalRoster, me: g.agent.id
+        };
+        send(g.ch, g._startMsg);
+      });
       EV = []; lastTw = '[]';
     }
     const _sm = G.startMatch;
@@ -28420,6 +28790,14 @@ if (srvSynced) docs.forEach((doc) => { try { const z = doc.data() || {}; const z
       if (MP.role !== 'host') return;
       const open = MP.guests.filter((g) => g.open);
       if (!open.length || (G.state !== 'playing' && G.state !== 'matchEnd')) { EV = []; return; }
+      const nowTick = performance.now();
+      open.forEach((g) => {
+        if (!g.started && g._startMsg && g.startRetries < 20 && nowTick - (g.lastStartSend || 0) >= 500) {
+          g.startRetries++;
+          g.lastStartSend = nowTick;
+          send(g.ch, g._startMsg);
+        }
+      });
       const A = G.agents.map((a) => [a.id, r1(a.x), r1(a.y), r2(a.angle), Math.round(a.hp), Math.round(a.shield), a.maxShield, a.alive ? 1 : 0, a.activeSlot === 'primary' ? 1 : (a.activeSlot === 'melee' ? 2 : 0),
         a.primary ? a.primary.id : 0, a.secondary.id, a.primary ? a.primary.mag : 0, a.primary ? a.primary.reserve : 0, a.secondary.mag, a.secondary.reserve,
         a.reloading ? 1 : 0, r2(a.reloadTimer), a.walking ? 1 : 0, a.credits, r1(a.skillQCd), a.ultPoints, r1(a.overclockTimer), r1(a.flashedTimer), r1(a.revealedTimer), r1(a.slowedTimer),
@@ -28446,6 +28824,10 @@ if (srvSynced) docs.forEach((doc) => { try { const z = doc.data() || {}; const z
       if (m.t === 'start') guestStart(m); else if (m.t === 's') applySnap(m);
     }
     function guestStart(m) {
+      const startSig = String(m.me || '') + '|' + String(m.map || '') + '|' + String((m.agents && m.agents.length) || 0) + '|' + String(m.rejoin ? 1 : 0);
+      send(MP.hostCh, { t: 'start_ack' });
+      if (MP.role === 'guest' && MP._startSig === startSig && G.state === 'playing' && !m.rejoin) return;
+      MP._startSig = startSig;
       clearInterval(MP._hiT);
       if (__TP.clearAutoT) __TP.clearAutoT();
       MP.role = 'guest'; MP.myId = m.me; MP.first = true; MP._buySig = ''; myRK = 0; MP._ok = true;
